@@ -1,11 +1,11 @@
-/* 小鞭的問答大腦：本地關鍵字比對，不需要任何 API 金鑰。 */
+/* 小鞭的問答大腦：先用本地關鍵字比對；比對不到時，pet.js 才改問 Cloudflare Workers AI。 */
 (function (root) {
   'use strict';
   var KB = [
     { id: 'pet', keys: ['你是誰', '你叫什麼', '你是什麼', '小鞭', '寵物', '鞭子', '火柴人'],
       text: '我是小鞭，住在 Austen 網站角落的火柴人。點我會甩鞭子，也可以問我關於 Austen 和這個網站的事。拖著鞭子尾巴甩甩看！' },
     { id: 'ai', keys: ['ai', '人工智慧', 'gpt', 'chatgpt', '機器人', '真的', '怎麼做的', '原理'],
-      text: '我現在用的是 Austen 寫好的問答資料，用關鍵字找答案，所以不用金鑰、離線也能回。超出範圍的問題我可能答不出來。' },
+      text: '常見問題我用 Austen 寫好的問答資料，靠關鍵字馬上回答；資料裡找不到的，我會再去問 AI（Cloudflare Workers AI），所以偶爾會慢一點，也可能答錯。' },
     { id: 'austen', keys: ['阮孟杰', '孟杰', 'austen', 'meng-jie', '站長', '作者', '介紹', '他是誰', '主人', '本人', '關於'],
       text: 'Austen（阮孟杰）是大同大學資訊工程學系四年級學生（2022 年入學），專注智慧物聯網 AIoT，也在玩 Vibe Coding 和現代網頁開發。課餘喜歡健身和出國自助旅行。',
       links: [{ label: '看「關於我」', href: '#about' }] },
@@ -23,7 +23,7 @@
     { id: 'split', keys: ['分帳', 'aa', '聚餐', '付錢', '服務費'],
       text: '聚餐分帳計算機：輸入金額和人數，自動加服務費、進位成整數；各點各的也能算，結果可以一鍵複製貼到 LINE。',
       links: [{ label: '開始分帳', href: 'split.html' }] },
-    { id: 'lunch', keys: ['午餐', '吃什麼', '餐廳', '肚子餓', '晚餐', '吃飯'],
+    { id: 'lunch', keys: ['午餐', '吃什麼', '餐廳', '肚子餓', '晚餐', '吃飯', '好吃', '美食'],
       text: '「午餐吃什麼？」會用定位找附近 300 公尺到 1 公里的餐廳，隨機幫你抽一家，附步行時間和 Google 地圖導航。',
       links: [{ label: '幫我選', href: 'lunch.html' }] },
     { id: 'sleep', keys: ['睡眠', '睡覺', '幾點睡', '起床', '熬夜', '鬧鐘'],
@@ -56,19 +56,27 @@
 
   function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
 
+  var ASCII = /^[a-z0-9+\-]+$/;
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  // 英文關鍵字要整個單字才算（this 不算 hi、said 不算 ai）；中文照舊用包含比對
+  function hit(t, raw, key) {
+    if (!ASCII.test(key)) return t.indexOf(key) !== -1;
+    return new RegExp('(^|[^a-z0-9])' + escapeRe(key) + '($|[^a-z0-9])').test(raw);
+  }
+
   function answer(q) {
-    var t = norm(q);
+    var t = norm(q), raw = String(q || '').toLowerCase();
     if (!t) return FALLBACK;
     var best = null, bestScore = 0;
     for (var i = 0; i < KB.length; i++) {
       var score = 0;
       for (var k = 0; k < KB[i].keys.length; k++) {
         var key = norm(KB[i].keys[k]);
-        if (t.indexOf(key) !== -1) score += key.length;
+        if (hit(t, raw, key)) score += key.length;
       }
       // 「有什麼、有哪些」這類泛用詞只算 0.5 分，問句裡有具體主題（例如遊戲）時讓主題勝出
       var weak = KB[i].weak || [];
-      for (var w = 0; w < weak.length; w++) if (t.indexOf(norm(weak[w])) !== -1) score += 0.5;
+      for (var w = 0; w < weak.length; w++) if (hit(t, raw, norm(weak[w]))) score += 0.5;
       if (score > bestScore) { bestScore = score; best = KB[i]; }
     }
     return best || FALLBACK;

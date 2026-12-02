@@ -59,7 +59,7 @@
     <script type="module" src="lab/chrome.js?v=20261202d"></script>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
     <nav class="tbar" aria-label="工具導覽">
         <a class="home" href="index.html"><b>←</b> 首頁</a>
         <div class="tswitch">
@@ -89,7 +89,7 @@
                 <label class="field"><span class="label">總金額（元）</span>
                     <input class="input" id="total" type="number" inputmode="decimal" min="0" step="1" placeholder="例如 1280"></label>
                 <label class="field"><span class="label">人數</span>
-                    <input class="input" id="people" type="number" inputmode="numeric" min="1" step="1" value="4"></label>
+                    <input class="input" id="people" type="number" inputmode="numeric" min="1" max="100" step="1" value="4"></label>
             </div>
         </div>
 
@@ -125,7 +125,7 @@
     </section>
 
     <p class="foot">資料只在你的瀏覽器計算，不會上傳。 · <a href="lunch.html">不知道吃什麼？用午餐抽籤 →</a></p>
-</div>
+</main>
 
 <script>
 /**
@@ -133,6 +133,7 @@
  * mode 'even'：{total, people}；mode 'items'：{items:[{name, amount}], shared}
  * 回傳 {rows:[{name, amount}], subtotal, service, grand, collected, extra}
  */
+function validPeople(n) { return Number.isInteger(n) && n >= 1 && n <= 100; }
 function calcSplit(opts) {
     const rate = opts.service ? 0.1 : 0;
     const fix = (n) => Math.round(n * 100) / 100;
@@ -166,12 +167,19 @@ function calcSplit(opts) {
             amount: pay((own[i] + share[i]) * (1 + rate))
         }));
     } else {
-        const people = Math.floor(Number(opts.people));
+        const people = Number(opts.people);
         const total = Number(opts.total);
-        if (!(people >= 1) || !(total > 0)) return null;
+        if (!validPeople(people) || !(total > 0)) return null;
         subtotal = total;
-        const each = pay(total * (1 + rate) / people);
-        rows = Array.from({ length: people }, (_, i) => ({ name: '第 ' + (i + 1) + ' 位', amount: each }));
+        if (opts.roundUp) {
+            const each = pay(total * (1 + rate) / people);
+            rows = Array.from({ length: people }, (_, i) => ({ name: '第 ' + (i + 1) + ' 位', amount: each }));
+        } else {
+            // 不進位：以「分」計算，除不盡的餘數給第 1 位，加總剛好等於應付總額
+            const cents = Math.round(total * (1 + rate) * 100);
+            const base = Math.floor(cents / people), rem = cents - base * people;
+            rows = Array.from({ length: people }, (_, i) => ({ name: '第 ' + (i + 1) + ' 位', amount: (base + (i === 0 ? rem : 0)) / 100 }));
+        }
     }
     if (!(subtotal > 0)) return null;
     const service = fix(subtotal * rate);
@@ -276,7 +284,8 @@ function render() {
     const r = calcSplit(opts);
     const payer = $('payer').value.trim();
     if (!r) {
-        $('result-body').innerHTML = '<p class="muted">' + (mode === 'even' ? '輸入總金額和人數（至少 1 人）。' : '輸入每個人點的金額。') + '</p>';
+        const badPeople = mode === 'even' && $('people').value !== '' && !validPeople(Number($('people').value));
+        $('result-body').innerHTML = '<p class="muted">' + (badPeople ? '人數要是 1 到 100 的整數喔。' : mode === 'even' ? '輸入總金額和人數（至少 1 人）。' : '輸入每個人點的金額。') + '</p>';
         $('copy').disabled = true; $('share').hidden = true; lastText = '';
         return;
     }
@@ -336,6 +345,15 @@ $('share').addEventListener('click', () => {
     navigator.share({ title: '聚餐分帳', text: lastText }).catch(() => {});
 });
 
+// 記住上次的人數、服務費、進位設定（只存在這台瀏覽器）
+const PREF = 'split-prefs';
+try {
+    const p = JSON.parse(localStorage.getItem(PREF) || 'null');
+    if (p) { if (validPeople(p.people)) $('people').value = p.people; $('service').checked = !!p.service; $('roundup').checked = p.roundUp !== false; }
+} catch (e) { /* 無痕模式 */ }
+document.addEventListener('change', () => {
+    try { localStorage.setItem(PREF, JSON.stringify({ people: Number($('people').value), service: $('service').checked, roundUp: $('roundup').checked })); } catch (e) { /* 存不了就算了 */ }
+});
 for (let i = 0; i < 3; i++) addPerson();
 addDish();
 document.getElementById('people-list').addEventListener('input', (e) => { if (e.target.classList.contains('p-name')) syncWho(); });

@@ -4,3 +4,11 @@ compatibility_date = "2025-01-01"
 
 [ai]
 binding = "AI"
+
+# 限流：同一個 IP 每 60 秒最多 10 次，避免免費額度被別人用光
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 10
+  period = 60

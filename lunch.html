@@ -51,7 +51,7 @@
     <script type="module" src="lab/chrome.js?v=20261202d"></script>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
     <nav class="tbar" aria-label="工具導覽">
         <a class="home" href="index.html"><b>←</b> 首頁</a>
         <div class="tswitch">
@@ -111,12 +111,12 @@
     <details class="panel" style="margin-top:14px" id="custom">
         <summary>✍️ 用自己的口袋名單抽</summary>
         <p class="count" style="margin:10px 0">沒開定位、或附近資料太少時用這個。一行一家，會記在這台裝置上。</p>
-        <textarea class="input" id="custom-list" placeholder="學餐&#10;巷口滷肉飯&#10;麥當勞&#10;便利商店"></textarea>
+        <textarea class="input" id="custom-list" aria-label="口袋名單，一行一家店" placeholder="學餐&#10;巷口滷肉飯&#10;麥當勞&#10;便利商店"></textarea>
         <button type="button" class="btn btn-ghost btn-sm" id="use-custom" style="margin-top:10px">用這份清單抽</button>
     </details>
 
     <p class="foot">位置只用來搜尋附近店家，不會上傳到這個網站。 · <a href="split.html">吃完要分帳？→</a></p>
-</div>
+</main>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -158,9 +158,9 @@ async function fetchPhoton(lat, lon) {
 
 /** Overpass：資料最完整（1 km 內全部），但公用伺服器常滿載，所以兩台同時問、誰先成功用誰 */
 async function fetchOverpass(lat, lon) {
-    const q = '[out:json][timeout:25];nwr(around:1000,' + lat + ',' + lon + ')["amenity"~"^(restaurant|fast_food|food_court|cafe|ice_cream)$"]["name"];out center 300;';
+    const q = '[out:json][timeout:12];nwr(around:1000,' + lat + ',' + lon + ')["amenity"~"^(restaurant|fast_food|food_court|cafe|ice_cream)$"]["name"];out center 300;';
     const one = async (url) => {
-        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: withTimeout(30000) });
+        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: withTimeout(12000) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         return (data.elements || []).map(el => {
