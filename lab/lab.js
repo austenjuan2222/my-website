@@ -2,7 +2,7 @@
 // 圖片與文字全部換成阮孟杰自己的 10 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
 import * as THREE from 'three';
 import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js';
-import { works } from './works.js';
+import { works } from './works.js?v=20261202u';
 import { aiot } from './aiot.js';
 import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
 
@@ -342,9 +342,25 @@ export function initLab() {
     });
     showcase.querySelector('.d-videos').appendChild(link);
   }
+  const caption = $('.lab-caption'), hint = $('.lab-hint');
+  const share = detail.querySelector('.d-share'), status = detail.querySelector('.d-status');
+  canvas.addEventListener('pointerup', () => { hint.hidden = true; }, { once: true });
+  share.addEventListener('click', async () => {
+    const url = new URL(location.href);
+    url.hash = share.dataset.fragment;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      status.textContent = '已複製';
+    } catch {
+      status.textContent = url.href;
+    }
+  });
   let lastFocus = null, closeTimer = 0;
   function openDetail(i) {
     const w = works[i];
+    share.dataset.fragment = 'work-' + w.id;
+    status.textContent = '';
+    hint.hidden = true;
     const isAiot = w.href === 'about.html#aiot';
     showcase.hidden = !isAiot;
     detail.classList.toggle('has-showcase', isAiot);
@@ -371,6 +387,11 @@ export function initLab() {
     player.replaceChildren();
     player.hidden = true;
     setInert(false);
+    if (location.hash === '#' + share.dataset.fragment) {
+      const url = new URL(location.href);
+      url.hash = '';
+      history.replaceState(history.state, '', url);
+    }
     detail.classList.remove('open');
     closeTimer = setTimeout(() => { detail.hidden = true; }, 700);
     lastFocus && lastFocus.focus && lastFocus.focus();
@@ -430,6 +451,7 @@ export function initLab() {
     if (w !== center) {
       if (center >= 0) blip(1400);
       center = w;
+      caption.textContent = works[w].title;
       tickEl.style.left = (w / (N - 1) * 100) + '%';
       nowEl.textContent = works[w].code + ' ' + works[w].title;
     }
@@ -452,6 +474,14 @@ export function initLab() {
     renderer.clear();
     renderer.render(glassScene, camera);
   }
+  function openSharedWork() {
+    const index = works.findIndex(work => location.hash === '#work-' + work.id);
+    if (index < 0) return;
+    target = pos = index * PITCH;
+    openDetail(index);
+  }
+  addEventListener('hashchange', openSharedWork);
+  openSharedWork();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(loop));
   return true;
 }
