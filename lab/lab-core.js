@@ -1,0 +1,26 @@
+// 作品實驗室的純函式：幾何、捲動換算、亂碼標題（瀏覽器與 node 測試共用）
+export const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+export const wrap = (x, span) => ((((x + span / 2) % span) + span) % span) - span / 2;
+
+// uX：卡片中心離畫面中心的距離（以視窗寬度為單位）
+export function cardBounds(uX, H, mobile) {
+  const k = mobile ? 1.6 : 1, d = Math.abs(uX) * k;
+  const top = H * ((mobile ? 0.26 : 0.217) - 0.03 * smoothstep(0.30, 0.45, d));
+  const bottom = H * ((mobile ? 0.60 : 0.659) - 0.135 * smoothstep(0.12, 0.39, d));
+  return { top, bottom };
+}
+
+export function centerIndex(xs) {
+  let best = -1, min = Infinity;
+  xs.forEach((x, i) => { if (Math.abs(x) < min) { min = Math.abs(x); best = i; } });
+  return best;
+}
+
+export const ease = (pos, target, dt) => pos + (target - pos) * (1 - (1 - 0.12) ** (dt * 30));
+
+const CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const block = (rand, n) => Array.from({ length: n }, () => CH[Math.floor(rand() * CH.length) % CH.length]).join('');
+export const randomCode = rand => block(rand, 2 + (rand() < 0.5 ? 0 : 1)) + ' ' + block(rand, 3 + (rand() < 0.5 ? 0 : 1));
+
+export const progressToPos = (p, count) => Math.min(1, Math.max(0, p)) * (count - 1);
