@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js';
 import { works } from './works.js';
+import { aiot } from './aiot.js';
+import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
 
 const N = works.length, COPIES = 3, TOTAL = N * COPIES;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -319,13 +321,38 @@ export function initLab() {
   const dImg = detail.querySelector('img'), dNum = detail.querySelector('.d-num'), dCode = detail.querySelector('.d-code'),
     dTitle = detail.querySelector('.d-title'), dDesc = detail.querySelector('.d-desc'), dGo = detail.querySelector('.d-go'),
     dClose = detail.querySelector('.d-close'), dBlocks = detail.querySelector('.d-blocks');
+  const showcase = detail.querySelector('.d-showcase');
+  const player = showcase.querySelector('.d-player');
+  showcase.querySelector('.d-demo').href = aiot.demo;
+  for (const video of aiot.videos) {
+    const id = ytId(video.url);
+    const link = document.createElement('a');
+    link.href = video.url;
+    link.textContent = video.title;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    if (id) link.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (player.firstElementChild?.dataset.videoId === id) return;
+      const iframe = youtubeFrame(id, video.title);
+      iframe.dataset.videoId = id;
+      player.replaceChildren(iframe);
+      player.hidden = false;
+    });
+    showcase.querySelector('.d-videos').appendChild(link);
+  }
   let lastFocus = null, closeTimer = 0;
   function openDetail(i) {
     const w = works[i];
+    const isAiot = w.href === 'about.html#aiot';
+    showcase.hidden = !isAiot;
+    detail.classList.toggle('has-showcase', isAiot);
     dImg.src = w.img; dImg.alt = w.title + ' 海報';
     dNum.textContent = 'EXPERIMENT ' + String(i + 1).padStart(2, '0');
     dCode.textContent = w.code; dTitle.textContent = w.title; dDesc.textContent = w.desc;
-    dGo.href = w.href; dGo.textContent = w.href.startsWith('about.html') ? '到關於頁看看 →' : '開啟作品 →';
+    dGo.href = w.href;
+    dGo.textContent = isAiot ? '看完整專題與海報 →' : w.href === 'about.html' ? '到關於頁看看 →' : '開啟作品 →';
     dBlocks.innerHTML = '';
     for (let k = 0; k < 35; k++) { const s = document.createElement('i'); s.style.animationDelay = (300 + Math.random() * 700) + 'ms'; dBlocks.appendChild(s); }
     // 用 Enter 從空白處開的，關掉後焦點回到清單裡同一件作品，Tab 才接得下去
@@ -341,6 +368,8 @@ export function initLab() {
   const behind = ['.lab-nav', '.lab-foot', '.lab-cross', '.lab-list', '.lab-toast'].map(s => document.querySelector(s)).filter(Boolean);
   function setInert(on) { behind.forEach(el => { el.inert = on; if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }); }
   function closeDetail() {
+    player.replaceChildren();
+    player.hidden = true;
     setInert(false);
     detail.classList.remove('open');
     closeTimer = setTimeout(() => { detail.hidden = true; }, 700);

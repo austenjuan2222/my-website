@@ -50,6 +50,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--txt);outline-offset
 /* 詳情 */
 .lab-detail{position:fixed;inset:0;z-index:10;background:rgba(15,14,20,.92);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5vw;padding:8vh 8vw;clip-path:inset(50% 0 50% 0);transition:clip-path .7s cubic-bezier(.77,0,.18,1)}
 .lab-detail.open{clip-path:inset(0)}
+.lab-detail[hidden]{display:none}
 .d-media{position:relative;height:70vh;aspect-ratio:.68;border-radius:.6vw;overflow:hidden;background:#0b0b0f}
 .d-media img{width:100%;height:100%;object-fit:cover;display:block}
 .d-blocks{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(7,1fr)}
@@ -62,6 +63,15 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--txt);outline-offset
 .d-go{position:relative;display:inline-block;margin-top:4vh;font:400 max(11px,.8vw)/1 var(--mono);letter-spacing:.04em;padding-bottom:4px;border-bottom:1px solid var(--txt)}
 .d-go:hover{opacity:.7}
 .d-close{position:absolute;top:3vh;right:3vw;font:400 max(10px,.74vw)/1 var(--mono);letter-spacing:.04em;padding:8px}
+.lab-detail.has-showcase{overflow-y:auto;touch-action:pan-y}
+body:has(.lab-detail.has-showcase.open){touch-action:pan-y}
+.d-showcase{margin-top:20px}
+.d-videos{display:flex;flex-wrap:wrap;gap:8px}
+.d-videos a,.d-demo{display:inline-block;padding:8px 10px;border:1px solid var(--mute);border-radius:4px;font-size:14px}
+.d-videos a:hover,.d-demo:hover{border-color:var(--txt)}
+.d-demo{margin-top:8px}
+.d-player{width:min(100%,420px);aspect-ratio:16/9;margin-top:8px}
+.d-player iframe{width:100%;height:100%;border:0;display:block}
 
 /* 保底（沒有 WebGL） */
 .lab-fallback{display:none}
@@ -87,6 +97,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--txt);outline-offset
   .lab-cross{top:70%;width:14vw;height:14vw}
   .lab-detail{grid-template-columns:minmax(0,1fr);align-content:start;overflow-y:auto;padding:64px 20px 32px;gap:20px}
   .d-media{width:min(100%,300px);height:calc(min(100vw - 40px,300px) / .68);aspect-ratio:auto;border-radius:6px}
+  .has-showcase .d-text{grid-row:1}
   .d-code{font-size:10vw}
   .lab-detail{align-items:start;background:var(--base)}
   .is-grid .lab-labels{display:none}
