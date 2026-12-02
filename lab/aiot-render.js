@@ -50,23 +50,30 @@ export function render(el, d = aiot) {
     ${d.figures && d.figures.length ? `<div class="aiot-figs">${d.figures.map(f => `<figure class="bcard aiot-fig"><a href="${esc(f.src)}" target="_blank" rel="noopener"><img src="${esc(f.src)}" alt="${esc(f.caption)}" loading="lazy"></a><figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>` : ''}`;
   const frame = el.querySelector('.aiot-frame');
   if (!frame) return;
-  const bindPlay = () => {
+  // muted=true：捲到畫面時自動播放（瀏覽器只允許靜音自動播放）；使用者點擊則有聲播放
+  const load = muted => {
     const play = frame.querySelector('.aiot-play');
-    if (play) play.addEventListener('click', () => {
-      const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${play.dataset.yt}?autoplay=1&rel=0`;
-      f.title = play.getAttribute('aria-label').replace(/^播放/, '');
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.allowFullscreen = true;
-      play.replaceWith(f);
-    });
+    if (!play) return;
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${play.dataset.yt}?autoplay=1&rel=0&playsinline=1${muted ? '&mute=1' : ''}`;
+    f.title = play.getAttribute('aria-label').replace(/^播放/, '');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    play.replaceWith(f);
   };
-  bindPlay();
+  frame.addEventListener('click', e => { if (e.target.closest('.aiot-play')) load(false); });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => {
+      if (es.some(x => x.isIntersecting)) { io.disconnect(); load(true); }
+    }, { threshold: 0.5 });
+    io.observe(frame);
+  }
   el.querySelectorAll('.aiot-tabs [data-v]').forEach(b => b.addEventListener('click', () => {
     if (b.getAttribute('aria-selected') === 'true') return;
     el.querySelectorAll('.aiot-tabs [data-v]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
     frame.innerHTML = frameHTML(vids[+b.dataset.v]);
-    bindPlay();
+    load(false);
   }));
 }
 
