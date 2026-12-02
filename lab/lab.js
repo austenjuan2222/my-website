@@ -172,7 +172,7 @@ export function initLab({ section, stage, detail }) {
   let W = 1, H = 1, mobile = false, CARD_W = .174, PITCH = .1786, K = 1;
   function resize() {
     W = stage.clientWidth; H = stage.clientHeight;
-    mobile = W < 760;
+    mobile = W < 760 || (H > W * 1.1 && W < 1100); // 手機與直立平板用同一套比例
     CARD_W = mobile ? .5 : .174; PITCH = mobile ? .54 : .1786; K = mobile ? .62 : 1;
     renderer.setSize(W, H, false);
     rt.setSize(Math.round(W * dpr), Math.round(H * dpr));

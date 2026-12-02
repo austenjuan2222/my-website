@@ -80,7 +80,8 @@ body{background:var(--base);font-family:var(--font)}
 .lab-fallback-grid b{display:block;font:500 15px var(--mono);color:var(--txt)}
 .lab-fallback .lab-weather{margin-top:14px}
 
-@media (max-width:759px){
+@media (max-width:900px){.nav-links{display:none}}
+@media (max-width:759px), (orientation:portrait) and (max-width:1099px){
   .lab{height:340vh}
   .lab-intro{top:80px}
   .lab-title{left:6%;top:80%;font-size:10vw}
