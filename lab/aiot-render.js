@@ -57,7 +57,7 @@ export function render(el, d = aiot) {
     <div class="bcard aiot-side">${posterHTML(d)}</div>
     ${d.figures && d.figures.length ? `<div class="aiot-figs">${d.figures.map(f => `<figure class="bcard aiot-fig"><a href="${esc(f.src)}" target="_blank" rel="noopener"><img src="${esc(f.src)}" alt="${esc(f.caption)}" loading="lazy"></a><figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>` : ''}`;
 
-  // 點擊有聲播放；第一支影片捲到畫面時自動靜音播放（瀏覽器只允許靜音自動播放）
+  // 點擊有聲播放；捲到畫面時自動靜音播放
   const load = (frame, muted) => {
     const play = frame.querySelector('.aiot-play');
     if (!play) return;
@@ -70,12 +70,12 @@ export function render(el, d = aiot) {
   };
   const frames = [...el.querySelectorAll('.aiot-frame')];
   frames.forEach(fr => fr.addEventListener('click', e => { if (e.target.closest('.aiot-play')) load(fr, false); }));
-  const first = frames[0];
-  if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => {
-      if (es.some(x => x.isIntersecting)) { io.disconnect(); load(first, true); }
-    }, { threshold: 0.5 });
-    io.observe(first);
+  // 每支影片捲到畫面時各自靜音自動播放（瀏覽器只允許靜音自動播放）
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(x => {
+      if (x.isIntersecting) { io.unobserve(x.target); load(x.target, true); }
+    }), { threshold: 0.5 });
+    frames.forEach(fr => io.observe(fr));
   }
 }
 

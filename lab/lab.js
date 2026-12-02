@@ -315,14 +315,25 @@ export function initLab() {
   // 詳情
   const dImg = detail.querySelector('img'), dNum = detail.querySelector('.d-num'), dCode = detail.querySelector('.d-code'),
     dTitle = detail.querySelector('.d-title'), dDesc = detail.querySelector('.d-desc'), dGo = detail.querySelector('.d-go'),
-    dClose = detail.querySelector('.d-close'), dBlocks = detail.querySelector('.d-blocks');
+    dClose = detail.querySelector('.d-close'), dBlocks = detail.querySelector('.d-blocks'),
+    dMedia = detail.querySelector('.d-media'), dExtra = detail.querySelector('.d-extra');
   let lastFocus = null, closeTimer = 0;
   function openDetail(i) {
     const w = works[i];
     dImg.src = w.img; dImg.alt = w.title + ' 海報';
     dNum.textContent = 'EXPERIMENT ' + String(i + 1).padStart(2, '0');
     dCode.textContent = w.code; dTitle.textContent = w.title; dDesc.textContent = w.desc;
-    dGo.href = w.href; dGo.textContent = w.href.startsWith('about.html') ? '到關於頁看看 →' : '開啟作品 →';
+    dGo.href = w.href; dGo.textContent = w.video ? '看完整專題（影片、海報）→' : w.href.startsWith('about.html') ? '到關於頁看看 →' : '開啟作品 →';
+    // 有影片的作品（AIoT 專題）：詳情直接嵌入 YouTube，靜音自動播放
+    detail.classList.toggle('has-video', !!w.video);
+    dMedia.querySelector('iframe')?.remove();
+    if (w.video) {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${w.video}?autoplay=1&mute=1&rel=0&playsinline=1`;
+      f.title = w.title + ' 影片'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      dMedia.appendChild(f);
+    }
+    dExtra.replaceChildren(...(w.extra || []).map(x => { const a = document.createElement('a'); a.href = x.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = x.label + ' ↗'; return a; }));
     dBlocks.innerHTML = '';
     for (let k = 0; k < 35; k++) { const s = document.createElement('i'); s.style.animationDelay = (300 + Math.random() * 700) + 'ms'; dBlocks.appendChild(s); }
     lastFocus = document.activeElement;
@@ -333,7 +344,7 @@ export function initLab() {
   }
   function closeDetail() {
     detail.classList.remove('open');
-    closeTimer = setTimeout(() => { detail.hidden = true; }, 700);
+    closeTimer = setTimeout(() => { detail.hidden = true; dMedia.querySelector('iframe')?.remove(); }, 700);
     lastFocus && lastFocus.focus && lastFocus.focus();
   }
   dClose.addEventListener('click', closeDetail);

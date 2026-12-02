@@ -33,7 +33,7 @@
     <script type="importmap">
     { "imports": { "three": "https://unpkg.com/three@0.143.0/build/three.module.js" } }
     </script>
-    <link rel="stylesheet" href="lab/lab.css?v=20261202c">
+    <link rel="stylesheet" href="lab/lab.css?v=20261202d">
 </head>
 <!-- 版面照 motionsites「Experiments Gallery」prompt 逐字重做；內容換成阮孟杰自己的 10 件作品 -->
 <body class="lab-page">
@@ -79,6 +79,7 @@
             <h2 class="d-title"></h2>
             <p class="d-desc"></p>
             <a class="d-go" href="#">開啟作品 →</a>
+            <p class="d-extra"></p>
         </div>
         <button class="d-close" type="button">CLOSE</button>
     </div>
@@ -105,7 +106,7 @@
     <script type="module">
         const off = () => document.documentElement.classList.add('lab-off');
         try {
-            const { initLab } = await import('./lab/lab.js?v=20261202c');
+            const { initLab } = await import('./lab/lab.js?v=20261202d');
             if (!initLab()) off();
         } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
     </script>
