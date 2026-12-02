@@ -1,19 +1,19 @@
 # 格鬥遊戲排行榜（Google Apps Script）
 
-`leaderboard.gs` 是排行榜的伺服器程式：過濾暱稱、檢查分數上限、限制上傳頻率、同名只留最高分。
+## 已重建部署
 
-## 部署（約 3 分鐘，要用你的 Google 帳號）
-1. 打開排行榜用的 Google 試算表 →「擴充功能」→「Apps Script」。
-2. 把編輯器裡的程式全部換成 `leaderboard.gs` 的內容 → 儲存。
-3. 右上角「部署」→「管理部署作業」→ 編輯（鉛筆）現有的網頁應用程式：
-   - 版本選「新版本」
-   - 執行身分：我
-   - 誰可以存取：**所有人**
-   → 部署。這樣網址不會變，網站不用改。
-   （如果沒有舊的部署，就選「新增部署作業」→ 類型「網頁應用程式」，設定同上，再把新網址給 Claude 換進 `game.html` 的 `API_URL`。）
-4. 第一次會要求授權，按允許即可。
+- Apps Script：https://script.google.com/home/projects/179frGscN1VazsuFUIOrSLffKcjB5ljKPP8hC_izEq5Od9WFo18XOkBRX/edit
+- 試算表：https://docs.google.com/spreadsheets/d/1XPw_jZOgcehnKBj24B-KRk-APlwx3BVJc8ed1O75lqI/edit
+- 網頁應用程式：https://script.google.com/macros/s/AKfycbz5rbtHlcT1WqmbPrcSTMWsWMcmOqTo-Vx5ZJKAQOgtuo5c8UryiaE6GbpexjwKZWbiBw/exec
 
-資料會寫在試算表裡名為「排行榜」的分頁（沒有就自動建立）；舊分頁的資料不會被刪。
+新排行榜從空白開始，舊榜資料未遷移。Google 試算表本身不必公開。
 
-## 驗證
-用瀏覽器打開 `<網址>?action=getTop10`，看到 `{"status":"success","data":[...]}` 就成功了。
+## 更新部署
+
+1. 開啟以上 Apps Script，將程式替換為 leaderboard.gs，儲存。
+2. 初次重建才執行 setupLeaderboard 並授權；既有 SPREADSHEET_ID 存在時不會重建資料表。不要清除此指令碼屬性。
+3. 部署 → 管理部署作業 → 編輯原網頁應用程式 → 新版本。執行身分為部署者、誰可以存取為「所有人」（含未登入者）。更新同一部署可保留網址。
+4. 如果另建部署，更新 game.html 的 API_URL。
+5. 無痕測試 /exec?action=getTop10，應得到 JSON status=success；再測試合法上傳及非法分數拒收。只儲存程式不會更新公開版本。
+
+暱稱去除標記及控制字元、限 10 個 UTF-16 code units，拒絕等號開頭。分數僅接受 number 型別的 1–200 整數；同名保留最高分。快取限流在 ScriptLock 內檢查及更新，但 CacheService 為盡力快取，不保證防濫用。前端分數可被修改，上限檢查不代表驗證遊戲成績。
