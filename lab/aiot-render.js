@@ -25,33 +25,40 @@ function frameHTML(v) {
     <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="aiot-pbtn" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5l7 4.5-7 4.5z"/></svg></span></button>`;
 }
 
-function videoHTML(vs) {
-  if (!vs.length) return soon('專題影片');
-  const tabs = vs.length > 1 ? `<div class="aiot-tabs" role="tablist" aria-label="選擇影片">${vs.map((v, i) =>
-    `<button type="button" role="tab" aria-selected="${i === 0}" data-v="${i}">${esc(v.title || '影片 ' + (i + 1))}${v.note ? `<small>${esc(v.note)}</small>` : ''}</button>`).join('')}</div>` : `<span class="chip">${esc(vs[0].title || '專題影片')}</span>`;
-  return `<div class="aiot-vhead">${tabs}</div><div class="aiot-frame">${frameHTML(vs[0])}</div>`;
-}
+const videoCard = v => `<div class="bcard aiot-video"><div class="aiot-vhead"><span class="chip"><svg viewBox="0 0 16 16"><path d="M5 3.5l7 4.5-7 4.5z"/></svg>${esc(v.title || '專題影片')}</span>${v.note ? `<small>${esc(v.note)}</small>` : ''}</div><div class="aiot-frame">${frameHTML(v)}</div></div>`;
 
 function posterHTML(d) {
   if (!d.poster && !d.posterPdf) return soon('專題海報');
   const href = d.posterPdf || d.poster;
-  const inner = d.poster ? `<img src="${esc(d.poster)}" alt="AIoT 畢業專題海報" loading="lazy">` : `<span class="aiot-pdf">PDF</span>`;
+  const inner = d.poster ? `<img src="${esc(d.poster)}" alt="智慧交通的可信任聯邦學習 專題海報" loading="lazy">` : `<span class="aiot-pdf">PDF</span>`;
   return `<a class="aiot-poster" href="${esc(href)}" target="_blank" rel="noopener">${inner}<span class="ppill"><i></i>看完整海報 ↗</span></a>`;
+}
+
+function demoHTML(d) {
+  const btns = [d.demo && `<a class="btn dark" href="${esc(d.demo)}" target="_blank" rel="noopener">開啟預報網站 ↗</a>`, d.repo && ext(d.repo, 'GitHub 原始碼')].filter(Boolean).join('');
+  if (!d.demo) return `<div class="bcard aiot-demo"><div class="aiot-dtext"><span class="chip">展示網站</span><p class="muted">即將上線</p><div class="actions">${btns}</div></div></div>`;
+  return `<div class="bcard aiot-demo">
+    ${d.demoImg ? `<a class="aiot-shot" href="${esc(d.demo)}" target="_blank" rel="noopener" tabindex="-1"><img src="${esc(d.demoImg)}" alt="國道 1 號北向車速預報網頁畫面" loading="lazy"></a>` : ''}
+    <div class="aiot-dtext">
+      <span class="chip"><i class="live"></i>展示網站 · LIVE</span>
+      <h3>國道 1 號北向車速預報</h3>
+      <p>抓高公局開放的即時 VD 資料，用專題訓練出的聯邦學習模型，預測 32 個路段接下來幾分鐘的車速，標出可能變慢的路段。</p>
+      <ul class="aiot-legend"><li><i style="background:#1f7a4d"></i>順暢 80+</li><li><i style="background:#a8650c"></i>車多 40–80</li><li><i style="background:#b3261e"></i>壅塞 &lt;40</li></ul>
+      <div class="actions">${btns}</div>
+      <small class="aiot-url">${esc(d.demo.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</small>
+    </div></div>`;
 }
 
 export function render(el, d = aiot) {
   const vids = (d.videos || []).filter(v => v && v.url);
-  const links = [d.demo && ext(d.demo, '展示網站：即時車速預報'), d.repo && ext(d.repo, 'GitHub 原始碼')].filter(Boolean);
   el.innerHTML = `
-    <div class="bcard aiot-media">${videoHTML(vids)}</div>
+    <div class="aiot-videos">${vids.length ? vids.map(videoCard).join('') : `<div class="bcard aiot-video">${soon('專題影片')}</div>`}</div>
+    ${demoHTML(d)}
     <div class="bcard aiot-side">${posterHTML(d)}</div>
-    <div class="bcard aiot-links"><span class="chip">連結</span>
-      <div class="actions">${links.length ? links.join('') : '<span class="muted">展示網站與 GitHub 即將上線</span>'}</div></div>
     ${d.figures && d.figures.length ? `<div class="aiot-figs">${d.figures.map(f => `<figure class="bcard aiot-fig"><a href="${esc(f.src)}" target="_blank" rel="noopener"><img src="${esc(f.src)}" alt="${esc(f.caption)}" loading="lazy"></a><figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>` : ''}`;
-  const frame = el.querySelector('.aiot-frame');
-  if (!frame) return;
-  // muted=true：捲到畫面時自動播放（瀏覽器只允許靜音自動播放）；使用者點擊則有聲播放
-  const load = muted => {
+
+  // 點擊有聲播放；第一支影片捲到畫面時自動靜音播放（瀏覽器只允許靜音自動播放）
+  const load = (frame, muted) => {
     const play = frame.querySelector('.aiot-play');
     if (!play) return;
     const f = document.createElement('iframe');
@@ -61,20 +68,15 @@ export function render(el, d = aiot) {
     f.allowFullscreen = true;
     play.replaceWith(f);
   };
-  frame.addEventListener('click', e => { if (e.target.closest('.aiot-play')) load(false); });
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce && 'IntersectionObserver' in window) {
+  const frames = [...el.querySelectorAll('.aiot-frame')];
+  frames.forEach(fr => fr.addEventListener('click', e => { if (e.target.closest('.aiot-play')) load(fr, false); }));
+  const first = frames[0];
+  if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => {
-      if (es.some(x => x.isIntersecting)) { io.disconnect(); load(true); }
+      if (es.some(x => x.isIntersecting)) { io.disconnect(); load(first, true); }
     }, { threshold: 0.5 });
-    io.observe(frame);
+    io.observe(first);
   }
-  el.querySelectorAll('.aiot-tabs [data-v]').forEach(b => b.addEventListener('click', () => {
-    if (b.getAttribute('aria-selected') === 'true') return;
-    el.querySelectorAll('.aiot-tabs [data-v]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-    frame.innerHTML = frameHTML(vids[+b.dataset.v]);
-    load(false);
-  }));
 }
 
 const target = document.getElementById('aiot-show');
