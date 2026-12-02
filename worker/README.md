@@ -20,6 +20,16 @@ npx wrangler login
 npx wrangler deploy
 ```
 
+## 更新（加上限流）
+限流設定寫在 `wrangler.toml`，用方法 B 部署就會一起套用：
+```
+cd worker
+npx wrangler login
+npx wrangler deploy
+```
+同一個 IP 每分鐘最多 10 次，超過回 429，網站會自動改用預設問答。
+
 ## 安全
+- 同一個 IP 每分鐘最多 10 次（Rate Limiting binding）。
 - 只接受 `https://austenjuan2222.github.io` 來的請求（`ALLOWED_ORIGINS`）。
 - 沒有任何金鑰在前端；額度用完時網站自動改用預設問答。

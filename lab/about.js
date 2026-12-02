@@ -46,11 +46,18 @@ function showWork(i) {
   pImg.src = w.img; pImg.alt = w.title + ' 海報'; pAlbum.href = w.href;
   pTitle.textContent = w.title; pSub.textContent = w.code + ' · ' + String(wi + 1).padStart(2, '0') + '/' + works.length;
   songT = 0;
+  syncPlayer();
+}
+// 播放器畫面：每幀與每次按鈕都同步（減少動態時沒有主迴圈，靠這裡更新）
+function syncPlayer() {
+  pFill.style.width = (songT / TRACK * 100).toFixed(2) + '%';
+  pNow.textContent = mmss(songT);
+  pToggle.classList.toggle('paused', !playing); pToggle.setAttribute('aria-label', playing ? '暫停' : '播放');
 }
 $('#pPrev').addEventListener('click', () => showWork(wi - 1));
 $('#pNext').addEventListener('click', () => showWork(wi + 1));
-pToggle.addEventListener('click', () => { playing = !playing; });
-const mmss = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+pToggle.addEventListener('click', () => { playing = !playing; syncPlayer(); });
+function mmss(t) { return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0'); }
 
 // 正在追：最新一則法說會新聞（也填下方清單）
 fetch('news.json', { cache: 'no-store' })
@@ -96,9 +103,9 @@ const howText = $('#howText'), segBtns = [...document.querySelectorAll('#seg but
 let step = 0, holdUntil = 0, nextStepAt = 1900;
 function setStep(i, animate = true) {
   step = i;
-  segBtns.forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
+  segBtns.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
   segPill.style.transform = `translateX(${i * 100}%)`;
-  const swap = () => { howText.querySelector('h2').textContent = STEPS[i][0]; howText.querySelector('p').textContent = STEPS[i][1]; };
+  const swap = () => { howText.setAttribute('aria-labelledby', 'step-tab-' + i); howText.querySelector('h2').textContent = STEPS[i][0]; howText.querySelector('p').textContent = STEPS[i][1]; };
   if (!animate || reduced) { swap(); return; }
   howText.classList.add('out');
   setTimeout(() => {
@@ -106,12 +113,31 @@ function setStep(i, animate = true) {
     requestAnimationFrame(() => requestAnimationFrame(() => howText.classList.remove('in')));
   }, 420);
 }
-segBtns.forEach((b, k) => b.addEventListener('click', () => { setStep(k); holdUntil = performance.now() + 6000; }));
+const howCard = howText.closest('section');
+howText.setAttribute('role', 'tabpanel');
+segBtns.forEach((b, k) => {
+  b.id = 'step-tab-' + k; b.setAttribute('aria-controls', 'howText');
+  b.addEventListener('click', () => { setStep(k); holdUntil = performance.now() + 6000; });
+  // 左右鍵切換步驟（tab 元件的標準操作）
+  b.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const n = (step + d + STEPS.length) % STEPS.length;
+    setStep(n); segBtns[n].focus(); holdUntil = performance.now() + 6000;
+  });
+});
 setStep(0, false);
 
 // 一個時鐘驅動全部
 const tl = $('#tl');
-tl.innerHTML += tl.innerHTML; // 清單複製一份，無縫往上漂
+// 清單複製一份，無縫往上漂；複製的那份不給螢幕閱讀器、也不能 Tab 到
+[...tl.children].forEach(li => {
+  const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true');
+  c.querySelectorAll('a,button').forEach(el => { el.tabIndex = -1; });
+  tl.append(c);
+});
+const tlMask = tl.parentElement;
 let t0 = performance.now(), last = t0, drift = 0;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -126,18 +152,19 @@ function frame(now) {
     bars[i].style.transform = `scaleY(${(1 + .55 * near * Math.abs(Math.sin(T * 9 + i))).toFixed(3)})`;
   }
   // 經歷清單漂移 9px/s
-  drift += 9 * dt; const half = tl.scrollHeight / 2;
+  if (!tlMask.matches(':hover, :focus-within')) drift += 9 * dt;
+  const half = tl.scrollHeight / 2;
   if (half > 0) { drift %= half; tl.style.transform = `translateY(${-drift.toFixed(2)}px)`; }
   // 正在玩：時間前進，播完換下一件
   if (playing) { songT += dt; if (songT >= TRACK) showWork(wi + 1); }
-  pFill.style.width = (songT / TRACK * 100).toFixed(2) + '%';
-  pNow.textContent = mmss(songT);
-  pToggle.classList.toggle('paused', !playing); pToggle.setAttribute('aria-label', playing ? '暫停' : '播放');
-  // 步驟自動前進
+  syncPlayer();
+  // 步驟自動前進（滑鼠移入或鍵盤焦點在卡片上時暫停）
+  if (howCard.matches(':hover, :focus-within')) holdUntil = Math.max(holdUntil, now + 1900);
   if (now - t0 > nextStepAt && now > holdUntil) { setStep((step + 1) % STEPS.length); nextStepAt = now - t0 + 1900; }
 }
 if (reduced) {
   bars.forEach(b => b.classList.add('on'));
-  pFill.style.width = (34 / TRACK * 100) + '%';
-  pToggle.classList.add('paused');
+  syncPlayer();
+  // 沒有主迴圈：按播放後每秒走一格，不做其他動畫
+  setInterval(() => { if (!playing) return; songT += 1; if (songT >= TRACK) showWork(wi + 1); syncPlayer(); }, 1000);
 } else requestAnimationFrame(frame);

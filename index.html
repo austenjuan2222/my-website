@@ -18,6 +18,7 @@
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <meta property="og:image:alt" content="深藍底的阮孟杰個人作品集封面">
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
@@ -33,7 +34,7 @@
     <script type="importmap">
     { "imports": { "three": "https://unpkg.com/three@0.143.0/build/three.module.js" } }
     </script>
-    <link rel="stylesheet" href="lab/lab.css?v=20261202e">
+    <link rel="stylesheet" href="lab/lab.css?v=20261202t">
 </head>
 <!-- 版面照 motionsites「Experiments Gallery」prompt 逐字重做；內容換成阮孟杰自己的 10 件作品 -->
 <body class="lab-page">
@@ -110,7 +111,7 @@
     <script type="module">
         const off = () => document.documentElement.classList.add('lab-off');
         try {
-            const { initLab } = await import('./lab/lab.js?v=20261202e');
+            const { initLab } = await import('./lab/lab.js?v=20261202t');
             if (!initLab()) off();
         } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
     </script>

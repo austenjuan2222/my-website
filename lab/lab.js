@@ -7,6 +7,7 @@ import { aiot } from './aiot.js';
 import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
 
 const N = works.length, COPIES = 3, TOTAL = N * COPIES;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PALETTES = { BLACK: [.055, .055, .065], RED: [.085, .05, .06], GREEN: [.059, .055, .078], YELLOW: [.08, .075, .05], BLUE: [.05, .06, .09] };
 
 const CARD_VS = /* glsl */`
@@ -279,6 +280,8 @@ export function initLab() {
   });
   addEventListener('pointercancel', () => { drag = null; });
   addEventListener('keydown', e => {
+    const idle = document.activeElement === document.body || document.activeElement === canvas;
+    if (!detailOpen() && !gridOn && idle && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(center < 0 ? 0 : center); return; }
     if (detailOpen() || gridOn || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
     e.preventDefault();
     target = (Math.round(target / PITCH) + (e.key === 'ArrowRight' ? 1 : -1)) * PITCH;
@@ -352,22 +355,33 @@ export function initLab() {
     dGo.textContent = isAiot ? '看完整專題與海報 →' : w.href === 'about.html' ? '到關於頁看看 →' : '開啟作品 →';
     dBlocks.innerHTML = '';
     for (let k = 0; k < 35; k++) { const s = document.createElement('i'); s.style.animationDelay = (300 + Math.random() * 700) + 'ms'; dBlocks.appendChild(s); }
-    lastFocus = document.activeElement;
+    // 用 Enter 從空白處開的，關掉後焦點回到清單裡同一件作品，Tab 才接得下去
+    lastFocus = document.activeElement === document.body || document.activeElement === canvas
+      ? document.querySelector(`[data-open="${i}"]`) : document.activeElement;
     clearTimeout(closeTimer);
     detail.hidden = false; requestAnimationFrame(() => detail.classList.add('open'));
+    setInert(true);
     dClose.focus();
     blip(440);
   }
+  // 詳情開著時，背景全部 inert，Tab 不會跑出去
+  const behind = ['.lab-nav', '.lab-foot', '.lab-cross', '.lab-list', '.lab-toast'].map(s => document.querySelector(s)).filter(Boolean);
+  function setInert(on) { behind.forEach(el => { el.inert = on; if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }); }
   function closeDetail() {
     player.replaceChildren();
     player.hidden = true;
+    setInert(false);
     detail.classList.remove('open');
     closeTimer = setTimeout(() => { detail.hidden = true; }, 700);
     lastFocus && lastFocus.focus && lastFocus.focus();
   }
   dClose.addEventListener('click', closeDetail);
   addEventListener('keydown', e => { if (e.key === 'Escape' && detailOpen()) closeDetail(); });
-  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openDetail(+b.dataset.open)));
+  document.querySelectorAll('[data-open]').forEach(b => {
+    b.addEventListener('click', () => openDetail(+b.dataset.open));
+    // 鍵盤 Tab 到清單裡的作品時，輪播轉到那件，讓看得見的人也知道焦點在哪
+    b.addEventListener('focus', () => { if (!gridOn) target += wrap(+b.dataset.open * PITCH - target, N * PITCH); });
+  });
 
   // 主迴圈
   let last = performance.now(), frame = 0, center = -1;
@@ -394,7 +408,7 @@ export function initLab() {
       // 開場：依離中心距離錯開揭露；之後每次進入畫面重新揭露 750ms
       const intro = (time - .2 - Math.abs(c.x) * .8) / .9;
       const rev = (t - c.revStart) / 750;
-      u.uRev.value = Math.min(1, Math.max(0, time < 2.4 && c.revStart < 0 ? intro : rev));
+      u.uRev.value = REDUCED ? 1 : Math.min(1, Math.max(0, time < 2.4 && c.revStart < 0 ? intro : rev));
       u.uGrid.value = c.primary ? gridP : 0;
       u.uFade.value = c.primary ? 1 : 1 - gridP;
       if (c.primary) { const g = gridRect(c.w, W, H); u.uGR.value.set(g.x, g.y, g.w, g.h); }
@@ -411,7 +425,7 @@ export function initLab() {
     }
     // 中心卡與亂碼標題
     const w = cards[centerIndex(xs)].w;
-    if (Math.abs(target - pos) > .004) { if (frame % 3 === 0) titleEl.textContent = randomCode(Math.random); }
+    if (!REDUCED && Math.abs(target - pos) > .004) { if (frame % 3 === 0) titleEl.textContent = randomCode(Math.random); }
     else if (titleEl.textContent !== works[w].code) titleEl.textContent = works[w].code;
     if (w !== center) {
       if (center >= 0) blip(1400);
@@ -421,14 +435,14 @@ export function initLab() {
     }
     // 十字：自己慢慢轉（約 5 秒一圈），捲得越快轉得越快
     crossBoost += (Math.min(25, Math.abs(target - pos) * 60) - crossBoost) * Math.min(1, dt * 6);
-    crossAng += dt * (Math.PI * 2 / 5) * (1 + crossBoost);
-    cross.rotation.set(-.32 + .1 * Math.sin(time * .7), crossAng, .12);
+    if (!REDUCED) crossAng += dt * (Math.PI * 2 / 5) * (1 + crossBoost);
+    cross.rotation.set(-.32 + (REDUCED ? 0 : .1 * Math.sin(time * .7)), REDUCED ? .5 : crossAng, .12);
     const vh = 2 * pcam.position.z * Math.tan(THREE.MathUtils.degToRad(pcam.fov / 2));
     const size = (mobile ? .14 : .042) * W / H * vh;
     cross.scale.setScalar(size * (1 - gridP));
     cross.position.set(0, -(mobile ? .70 : .76) * vh + vh / 2, 0);
     glassU.uBase.value.lerp(baseTarget, .05);
-    glassU.uTime.value = time;
+    glassU.uTime.value = REDUCED ? 0 : time; // 減少動態：流光與雜訊靜止
     renderer.setRenderTarget(rt);
     renderer.setClearColor(0x000000, 0); renderer.clear();
     renderer.render(scene, camera);
