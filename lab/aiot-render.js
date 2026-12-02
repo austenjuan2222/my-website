@@ -18,6 +18,15 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const soon = label => `<div class="aiot-soon"><span class="chip">${label}</span><p>即將上線</p></div>`;
 const ext = (href, text) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
 
+export function youtubeFrame(id, title, muted = false) {
+  const frame = document.createElement('iframe');
+  frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1${muted ? '&mute=1' : ''}`;
+  frame.title = title;
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+  frame.allowFullscreen = true;
+  return frame;
+}
+
 function frameHTML(v) {
   const id = ytId(v.url);
   if (!id) return `<div class="aiot-soon">${ext(v.url, '觀看' + esc(v.title || '影片'))}</div>`;
@@ -57,25 +66,24 @@ export function render(el, d = aiot) {
     <div class="bcard aiot-side">${posterHTML(d)}</div>
     ${d.figures && d.figures.length ? `<div class="aiot-figs">${d.figures.map(f => `<figure class="bcard aiot-fig"><a href="${esc(f.src)}" target="_blank" rel="noopener"><img src="${esc(f.src)}" alt="${esc(f.caption)}" loading="lazy"></a><figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>` : ''}`;
 
-  // 點擊有聲播放；第一支影片捲到畫面時自動靜音播放（瀏覽器只允許靜音自動播放）
+  // 手動播放有聲；每支影片分別進入畫面後才自動靜音播放。
   const load = (frame, muted) => {
     const play = frame.querySelector('.aiot-play');
     if (!play) return;
-    const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${play.dataset.yt}?autoplay=1&rel=0&playsinline=1${muted ? '&mute=1' : ''}`;
-    f.title = play.getAttribute('aria-label').replace(/^播放/, '');
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
+    const f = youtubeFrame(play.dataset.yt, play.getAttribute('aria-label').replace(/^播放/, ''), muted);
     play.replaceWith(f);
   };
   const frames = [...el.querySelectorAll('.aiot-frame')];
   frames.forEach(fr => fr.addEventListener('click', e => { if (e.target.closest('.aiot-play')) load(fr, false); }));
-  const first = frames[0];
-  if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => {
-      if (es.some(x => x.isIntersecting)) { io.disconnect(); load(first, true); }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < 0.5 || entry.target.contains(document.activeElement)) continue;
+        io.unobserve(entry.target);
+        load(entry.target, true);
+      }
     }, { threshold: 0.5 });
-    io.observe(first);
+    frames.filter(frame => frame.querySelector('.aiot-play')).forEach(frame => io.observe(frame));
   }
 }
 

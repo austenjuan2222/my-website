@@ -1,6 +1,6 @@
 // AIoT 畢業專題的展示素材。拿到網址就填進來，空的欄位頁面會顯示「即將上線」。
 export const aiot = {
-  // 影片：YouTube（watch?v= / youtu.be / shorts）會直接嵌入；其他網址（如 Google Drive）顯示外連按鈕。可放多支，全部並排，第一支捲到畫面時自動靜音播放
+  // YouTube 影片進入展示區視窗時靜音播放，其他影片顯示外連。
   videos: [
     { url: 'https://youtu.be/7xxKGjoz7F4', title: '介紹影片', note: '約 4 分鐘講解' },
     { url: 'https://youtu.be/L5Tskh7jFxw', title: '專題 MV', note: '約 2 分鐘' },
