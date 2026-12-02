@@ -107,3 +107,16 @@ body:has(.lab-detail.has-showcase.open){touch-action:pan-y}
   .f-pal button::after{content:"";position:absolute;inset:-3px -10px}
 }
 @media (prefers-reduced-motion:reduce){.lab-detail{transition:none}.lab-tick{transition:none}.d-blocks{display:none}}
+
+.lab-caption{position:fixed;left:29%;top:91%;color:var(--txt);font-size:clamp(13px,1vw,18px);pointer-events:none}
+.lab-hint{display:none}
+.d-share{display:block;margin-top:20px;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+.d-status{font-size:13px;overflow-wrap:anywhere}
+.fb-grid a:target{outline:2px solid currentColor;outline-offset:4px}
+.is-grid .lab-caption,.lab-off .lab-caption{display:none}
+@media(max-width:759px){
+  .lab-caption{left:6%;top:86%}
+  .lab-rule{top:91%}
+  .lab-hint:not([hidden]){display:block;position:fixed;top:12%;left:6%;font-size:13px;color:var(--txt);pointer-events:none}
+  .lab-off .lab-hint,.is-grid .lab-hint{display:none}
+}
