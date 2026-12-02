@@ -36,6 +36,7 @@ Austen 想讓首頁版面更好看，要求從 motionsites.ai／getlayers.ai 的
 
 - **檔案**：`lab/lab-core.js`（純函式，可在 node 測）、`lab/works.js`（10 件作品資料）、`lab/lab.js`（three.js 場景＋玻璃後製＋互動）、`lab/lab.css`、`lab/img/*.jpg`（自己的截圖，約 800px 寬）。
 - **three.js**：沿用首頁既有 importmap 的 `three@0.143.0`，移除蟲洞 Tunnel 程式碼。
+- **作品卡圖**：2026-12-02 Austen 嫌截圖版太醜，改成程式繪製、仿原版的高彩度實驗海報；全站顏色也改成原版（#0f0e14 底、#e7e4ee 字、無薄荷綠）。
 - **作品（依序）**：CYBR FGHT 格鬥遊戲、RPS LIVE 線上猜拳、LNCH PICK 午餐吃什麼、SPLT BILL 聚餐分帳、SLP CYCL 睡眠週期、NOIS METR 噪音計、WTHR TPE 天氣預報、STCK PET 小鞭、AIOT LAB 畢業專題（沒有實拍，改用程式畫的文字海報，之後可換照片）、DSGN VRSN 設計版本。
 - **幾何／動效數值**：照 prompt 第 4–6 節（CARD_W .174W、PITCH .1786W、top/bottom smoothstep 曲線、5×7 方塊揭露、玻璃 rim .17·min(W,H)、RGB 色散 1.06/1.00/0.94、三色流光公式）。手機（<760px）用 prompt 的手機常數。
 - **字體**：JetBrains Mono＋Noto Sans TC（中文）。顏色 `--base #0f0e14`、`--txt #e7e4ee`、`--mute rgba(231,228,238,.56)`。

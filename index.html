@@ -180,7 +180,7 @@
         .home-share-options .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
         .home-share-status:not(:empty){margin-top:6px;color:var(--muted);font-size:13px}
     </style>
-    <link rel="stylesheet" href="lab/lab.css?v=20261202a">
+    <link rel="stylesheet" href="lab/lab.css?v=20261202b">
 </head>
 <body>
 
@@ -189,19 +189,18 @@
 
         <!-- 固定導覽列 -->
         <header class="topbar" id="topbar">
-            <nav class="nav">
-                <a href="#top" class="brand"><span class="brand-mark">▲</span>Meng-Jie</a>
-                <div class="nav-links">
-                    <a href="#home">作品</a>
-                    <a href="#about">關於我</a>
-                    <a href="#skills">專業技能</a>
-                    <a href="#projects">研究與專案</a>
-                    <a href="#tools">小工具</a>
-                    <a href="#news">最新消息</a>
-                    <a href="game.html" class="nav-game">Games <span class="pill">試玩</span></a>
-                    <a href="rps.html">猜拳對決</a>
+            <nav class="nav" aria-label="主要導覽">
+                <div class="nav-side nav-l">
+                    <a href="#home" class="up">作品</a>
+                    <a href="#about" class="down">關於</a>
+                    <a href="#tools" class="up">小工具</a>
                 </div>
-                <a href="mailto:austenjuan2@gmail.com" class="btn btn-ghost">聯絡我</a>
+                <a href="#top" class="brand" aria-label="回到頂端"><svg class="mark" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2v40M10 12h20M6 22h4M30 22h4M14 44l6-6 6 6"/><circle cx="20" cy="22" r="7"/><circle cx="20" cy="22" r="2.4" fill="currentColor"/></svg><span>MENG-JIE</span></a>
+                <div class="nav-side nav-r">
+                    <a href="#projects" class="up">專案</a>
+                    <a href="#news" class="down">消息</a>
+                    <a href="#contact" class="up">聯絡</a>
+                </div>
             </nav>
         </header>
 
@@ -210,10 +209,7 @@
             <div class="lab-stage" id="lab-stage">
                 <canvas class="lab-canvas" aria-hidden="true"></canvas>
                 <div class="lab-labels" aria-hidden="true"></div>
-                <div class="lab-intro">
-                    <h1>阮孟杰的作品實驗室</h1>
-                    <p>大同資工四年級｜AIoT、網頁小遊戲、生活小工具</p>
-                </div>
+                <div class="lab-cross" aria-hidden="true"><i></i><i></i><i></i></div>
                 <div class="lab-list" role="group" aria-label="作品清單"><button type="button" data-open="0">CYBR FGHT　極限街頭對決</button><button type="button" data-open="1">RPS LIVE　線上猜拳對決</button><button type="button" data-open="2">LNCH PICK　午餐吃什麼</button><button type="button" data-open="3">SPLT BILL　聚餐分帳計算機</button><button type="button" data-open="4">SLP CYCL　睡眠週期計算機</button><button type="button" data-open="5">NOIS METR　噪音計</button><button type="button" data-open="6">WTHR TPE　台北天氣預報</button><button type="button" data-open="7">STCK PET　火柴人小鞭</button><button type="button" data-open="8">AIOT LAB　AIoT 畢業專題</button><button type="button" data-open="9">DSGN VRSN　五種設計版本</button></div>
                 <div class="lab-title" aria-hidden="true">CYBR FGHT</div>
                 <p class="lab-name" aria-live="polite">極限街頭對決</p>
@@ -221,7 +217,9 @@
                 <span class="lab-count" aria-hidden="true">01 / 10</span>
                 <div class="lab-foot">
                     <a class="lab-weather" href="weather.html" aria-label="台北今日天氣與完整預報">台北 <span class="js-temp" id="today-temp">—</span> <span class="js-summary" id="today-summary">正在載入天氣…</span></a>
-                    <span class="lab-hint">往下捲動看 10 件作品 · 點卡片看介紹</span>
+                    <span class="lab-hub">Experiments hub · 往下捲動</span>
+                    <h1 class="lab-h1">阮孟杰的作品實驗室</h1>
+                    <span class="lab-copy">©<span class="js-year">2026</span> 大同資工</span>
                     <div class="lab-palette" role="group" aria-label="背景色">
                         <button type="button" data-palette="BLACK" aria-pressed="false">Black</button>
                         <button type="button" data-palette="RED" aria-pressed="false">Red</button>
@@ -545,7 +543,7 @@
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) off();
         else {
             try {
-                const { initLab } = await import('./lab/lab.js?v=20261202a');
+                const { initLab } = await import('./lab/lab.js?v=20261202b');
                 const ok = initLab({ section: document.getElementById('home'), stage: document.getElementById('lab-stage'), detail: document.getElementById('lab-detail') });
                 if (!ok) off();
             } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }

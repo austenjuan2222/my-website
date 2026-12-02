@@ -133,6 +133,9 @@ export function initLab({ section, stage, detail }) {
   const nameEl = stage.querySelector('.lab-name');
   const tickEl = stage.querySelector('.lab-tick');
   const countEl = stage.querySelector('.lab-count');
+  const crossEl = stage.querySelector('.lab-cross');
+  const yearEl = stage.querySelector('.js-year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
+  let crossAng = 0;
 
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false }); } catch { return false; }
@@ -173,7 +176,8 @@ export function initLab({ section, stage, detail }) {
   function resize() {
     W = stage.clientWidth; H = stage.clientHeight;
     mobile = W < 760 || (H > W * 1.1 && W < 1100); // 手機與直立平板用同一套比例
-    CARD_W = mobile ? .5 : .174; PITCH = mobile ? .54 : .1786; K = mobile ? .62 : 1;
+    // 手機／直立平板：卡寬依螢幕高度算，維持約 .68 的直式比例
+    CARD_W = mobile ? Math.min(.5, .68 * .34 * H / W) : .174; PITCH = mobile ? CARD_W * 1.08 : .1786; K = mobile ? .31 / CARD_W : 1;
     renderer.setSize(W, H, false);
     rt.setSize(Math.round(W * dpr), Math.round(H * dpr));
     glassU.uRes.value.set(W, H);
@@ -320,6 +324,9 @@ export function initLab({ section, stage, detail }) {
       tickEl.style.left = (w / (N - 1) * 100) + '%';
       if (countEl) countEl.textContent = String(w + 1).padStart(2, '0') + ' / ' + N;
     }
+    // 旋轉十字：捲得越快轉得越快
+    crossAng = (crossAng + dt * (40 + Math.min(900, Math.abs(target - pos) * 6000))) % 360;
+    if (crossEl) crossEl.style.transform = `rotateX(-18deg) rotateY(${crossAng.toFixed(1)}deg)`;
     glassU.uBase.value.lerp(baseTarget, .05);
     glassU.uTime.value = (now - t0) / 1000;
     renderer.setRenderTarget(rt);
