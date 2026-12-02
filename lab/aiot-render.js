@@ -18,12 +18,18 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const soon = label => `<div class="aiot-soon"><span class="chip">${label}</span><p>即將上線</p></div>`;
 const ext = (href, text) => `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">${text} ↗</a>`;
 
-function videoHTML(v) {
-  if (!v) return soon('專題影片');
-  const id = ytId(v);
-  if (!id) return `<div class="aiot-soon"><span class="chip">專題影片</span>${ext(v, '觀看影片')}</div>`;
-  return `<button type="button" class="aiot-play" data-yt="${id}" aria-label="播放專題影片">
+function frameHTML(v) {
+  const id = ytId(v.url);
+  if (!id) return `<div class="aiot-soon">${ext(v.url, '觀看' + esc(v.title || '影片'))}</div>`;
+  return `<button type="button" class="aiot-play" data-yt="${id}" aria-label="播放${esc(v.title || '專題影片')}">
     <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="aiot-pbtn" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.5l7 4.5-7 4.5z"/></svg></span></button>`;
+}
+
+function videoHTML(vs) {
+  if (!vs.length) return soon('專題影片');
+  const tabs = vs.length > 1 ? `<div class="aiot-tabs" role="tablist" aria-label="選擇影片">${vs.map((v, i) =>
+    `<button type="button" role="tab" aria-selected="${i === 0}" data-v="${i}">${esc(v.title || '影片 ' + (i + 1))}${v.note ? `<small>${esc(v.note)}</small>` : ''}</button>`).join('')}</div>` : `<span class="chip">${esc(vs[0].title || '專題影片')}</span>`;
+  return `<div class="aiot-vhead">${tabs}</div><div class="aiot-frame">${frameHTML(vs[0])}</div>`;
 }
 
 function posterHTML(d) {
@@ -34,22 +40,34 @@ function posterHTML(d) {
 }
 
 export function render(el, d = aiot) {
-  const links = [d.demo && ext(d.demo, '展示網站'), d.repo && ext(d.repo, 'GitHub 原始碼')].filter(Boolean);
+  const vids = (d.videos || []).filter(v => v && v.url);
+  const links = [d.demo && ext(d.demo, '展示網站：即時車速預報'), d.repo && ext(d.repo, 'GitHub 原始碼')].filter(Boolean);
   el.innerHTML = `
-    <div class="bcard aiot-media">${videoHTML(d.video)}</div>
+    <div class="bcard aiot-media">${videoHTML(vids)}</div>
     <div class="bcard aiot-side">${posterHTML(d)}</div>
     <div class="bcard aiot-links"><span class="chip">連結</span>
       <div class="actions">${links.length ? links.join('') : '<span class="muted">展示網站與 GitHub 即將上線</span>'}</div></div>
     ${d.figures && d.figures.length ? `<div class="aiot-figs">${d.figures.map(f => `<figure class="bcard aiot-fig"><a href="${esc(f.src)}" target="_blank" rel="noopener"><img src="${esc(f.src)}" alt="${esc(f.caption)}" loading="lazy"></a><figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>` : ''}`;
-  const play = el.querySelector('.aiot-play');
-  if (play) play.addEventListener('click', () => {
-    const f = document.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${play.dataset.yt}?autoplay=1&rel=0`;
-    f.title = 'AIoT 畢業專題影片';
-    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
-    play.replaceWith(f);
-  });
+  const frame = el.querySelector('.aiot-frame');
+  if (!frame) return;
+  const bindPlay = () => {
+    const play = frame.querySelector('.aiot-play');
+    if (play) play.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${play.dataset.yt}?autoplay=1&rel=0`;
+      f.title = play.getAttribute('aria-label').replace(/^播放/, '');
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      play.replaceWith(f);
+    });
+  };
+  bindPlay();
+  el.querySelectorAll('.aiot-tabs [data-v]').forEach(b => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-selected') === 'true') return;
+    el.querySelectorAll('.aiot-tabs [data-v]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    frame.innerHTML = frameHTML(vids[+b.dataset.v]);
+    bindPlay();
+  }));
 }
 
 const target = document.getElementById('aiot-show');
