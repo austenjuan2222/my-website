@@ -32,7 +32,7 @@
     <!-- 字體：Inter + Noto Sans TC -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- Three.js（蟲洞背景） -->
     <script type="importmap">
     { "imports": {
@@ -61,12 +61,6 @@
         .lenis.lenis-stopped{overflow:hidden}
         [data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.22,.7,.2,1),transform .7s cubic-bezier(.22,.7,.2,1);transition-delay:var(--rd,0ms);will-change:opacity,transform}
         [data-reveal].in{opacity:1;transform:none}
-        /* 固定在最底層的 WebGL 蟲洞，不攔截滑鼠與捲動 */
-        .tunnel-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none}
-        /* 壓暗蟲洞，讓文字更好讀 */
-        .tunnel-scrim{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(70% 60% at 50% 50%, rgba(4,6,15,.72) 0%, rgba(4,6,15,.5) 60%, rgba(4,6,15,.35) 100%)}
-        /* WebGL 無法使用時的備援背景 */
-        .no-webgl body{background:radial-gradient(120% 80% at 50% 0%,#1a0f4a 0%,#0a0524 55%,#04060f 100%)}
         .page{position:relative;z-index:1}
         .section{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:clamp(80px,12vw,160px) 24px}
         .eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
@@ -186,11 +180,10 @@
         .home-share-options .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
         .home-share-status:not(:empty){margin-top:6px;color:var(--muted);font-size:13px}
     </style>
+    <link rel="stylesheet" href="lab/lab.css?v=20261202a">
 </head>
 <body>
 
-    <canvas class="tunnel-canvas" id="scene" aria-hidden="true"></canvas>
-    <div class="tunnel-scrim" aria-hidden="true"></div>
 
     <div class="page" id="top">
 
@@ -199,70 +192,80 @@
             <nav class="nav">
                 <a href="#top" class="brand"><span class="brand-mark">▲</span>Meng-Jie</a>
                 <div class="nav-links">
+                    <a href="#home">作品</a>
                     <a href="#about">關於我</a>
                     <a href="#skills">專業技能</a>
                     <a href="#projects">研究與專案</a>
                     <a href="#tools">小工具</a>
                     <a href="#news">最新消息</a>
-                    <a href="game.html" class="nav-game">Games <span class="pill">🎮 試玩</span></a>
-                    <a href="rps.html">✊ 猜拳對決</a>
+                    <a href="game.html" class="nav-game">Games <span class="pill">試玩</span></a>
+                    <a href="rps.html">猜拳對決</a>
                 </div>
                 <a href="mailto:austenjuan2@gmail.com" class="btn btn-ghost">聯絡我</a>
             </nav>
         </header>
 
-        <!-- SECTION 1 · HERO -->
-        <section class="hero" id="home">
-
-            <div class="hero-inner">
-                <div class="avatar" data-reveal style="--rd:0ms">
-                    <img src="images.jpg" alt="阮孟杰照片">
+        <!-- SECTION 1 · 作品實驗室（風格參考 motionsites「Experiments Gallery」） -->
+        <section class="lab" id="home" aria-label="作品實驗室">
+            <div class="lab-stage" id="lab-stage">
+                <canvas class="lab-canvas" aria-hidden="true"></canvas>
+                <div class="lab-labels" aria-hidden="true"></div>
+                <div class="lab-intro">
+                    <h1>阮孟杰的作品實驗室</h1>
+                    <p>大同資工四年級｜AIoT、網頁小遊戲、生活小工具</p>
                 </div>
-                <span class="eyebrow" data-reveal style="--rd:40ms">大同大學資工系 四年級</span>
-                <h1 class="hero-title" data-reveal style="--rd:60ms">你好，我是<br><em>阮孟杰</em></h1>
-                <p class="hero-sub" data-reveal style="--rd:180ms">阮孟杰｜大同大學資工系，展示智慧物聯網與互動網頁作品</p>
-                <div class="hero-actions" data-reveal style="--rd:300ms">
-                    <a href="game.html" class="btn btn-primary">🎮 體驗我的小遊戲作品
-                        <svg class="i arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                    </a>
-                    <a href="rps.html" class="btn btn-outline">✊ 線上猜拳對決</a>
-                    <a href="#about" class="btn btn-outline">認識我</a>
+                <div class="lab-list" role="group" aria-label="作品清單"><button type="button" data-open="0">CYBR FGHT　極限街頭對決</button><button type="button" data-open="1">RPS LIVE　線上猜拳對決</button><button type="button" data-open="2">LNCH PICK　午餐吃什麼</button><button type="button" data-open="3">SPLT BILL　聚餐分帳計算機</button><button type="button" data-open="4">SLP CYCL　睡眠週期計算機</button><button type="button" data-open="5">NOIS METR　噪音計</button><button type="button" data-open="6">WTHR TPE　台北天氣預報</button><button type="button" data-open="7">STCK PET　火柴人小鞭</button><button type="button" data-open="8">AIOT LAB　AIoT 畢業專題</button><button type="button" data-open="9">DSGN VRSN　五種設計版本</button></div>
+                <div class="lab-title" aria-hidden="true">CYBR FGHT</div>
+                <p class="lab-name" aria-live="polite">極限街頭對決</p>
+                <div class="lab-rule" aria-hidden="true"><i class="lab-tick"></i></div>
+                <span class="lab-count" aria-hidden="true">01 / 10</span>
+                <div class="lab-foot">
+                    <a class="lab-weather" href="weather.html" aria-label="台北今日天氣與完整預報">台北 <span class="js-temp" id="today-temp">—</span> <span class="js-summary" id="today-summary">正在載入天氣…</span></a>
+                    <span class="lab-hint">往下捲動看 10 件作品 · 點卡片看介紹</span>
+                    <div class="lab-palette" role="group" aria-label="背景色">
+                        <button type="button" data-palette="BLACK" aria-pressed="false">Black</button>
+                        <button type="button" data-palette="RED" aria-pressed="false">Red</button>
+                        <button type="button" data-palette="GREEN" aria-pressed="true">Green</button>
+                        <button type="button" data-palette="YELLOW" aria-pressed="false">Yellow</button>
+                        <button type="button" data-palette="BLUE" aria-pressed="false">Blue</button>
+                    </div>
                 </div>
-                <a class="card weather-card" href="weather.html" aria-label="台北今日天氣與完整預報">
-                    <strong>台北今日天氣</strong>
-                    <span id="today-temp">—</span>
-                    <span id="today-summary" aria-live="polite">正在載入天氣…</span>
-                    <span class="weather-arrow" aria-hidden="true">→</span>
-                </a>
             </div>
-
-            <div class="home-share" role="group" aria-label="分享個人網站">
-                <div class="home-share-options">
-                    <a class="btn btn-outline" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Faustenjuan2222.github.io%2Fmy-website%2F" target="_blank" rel="noopener noreferrer">LINE 分享</a>
-                    <a class="btn btn-outline" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Faustenjuan2222.github.io%2Fmy-website%2F" target="_blank" rel="noopener noreferrer">Facebook 分享</a>
-                    <button class="btn btn-outline" id="home-share-button" type="button">複製網址</button>
-                </div>
-                <p class="home-share-status" id="home-share-status" role="status"></p>
-            </div>
-
-            <div class="logos" data-reveal style="--rd:420ms">
-                <p class="logos-label">專注領域</p>
-                <div class="logos-row">
-                    <a href="#skills" class="logo">IoT 研究</a>
-                    <a href="#skills" class="logo">Vibe Coding</a>
-                    <a href="#skills" class="logo">C / C++</a>
-                    <a href="#skills" class="logo">Python</a>
-                    <a href="#skills" class="logo">ESP32</a>
-                    <a href="#skills" class="logo">Web</a>
+            <div class="lab-fallback">
+                <h1>阮孟杰的作品實驗室</h1>
+                <p>大同資工四年級｜AIoT、網頁小遊戲、生活小工具。</p>
+                <a class="lab-weather" href="weather.html">台北 <span class="js-temp">—</span> <span class="js-summary">正在載入天氣…</span></a>
+                <div class="lab-fallback-grid">
+                    <a href="game.html"><img src="lab/img/game.jpg" alt="極限街頭對決 畫面" loading="lazy"><span>CYBR FGHT</span><b>極限街頭對決</b></a>
+                    <a href="rps.html"><img src="lab/img/rps.jpg" alt="線上猜拳對決 畫面" loading="lazy"><span>RPS LIVE</span><b>線上猜拳對決</b></a>
+                    <a href="lunch.html"><img src="lab/img/lunch.jpg" alt="午餐吃什麼 畫面" loading="lazy"><span>LNCH PICK</span><b>午餐吃什麼</b></a>
+                    <a href="split.html"><img src="lab/img/split.jpg" alt="聚餐分帳計算機 畫面" loading="lazy"><span>SPLT BILL</span><b>聚餐分帳計算機</b></a>
+                    <a href="sleep.html"><img src="lab/img/sleep.jpg" alt="睡眠週期計算機 畫面" loading="lazy"><span>SLP CYCL</span><b>睡眠週期計算機</b></a>
+                    <a href="noise.html"><img src="lab/img/noise.jpg" alt="噪音計 畫面" loading="lazy"><span>NOIS METR</span><b>噪音計</b></a>
+                    <a href="weather.html"><img src="lab/img/weather.jpg" alt="台北天氣預報 畫面" loading="lazy"><span>WTHR TPE</span><b>台北天氣預報</b></a>
+                    <a href="#about"><img src="lab/img/pet.jpg" alt="火柴人小鞭 畫面" loading="lazy"><span>STCK PET</span><b>火柴人小鞭</b></a>
+                    <a href="#projects"><img src="lab/img/aiot.jpg" alt="AIoT 畢業專題 畫面" loading="lazy"><span>AIOT LAB</span><b>AIoT 畢業專題</b></a>
+                    <a href="白色/白/index.html"><img src="lab/img/designs.jpg" alt="五種設計版本 畫面" loading="lazy"><span>DSGN VRSN</span><b>五種設計版本</b></a>
                 </div>
             </div>
         </section>
+        <div class="lab-detail" id="lab-detail" role="dialog" aria-modal="true" aria-label="作品介紹" hidden>
+            <div class="lab-d-media"><img alt=""><div class="lab-d-blocks" aria-hidden="true"></div></div>
+            <div>
+                <p class="lab-d-num"></p>
+                <p class="lab-d-code"></p>
+                <h2 class="lab-d-title"></h2>
+                <p class="lab-d-desc"></p>
+                <a class="lab-d-go" href="#">開啟作品 →</a>
+            </div>
+            <button class="lab-d-close" type="button">CLOSE ✕</button>
+        </div>
 
         <!-- SECTION 2 · 關於我 -->
         <section class="section" id="about">
             <div class="section-head">
                 <span class="eyebrow" data-reveal>About Me</span>
-                <h2 data-reveal style="--rd:80ms">👋 關於我</h2>
+                <h2 data-reveal style="--rd:80ms">關於我</h2>
             </div>
             <div class="card about-card" data-reveal style="--rd:160ms">
                 <p>我是阮孟杰，目前就讀於 <strong>大同大學資訊工程學系四年級（2022年至今）</strong>。在學期間專注於 <strong>智慧物聯網 (AIoT)</strong> 相關專題研究，並積極探索 <strong>Vibe Coding</strong> 與現代化開發技術。</p>
@@ -274,13 +277,13 @@
         <section class="section" id="skills">
             <div class="section-head">
                 <span class="eyebrow" data-reveal>Skills</span>
-                <h2 data-reveal style="--rd:80ms">💡 專業技能與工具</h2>
+                <h2 data-reveal style="--rd:80ms">專業技能與工具</h2>
                 <p data-reveal style="--rd:160ms">從程式開發、物聯網硬體到持續學習的個人特質。</p>
             </div>
             <div class="feature-grid">
                 <div class="card" data-reveal style="--rd:0ms">
                     <div class="card-icon"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v3a3 3 0 0 0 3 3h3"/></svg></div>
-                    <h3>🛠️ 程式開發與技術</h3>
+                    <h3>程式開發與技術</h3>
                     <ul>
                         <li>C / C++ 程式設計</li>
                         <li>Python 基礎與應用</li>
@@ -290,7 +293,7 @@
                 </div>
                 <div class="card" data-reveal style="--rd:90ms">
                     <div class="card-icon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg></div>
-                    <h3>📡 智慧物聯網 (IoT)</h3>
+                    <h3>智慧物聯網 (IoT)</h3>
                     <ul>
                         <li>感測器整合與數據擷取</li>
                         <li>微控制器開發 (Arduino / ESP32)</li>
@@ -299,7 +302,7 @@
                 </div>
                 <div class="card" data-reveal style="--rd:180ms">
                     <div class="card-icon"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg></div>
-                    <h3>🌟 個人特質與興趣</h3>
+                    <h3>個人特質與興趣</h3>
                     <ul>
                         <li>自我驅動、持續充實新知</li>
                         <li>重量訓練與健康管理</li>
@@ -313,7 +316,7 @@
         <section class="section" id="projects">
             <div class="section-head">
                 <span class="eyebrow" data-reveal>Projects &amp; Research</span>
-                <h2 data-reveal style="--rd:80ms">🚀 研究專案與經歷</h2>
+                <h2 data-reveal style="--rd:80ms">研究專案與經歷</h2>
             </div>
             <div class="project-grid">
                 <div class="card" data-reveal style="--rd:0ms">
@@ -337,7 +340,7 @@
                         <span class="pill">線上對戰</span>
                         <span class="project-date">2026</span>
                     </div>
-                    <h3>✊ 猜拳對決：Firebase 即時連線</h3>
+                    <h3>猜拳對決：Firebase 即時連線</h3>
                     <p>兩支手機輸入同一個 4 位數房號就能即時猜拳。用 Firebase Realtime Database 同步出拳，雙方都出拳後才公布輸贏與比分。</p>
                     <span class="btn btn-primary" style="margin-top:20px">開始對戰 →</span>
                 </a>
@@ -348,7 +351,7 @@
         <section class="section" id="tools">
             <div class="section-head">
                 <span class="eyebrow" data-reveal>Tools</span>
-                <h2 data-reveal style="--rd:80ms">🧰 生活小工具</h2>
+                <h2 data-reveal style="--rd:80ms">生活小工具</h2>
             </div>
             <div class="project-grid">
                 <a href="split.html" class="card" data-reveal style="--rd:0ms">
@@ -356,7 +359,7 @@
                         <span class="pill">聚餐 AA</span>
                         <span class="project-date">Tool 01</span>
                     </div>
-                    <h3>💸 聚餐分帳計算機</h3>
+                    <h3>聚餐分帳計算機</h3>
                     <p>輸入金額和人數，自動加服務費、進位到整數；各點各的也能算，一鍵複製結果貼到 LINE 群組。</p>
                     <span class="btn btn-primary" style="margin-top:20px">開始分帳 →</span>
                 </a>
@@ -365,7 +368,7 @@
                         <span class="pill">選擇障礙</span>
                         <span class="project-date">Tool 02</span>
                     </div>
-                    <h3>🍱 午餐吃什麼？</h3>
+                    <h3>午餐吃什麼？</h3>
                     <p>用定位找出附近 300 公尺到 1 公里內的餐廳，隨機幫你抽一家，附步行時間和 Google 地圖導航。</p>
                     <span class="btn btn-primary" style="margin-top:20px">幫我選 →</span>
                 </a>
@@ -374,7 +377,7 @@
                         <span class="pill">熬夜救星</span>
                         <span class="project-date">Tool 03</span>
                     </div>
-                    <h3>🌙 睡眠週期計算機</h3>
+                    <h3>睡眠週期計算機</h3>
                     <p>依 90 分鐘睡眠週期算出幾點睡、幾點起床最不累，避開熟睡中被鬧鐘叫醒的昏沉感，還能一鍵加到行事曆提醒。</p>
                     <span class="btn btn-primary" style="margin-top:20px">算算看 →</span>
                 </a>
@@ -383,7 +386,7 @@
                         <span class="pill">找安靜角落</span>
                         <span class="project-date">Tool 04</span>
                     </div>
-                    <h3>🔊 噪音計</h3>
+                    <h3>噪音計</h3>
                     <p>用手機麥克風即時測環境音量，顯示約略分貝與「圖書館／教室／捷運」等級，幫你找最安靜的讀書位置。不錄音、不上傳。</p>
                     <span class="btn btn-primary" style="margin-top:20px">開始測量 →</span>
                 </a>
@@ -394,7 +397,7 @@
         <section class="section" id="news">
             <div class="section-head">
                 <span class="eyebrow" data-reveal>Latest News</span>
-                <h2 data-reveal style="--rd:80ms">📰 最新消息：法說會</h2>
+                <h2 data-reveal style="--rd:80ms">最新消息：法說會</h2>
                 <p data-reveal style="--rd:160ms">每天早上 8 點自動更新，來源 Google 快訊</p>
             </div>
             <div class="project-grid" id="news-list">
@@ -434,7 +437,7 @@
                     <a href="mailto:austenjuan2@gmail.com" class="btn btn-primary">austenjuan2@gmail.com
                         <svg class="i arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                     </a>
-                    <a href="game.html" class="btn btn-outline">🎮 試玩小遊戲</a>
+                    <a href="game.html" class="btn btn-outline">試玩小遊戲</a>
                 </div>
             </div>
 
@@ -473,6 +476,12 @@
                     </div>
                 </div>
             </footer>
+            <div class="footer-share" role="group" aria-label="分享個人網站">
+                <a class="btn btn-outline" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Faustenjuan2222.github.io%2Fmy-website%2F" target="_blank" rel="noopener noreferrer">LINE 分享</a>
+                <a class="btn btn-outline" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Faustenjuan2222.github.io%2Fmy-website%2F" target="_blank" rel="noopener noreferrer">Facebook 分享</a>
+                <button class="btn btn-outline" id="home-share-button" type="button">複製網址</button>
+                <p class="home-share-status" id="home-share-status" role="status"></p>
+            </div>
             <p class="copyright">&copy; <span id="year">2026</span> 阮孟杰 (Meng-Jie). All rights reserved.</p>
         </section>
 
@@ -530,331 +539,23 @@
         }
     </script>
 
-    <!-- Tunnel 蟲洞背景（getlayers Tunnel，全程序生成，無外部素材） -->
+    <!-- 作品實驗室：沒有 WebGL 或開了減少動態時改顯示卡牆 -->
     <script type="module">
-        import * as THREE from 'three';
-        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-        import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-        import { GammaCorrectionShader } from 'three/addons/shaders/GammaCorrectionShader.js';
-        import { CopyShader } from 'three/addons/shaders/CopyShader.js';
-
-        const Lerp = (a, b, t) => a + (b - a) * t;
-        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-        function hexToVec3(hex) {
-            const n = parseInt(hex.slice(1), 16);
-            return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+        const off = () => document.documentElement.classList.add('lab-off');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) off();
+        else {
+            try {
+                const { initLab } = await import('./lab/lab.js?v=20261202a');
+                const ok = initLab({ section: document.getElementById('home'), stage: document.getElementById('lab-stage'), detail: document.getElementById('lab-detail') });
+                if (!ok) off();
+            } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
         }
-
-        const canvas = document.getElementById('scene');
-        let renderer;
-        try {
-            renderer = new THREE.WebGL1Renderer({ canvas, antialias: true });
-        } catch (err) {
-            document.documentElement.classList.add('no-webgl');
-            canvas.remove();
-            throw err;
-        }
-        // 手機像素比上限 2，避免過度耗能
-        const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
-        renderer.setPixelRatio(dpr());
-        renderer.setSize(innerWidth, innerHeight, false);
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.VSMShadowMap;
-
-        const LAYERS = { NONE: 0, TORUS_SCENE: 1, BLOOM_SCENE: 2, ENTIRE_SCENE: 3 };
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x000000);
-        scene.fog = new THREE.Fog(0x000000, 0, 15);
-        const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 400);
-        camera.position.set(0, 0, 20);
-        camera.layers.enable(LAYERS.TORUS_SCENE);
-        camera.layers.enable(LAYERS.BLOOM_SCENE);
-        camera.layers.enable(LAYERS.ENTIRE_SCENE);
-        scene.add(camera);
-
-        const FinalPass = {
-            uniforms: {
-                iTime: { value: 0 },
-                tDiffuse: { value: null }, torusTexture: { value: null }, bloomTexture: { value: null }, haloTexture: { value: null },
-                uBg: { value: hexToVec3('#0a0524') },
-                uFlameA: { value: hexToVec3('#2bf0ff') },
-                uFlameB: { value: hexToVec3('#7a3cff') },
-                uFlameAmt: { value: 0.2 }
-            },
-            vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 1.0); }`,
-            fragmentShader: `
-uniform float iTime; uniform sampler2D tDiffuse; uniform sampler2D bloomTexture; uniform sampler2D torusTexture; uniform sampler2D haloTexture;
-uniform vec3 uBg; uniform vec3 uFlameA; uniform vec3 uFlameB; uniform float uFlameAmt;
-varying vec2 vUv;
-vec3 warp3d(vec3 pos, float t){ float curv=.8,a=1.9,b=0.7; pos*=2.;
-  pos.x+=curv*sin(t+a*pos.y)+t*b; pos.y+=curv*cos(t+a*pos.x);
-  pos.y+=curv*sin(t+a*pos.z)+t*b; pos.z+=curv*cos(t+a*pos.y);
-  pos.z+=curv*sin(t+a*pos.x)+t*b; pos.x+=curv*cos(t+a*pos.z);
-  return 0.5+0.5*cos(pos.xyz+vec3(1,2,4)); }
-void main(){
-  vec2 uv = 2.*vUv - 1.;
-  vec3 w = pow(warp3d(vec3(uv.x, sin(uv.y), uv.y), iTime*1.5), vec3(1.5));
-  vec3 flame = 1.5*uFlameA*w.x; flame*=w.y; flame += uFlameB*w.z;
-  flame *= smoothstep(0.25, 1., abs(uv.y));
-  float md = smoothstep(-0.7, 1., -uv.y*uv.x); flame *= md*md;
-  vec3 bg = uBg * (1.0 - 0.4 * length(uv));
-  vec3 halo = texture2D(haloTexture, vUv).xyz;
-  gl_FragColor = vec4(bg + flame*uFlameAmt + texture2D(bloomTexture, vUv).xyz + texture2D(torusTexture, vUv).xyz + texture2D(tDiffuse, vUv).xyz + halo, 1.);
-}`
-        };
-
-        const renderScene = new RenderPass(scene, camera);
-        const torusComposer = new EffectComposer(renderer); torusComposer.renderToScreen = false;
-        torusComposer.addPass(renderScene);
-        torusComposer.addPass(new ShaderPass(GammaCorrectionShader));
-        torusComposer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.2, 0));
-        torusComposer.addPass(new ShaderPass(CopyShader));
-
-        const bloomComposer = new EffectComposer(renderer); bloomComposer.renderToScreen = false;
-        bloomComposer.addPass(renderScene);
-        bloomComposer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.6, 0));
-        bloomComposer.addPass(new ShaderPass(GammaCorrectionShader));
-
-        const finalPass = new ShaderPass(FinalPass);
-        finalPass.uniforms.bloomTexture.value = bloomComposer.renderTarget1.texture;
-        finalPass.uniforms.torusTexture.value = torusComposer.renderTarget1.texture;
-        const finalComposer = new EffectComposer(renderer);
-        finalComposer.addPass(renderScene); finalComposer.addPass(finalPass);
-
-        const SNOISE = `
-vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);}
-vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
-float snoise(vec3 v){
-  const vec2 C = vec2(1.0/6.0, 1.0/3.0); const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
-  vec3 i = floor(v + dot(v, C.yyy)); vec3 x0 = v - i + dot(i, C.xxx);
-  vec3 g = step(x0.yzx, x0.xyz); vec3 l = 1.0 - g;
-  vec3 i1 = min(g.xyz, l.zxy); vec3 i2 = max(g.xyz, l.zxy);
-  vec3 x1 = x0 - i1 + 1.0 * C.xxx; vec3 x2 = x0 - i2 + 2.0 * C.xxx; vec3 x3 = x0 - 1.0 + 3.0 * C.xxx;
-  i = mod(i, 289.0);
-  vec4 p = permute(permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));
-  float n_ = 1.0/7.0; vec3 ns = n_ * D.wyz - D.xzx;
-  vec4 j = p - 49.0 * floor(p * ns.z *ns.z);
-  vec4 x_ = floor(j * ns.z); vec4 y_ = floor(j - 7.0 * x_);
-  vec4 x = x_ *ns.x + ns.yyyy; vec4 y = y_ *ns.x + ns.yyyy; vec4 h = 1.0 - abs(x) - abs(y);
-  vec4 b0 = vec4(x.xy, y.xy); vec4 b1 = vec4(x.zw, y.zw);
-  vec4 s0 = floor(b0)*2.0 + 1.0; vec4 s1 = floor(b1)*2.0 + 1.0; vec4 sh = -step(h, vec4(0.0));
-  vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy; vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
-  vec3 p0 = vec3(a0.xy,h.x); vec3 p1 = vec3(a0.zw,h.y); vec3 p2 = vec3(a1.xy,h.z); vec3 p3 = vec3(a1.zw,h.w);
-  vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
-  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-  vec4 m = max(0.5 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0); m = m * m;
-  return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
-}`;
-
-        // 隧道粒子
-        const uniforms = {
-            uTime: { value: 0 },
-            uAppear: { value: 0 },
-            uColLow: { value: hexToVec3('#180a3a') },
-            uColHigh: { value: hexToVec3('#2bf0ff') },
-            uOpacity: { value: 1.44 },
-            uSize: { value: 5 },
-            uBrightness: { value: 0.4 },
-            uSwirl: { value: 0.39 },
-            uScale: { value: 0.17 },
-            uCursor: { value: new THREE.Vector3() },
-            uRepelRadius: { value: 2.4 },
-            uRepelStrength: { value: 0.8 },
-            uActivity: { value: 0 }
-        };
-        const tunnelMat = new THREE.ShaderMaterial({
-            uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-            vertexShader: `
-uniform float uTime; uniform float uSize; uniform float uSwirl; uniform float uScale;
-uniform vec3 uColLow; uniform vec3 uColHigh;
-uniform vec3 uCursor; uniform float uRepelRadius; uniform float uRepelStrength; uniform float uActivity;
-varying float vFade; varying vec3 vColor;
-${SNOISE}
-void main() {
-  vec3 wp = vec3(position.x * 7.0, 0.0, position.z * 25.0);
-  wp.x += position.y * 6.0;
-  float wn = snoise(vec3(wp.x * 0.08, wp.z * 0.08, uTime * 0.15)) * 2.0;
-  wn += snoise(vec3(wp.x * 0.16, wp.z * 0.16, uTime * 0.3)) * 0.8;
-
-  float tunnelR = 12.0;
-  float currentSliceRadius = sqrt(max(0.0, 17.64 - position.z * position.z));
-  float maxSliceWidth = 9.2195 * currentSliceRadius;
-  float normalizedX = wp.x / (maxSliceWidth + 0.001);
-  float tunnelAngle = normalizedX * 3.14159265;
-
-  float jitterAngle = snoise(vec3(position.x * 15.0, position.y * 15.0, uTime * 0.1)) * 0.35;
-  float jitterZ = snoise(vec3(position.y * 15.0, position.z * 15.0, uTime * 0.1)) * 4.0;
-  float ambientSwirl = snoise(vec3(position.x * 5.0, position.y * 5.0, uTime * 0.2)) * 3.0;
-  tunnelAngle += jitterAngle + ambientSwirl * uSwirl;
-
-  float dynamicR = tunnelR - wn;
-  vec3 tunnelPos = vec3(dynamicR * sin(tunnelAngle), -dynamicR * cos(tunnelAngle), wp.z + jitterZ);
-
-  vec3 finalPos = tunnelPos * uScale;
-  vec4 modelPosition = modelMatrix * vec4(finalPos, 1.0);
-  vec3 toP = modelPosition.xyz - uCursor;
-  float cd = length(toP);
-  float fall = smoothstep(uRepelRadius, 0.0, cd);
-  modelPosition.xyz += normalize(toP + vec3(0.0001)) * fall * uRepelStrength * uActivity;
-  vec4 mvPosition = viewMatrix * modelPosition;
-
-  float colMix = smoothstep(-3.0, 3.0, position.y + position.x * 0.5);
-  vColor = mix(uColLow, uColHigh, clamp(colMix, 0.0, 1.0));
-  vFade = 1.0;
-
-  gl_PointSize = uSize * (10.0 / -mvPosition.z);
-  gl_PointSize = max(gl_PointSize, 1.5);
-  gl_Position = projectionMatrix * mvPosition;
-}`,
-            fragmentShader: `
-uniform float uOpacity; uniform float uBrightness; uniform float uAppear;
-varying float vFade; varying vec3 vColor;
-void main() {
-  vec2 xy = gl_PointCoord - 0.5;
-  float ll = length(xy);
-  if (ll > 0.5) discard;
-  float a = smoothstep(0.5, 0.1, ll);
-  gl_FragColor = vec4(vColor * uBrightness, vFade * a * uOpacity * uAppear);
-}`
-        });
-        const tunnel = new THREE.Points(new THREE.SphereGeometry(4.2, 200, 600), tunnelMat);
-        tunnel.frustumCulled = false;
-        tunnel.layers.enable(LAYERS.ENTIRE_SCENE);
-        const group = new THREE.Group();
-        group.add(tunnel);
-        scene.add(group);
-
-        // 漂浮光點
-        const N = 300;
-        const positions = new Float32Array(N * 3), sizes = new Float32Array(N), seeds = new Float32Array(N);
-        for (let i = 0; i < N; i++) {
-            positions[i*3] = 2*Math.random()-1; positions[i*3+1] = 2*Math.random()-1; positions[i*3+2] = 2*Math.random()-1;
-            sizes[i] = 24 * (0.4 + Math.random()); seeds[i] = Math.random();
-        }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-        g.setAttribute('size', new THREE.Float32BufferAttribute(sizes, 1));
-        g.setAttribute('seed', new THREE.Float32BufferAttribute(seeds, 1));
-        const atmoMat = new THREE.ShaderMaterial({
-            transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false,
-            uniforms: {
-                uTime: { value: 0 },
-                uColor: { value: hexToVec3('#8fe6ff') },
-                uRes: { value: new THREE.Vector2(innerWidth * dpr(), innerHeight * dpr()) }
-            },
-            vertexShader: `
-attribute float size; attribute float seed; uniform float uTime; uniform vec2 uRes;
-varying float vA;
-vec3 warp(vec3 p, float t){ float c=0.9,a=1.9,b=0.02,s=0.05; p*=2.;
-  p.x+=c*sin(s*t+a*p.y)+t*b; p.y+=c*cos(s*t+a*p.x); p.y+=c*sin(s*t+a*p.z)+t*b;
-  p.z+=c*cos(s*t+a*p.y); p.z+=c*sin(s*t+a*p.x)+t*b; p.x+=c*cos(s*t+a*p.z);
-  return cos(p+vec3(1,2,4)); }
-void main(){
-  vec3 v = position*4.0 + warp(position, uTime)*1.2;
-  vec4 mv = modelViewMatrix * vec4(v, 1.0);
-  float r = length(v); float farF = 1.0 - smoothstep(5.0, 6.5, r); float nearF = smoothstep(0.0, 0.5, -mv.z);
-  vA = farF * nearF;
-  gl_PointSize = size * uRes.y / 900.0 / -mv.z; gl_PointSize = max(gl_PointSize, 1.0);
-  gl_Position = projectionMatrix * mv;
-}`,
-            fragmentShader: `
-uniform vec3 uColor; varying float vA;
-void main(){ vec2 p = gl_PointCoord - 0.5; float l = length(p); if (l > 0.5) discard;
-  float tex = smoothstep(0.5, 0.0, l); gl_FragColor = vec4(uColor * tex, tex * vA * 0.6); }`
-        });
-        const atmo = new THREE.Points(g, atmoMat);
-        atmo.frustumCulled = false;
-        atmo.layers.enable(LAYERS.ENTIRE_SCENE);
-        atmo.onBeforeRender = () => {
-            const t = performance.now() / 1000;
-            atmoMat.uniforms.uTime.value = t * 8.0;
-            atmo.position.copy(camera.position);
-            finalPass.uniforms.iTime.value = t;
-        };
-        scene.add(atmo);
-
-        // 捲動與滑鼠
-        let scrollTarget = 0, scrollSmooth = 0, scrollCurrent = 0;
-        const updateScroll = () => {
-            const max = document.documentElement.scrollHeight - innerHeight;
-            scrollTarget = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
-        };
-        addEventListener('scroll', updateScroll, { passive: true });
-
-        const mouse = { x: 0, y: 0 }, mouseTarget = { x: 0, y: 0 };
-        const POINTER = { active: false, lastMove: 0, world: new THREE.Vector3(), activity: 0 };
-        addEventListener('mousemove', e => {
-            mouseTarget.x = e.clientX / innerWidth * 2 - 1;
-            mouseTarget.y = -(e.clientY / innerHeight * 2 - 1);
-            POINTER.active = true;
-            POINTER.lastMove = performance.now();
-        });
-        document.addEventListener('mouseout', e => { if (!e.relatedTarget) POINTER.active = false; });
-
-        const _ndc = new THREE.Vector3(), _dir = new THREE.Vector3(), _tgt = new THREE.Vector3();
-        function updatePointerWorld() {
-            _tgt.set(0, 0, 0);
-            if (POINTER.active) {
-                _ndc.set(mouse.x, mouse.y, 0.5).unproject(camera);
-                _dir.copy(_ndc).sub(camera.position).normalize();
-                const dn = _dir.z;
-                if (Math.abs(dn) > 1e-4) { const tt = -camera.position.z / dn; if (tt > 0 && Number.isFinite(tt)) _tgt.copy(camera.position).addScaledVector(_dir, tt); }
-            }
-            POINTER.world.lerp(_tgt, 0.12);
-            const idle = (performance.now() - POINTER.lastMove) / 1000;
-            POINTER.activity += (((POINTER.active && idle < 3) ? 1 : 0) - POINTER.activity) * 0.06;
-        }
-
-        const state = { t0: performance.now() / 1000, rollPhase: 0, appearStart: performance.now() };
-        function updateScene(scroll, m) {
-            const t = performance.now() / 1000;
-            const dt = Math.min(0.05, t - state.t0); state.t0 = t;
-            uniforms.uTime.value = t;
-            camera.position.set(m.x * 0.12, m.y * 0.12, 20 - scroll * 34);
-            camera.lookAt(m.x * 0.6, m.y * 0.6, camera.position.z - 12);
-            updatePointerWorld();
-            uniforms.uSwirl.value = 0.39 * (1 + scroll * 1.5);
-            state.rollPhase += dt * (0.065 + scroll * 0.05);
-            group.rotation.z = state.rollPhase;
-            uniforms.uCursor.value.copy(POINTER.world);
-            uniforms.uActivity.value = POINTER.activity;
-            const elapsed = (performance.now() - state.appearStart) / 1000;
-            uniforms.uAppear.value = Math.max(0, Math.min(1, (elapsed - 0.2) / 1.4));
-        }
-
-        function resize() {
-            const w = innerWidth, h = innerHeight, r = dpr();
-            renderer.setPixelRatio(r);
-            renderer.setSize(w, h, false);
-            camera.aspect = w / h; camera.updateProjectionMatrix();
-            for (const c of [torusComposer, bloomComposer, finalComposer]) { c.setPixelRatio(r); c.setSize(w, h); }
-            atmoMat.uniforms.uRes.value.set(w * r, h * r);
-            updateScroll();
-        }
-        addEventListener('resize', resize);
-        resize();
-
-        function render() {
-            requestAnimationFrame(render);
-            scrollSmooth = Lerp(scrollSmooth, scrollTarget, 0.10);
-            scrollCurrent = Lerp(scrollCurrent, scrollSmooth, 0.06);
-            mouse.x = Lerp(mouse.x, mouseTarget.x, 0.06);
-            mouse.y = Lerp(mouse.y, mouseTarget.y, 0.06);
-            updateScene(scrollCurrent, mouse);
-            camera.layers.set(LAYERS.TORUS_SCENE);  torusComposer.render();
-            camera.layers.set(LAYERS.BLOOM_SCENE);  bloomComposer.render();
-            camera.layers.set(LAYERS.ENTIRE_SCENE); finalComposer.render();
-        }
-        render();
     </script>
 
 
     <script>
         (() => {
-            const temp = document.getElementById('today-temp');
-            const summary = document.getElementById('today-summary');
+            const set = (sel, text) => document.querySelectorAll(sel).forEach(el => { el.textContent = text; });
             const query = new URLSearchParams({
                 latitude: '25.033', longitude: '121.5654', timezone: 'Asia/Taipei',
                 current: 'temperature_2m,weather_code',
@@ -879,11 +580,11 @@ void main(){ vec2 p = gl_PointCoord - 0.5; float l = length(p); if (l > 0.5) dis
                     const rain = (daily.rain_sum?.[0] ?? 0) + (daily.showers_sum?.[0] ?? 0);
                     const rainText = rain > 1 || probability >= 40 ? '可能下雨'
                         : Number.isFinite(probability) ? '降雨機率低' : '降雨機率暫缺';
-                    temp.textContent = Math.round(current.temperature_2m) + '°C';
-                    summary.textContent = (conditions[current.weather_code] ?? '天況暫缺') + ' · ' + rainText
-                        + (Number.isFinite(probability) ? '（' + probability + '%）' : '') + ' · Open-Meteo';
+                    set('.js-temp', Math.round(current.temperature_2m) + '°C');
+                    set('.js-summary', (conditions[current.weather_code] ?? '天況暫缺') + ' · ' + rainText
+                        + (Number.isFinite(probability) ? '（' + probability + '%）' : '') + ' · Open-Meteo');
                 })
-                .catch(() => { summary.textContent = '即時資料暫時無法載入'; });
+                .catch(() => { set('.js-summary', '即時資料暫時無法載入'); });
         })();
     </script>
     <script>
