@@ -1,8 +1,9 @@
 // 首頁作品實驗室：照 motionsites「Experiments Gallery」prompt 逐字重做（單一全螢幕畫面、滾輪帶動）。
 // 圖片與文字全部換成阮孟杰自己的 10 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
+import { posterMotion } from './poster-motion.js';
 import * as THREE from 'three';
 import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js';
-import { works } from './works.js?v=20261202u';
+import { works } from './works.js?v=20261202v';
 import { aiot } from './aiot.js';
 import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
 
@@ -302,9 +303,35 @@ export function initLab() {
   }));
 
   // LIST/GRID：每件作品取最靠近中間的那一份，變形成置中 5×2 格
+  const drawMotion = posterMotion($('.poster-motion'));
+  const indexPanel = $('.work-index');
+  const categories = [
+    ['研究專題', ['aiot']], ['遊戲與互動', ['fighter','rps','pet','designs']],
+    ['生活工具', ['lunch','split','sleep','noise','weather']]
+  ];
+  for (const [name, ids] of categories) {
+    const section = document.createElement('section');
+    const heading = document.createElement('h2');
+    heading.textContent = name;
+    section.append(heading);
+    for (const id of ids) {
+      const i = works.findIndex(work => work.id === id);
+      const button = document.createElement('button');
+      button.type = 'button';
+      const image = document.createElement('img');
+      image.src = works[i].img;
+      image.alt = '';
+      button.append(image, document.createTextNode(works[i].title));
+      button.addEventListener('click', () => openDetail(i));
+      section.append(button);
+    }
+    indexPanel.append(section);
+  }
   let now = performance.now();
   gridBtn.addEventListener('click', () => {
     gridOn = !gridOn;
+    indexPanel.hidden = !gridOn;
+    gridBtn.textContent = gridOn ? '返回輪播' : '作品總覽';
     gridBtn.setAttribute('aria-pressed', String(gridOn));
     document.body.classList.toggle('is-grid', gridOn);
     if (gridOn) {
@@ -346,8 +373,8 @@ export function initLab() {
   const share = detail.querySelector('.d-share'), status = detail.querySelector('.d-status');
   canvas.addEventListener('pointerup', () => { hint.hidden = true; }, { once: true });
   share.addEventListener('click', async () => {
-    const url = new URL(location.href);
-    url.hash = share.dataset.fragment;
+    const id = share.dataset.fragment.slice(5);
+    const url = new URL('works/' + id + '/', document.baseURI);
     try {
       await navigator.clipboard.writeText(url.href);
       status.textContent = '已複製';
@@ -381,7 +408,7 @@ export function initLab() {
     blip(440);
   }
   // 詳情開著時，背景全部 inert，Tab 不會跑出去
-  const behind = ['.lab-nav', '.lab-foot', '.lab-cross', '.lab-list', '.lab-toast'].map(s => document.querySelector(s)).filter(Boolean);
+  const behind = ['.lab-nav', '.lab-foot', '.lab-cross', '.lab-list', '.work-index', '.lab-toast'].map(s => document.querySelector(s)).filter(Boolean);
   function setInert(on) { behind.forEach(el => { el.inert = on; if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }); }
   function closeDetail() {
     player.replaceChildren();
@@ -409,6 +436,7 @@ export function initLab() {
   const t0 = last;
   function loop(t) {
     requestAnimationFrame(loop);
+    if (gridOn) { last = t; return; }
     now = t;
     const dt = Math.min(.1, (t - last) / 1000); last = t;
     const time = (t - t0) / 1000;
@@ -445,7 +473,9 @@ export function initLab() {
       } else c.label.style.opacity = '0';
     }
     // 中心卡與亂碼標題
-    const w = cards[centerIndex(xs)].w;
+    const currentCard = cards[centerIndex(xs)];
+    const w = currentCard.w;
+    drawMotion(works[w].id, rectOf(currentCard), t, !REDUCED && !gridOn && !detailOpen() && currentCard.u.uHasTex.value && time > 2.4);
     if (!REDUCED && Math.abs(target - pos) > .004) { if (frame % 3 === 0) titleEl.textContent = randomCode(Math.random); }
     else if (titleEl.textContent !== works[w].code) titleEl.textContent = works[w].code;
     if (w !== center) {

@@ -34,7 +34,7 @@
     <script type="importmap">
     { "imports": { "three": "https://unpkg.com/three@0.143.0/build/three.module.js" } }
     </script>
-    <link rel="stylesheet" href="lab/lab.css?v=20261202u">
+    <link rel="stylesheet" href="lab/lab.css?v=20261202v">
 </head>
 <!-- 版面照 motionsites「Experiments Gallery」prompt 逐字重做；內容換成阮孟杰自己的 10 件作品 -->
 <body class="lab-page">
@@ -72,6 +72,8 @@
         </ul>
     </footer>
 
+    <section class="work-index" aria-label="作品分類" hidden></section>
+    <canvas class="poster-motion" width="200" height="290" aria-hidden="true" hidden></canvas>
     <div class="lab-toast" role="status" aria-live="polite"></div>
 
     <div class="lab-detail" role="dialog" aria-modal="true" aria-label="作品介紹" hidden>
@@ -98,18 +100,22 @@
         <p class="fb-kick">MENG-JIE / EXPERIMENTS HUB</p>
         <h2>阮孟杰的作品實驗室</h2>
         <p><a href="about.html">ABOUT →</a></p>
-        <div class="fb-grid">
+        <section class="fb-section"><h3>研究專題</h3><div class="fb-grid">
+            <a id="work-aiot" href="about.html#aiot"><img src="lab/img/aiot-curve.jpg" alt="AIoT 畢業專題 畫面" loading="lazy"><span>AIOT LAB</span><b>AIoT 畢業專題</b></a>
+        </div></section>
+        <section class="fb-section"><h3>遊戲與互動</h3><div class="fb-grid">
             <a id="work-fighter" href="game.html"><img src="lab/img/game.jpg" alt="極限街頭對決 畫面" loading="lazy"><span>CYBR FGHT</span><b>極限街頭對決</b></a>
             <a id="work-rps" href="rps.html"><img src="lab/img/rps.jpg" alt="線上猜拳對決 畫面" loading="lazy"><span>RPS LIVE</span><b>線上猜拳對決</b></a>
+            <a id="work-pet" href="about.html"><img src="lab/img/pet.jpg" alt="火柴人小鞭 畫面" loading="lazy"><span>STCK PET</span><b>火柴人小鞭</b></a>
+            <a id="work-designs" href="白色/白/index.html"><img src="lab/img/designs.jpg" alt="五種設計版本 畫面" loading="lazy"><span>DSGN VRSN</span><b>五種設計版本</b></a>
+        </div></section>
+        <section class="fb-section"><h3>生活工具</h3><div class="fb-grid">
             <a id="work-lunch" href="lunch.html"><img src="lab/img/lunch.jpg" alt="午餐吃什麼 畫面" loading="lazy"><span>LNCH PICK</span><b>午餐吃什麼</b></a>
             <a id="work-split" href="split.html"><img src="lab/img/split.jpg" alt="聚餐分帳計算機 畫面" loading="lazy"><span>SPLT BILL</span><b>聚餐分帳計算機</b></a>
             <a id="work-sleep" href="sleep.html"><img src="lab/img/sleep.jpg" alt="睡眠週期計算機 畫面" loading="lazy"><span>SLP CYCL</span><b>睡眠週期計算機</b></a>
             <a id="work-noise" href="noise.html"><img src="lab/img/noise.jpg" alt="噪音計 畫面" loading="lazy"><span>NOIS METR</span><b>噪音計</b></a>
             <a id="work-weather" href="weather.html"><img src="lab/img/weather.jpg" alt="台北天氣預報 畫面" loading="lazy"><span>WTHR TPE</span><b>台北天氣預報</b></a>
-            <a id="work-pet" href="about.html"><img src="lab/img/pet.jpg" alt="火柴人小鞭 畫面" loading="lazy"><span>STCK PET</span><b>火柴人小鞭</b></a>
-            <a id="work-aiot" href="about.html#aiot"><img src="lab/img/aiot-demo.jpg" alt="AIoT 畢業專題 畫面" loading="lazy"><span>AIOT LAB</span><b>AIoT 畢業專題</b></a>
-            <a id="work-designs" href="白色/白/index.html"><img src="lab/img/designs.jpg" alt="五種設計版本 畫面" loading="lazy"><span>DSGN VRSN</span><b>五種設計版本</b></a>
-        </div>
+        </div></section>
     </main>
 
     <script type="module">
@@ -122,7 +128,7 @@
             }
         };
         try {
-            const { initLab } = await import('./lab/lab.js?v=20261202u');
+            const { initLab } = await import('./lab/lab.js?v=20261202v');
             if (!initLab()) off();
         } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
     </script>

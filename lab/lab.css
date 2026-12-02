@@ -120,3 +120,13 @@ body:has(.lab-detail.has-showcase.open){touch-action:pan-y}
   .lab-hint:not([hidden]){display:block;position:fixed;top:12%;left:6%;font-size:13px;color:var(--txt);pointer-events:none}
   .lab-off .lab-hint,.is-grid .lab-hint{display:none}
 }
+.work-index{position:fixed;z-index:2;inset:10vh 5vw 8vh;padding:clamp(16px,3vw,38px);background:#121118;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border:1px solid #49454e;border-radius:10px}
+body.is-grid{touch-action:pan-y}
+.work-index section{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px 18px;margin-bottom:24px}
+.work-index h2{grid-column:1/-1;font-size:16px;font-weight:500}
+.work-index button{min-width:0;display:grid;align-content:start;gap:6px;text-align:left;font-size:14px;line-height:1.5}
+.work-index button:hover img,.work-index button:focus-visible img{outline:2px solid #c6ff63}
+.work-index img{width:100%;height:clamp(88px,12vh,132px);object-fit:cover;border-radius:4px}
+.poster-motion{position:fixed;top:0;left:0;pointer-events:none;z-index:1}
+.fb-section{margin-top:32px}.fb-section h3{font-size:16px}.fb-section .fb-grid{margin-top:12px}
+.is-grid .lab-canvas,.is-grid .lab-labels,.is-grid .poster-motion{visibility:hidden}

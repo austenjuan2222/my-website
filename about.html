@@ -32,6 +32,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="lab/about.css?v=20261202u">
+    <link rel="stylesheet" href="lab/speed-quiz.css">
 </head>
 <!-- 版面照 motionsites「Maya Lind Profile」prompt（bento 個人頁），改成深色並換成阮孟杰的內容 -->
 <body>
@@ -140,6 +141,21 @@
 
     <section id="aiot" class="block">
         <div class="bhead"><span class="chip">AIoT Showcase</span><h2>AIoT 畢業專題展示</h2><p>智慧交通可信任聯邦式學習：專題影片、即時預報網站、海報與實驗結果。</p></div>
+        <article id="speed-quiz" class="speed-quiz" hidden>
+          <small>國道 1 號北向 · 10.06 公里 · 歷史回測</small>
+          <h3>猜猜 15 分鐘後的車速</h3>
+          <p><span class="speed-time"></span>，最近一段平均時速為 <b class="speed-current"></b> km/h。</p>
+          <svg class="speed-chart" viewBox="0 0 488 166" role="img">
+            <path d="M32 34h420 M32 84h420 M32 134h420 M362 18v116" fill="none" stroke="#526068"/>
+            <text x="2" y="38">100</text><text x="8" y="88">50</text><text x="14" y="138">0</text>
+            <text x="32" y="155">−55 min</text><text x="348" y="155">現在</text><text x="421" y="155">+15 min</text>
+            <polyline class="observed"/><polyline class="predicted"/><polyline class="measured"/>
+          </svg>
+          <p>白線是先前實測，猜完揭曉橘色虛線預測與綠色實測。增減 5 km/h 以內算「差不多」。</p>
+          <div class="speed-choices"><button type="button">變快</button><button type="button">差不多</button><button type="button">變慢</button></div>
+          <p class="speed-result" role="status"></p><button class="speed-next" type="button" hidden>換個時段</button>
+          <p><small>使用過去 12 筆五分鐘均速，遞迴預測後續三段。<a href="https://github.com/austenjuan2222/UnivProject/blob/0ed30fe8891b73a2e1bdf276cbff25a5e4013a67/data/processed_28d_32/VD-N1-N-10.060-M-RS.csv">歷史觀測</a> · <a href="https://github.com/austenjuan2222/UnivProject/blob/1eb5e0af0b55a636ed968d3736f12b8cbcb6f7b3/deploy/model_bundle.json">模型權重</a></small></p>
+        </article>
         <div class="aiot-grid" id="aiot-show" data-rise><div class="bcard aiot-video"><div class="aiot-soon"><span class="chip">專題影片</span><p>即將上線</p></div></div></div>
     </section>
 
@@ -277,8 +293,9 @@
     </script>
     <link rel="stylesheet" href="pet.css?v=20261126a">
     <script>window.PET_AI_ENDPOINT = 'https://pet-ai.austenjuan4.workers.dev';</script>
-    <script src="pet-brain.js?v=20261202s" defer></script>
-    <script src="pet.js?v=20261126a" defer></script>
+    <script src="pet-brain.js?v=20261202v" defer></script>
+    <script src="pet.js?v=20261202v" defer></script>
     <script type="module" src="lab/aiot-render.js?v=20261202e"></script>
+    <script type="module" src="lab/speed-quiz.js"></script>
 </body>
 </html>

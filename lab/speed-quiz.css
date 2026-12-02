@@ -1,0 +1,10 @@
+.speed-quiz{margin:0 0 22px;padding:clamp(18px,3vw,34px);border-radius:16px;background:#15232b;color:#f0f5ed}
+.speed-quiz h3{font-size:clamp(24px,3vw,40px);margin:6px 0 12px}.speed-quiz p{line-height:1.6}
+.speed-quiz .speed-time,.speed-quiz small{color:#c5d3ce}
+.speed-chart{display:block;width:100%;max-width:760px;height:auto;margin:12px 0}
+.speed-chart text{font:11px monospace;fill:#d1dbd4}.speed-chart polyline{stroke-width:3;fill:none;stroke-linejoin:round}
+.speed-chart .observed{stroke:#eee}.speed-chart .predicted{stroke:#ffad78;stroke-dasharray:6 4}.speed-chart .measured{stroke:#bdff64}
+.speed-choices button,.speed-next{background:#e6f8c8;color:#15232b;border-radius:8px;padding:9px 16px;margin:8px 6px 8px 0}
+.speed-result:not(:empty){margin-top:12px}.speed-quiz a{color:#c5dec9;text-decoration:underline}
+.pet-guided .bhead{outline:2px solid var(--orange);outline-offset:4px;border-radius:4px}
+@media(prefers-reduced-motion:no-preference){.speed-chart .measured:not([points=""]){animation:trace-in .7s .45s both}.speed-chart .predicted:not([points=""]){animation:trace-in .45s both}@keyframes trace-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}

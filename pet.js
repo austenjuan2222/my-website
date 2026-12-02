@@ -326,7 +326,7 @@
   grab.addEventListener('pointerup', release); grab.addEventListener('pointercancel', release);
 
   /* ---------- 對話框 ---------- */
-  var CHIPS = ['Austen 是誰', '網站有哪些工具', '有什麼遊戲', '他會什麼技能', '怎麼聯絡他'];
+  var CHIPS = ['畢業專題在哪裡', 'Austen 是誰', '網站有哪些工具', '有什麼遊戲', '他會什麼技能', '怎麼聯絡他'];
   CHIPS.forEach(function (c) {
     var b = document.createElement('button'); b.type = 'button'; b.textContent = c;
     b.addEventListener('click', function () { ask(c); }); chips.appendChild(b);
@@ -340,7 +340,15 @@
       var box = document.createElement('div'); box.className = 'pet-links';
       links.forEach(function (l) {
         if (!/^(#|mailto:|[a-z0-9_-]+\.html)/i.test(l.href)) return;
-        var a = document.createElement('a'); a.href = l.href; a.textContent = l.label; box.appendChild(a);
+        var a = document.createElement('a'); a.href = l.href; a.textContent = l.label; if (l.href === '#aiot') a.addEventListener('click', function () {
+          setOpen(false);
+          var section = document.getElementById('aiot');
+          section.tabIndex = -1;
+          section.focus({preventScroll:true});
+          section.classList.add('pet-guided');
+          setTimeout(function () { section.classList.remove('pet-guided'); }, 2000);
+        });
+        box.appendChild(a);
       });
       m.appendChild(box);
     }
