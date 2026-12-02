@@ -24,6 +24,13 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (req.method !== 'POST' || !ALLOWED_ORIGINS.includes(origin)) return new Response('Forbidden', { status: 403, headers: cors });
 
+    // 限流：同一個 IP 每分鐘最多 LIMIT 次（wrangler.toml 的 [[ratelimits]]）。沒有綁定時略過，不影響舊的部署
+    if (env.LIMITER) {
+      const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+      const { success } = await env.LIMITER.limit({ key: ip });
+      if (!success) return Response.json({ error: 'rate' }, { status: 429, headers: cors });
+    }
+
     let q = '';
     try { q = String((await req.json()).q || '').trim().slice(0, 200); } catch {}
     if (!q) return Response.json({ error: 'empty' }, { status: 400, headers: cors });
