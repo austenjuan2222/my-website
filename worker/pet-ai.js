@@ -39,6 +39,7 @@ export default {
         last = model + ': empty';
       } catch (e) { last = model + ': ' + String(e?.message || e).slice(0, 160); }
     }
-    return Response.json({ error: 'ai', detail: last }, { status: 502, headers: cors });
+    console.error('pet-ai failed', last); // 細節只記在 log，不回給瀏覽器
+    return Response.json({ error: 'ai' }, { status: 502, headers: cors });
   },
 };

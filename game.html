@@ -101,6 +101,15 @@
         @media (max-width:520px){
           .stage-head .eyebrow{display:none}
         }
+        /* 手機橫向：舞台很矮，壓縮開始畫面讓「進入對決」留在畫面內 */
+        @media (orientation:landscape) and (max-height:500px){
+          .stage{max-height:none;height:calc(100vh - 24px);height:calc(100dvh - 24px)}
+          .layer{gap:6px;padding:8px}
+          .guide{display:none}
+          .ov-title{font-size:24px}
+          .gbtn-lg{min-height:40px;padding:8px 22px;font-size:15px}
+        }
+        #pauseLayer{cursor:pointer}
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="lab/chrome.css?v=20261202d">
@@ -132,6 +141,7 @@
 
     <main class="stage">
         <canvas id="gameCanvas" width="1280" height="720"></canvas>
+        <div id="pauseLayer" class="layer hidden" role="status"><p class="ov-title">PAUSED</p><p class="guide-tip">按 P 或 Esc 繼續，或點一下這裡</p></div>
 
         <div id="overlay" class="layer">
             <h2 id="overlayTitle" class="ov-title idle">CYBER FIGHTER</h2>
@@ -154,7 +164,7 @@
             <div id="scoreUploadSection" class="upload hidden">
                 <p>上傳你的最高連勝紀錄：<b id="uploadScoreDisplay" class="num">0</b></p>
                 <div class="upload-row">
-                    <input type="text" id="playerName" maxlength="10" placeholder="輸入玩家暱稱" class="field">
+                    <input type="text" id="playerName" maxlength="10" aria-label="玩家暱稱" placeholder="輸入玩家暱稱" class="field">
                     <button id="submitScoreBtn" class="gbtn gbtn-primary gbtn-sm">上傳</button>
                 </div>
             </div>
@@ -263,21 +273,21 @@
                             return;
                         }
                         data.data.forEach((row, index) => {
-                            let medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `<span class="num">${index + 1}</span>`;
-                            let rowClass = index === 0 ? 'top' : '';
-                            
-                            tbody.innerHTML += `
-                                <tr class="${rowClass}">
-                                    <td class="rank">${medal}</td>
-                                    <td class="pname">${row.name}</td>
-                                    <td class="score">${row.score}</td>
-                                </tr>
-                            `;
+                            // 暱稱與分數來自外部 API，一律用 textContent，避免 XSS
+                            const tr = document.createElement('tr');
+                            if (index === 0) tr.className = 'top';
+                            const rank = document.createElement('td'); rank.className = 'rank';
+                            if (index < 3) rank.textContent = ['🥇', '🥈', '🥉'][index];
+                            else { const n = document.createElement('span'); n.className = 'num'; n.textContent = index + 1; rank.append(n); }
+                            const name = document.createElement('td'); name.className = 'pname'; name.textContent = String(row.name ?? '').slice(0, 20);
+                            const score = document.createElement('td'); score.className = 'score'; score.textContent = Number(row.score) || 0;
+                            tr.append(rank, name, score);
+                            tbody.append(tr);
                         });
-                    }
+                    } else throw new Error('bad status');
                 })
                 .catch(err => {
-                    tbody.innerHTML = '<tr><td colspan="3" class="msg err">讀取失敗，請確認 API 網址是否正確</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="3" class="msg err">排行榜暫時連不上，稍後再試試看</td></tr>';
                 });
             });
 
@@ -703,6 +713,28 @@
                     document.getElementById('scoreUploadSection').classList.add('hidden');
                 }
             }
+
+            // 暫停：P / Esc 切換；切到別的分頁自動暫停
+            const pauseLayer = document.getElementById('pauseLayer');
+            function setPaused(on) {
+                if (on && gameState === 'PLAYING') {
+                    gameState = 'PAUSED';
+                    if (gameLoopId) cancelAnimationFrame(gameLoopId);
+                    Object.keys(keys).forEach(k => { keys[k] = false; });
+                    Object.keys(touchState).forEach(k => { touchState[k] = false; });
+                    pauseLayer.classList.remove('hidden');
+                } else if (!on && gameState === 'PAUSED') {
+                    gameState = 'PLAYING';
+                    pauseLayer.classList.add('hidden');
+                    gameLoopId = requestAnimationFrame(gameLoop);
+                }
+            }
+            window.addEventListener('keydown', e => {
+                if (e.target.tagName === 'INPUT') return;
+                if (e.code === 'KeyP' || e.key === 'Escape') setPaused(gameState === 'PLAYING');
+            });
+            pauseLayer.addEventListener('click', () => setPaused(false));
+            document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
 
             // 💡 修正按鈕點擊，確保能正確啟動
             document.getElementById('startBtn').addEventListener('click', () => {
