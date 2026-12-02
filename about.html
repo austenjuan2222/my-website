@@ -31,7 +31,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="lab/about.css?v=20261202d">
+    <link rel="stylesheet" href="lab/about.css?v=20261202h">
 </head>
 <!-- 版面照 motionsites「Maya Lind Profile」prompt（bento 個人頁），改成深色並換成阮孟杰的內容 -->
 <body>
@@ -131,10 +131,15 @@
     <section id="projects" class="block">
         <div class="bhead"><span class="chip">Projects &amp; Research</span><h2>研究專案與經歷</h2></div>
         <div class="grid-proj">
-            <div class="bcard proj" data-rise><img src="lab/img/aiot.jpg" alt="" loading="lazy"><div><span class="chip">畢業專題 · 2024 – 現在</span><h3>智慧物聯網（AIoT）應用研究</h3><p>結合物聯網硬體裝置與數據分析，針對特定生活情境設計智慧化自動感測與遠端控制系統，提升生活便利性與能源使用效率。</p></div></div>
+            <a class="bcard proj" href="#aiot" data-rise><img src="lab/img/aiot.jpg" alt="" loading="lazy"><div><span class="chip">畢業專題 · 2024 – 現在</span><h3>智慧交通可信任聯邦式學習</h3><p>用高公局國道 VD 真實車速資料做 5～30 分鐘車速預測。每個偵測器只在本地訓練（Flower 聯邦學習＋Opacus 差分隱私），再加上 HMAC、簽章、穩健聚合等 IoT 安全機制。</p><span class="go">看影片與海報 →</span></div></a>
             <a class="bcard proj" href="game.html" data-rise><img src="lab/img/game.jpg" alt="" loading="lazy"><div><span class="chip">網頁與遊戲 · 2026</span><h3>個人網頁與小遊戲整合</h3><p>建構個人響應式網站並整合 HTML5 格鬥小遊戲，展現前端介面設計與互動邏輯能力。</p><span class="go">玩格鬥遊戲 →</span></div></a>
             <a class="bcard proj" href="rps.html" data-rise><img src="lab/img/rps.jpg" alt="" loading="lazy"><div><span class="chip">線上對戰 · 2026</span><h3>猜拳對決：Firebase 即時連線</h3><p>兩支手機輸入同一個 4 位數房號就能即時猜拳。用 Firebase Realtime Database 同步出拳，雙方都出拳後才公布輸贏與比分。</p><span class="go">開始對戰 →</span></div></a>
         </div>
+    </section>
+
+    <section id="aiot" class="block">
+        <div class="bhead"><span class="chip">AIoT Showcase</span><h2>AIoT 畢業專題展示</h2><p>智慧交通可信任聯邦式學習：專題影片、即時預報網站、海報與實驗結果。</p></div>
+        <div class="aiot-grid" id="aiot-show" data-rise><div class="bcard aiot-video"><div class="aiot-soon"><span class="chip">專題影片</span><p>即將上線</p></div></div></div>
     </section>
 
     <section id="tools" class="block">
@@ -271,7 +276,8 @@
     </script>
     <link rel="stylesheet" href="pet.css?v=20261126a">
     <script>window.PET_AI_ENDPOINT = 'https://pet-ai.austenjuan4.workers.dev';</script>
-    <script src="pet-brain.js?v=20261202r" defer></script>
+    <script src="pet-brain.js?v=20261202s" defer></script>
     <script src="pet.js?v=20261126a" defer></script>
+    <script type="module" src="lab/aiot-render.js?v=20261202d"></script>
 </body>
 </html>
