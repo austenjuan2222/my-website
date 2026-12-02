@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="XMv3OHit24Esb3mq4MGW6o7olYiCuXFtiipNV8K6IAk" />
+    <title>關於阮孟杰｜AIoT 與互動網頁作品集</title>
+    <meta name="description" content="阮孟杰｜大同大學資工系，展示智慧物聯網與互動網頁作品">
+    <link rel="canonical" href="https://austenjuan2222.github.io/my-website/about.html">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:url" content="https://austenjuan2222.github.io/my-website/about.html">
+    <meta property="og:title" content="阮孟杰｜AIoT 與互動網頁作品集">
+    <meta property="og:description" content="阮孟杰｜大同大學資工系，展示智慧物聯網與互動網頁作品">
+    <meta property="og:image" content="https://austenjuan2222.github.io/my-website/og.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="深藍底的阮孟杰個人作品集封面">
+    <!-- Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-ZSVL2PNT60');
+    </script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 字體：Inter + Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 設計：getlayers「Ascend」版面 + 「Tunnel」蟲洞背景 */
+        :root{
+          --bg:#04060f; --bg-2:#060a18; --ink:#f3f6ff; --muted:#9aa6c4; --muted-2:#6b7796;
+          --line:rgba(150,175,230,.12); --line-strong:rgba(150,175,230,.22);
+          --accent:#5df0a8; --accent-2:#2fd38a; --accent-ink:#032018;
+          --glass:rgba(12,18,38,.55); --glass-2:rgba(16,24,48,.65);
+          --radius:18px; --radius-lg:26px; --maxw:1180px;
+          --shadow:0 30px 80px -30px rgba(0,0,0,.75);
+          --font:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        html{scroll-behavior:smooth}
+        body{font-family:var(--font);color:var(--ink);background:#0a0524;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+        a{color:inherit;text-decoration:none}
+        html.lenis,html.lenis body{height:auto}
+        .lenis.lenis-smooth{scroll-behavior:auto !important}
+        .lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+        .lenis.lenis-stopped{overflow:hidden}
+        [data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.22,.7,.2,1),transform .7s cubic-bezier(.22,.7,.2,1);transition-delay:var(--rd,0ms);will-change:opacity,transform}
+        [data-reveal].in{opacity:1;transform:none}
+        .page{position:relative;z-index:1}
+        .section{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:clamp(80px,12vw,160px) 24px}
+        .eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+        .section-head{max-width:680px;margin:0 auto clamp(48px,6vw,80px);text-align:center}
+        .section-head h2,.cta-card h2{font-size:clamp(30px,4.4vw,50px);font-weight:800;line-height:1.1;letter-spacing:-.02em;text-shadow:0 2px 40px rgba(0,0,0,.6)}
+        .section-head p{margin-top:18px;color:var(--muted);font-size:18px;line-height:1.65;text-shadow:0 1px 24px rgba(0,0,0,.55)}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:600;padding:13px 22px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .18s ease,box-shadow .25s ease,background .2s ease,border-color .2s ease;white-space:nowrap}
+        .btn svg{width:17px;height:17px}
+        .btn-primary{color:var(--accent-ink);background:linear-gradient(180deg,var(--accent),var(--accent-2));box-shadow:0 10px 30px -8px rgba(93,240,168,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 38px -8px rgba(93,240,168,.7)}
+        .btn-outline{color:var(--ink);background:rgba(255,255,255,.04);border-color:var(--line-strong);backdrop-filter:blur(10px)}
+        .btn-outline:hover{background:rgba(255,255,255,.09);transform:translateY(-2px)}
+        .btn-ghost{color:var(--ink);background:rgba(255,255,255,.05);border-color:var(--line-strong);padding:9px 18px}
+        .btn-ghost:hover{background:rgba(255,255,255,.1)}
+        svg.i{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+        svg.i.arrow{stroke-width:2}
+
+        /* HERO */
+        .hero{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(125% 62% at 50% -10%, rgba(4,6,15,.82) 0%, rgba(4,6,15,.28) 44%, transparent 68%)}
+        .topbar{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s ease,border-color .3s ease,backdrop-filter .3s ease;border-bottom:1px solid transparent}
+        .topbar.scrolled{background:rgba(4,6,15,.72);border-bottom-color:var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+        .nav{width:100%;max-width:var(--maxw);margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+        .hero{padding-top:84px}
+        section[id]{scroll-margin-top:80px}
+        .brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:.16em}
+        .brand-mark{color:var(--accent);font-size:14px;transform:translateY(-1px)}
+        .nav-links{display:flex;align-items:center;gap:30px;font-size:14.5px;color:var(--muted)}
+        .nav-links a{transition:color .2s ease}
+        .nav-links a:hover{color:var(--ink)}
+        .nav-game{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+        .pill{font-size:11px;font-weight:600;color:var(--accent);background:rgba(93,240,168,.1);border:1px solid rgba(93,240,168,.2);padding:2px 8px;border-radius:999px}
+        .hero-inner{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;transform:translateY(-4vh)}
+        .avatar{width:132px;height:132px;border-radius:30px;overflow:hidden;margin-bottom:26px;border:1px solid rgba(93,240,168,.35);box-shadow:0 0 0 6px rgba(93,240,168,.06),0 24px 60px -20px rgba(0,0,0,.8);transition:transform .3s ease}
+        .avatar:hover{transform:scale(1.04)}
+        .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+        .hero-title{font-size:clamp(34px,5.2vw,62px);font-weight:800;line-height:1.08;letter-spacing:-.03em;max-width:15ch;text-shadow:0 2px 50px rgba(0,0,0,.55)}
+        .hero-title em{font-style:normal;background:linear-gradient(180deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+        .hero-sub{margin-top:24px;max-width:560px;font-size:clamp(16px,2vw,19px);line-height:1.7;color:var(--muted)}
+        .hero-actions{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+        .logos{text-align:center;padding:0 24px clamp(36px,6vw,64px)}
+        .logos-label{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2)}
+        .logos-row{margin-top:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px clamp(24px,5vw,56px)}
+        a.logo:hover{color:var(--accent)}
+        .logo{font-size:17px;font-weight:700;color:var(--muted);opacity:.9;transition:color .2s ease,opacity .2s ease}
+        .logo:hover{color:var(--ink);opacity:1}
+
+        /* 卡片 */
+        .card{position:relative;padding:30px;border-radius:var(--radius);background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;transition:transform .25s ease,border-color .25s ease,background .25s ease}
+        .card::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 0% 0%, rgba(93,240,168,.08), transparent 45%);opacity:0;transition:opacity .3s ease;pointer-events:none}
+        .card:hover{transform:translateY(-4px);border-color:var(--line-strong);background:var(--glass-2)}
+        .card:hover::before{opacity:1}
+        .card-icon{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:var(--accent);background:rgba(93,240,168,.1);border:1px solid rgba(93,240,168,.18);margin-bottom:20px}
+        .card-icon svg{width:22px;height:22px}
+        .card h3{font-size:19px;font-weight:700}
+        .card p{margin-top:10px;font-size:15px;line-height:1.7;color:var(--muted)}
+        .card ul{margin-top:14px;list-style:none;display:grid;gap:10px;font-size:15px;color:var(--muted)}
+        .card li{display:flex;align-items:center;gap:10px}
+        .card li::before{content:"";width:6px;height:6px;border-radius:999px;background:var(--accent);flex:none;box-shadow:0 0 10px rgba(93,240,168,.6)}
+
+        /* 關於我 */
+        .about-card{max-width:860px;margin:0 auto;padding:clamp(28px,5vw,48px)}
+        .about-card p{font-size:17px;line-height:1.85;color:var(--muted);margin-top:0}
+        .about-card p + p{margin-top:16px}
+        .about-card strong{color:var(--ink);font-weight:700}
+
+        .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+        .project-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+        .project-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+        .project-date{font-size:13px;color:var(--muted-2)}
+        .project-wide{grid-column:1/-1;display:block}
+
+        /* CTA + 頁尾 */
+        .cta-card{max-width:760px;margin:0 auto;text-align:center;padding:clamp(48px,7vw,80px) clamp(28px,5vw,64px);border-radius:var(--radius-lg);background:radial-gradient(120% 140% at 50% 0%, rgba(93,240,168,.12), transparent 55%), var(--glass-2);border:1px solid var(--line-strong);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+        .cta-card p{margin:18px auto 34px;max-width:520px;color:var(--muted);font-size:17px;line-height:1.7}
+        .cta-card .hero-actions{margin-top:0}
+        .footer{display:flex;justify-content:space-between;gap:48px;flex-wrap:wrap;margin-top:clamp(64px,9vw,110px);padding-top:48px;border-top:1px solid var(--line)}
+        .footer-brand p{margin-top:12px;color:var(--muted);font-size:14px;max-width:280px;line-height:1.6}
+        .footer-cols{display:flex;gap:clamp(32px,6vw,72px);flex-wrap:wrap}
+        .footer-cols h4{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px}
+        .footer-cols a{display:block;font-size:14px;color:var(--muted);margin-top:10px;transition:color .2s ease}
+        .footer-cols a:hover{color:var(--ink)}
+        .copyright{text-align:center;margin-top:56px;font-size:13px;color:var(--muted-2)}
+
+        @media (max-width:980px){
+          .feature-grid{grid-template-columns:repeat(2,1fr)}
+        }
+        @media (max-width:720px){
+          .nav-links{display:none}
+          .nav{padding:18px 20px}
+          .section{padding:clamp(64px,16vw,110px) 20px}
+          .project-grid{grid-template-columns:1fr}
+        }
+        @media (max-width:560px){
+          .feature-grid{grid-template-columns:1fr}
+          .hero-actions .btn{flex:1}
+          .cta-card{padding:40px 22px}
+          .footer{flex-direction:column}
+        }
+        @media (max-width:380px){
+          .logo{font-size:15px}
+        }
+        @media (prefers-reduced-motion:reduce){
+          html{scroll-behavior:auto}
+          [data-reveal]{opacity:1;transform:none;transition:none}
+        }
+
+        .weather-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 20px;width:min(100%,360px);margin:24px auto 16px;padding:14px 18px;text-align:left}
+        .weather-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+        .weather-card strong{font-size:14px}
+        .weather-card #today-temp{font-size:24px;font-weight:800;color:var(--accent)}
+        .weather-card #today-summary{font-size:13px;color:var(--muted)}
+        .weather-card .weather-arrow{justify-self:end;color:var(--accent)}
+
+        .home-share{margin:0 auto 22px;padding:0 20px;text-align:center}
+        .home-share-options{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+        .home-share-options .btn{min-height:44px;padding:8px 15px;font-size:13px}
+        .home-share-options .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+        .home-share-status:not(:empty){margin-top:6px;color:var(--muted);font-size:13px}
+    </style>
+    <link rel="stylesheet" href="lab/site.css?v=20261202c">
+</head>
+<body>
+
+
+    <div class="page" id="top">
+
+        <!-- 固定導覽列 -->
+        <header class="topbar" id="topbar">
+            <nav class="nav" aria-label="主要導覽">
+                <div class="nav-side nav-l">
+                    <a href="index.html" class="up">作品</a>
+                    <a href="#about" class="down">關於</a>
+                    <a href="#tools" class="up">小工具</a>
+                </div>
+                <a href="index.html" class="brand" aria-label="回首頁作品實驗室"><svg class="mark" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2v40M10 12h20M6 22h4M30 22h4M14 44l6-6 6 6"/><circle cx="20" cy="22" r="7"/><circle cx="20" cy="22" r="2.4" fill="currentColor"/></svg><span>MENG-JIE</span></a>
+                <div class="nav-side nav-r">
+                    <a href="#projects" class="up">專案</a>
+                    <a href="#news" class="down">消息</a>
+                    <a href="#contact" class="up">聯絡</a>
+                </div>
+            </nav>
+        </header>
+
+        <!-- 頁首（首頁作品實驗室在 index.html） -->
+        <section class="about-hero" id="home">
+            <p class="about-kicker">MENG-JIE / ABOUT</p>
+            <h1>阮孟杰</h1>
+            <p class="about-lead">大同大學資工系四年級，做智慧物聯網專題，也做好玩的互動網頁。</p>
+            <div class="about-hero-row">
+                <a class="about-back" href="index.html">← 回作品實驗室</a>
+                <a class="lab-weather" href="weather.html" aria-label="台北今日天氣與完整預報">台北 <span class="js-temp" id="today-temp">—</span> <span class="js-summary" id="today-summary">正在載入天氣…</span></a>
+            </div>
+        </section>
+
+        <!-- SECTION 2 · 關於我 -->
+        <section class="section" id="about">
+            <div class="section-head">
+                <span class="eyebrow" data-reveal>About Me</span>
+                <h2 data-reveal style="--rd:80ms">關於我</h2>
+            </div>
+            <div class="card about-card" data-reveal style="--rd:160ms">
+                <p>我是阮孟杰，目前就讀於 <strong>大同大學資訊工程學系四年級（2022年至今）</strong>。在學期間專注於 <strong>智慧物聯網 (AIoT)</strong> 相關專題研究，並積極探索 <strong>Vibe Coding</strong> 與現代化開發技術。</p>
+                <p>我抱持著好學且樂於擁抱新科技的態度，能快速適應軟硬體開發整合與團隊協作。在課業之餘，我熱衷於 <strong>健身訓練</strong> 與 <strong>出國旅遊</strong>，透過多元的體驗鍛鍊意志並拓展國際視野。</p>
+            </div>
+        </section>
+
+        <!-- SECTION 3 · 專業技能 -->
+        <section class="section" id="skills">
+            <div class="section-head">
+                <span class="eyebrow" data-reveal>Skills</span>
+                <h2 data-reveal style="--rd:80ms">專業技能與工具</h2>
+                <p data-reveal style="--rd:160ms">從程式開發、物聯網硬體到持續學習的個人特質。</p>
+            </div>
+            <div class="feature-grid">
+                <div class="card" data-reveal style="--rd:0ms">
+                    <div class="card-icon"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v3a3 3 0 0 0 3 3h3"/></svg></div>
+                    <h3>程式開發與技術</h3>
+                    <ul>
+                        <li>C / C++ 程式設計</li>
+                        <li>Python 基礎與應用</li>
+                        <li>HTML5 / CSS3 / JavaScript</li>
+                        <li>Vibe Coding &amp; AI 輔助開發</li>
+                    </ul>
+                </div>
+                <div class="card" data-reveal style="--rd:90ms">
+                    <div class="card-icon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg></div>
+                    <h3>智慧物聯網 (IoT)</h3>
+                    <ul>
+                        <li>感測器整合與數據擷取</li>
+                        <li>微控制器開發 (Arduino / ESP32)</li>
+                        <li>基本網路通訊協定應用</li>
+                    </ul>
+                </div>
+                <div class="card" data-reveal style="--rd:180ms">
+                    <div class="card-icon"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg></div>
+                    <h3>個人特質與興趣</h3>
+                    <ul>
+                        <li>自我驅動、持續充實新知</li>
+                        <li>重量訓練與健康管理</li>
+                        <li>自助旅遊、跨文化體驗</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4 · 研究專案與經歷 -->
+        <section class="section" id="projects">
+            <div class="section-head">
+                <span class="eyebrow" data-reveal>Projects &amp; Research</span>
+                <h2 data-reveal style="--rd:80ms">研究專案與經歷</h2>
+            </div>
+            <div class="project-grid">
+                <div class="card" data-reveal style="--rd:0ms">
+                    <div class="project-meta">
+                        <span class="pill">畢業專題</span>
+                        <span class="project-date">2024 - Present</span>
+                    </div>
+                    <h3>智慧物聯網 (AIoT) 應用研究</h3>
+                    <p>結合物聯網硬體裝置與數據分析，針對特定生活情境設計智慧化自動感測與遠端控制系統，提升生活便利性與能源使用效率。</p>
+                </div>
+                <div class="card" data-reveal style="--rd:90ms">
+                    <div class="project-meta">
+                        <span class="pill">網頁與遊戲</span>
+                        <span class="project-date">2026</span>
+                    </div>
+                    <h3>Glassmorphism 個人網頁與小遊戲整合</h3>
+                    <p>運用 Tailwind CSS 與 Glassmorphism 設計風格建構個人響應式網站，並整合 HTML5 小遊戲，展現前端介面設計與互動邏輯能力。</p>
+                </div>
+                <a href="rps.html" class="card project-wide" data-reveal style="--rd:180ms">
+                    <div class="project-meta">
+                        <span class="pill">線上對戰</span>
+                        <span class="project-date">2026</span>
+                    </div>
+                    <h3>猜拳對決：Firebase 即時連線</h3>
+                    <p>兩支手機輸入同一個 4 位數房號就能即時猜拳。用 Firebase Realtime Database 同步出拳，雙方都出拳後才公布輸贏與比分。</p>
+                    <span class="btn btn-primary" style="margin-top:20px">開始對戰 →</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION · 生活小工具（第 12 週作業） -->
+        <section class="section" id="tools">
+            <div class="section-head">
+                <span class="eyebrow" data-reveal>Tools</span>
+                <h2 data-reveal style="--rd:80ms">生活小工具</h2>
+            </div>
+            <div class="project-grid">
+                <a href="split.html" class="card" data-reveal style="--rd:0ms">
+                    <div class="project-meta">
+                        <span class="pill">聚餐 AA</span>
+                        <span class="project-date">Tool 01</span>
+                    </div>
+                    <h3>聚餐分帳計算機</h3>
+                    <p>輸入金額和人數，自動加服務費、進位到整數；各點各的也能算，一鍵複製結果貼到 LINE 群組。</p>
+                    <span class="btn btn-primary" style="margin-top:20px">開始分帳 →</span>
+                </a>
+                <a href="lunch.html" class="card" data-reveal style="--rd:90ms">
+                    <div class="project-meta">
+                        <span class="pill">選擇障礙</span>
+                        <span class="project-date">Tool 02</span>
+                    </div>
+                    <h3>午餐吃什麼？</h3>
+                    <p>用定位找出附近 300 公尺到 1 公里內的餐廳，隨機幫你抽一家，附步行時間和 Google 地圖導航。</p>
+                    <span class="btn btn-primary" style="margin-top:20px">幫我選 →</span>
+                </a>
+                <a href="sleep.html" class="card" data-reveal style="--rd:0ms">
+                    <div class="project-meta">
+                        <span class="pill">熬夜救星</span>
+                        <span class="project-date">Tool 03</span>
+                    </div>
+                    <h3>睡眠週期計算機</h3>
+                    <p>依 90 分鐘睡眠週期算出幾點睡、幾點起床最不累，避開熟睡中被鬧鐘叫醒的昏沉感，還能一鍵加到行事曆提醒。</p>
+                    <span class="btn btn-primary" style="margin-top:20px">算算看 →</span>
+                </a>
+                <a href="noise.html" class="card" data-reveal style="--rd:90ms">
+                    <div class="project-meta">
+                        <span class="pill">找安靜角落</span>
+                        <span class="project-date">Tool 04</span>
+                    </div>
+                    <h3>噪音計</h3>
+                    <p>用手機麥克風即時測環境音量，顯示約略分貝與「圖書館／教室／捷運」等級，幫你找最安靜的讀書位置。不錄音、不上傳。</p>
+                    <span class="btn btn-primary" style="margin-top:20px">開始測量 →</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- 最新消息：GitHub Actions 每天早上 8 點抓 Google 快訊「法說會」存成 news.json -->
+        <section class="section" id="news">
+            <div class="section-head">
+                <span class="eyebrow" data-reveal>Latest News</span>
+                <h2 data-reveal style="--rd:80ms">最新消息：法說會</h2>
+                <p data-reveal style="--rd:160ms">每天早上 8 點自動更新，來源 Google 快訊</p>
+            </div>
+            <div class="project-grid" id="news-list">
+                <div class="card project-wide"><p>新聞載入中…</p></div>
+            </div>
+        </section>
+        <script>
+            fetch('news.json', { cache: 'no-store' })
+                .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(items => {
+                    const list = document.getElementById('news-list');
+                    list.innerHTML = '';
+                    if (!items.length) { list.innerHTML = '<div class="card project-wide"><p>目前沒有新聞</p></div>'; return; }
+                    items.forEach(n => {
+                        const a = document.createElement('a');
+                        a.className = 'card'; a.href = n.link; a.target = '_blank'; a.rel = 'noopener';
+                        const meta = document.createElement('div'); meta.className = 'project-meta';
+                        const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = '法說會';
+                        const date = document.createElement('span'); date.className = 'project-date';
+                        date.textContent = n.date ? new Date(n.date).toLocaleDateString('zh-TW') : '';
+                        const h3 = document.createElement('h3'); h3.textContent = n.title;
+                        meta.append(pill, date); a.append(meta, h3); list.append(a);
+                    });
+                })
+                .catch(() => {
+                    document.getElementById('news-list').innerHTML = '<div class="card project-wide"><p>新聞還沒產生，機器人第一次跑完就會出現</p></div>';
+                });
+        </script>
+
+        <!-- SECTION 5 · CTA + 頁尾 -->
+        <section class="section" id="contact">
+            <div class="cta-card">
+                <span class="eyebrow" data-reveal style="--rd:60ms">Let's connect</span>
+                <h2 data-reveal style="--rd:140ms">一起聊聊新點子</h2>
+                <p data-reveal style="--rd:220ms">歡迎來信交流專題、合作或任何有趣的想法，也可以先玩玩我的小遊戲。</p>
+                <div class="hero-actions" data-reveal style="--rd:300ms">
+                    <a href="mailto:austenjuan2@gmail.com" class="btn btn-primary">austenjuan2@gmail.com
+                        <svg class="i arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
+                    <a href="game.html" class="btn btn-outline">試玩小遊戲</a>
+                </div>
+            </div>
+
+            <footer class="footer">
+                <div class="footer-brand">
+                    <a href="#top" class="brand"><span class="brand-mark">▲</span>Meng-Jie</a>
+                    <p>大同大學資工系四年級，專注 AIoT 與 Vibe Coding。</p>
+                </div>
+                <div class="footer-cols">
+                    <div>
+                        <h4>導覽</h4>
+                        <a href="#about">關於我</a>
+                        <a href="#skills">專業技能</a>
+                        <a href="#projects">研究與專案</a>
+                    </div>
+                    <div>
+                        <h4>作品</h4>
+                        <a href="game.html">小遊戲</a>
+                        <a href="rps.html">猜拳對決</a>
+                        <a href="split.html">聚餐分帳</a>
+                        <a href="lunch.html">午餐吃什麼</a>
+                        <a href="sleep.html">睡眠週期</a>
+                        <a href="noise.html">噪音計</a>
+                    </div>
+                    <div>
+                        <h4>設計版本</h4>
+                        <a href="白色/my-website/index.html">Glassmorphism</a>
+                        <a href="白色/另一種白色/index.html">Minimalism</a>
+                        <a href="白色/白/index.html">Bento Grid</a>
+                        <a href="白色/黑/index4.html">Dark Mode</a>
+                        <a href="白色/線條/index5.html">Flat Swiss</a>
+                    </div>
+                    <div>
+                        <h4>聯絡</h4>
+                        <a href="mailto:austenjuan2@gmail.com">Email</a>
+                    </div>
+                </div>
+            </footer>
+            <div class="footer-share" role="group" aria-label="分享個人網站">
+                <a class="btn btn-outline" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Faustenjuan2222.github.io%2Fmy-website%2F" target="_blank" rel="noopener noreferrer">LINE 分享</a>
+                <a class="btn btn-outline" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Faustenjuan2222.github.io%2Fmy-website%2F" target="_blank" rel="noopener noreferrer">Facebook 分享</a>
+                <button class="btn btn-outline" id="home-share-button" type="button">複製網址</button>
+                <p class="home-share-status" id="home-share-status" role="status"></p>
+            </div>
+            <p class="copyright">&copy; <span id="year">2026</span> 阮孟杰 (Meng-Jie). All rights reserved.</p>
+        </section>
+
+    </div>
+
+    <!-- 捲動顯示動畫 + Lenis 平滑捲動 -->
+    <script type="module">
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        const items = document.querySelectorAll('[data-reveal]');
+        if (reduced || !('IntersectionObserver' in window)) {
+            items.forEach(el => el.classList.add('in'));
+        } else {
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+            }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
+            items.forEach(el => io.observe(el));
+        }
+
+        // 導覽列捲動後加上背景
+        const topbar = document.getElementById('topbar');
+        const onScroll = () => topbar.classList.toggle('scrolled', scrollY > 20);
+        addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        // 頁內連結：不依賴 Lenis，Lenis 沒載入或沒反應時改用原生捲動
+        let lenis = null;
+        document.addEventListener('click', e => {
+            const a = e.target.closest('a[href^="#"]');
+            if (!a) return;
+            const id = a.getAttribute('href');
+            const target = id === '#top' ? document.body : document.querySelector(id);
+            if (!target) return;
+            e.preventDefault();
+            const top = id === '#top' ? 0 : Math.max(0, target.getBoundingClientRect().top + scrollY - topbar.offsetHeight);
+            if (lenis) lenis.scrollTo(top);
+            else window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+            history.replaceState(null, '', id);
+            setTimeout(() => {
+                if (Math.abs(scrollY - top) > 40) {
+                    if (lenis) lenis.scrollTo(top, { immediate: true });
+                    window.scrollTo(0, top);
+                }
+            }, 1600);
+        });
+
+        if (!reduced) {
+            try {
+                const { default: Lenis } = await import('https://unpkg.com/lenis@1.3.23/dist/lenis.mjs');
+                lenis = new Lenis({ duration: 1.15, smoothWheel: true, touchMultiplier: 1.5 });
+                const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+                requestAnimationFrame(raf);
+            } catch (err) { /* Lenis 載入失敗時沿用原生捲動 */ }
+        }
+    </script>
+
+
+
+
+    <script>
+        (() => {
+            const set = (sel, text) => document.querySelectorAll(sel).forEach(el => { el.textContent = text; });
+            const query = new URLSearchParams({
+                latitude: '25.033', longitude: '121.5654', timezone: 'Asia/Taipei',
+                current: 'temperature_2m,weather_code',
+                daily: 'precipitation_probability_max,rain_sum,showers_sum',
+                forecast_days: '1'
+            });
+            const conditions = {
+                0:'晴朗', 1:'大致晴朗', 2:'局部多雲', 3:'陰天', 45:'霧', 48:'霧',
+                51:'毛毛雨', 53:'毛毛雨', 55:'毛毛雨', 56:'凍毛毛雨', 57:'凍毛毛雨',
+                61:'小雨', 63:'雨', 65:'大雨', 66:'凍雨', 67:'凍雨',
+                71:'小雪', 73:'雪', 75:'大雪', 77:'雪粒', 80:'陣雨', 81:'陣雨', 82:'強陣雨',
+                85:'陣雪', 86:'陣雪', 95:'雷雨', 96:'雷雨伴冰雹', 99:'雷雨伴冰雹'
+            };
+            fetch('https://api.open-meteo.com/v1/forecast?' + query, { signal: AbortSignal.timeout(10000) })
+                .then(response => {
+                    if (!response.ok) throw new Error('Weather request failed');
+                    return response.json();
+                })
+                .then(({ current, daily }) => {
+                    if (!Number.isFinite(current?.temperature_2m) || !daily) throw new Error('Weather data missing');
+                    const probability = daily.precipitation_probability_max?.[0];
+                    const rain = (daily.rain_sum?.[0] ?? 0) + (daily.showers_sum?.[0] ?? 0);
+                    const rainText = rain > 1 || probability >= 40 ? '可能下雨'
+                        : Number.isFinite(probability) ? '降雨機率低' : '降雨機率暫缺';
+                    set('.js-temp', Math.round(current.temperature_2m) + '°C');
+                    set('.js-summary', (conditions[current.weather_code] ?? '天況暫缺') + ' · ' + rainText
+                        + (Number.isFinite(probability) ? '（' + probability + '%）' : '') + ' · Open-Meteo');
+                })
+                .catch(() => { set('.js-summary', '即時資料暫時無法載入'); });
+        })();
+    </script>
+    <script>
+        (() => {
+            const button = document.getElementById('home-share-button');
+            const status = document.getElementById('home-share-status');
+            const url = document.querySelector('link[rel="canonical"]').href;
+            const mobileShare = typeof navigator.share === 'function'
+                && window.matchMedia('(pointer: coarse)').matches;
+            if (mobileShare) button.textContent = '手機分享';
+
+            button.addEventListener('click', async () => {
+                status.textContent = '';
+                if (mobileShare) {
+                    try {
+                        await navigator.share({ title: document.title, url });
+                        return;
+                    } catch (error) {
+                        if (error.name === 'AbortError') return;
+                    }
+                }
+                try {
+                    await navigator.clipboard.writeText(url);
+                    status.textContent = '已複製網站網址。';
+                } catch {
+                    status.textContent = '無法自動複製，可以從網址列複製。';
+                }
+            });
+        })();
+    </script>
+    <link rel="stylesheet" href="pet.css?v=20261126a">
+    <script>window.PET_AI_ENDPOINT = 'https://pet-ai.austenjuan4.workers.dev';</script>
+    <script src="pet-brain.js?v=20261126a" defer></script>
+    <script src="pet.js?v=20261126a" defer></script>
+</body>
+</html>

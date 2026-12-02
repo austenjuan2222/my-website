@@ -7,7 +7,7 @@ export const works = [
   { code: 'SLP CYCL', title: '睡眠週期計算機', desc: '依 90 分鐘睡眠週期算出幾點睡、幾點起床最不累，還能一鍵加到行事曆。', href: 'sleep.html', img: 'lab/img/sleep.jpg' },
   { code: 'NOIS METR', title: '噪音計', desc: '用手機麥克風即時測環境音量，顯示約略分貝與圖書館、教室、捷運等級。不錄音、不上傳。', href: 'noise.html', img: 'lab/img/noise.jpg' },
   { code: 'WTHR TPE', title: '台北天氣預報', desc: '台北即時天氣與未來 7 天預報，資料來自 Open-Meteo，也能改用你的位置。', href: 'weather.html', img: 'lab/img/weather.jpg' },
-  { code: 'STCK PET', title: '火柴人小鞭', desc: '會跟著滑鼠走、點空白處就甩鞭的網站寵物，也能問它關於這個網站的問題。', href: '#pet', img: 'lab/img/pet.jpg' },
-  { code: 'AIOT LAB', title: 'AIoT 畢業專題', desc: '結合物聯網硬體與數據分析，為生活情境設計自動感測與遠端控制系統，提升便利性與能源效率。', href: '#projects', img: 'lab/img/aiot.jpg' },
+  { code: 'STCK PET', title: '火柴人小鞭', desc: '會跟著滑鼠走、點空白處就甩鞭的網站寵物，也能問它關於這個網站的問題。它住在關於頁。', href: 'about.html', img: 'lab/img/pet.jpg' },
+  { code: 'AIOT LAB', title: 'AIoT 畢業專題', desc: '結合物聯網硬體與數據分析，為生活情境設計自動感測與遠端控制系統，提升便利性與能源效率。', href: 'about.html#projects', img: 'lab/img/aiot.jpg' },
   { code: 'DSGN VRSN', title: '五種設計版本', desc: '同一份個人網站做成 Glassmorphism、Minimalism、Bento Grid、Dark Mode、Flat Swiss 五種風格。', href: '白色/白/index.html', img: 'lab/img/designs.jpg' },
 ];

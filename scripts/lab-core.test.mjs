@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { wrap, cardBounds, centerIndex, ease, randomCode, progressToPos } from '../lab/lab-core.js';
+import { wrap, cardBounds, centerIndex, ease, randomCode, progressToPos, wheelDelta, gridRect, crossJump, gridEase } from '../lab/lab-core.js';
 import { works } from '../lab/works.js';
 
 // wrap 落在 [-span/2, span/2)
@@ -36,4 +36,20 @@ for (const w of works) {
   assert.match(w.code, /^[A-Z]{3,4} [A-Z]{3,4}$/, w.code);
   for (const k of ['title', 'desc', 'href', 'img']) assert.ok(w[k], `${w.code} 缺 ${k}`);
 }
+// 滾輪：取較大的軸，手機 ×2
+assert.ok(Math.abs(wheelDelta(100, 10, false) - 0.042) < 1e-9);
+assert.ok(Math.abs(wheelDelta(5, -100, false) + 0.042) < 1e-9);
+assert.ok(Math.abs(wheelDelta(100, 0, true) - 0.084) < 1e-9);
+
+// 5×2 格：卡寬 .13W、比例 .68、整體置中
+const g0 = gridRect(0, 1000, 800), g4 = gridRect(4, 1000, 800), g5 = gridRect(5, 1000, 800), g9 = gridRect(9, 1000, 800);
+assert.ok(Math.abs(g0.w - 130) < 1e-9 && Math.abs(g0.h - 130 / 0.68) < 1e-9);
+assert.ok(Math.abs((g0.x + g4.x + g4.w) / 2 - 500) < 1e-6, '橫向置中');
+assert.ok(Math.abs((g0.y + g9.y + g9.h) / 2 - 400) < 1e-6, '縱向置中');
+assert.equal(g5.x, g0.x); assert.ok(g5.y > g0.y + g0.h);
+
+for (let i = 0; i < 50; i++) { const j = crossJump(Math.random); assert.ok(j >= 3 && j <= 6 && Number.isInteger(j)); }
+assert.equal(crossJump(() => 0), 3); assert.equal(crossJump(() => 0.999), 6);
+
+assert.ok(Math.abs(gridEase(0, 1, 1 / 60) - 0.12) < 1e-9);
 console.log('lab-core: all pass');

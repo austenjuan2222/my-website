@@ -24,3 +24,20 @@ const block = (rand, n) => Array.from({ length: n }, () => CH[Math.floor(rand() 
 export const randomCode = rand => block(rand, 2 + (rand() < 0.5 ? 0 : 1)) + ' ' + block(rand, 3 + (rand() < 0.5 ? 0 : 1));
 
 export const progressToPos = (p, count) => Math.min(1, Math.max(0, p)) * (count - 1);
+
+// 滾輪（任一軸）→ 目標位置的增量；手機 ×2
+export const wheelDelta = (dy, dx, mobile) => (Math.abs(dy) >= Math.abs(dx) ? dy : dx) * 0.00042 * (mobile ? 2 : 1);
+
+// LIST/GRID：第 i 張卡在置中 5×2 格裡的矩形（CSS 像素），卡寬 .13W、比例 .68
+export function gridRect(i, W, H) {
+  const w = 0.13 * W, h = w / 0.68, gx = 0.012 * W, gy = 0.03 * H;
+  const col = i % 5, row = Math.floor(i / 5) % 2;
+  const x0 = (W - (5 * w + 4 * gx)) / 2, y0 = (H - (2 * h + gy)) / 2;
+  return { x: x0 + col * (w + gx), y: y0 + row * (h + gy), w, h };
+}
+
+// 點十字：往前跳 3–6 張
+export const crossJump = rand => 3 + Math.min(3, Math.floor(rand() * 4));
+
+// LIST/GRID 進度的逼近
+export const gridEase = (p, target, dt) => p + (target - p) * (1 - 0.88 ** (dt * 60));

@@ -1,15 +1,16 @@
-// 首頁作品實驗室：弧形作品卡（WebGL）＋玻璃邊緣 RGB 流光。
-// 風格參考 motionsites「Experiments Gallery」prompt；圖片與文字全部是本站自己的作品。
+// 首頁作品實驗室：照 motionsites「Experiments Gallery」prompt 逐字重做（單一全螢幕畫面、滾輪帶動）。
+// 圖片與文字全部換成阮孟杰自己的 10 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
 import * as THREE from 'three';
-import { wrap, centerIndex, ease, randomCode, progressToPos } from './lab-core.js';
+import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js';
 import { works } from './works.js';
 
 const N = works.length, COPIES = 3, TOTAL = N * COPIES;
 const PALETTES = { BLACK: [.055, .055, .065], RED: [.085, .05, .06], GREEN: [.059, .055, .078], YELLOW: [.08, .075, .05], BLUE: [.05, .06, .09] };
 
 const CARD_VS = /* glsl */`
-uniform float uX, uS, uCardW, uMobile, uK;
+uniform float uX, uS, uCardW, uMobile, uK, uGrid;
 uniform vec2 uRes;
+uniform vec4 uGR;
 varying vec2 vUv;
 void main(){
   vUv = uv;
@@ -23,36 +24,39 @@ void main(){
   float cy = (topY + botY) * .5;
   px = cx + (px - cx) * uS;
   y = cy + (y - cy) * uS;
+  vec2 gc = uGR.xy + uGR.zw * .5;
+  vec2 g = vec2(uGR.x + uv.x * uGR.z, uGR.y + (1. - uv.y) * uGR.w);
+  g = gc + (g - gc) * uS;
+  px = mix(px, g.x, uGrid);
+  y = mix(y, g.y, uGrid);
   gl_Position = vec4(px / W * 2. - 1., 1. - y / H * 2., 0., 1.);
 }`;
 
 const CARD_FS = /* glsl */`
 uniform sampler2D uTex;
-uniform float uHasTex, uRev, uSeed, uHover, uImgAspect;
+uniform float uHasTex, uRev, uSeed, uHover, uImgAspect, uFade;
 uniform vec2 uSize;
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 cover(vec2 uv){
   float ca = uSize.x / uSize.y;
   vec2 s = ca > uImgAspect ? vec2(1., uImgAspect / ca) : vec2(ca / uImgAspect, 1.);
-  return vec2(.5 + (uv.x - .5) * s.x, 1. - (1. - uv.y) * s.y);
+  return vec2(.5 + (uv.x - .5) * s.x, .5 + (uv.y - .5) * s.y);
 }
 void main(){
   vec2 p = (vUv - .5) * uSize;
   float r = .048 * uSize.x;
   vec2 q = abs(p) - (uSize * .5 - r);
   float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r;
-  float a = 1. - smoothstep(-.8, .8, d);
+  float a = (1. - smoothstep(-.8, .8, d)) * uFade;
   vec3 dark = vec3(.043, .043, .058);
   vec3 col = uHasTex > .5 ? texture2D(uTex, cover(vUv)).rgb : vec3(.05);
   vec2 grid = vec2(5., 7.);
   vec2 cell = floor(vUv * grid);
   float th = hash(cell + uSeed) * .92 + .04;
   if (th > uRev) {
-    if (th - uRev < .12 && uHasTex > .5) {
-      vec3 pix = texture2D(uTex, cover((cell + .5) / grid)).rgb * .8;
-      col = mix(dark, pix, .85);
-    } else col = dark;
+    if (th - uRev < .12 && uHasTex > .5) col = mix(dark, texture2D(uTex, cover((cell + .5) / grid)).rgb * .8, .85);
+    else col = dark;
   }
   col *= 1. + .08 * uHover;
   gl_FragColor = vec4(col, a);
@@ -120,25 +124,39 @@ function webglOK() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
 }
 
-/**
- * @param {{section:HTMLElement, stage:HTMLElement, detail:HTMLElement}} els
- * @returns {boolean} false 代表無法啟用（沒有 WebGL），呼叫端顯示保底卡牆
- */
-export function initLab({ section, stage, detail }) {
+// 金屬十字的 matcap（canvas 畫的槍灰色球）
+function matcapTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const base = g.createRadialGradient(92, 80, 6, 128, 128, 128);
+  base.addColorStop(0, '#ffffff'); base.addColorStop(.18, '#d9d6e4'); base.addColorStop(.42, '#9693a6');
+  base.addColorStop(.72, '#46434f'); base.addColorStop(.9, '#77748a'); base.addColorStop(1, '#c4c1d2');
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  const rim = g.createRadialGradient(170, 190, 4, 170, 190, 60);
+  rim.addColorStop(0, 'rgba(190,186,210,.55)'); rim.addColorStop(1, 'rgba(190,186,210,0)');
+  g.fillStyle = rim; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function crossMesh() {
+  const a = .17, b = .5, s = new THREE.Shape();
+  s.moveTo(-a, b); s.lineTo(a, b); s.lineTo(a, a); s.lineTo(b, a); s.lineTo(b, -a); s.lineTo(a, -a); s.lineTo(a, -b);
+  s.lineTo(-a, -b); s.lineTo(-a, -a); s.lineTo(-b, -a); s.lineTo(-b, a); s.lineTo(-a, a); s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, { depth: .26, bevelEnabled: true, bevelThickness: .07, bevelSize: .06, bevelSegments: 4, curveSegments: 4 });
+  geo.center();
+  return new THREE.Mesh(geo, new THREE.MeshMatcapMaterial({ matcap: matcapTexture() }));
+}
+
+/** @returns {boolean} false 代表無法啟用（沒有 WebGL），呼叫端顯示保底卡牆 */
+export function initLab() {
   if (!webglOK()) return false;
-  document.body.appendChild(detail); // 移出 .page 的堆疊層，才能蓋過小鞭與導覽列
-  const canvas = stage.querySelector('.lab-canvas');
-  const labelsBox = stage.querySelector('.lab-labels');
-  const titleEl = stage.querySelector('.lab-title');
-  const nameEl = stage.querySelector('.lab-name');
-  const tickEl = stage.querySelector('.lab-tick');
-  const countEl = stage.querySelector('.lab-count');
-  const crossEl = stage.querySelector('.lab-cross');
-  const yearEl = stage.querySelector('.js-year'); if (yearEl) yearEl.textContent = new Date().getFullYear();
-  let crossAng = 0;
+  const $ = s => document.querySelector(s);
+  const canvas = $('.lab-canvas'), labelsBox = $('.lab-labels'), titleEl = $('.lab-title'), tickEl = $('.lab-tick'),
+    crossBtn = $('.lab-cross'), toastEl = $('.lab-toast'), detail = $('.lab-detail'), nowEl = $('#lab-now'), gridBtn = $('.n-grid'), sfxBtn = $('.f-sfx');
+  document.querySelectorAll('.js-year').forEach(e => { e.textContent = new Date().getFullYear(); });
 
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false }); } catch { return false; }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { return false; }
+  renderer.autoClear = false;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
   const camera = new THREE.Camera();
@@ -150,11 +168,17 @@ export function initLab({ section, stage, detail }) {
   glass.frustumCulled = false; glassScene.add(glass);
   const baseTarget = new THREE.Vector3(...PALETTES.GREEN);
 
-  // 卡片
-  const loader = new THREE.TextureLoader();
+  // 十字（獨立透視場景，畫進同一張 render target，所以也會被玻璃邊折射）
+  const crossScene = new THREE.Scene();
+  const pcam = new THREE.PerspectiveCamera(30, 1, .1, 50); pcam.position.z = 10;
+  const cross = crossMesh(); crossScene.add(cross);
+  let crossAng = 0, crossBoost = 0;
+
+  // 卡片：3 份 × 10 張，無限循環
+  const loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
   const textures = works.map(w => {
     const rec = { tex: null, aspect: .68 };
-    loader.load(w.img, tex => { tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; rec.tex = tex; rec.aspect = tex.image.width / tex.image.height; }, undefined, () => { /* 載入失敗：保持深色卡 */ });
+    loader.load(w.img, tex => { tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; rec.tex = tex; rec.aspect = tex.image.width / tex.image.height; });
     return rec;
   });
   const geo = new THREE.PlaneGeometry(1, 1, 48, 1);
@@ -162,182 +186,229 @@ export function initLab({ section, stage, detail }) {
   for (let i = 0; i < TOTAL; i++) {
     const u = {
       uX: { value: 0 }, uS: { value: 1 }, uCardW: { value: .174 }, uMobile: { value: 0 }, uK: { value: 1 }, uRes: { value: new THREE.Vector2() },
+      uGrid: { value: 0 }, uGR: { value: new THREE.Vector4() }, uFade: { value: 1 },
       uTex: { value: null }, uHasTex: { value: 0 }, uRev: { value: 0 }, uSeed: { value: Math.random() * 100 }, uHover: { value: 0 },
       uImgAspect: { value: .68 }, uSize: { value: new THREE.Vector2(1, 1) }
     };
     const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, vertexShader: CARD_VS, fragmentShader: CARD_FS, transparent: true, depthTest: false }));
     mesh.frustumCulled = false; scene.add(mesh);
     const label = document.createElement('span'); label.className = 'lab-label'; label.textContent = works[i % N].code; labelsBox.appendChild(label);
-    cards.push({ i, w: i % N, mesh, u, label, x: 0, visible: false, seen: false, revStart: 0, hover: 0 });
+    cards.push({ i, w: i % N, mesh, u, label, x: 0, visible: false, revStart: -1e9, hover: 0, primary: false });
   }
 
   // 尺寸
   let W = 1, H = 1, mobile = false, CARD_W = .174, PITCH = .1786, K = 1;
   function resize() {
-    W = stage.clientWidth; H = stage.clientHeight;
-    mobile = W < 760 || (H > W * 1.1 && W < 1100); // 手機與直立平板用同一套比例
-    // 手機／直立平板：卡寬依螢幕高度算，維持約 .68 的直式比例
-    CARD_W = mobile ? Math.min(.5, .68 * .34 * H / W) : .174; PITCH = mobile ? CARD_W * 1.08 : .1786; K = mobile ? .31 / CARD_W : 1;
+    W = innerWidth; H = innerHeight;
+    mobile = W < 760;
+    // 手機：prompt 的卡寬在直式螢幕會變成細長條，改依螢幕高度算，維持約 .68 的比例
+    CARD_W = mobile ? Math.min(.5, .68 * .34 * H / W) : .174; PITCH = mobile ? CARD_W * 1.026 : .1786; K = mobile ? .31 / CARD_W : 1;
     renderer.setSize(W, H, false);
     rt.setSize(Math.round(W * dpr), Math.round(H * dpr));
     glassU.uRes.value.set(W, H);
+    pcam.aspect = W / H; pcam.updateProjectionMatrix();
     for (const c of cards) { c.u.uRes.value.set(W, H); c.u.uCardW.value = CARD_W; c.u.uMobile.value = mobile ? 1 : 0; c.u.uK.value = K; }
   }
   resize();
   addEventListener('resize', resize);
 
-  const topAt = (pxX) => H * ((mobile ? .26 : .217) - .03 * smoothstep(.30, .45, Math.abs(pxX - W / 2) / W * K));
-  const botAt = (uX) => H * ((mobile ? .60 : .659) - .135 * smoothstep(.12, .39, Math.abs(uX) * K));
-  function smoothstep(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const topAt = pxX => H * ((mobile ? .26 : .217) - .03 * smoothstep(.30, .45, Math.abs(pxX - W / 2) / W * K));
+  const botAt = uX => H * ((mobile ? .60 : .659) - .135 * smoothstep(.12, .39, Math.abs(uX) * K));
+  let gridP = 0, gridOn = false;
+  // 卡片在螢幕上的矩形（CPU 版的頂點運算，用來放標籤與點選）
   function rectOf(c) {
-    const cx = W / 2 + c.x * W, hw = CARD_W * W / 2 * c.u.uS.value;
-    const top = Math.min(topAt(cx - hw), topAt(cx + hw)), bot = botAt(c.x);
-    return { l: cx - hw, r: cx + hw, t: top, b: bot };
+    const s = c.u.uS.value, cx = W / 2 + c.x * W, hw = CARD_W * W / 2;
+    const tl = topAt(cx - hw), tr = topAt(cx + hw), b = botAt(c.x), cy = (Math.min(tl, tr) + b) / 2;
+    const strip = { l: cx - hw * s, r: cx + hw * s, t: cy + (Math.min(tl, tr) - cy) * s, b: cy + (b - cy) * s, tl: cy + (tl - cy) * s, tr: cy + (tr - cy) * s };
+    if (!c.primary || gridP < .001) return strip;
+    const g = gridRect(c.w, W, H), gx = g.x + g.w / 2, gy = g.y + g.h / 2;
+    const G = { l: gx - g.w / 2 * s, r: gx + g.w / 2 * s, t: gy - g.h / 2 * s, b: gy + g.h / 2 * s };
+    const m = (a, b) => a + (b - a) * gridP;
+    return { l: m(strip.l, G.l), r: m(strip.r, G.r), t: m(strip.t, G.t), b: m(strip.b, G.b), tl: m(strip.tl, G.t), tr: m(strip.tr, G.t) };
   }
 
-  // 捲動 → 目標位置（單位：視窗寬）
-  let pos = 0, target = 0;
-  const span = () => Math.max(1, section.offsetHeight - innerHeight);
-  const progress = () => Math.min(1, Math.max(0, (scrollY - section.offsetTop) / span()));
-  const scrollToPos = p => scrollTo({ top: section.offsetTop + Math.min(1, Math.max(0, p / ((N - 1) * PITCH))) * span(), behavior: 'auto' });
+  // 音效（SFX 開啟時）
+  let audio = null, sfx = false;
+  function blip(freq) {
+    if (!sfx) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(.035, t); g.gain.exponentialRampToValueAtTime(.0001, t + .08);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .09);
+    } catch { /* 不支援 WebAudio 就安靜 */ }
+  }
+  sfxBtn.addEventListener('click', () => { sfx = !sfx; sfxBtn.setAttribute('aria-pressed', String(sfx)); if (sfx) blip(660); });
 
-  // 拖曳、點擊、hover
+  // 輸入：滾輪、拖曳、方向鍵都只改 target，沒有自動漂移、沒有吸附
+  let pos = 0, target = 0;
+  const detailOpen = () => detail.classList.contains('open');
+  addEventListener('wheel', e => {
+    if (detailOpen() || gridOn) return;
+    e.preventDefault();
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1;
+    target += wheelDelta(e.deltaY * k, e.deltaX * k, mobile);
+  }, { passive: false });
   let drag = null, hoverCard = null;
   const pick = (x, y) => {
     let best = null;
-    for (const c of cards) { if (Math.abs(c.x) > .62) continue; const r = rectOf(c); if (x >= r.l && x <= r.r && y >= r.t && y <= r.b) best = c; }
+    for (const c of cards) {
+      if (gridP > .5 ? !c.primary : Math.abs(c.x) > .62) continue;
+      const r = rectOf(c); if (x >= r.l && x <= r.r && y >= Math.min(r.t, r.tl, r.tr) && y <= r.b) best = c;
+    }
     return best;
   };
-  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, pos, moved: false, id: e.pointerId }; });
+  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, start: target, moved: false, id: e.pointerId }; });
   addEventListener('pointermove', e => {
     if (drag && e.pointerId === drag.id) {
       const dx = e.clientX - drag.x;
       if (Math.abs(dx) > 5) drag.moved = true;
-      if (drag.moved && e.pointerType === 'mouse') scrollToPos(drag.pos - dx / W * 1.1);
+      if (drag.moved && !gridOn) target = drag.start - dx / W * 1.1;
     }
-    const sr = stage.getBoundingClientRect();
-    hoverCard = e.pointerType === 'mouse' ? pick(e.clientX - sr.left, e.clientY - sr.top) : null;
+    hoverCard = e.pointerType === 'mouse' && !drag?.moved ? pick(e.clientX, e.clientY) : null;
     canvas.style.cursor = hoverCard ? 'pointer' : '';
   }, { passive: true });
   addEventListener('pointerup', e => {
     if (!drag || e.pointerId !== drag.id) return;
     const wasDrag = drag.moved; drag = null;
-    if (wasDrag) return;
-    const sr = stage.getBoundingClientRect();
-    const c = pick(e.clientX - sr.left, e.clientY - sr.top);
-    if (c) openDetail(c.w);
+    if (!wasDrag) { const c = pick(e.clientX, e.clientY); if (c) openDetail(c.w); }
   });
+  addEventListener('pointercancel', () => { drag = null; });
   addEventListener('keydown', e => {
-    if (detail.classList.contains('open') || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
-    const r = stage.getBoundingClientRect(); if (r.bottom < innerHeight * .5 || r.top > innerHeight * .5) return;
+    if (detailOpen() || gridOn || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
     e.preventDefault();
-    const idx = Math.round(target / PITCH) + (e.key === 'ArrowRight' ? 1 : -1);
-    scrollToPos(Math.min(N - 1, Math.max(0, idx)) * PITCH);
+    target = (Math.round(target / PITCH) + (e.key === 'ArrowRight' ? 1 : -1)) * PITCH;
   });
+  crossBtn.addEventListener('click', () => { target = (Math.round(target / PITCH) + crossJump(Math.random)) * PITCH; blip(220); });
 
-  // 調色盤
-  stage.querySelectorAll('[data-palette]').forEach(b => b.addEventListener('click', () => {
-    baseTarget.set(...PALETTES[b.dataset.palette]);
-    stage.querySelectorAll('[data-palette]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+  // 提示泡泡
+  let toastTimer = 0;
+  document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => {
+    toastEl.textContent = b.dataset.toast; toastEl.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 1800);
   }));
 
+  // 調色盤
+  document.querySelectorAll('[data-palette]').forEach(b => b.addEventListener('click', () => {
+    baseTarget.set(...PALETTES[b.dataset.palette]);
+    document.querySelectorAll('[data-palette]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+  }));
+
+  // LIST/GRID：每件作品取最靠近中間的那一份，變形成置中 5×2 格
+  let now = performance.now();
+  gridBtn.addEventListener('click', () => {
+    gridOn = !gridOn;
+    gridBtn.setAttribute('aria-pressed', String(gridOn));
+    document.body.classList.toggle('is-grid', gridOn);
+    if (gridOn) {
+      for (let w = 0; w < N; w++) {
+        let best = null;
+        for (const c of cards) if (c.w === w && (!best || Math.abs(c.x) < Math.abs(best.x))) best = c;
+        cards.forEach(c => { if (c.w === w) c.primary = c === best; });
+      }
+    }
+    for (const c of cards) if (c.primary) c.revStart = now + Math.random() * 120;
+  });
+
   // 詳情
-  const dImg = detail.querySelector('img'), dNum = detail.querySelector('.lab-d-num'), dCode = detail.querySelector('.lab-d-code'),
-    dTitle = detail.querySelector('.lab-d-title'), dDesc = detail.querySelector('.lab-d-desc'), dGo = detail.querySelector('.lab-d-go'),
-    dClose = detail.querySelector('.lab-d-close'), dBlocks = detail.querySelector('.lab-d-blocks');
-  let lastFocus = null;
+  const dImg = detail.querySelector('img'), dNum = detail.querySelector('.d-num'), dCode = detail.querySelector('.d-code'),
+    dTitle = detail.querySelector('.d-title'), dDesc = detail.querySelector('.d-desc'), dGo = detail.querySelector('.d-go'),
+    dClose = detail.querySelector('.d-close'), dBlocks = detail.querySelector('.d-blocks');
+  let lastFocus = null, closeTimer = 0;
   function openDetail(i) {
     const w = works[i];
-    dImg.src = w.img; dImg.alt = w.title + ' 畫面';
+    dImg.src = w.img; dImg.alt = w.title + ' 海報';
     dNum.textContent = 'EXPERIMENT ' + String(i + 1).padStart(2, '0');
     dCode.textContent = w.code; dTitle.textContent = w.title; dDesc.textContent = w.desc;
-    dGo.href = w.href; dGo.textContent = w.href === '#pet' ? '叫小鞭出來聊天 →' : '開啟作品 →';
+    dGo.href = w.href; dGo.textContent = w.href.startsWith('about.html') ? '到關於頁看看 →' : '開啟作品 →';
     dBlocks.innerHTML = '';
     for (let k = 0; k < 35; k++) { const s = document.createElement('i'); s.style.animationDelay = (300 + Math.random() * 700) + 'ms'; dBlocks.appendChild(s); }
     lastFocus = document.activeElement;
+    clearTimeout(closeTimer);
     detail.hidden = false; requestAnimationFrame(() => detail.classList.add('open'));
     dClose.focus();
+    blip(440);
   }
   function closeDetail() {
     detail.classList.remove('open');
-    setTimeout(() => { detail.hidden = true; }, 500);
+    closeTimer = setTimeout(() => { detail.hidden = true; }, 700);
     lastFocus && lastFocus.focus && lastFocus.focus();
   }
   dClose.addEventListener('click', closeDetail);
-  detail.addEventListener('click', e => { if (e.target === detail) closeDetail(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && detail.classList.contains('open')) closeDetail(); });
-  dGo.addEventListener('click', e => {
-    const href = dGo.getAttribute('href');
-    if (href.startsWith('#')) {
-      e.preventDefault(); closeDetail();
-      if (href === '#pet') { const hit = document.querySelector('.pet-hit'); hit && hit.click(); }
-      else { const t = document.querySelector(href); t && setTimeout(() => scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70 }), 520); }
-    }
-  });
-
-  // 只在看得到時渲染
-  let onScreen = true;
-  new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; }).observe(stage);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && detailOpen()) closeDetail(); });
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openDetail(+b.dataset.open)));
 
   // 主迴圈
-  let last = performance.now(), frame = 0, center = -1, t0 = last;
-  const intro = t0;
-  function loop(now) {
+  let last = performance.now(), frame = 0, center = -1;
+  const t0 = last;
+  function loop(t) {
     requestAnimationFrame(loop);
-    const dt = Math.min(.1, (now - last) / 1000); last = now;
-    if (!onScreen) return;
+    now = t;
+    const dt = Math.min(.1, (t - last) / 1000); last = t;
+    const time = (t - t0) / 1000;
     frame++;
-    target = progressToPos(progress(), N) * PITCH;
     pos = ease(pos, target, dt);
-    const spanX = TOTAL * PITCH;
-    const xs = [];
+    gridP = gridEase(gridP, gridOn ? 1 : 0, dt);
+    if (!gridOn && gridP < .001) for (const c of cards) c.primary = false;
+    const spanX = TOTAL * PITCH, xs = [];
     for (const c of cards) {
       c.x = wrap(c.i * PITCH - pos, spanX); xs.push(c.x);
-      c.u.uX.value = c.x;
+      const u = c.u;
+      u.uX.value = c.x;
       const vis = Math.abs(c.x) < (mobile ? 1.2 : .62);
       const tex = textures[c.w];
-      if (tex.tex && !c.u.uHasTex.value) { c.u.uTex.value = tex.tex; c.u.uHasTex.value = 1; c.u.uImgAspect.value = tex.aspect; }
-      if (vis && !c.visible) { c.revStart = c.seen ? now + Math.random() * 120 : intro + 200 + Math.abs(c.x) * 800; c.seen = true; }
+      if (tex.tex && !u.uHasTex.value) { u.uTex.value = tex.tex; u.uHasTex.value = 1; u.uImgAspect.value = tex.aspect; }
+      if (vis && !c.visible && time > 1.5) c.revStart = t + Math.random() * 120;
       c.visible = vis;
-      c.u.uRev.value = vis ? Math.min(1, Math.max(0, (now - c.revStart) / 750)) : 0;
+      // 開場：依離中心距離錯開揭露；之後每次進入畫面重新揭露 750ms
+      const intro = (time - .2 - Math.abs(c.x) * .8) / .9;
+      const rev = (t - c.revStart) / 750;
+      u.uRev.value = Math.min(1, Math.max(0, time < 2.4 && c.revStart < 0 ? intro : rev));
+      u.uGrid.value = c.primary ? gridP : 0;
+      u.uFade.value = c.primary ? 1 : 1 - gridP;
+      if (c.primary) { const g = gridRect(c.w, W, H); u.uGR.value.set(g.x, g.y, g.w, g.h); }
       c.hover += ((hoverCard === c ? 1 : 0) - c.hover) * Math.min(1, dt * 12);
-      c.u.uHover.value = c.hover; c.u.uS.value = 1 + .015 * c.hover;
+      u.uHover.value = c.hover; u.uS.value = 1 + .015 * c.hover;
       const r = rectOf(c);
-      c.u.uSize.value.set((r.r - r.l) * dpr, (r.b - r.t) * dpr);
-      // 標籤：貼著卡片左上角，跟著上緣斜度轉
-      if (vis && Math.abs(c.x) < .62) {
-        const yl = topAt(r.l), yr = topAt(r.r);
-        const ang = Math.atan2(yr - yl, r.r - r.l);
-        c.label.style.transform = `translate(${(r.l + 2).toFixed(1)}px, ${(yl - H * .006).toFixed(1)}px) translateY(-100%) rotate(${ang.toFixed(4)}rad)`;
-        c.label.style.opacity = '1';
+      u.uSize.value.set((r.r - r.l) * dpr, (r.b - Math.min(r.tl, r.tr)) * dpr);
+      const show = (c.primary || gridP < .5) && (vis || c.primary) && u.uFade.value > .02;
+      if (show) {
+        const ang = Math.atan2(r.tr - r.tl, r.r - r.l);
+        c.label.style.transform = `translate(${(r.l + 2).toFixed(1)}px, ${(r.tl - H * .006).toFixed(1)}px) translateY(-100%) rotate(${ang.toFixed(4)}rad)`;
+        c.label.style.opacity = c.primary ? '1' : String(1 - gridP);
       } else c.label.style.opacity = '0';
     }
-    // 中心卡
-    const mid = centerIndex(xs);
-    const w = cards[mid].w;
-    const moving = Math.abs(target - pos) > .004;
-    if (moving) { if (frame % 3 === 0) titleEl.textContent = randomCode(Math.random); }
+    // 中心卡與亂碼標題
+    const w = cards[centerIndex(xs)].w;
+    if (Math.abs(target - pos) > .004) { if (frame % 3 === 0) titleEl.textContent = randomCode(Math.random); }
     else if (titleEl.textContent !== works[w].code) titleEl.textContent = works[w].code;
     if (w !== center) {
+      if (center >= 0) blip(1400);
       center = w;
-      nameEl.textContent = works[w].title;
       tickEl.style.left = (w / (N - 1) * 100) + '%';
-      if (countEl) countEl.textContent = String(w + 1).padStart(2, '0') + ' / ' + N;
+      nowEl.textContent = works[w].code + ' ' + works[w].title;
     }
-    // 旋轉十字：捲得越快轉得越快
-    crossAng = (crossAng + dt * (40 + Math.min(900, Math.abs(target - pos) * 6000))) % 360;
-    if (crossEl) crossEl.style.transform = `rotateX(-18deg) rotateY(${crossAng.toFixed(1)}deg)`;
+    // 十字：自己慢慢轉（約 5 秒一圈），捲得越快轉得越快
+    crossBoost += (Math.min(25, Math.abs(target - pos) * 60) - crossBoost) * Math.min(1, dt * 6);
+    crossAng += dt * (Math.PI * 2 / 5) * (1 + crossBoost);
+    cross.rotation.set(-.32 + .1 * Math.sin(time * .7), crossAng, .12);
+    const vh = 2 * pcam.position.z * Math.tan(THREE.MathUtils.degToRad(pcam.fov / 2));
+    const size = (mobile ? .14 : .042) * W / H * vh;
+    cross.scale.setScalar(size * (1 - gridP));
+    cross.position.set(0, -(mobile ? .70 : .76) * vh + vh / 2, 0);
     glassU.uBase.value.lerp(baseTarget, .05);
-    glassU.uTime.value = (now - t0) / 1000;
+    glassU.uTime.value = time;
     renderer.setRenderTarget(rt);
     renderer.setClearColor(0x000000, 0); renderer.clear();
     renderer.render(scene, camera);
+    renderer.clearDepth();
+    renderer.render(crossScene, pcam);
     renderer.setRenderTarget(null);
+    renderer.clear();
     renderer.render(glassScene, camera);
   }
-  requestAnimationFrame(loop);
-
-  // 鍵盤可用的作品清單（螢幕閱讀器也讀得到）
-  stage.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openDetail(+b.dataset.open)));
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(loop));
   return true;
 }
