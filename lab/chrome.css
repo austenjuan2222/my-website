@@ -1,0 +1,90 @@
+/* 遊戲、小工具、天氣頁共用外觀：對齊首頁作品實驗室（近黑底、柔白字、等寬字、邊緣 RGB 流光、作品海報）
+   只改外觀，不動任何遊戲邏輯。放在各頁 <style> 之後載入，同權重時以這裡為準。 */
+@property --rim1{syntax:'<color>';inherits:true;initial-value:rgba(127,224,198,.32)}
+@property --rim2{syntax:'<color>';inherits:true;initial-value:rgba(150,160,240,.30)}
+@property --rim3{syntax:'<color>';inherits:true;initial-value:rgba(240,163,200,.28)}
+:root{
+  --bg:#0f0e14; --ink:#e7e4ee; --muted:rgba(231,228,238,.62); --muted-2:rgba(231,228,238,.42);
+  --line:rgba(231,228,238,.09); --line-strong:rgba(231,228,238,.18);
+  --accent:#e7e4ee; --accent-2:#e7e4ee; --accent-ink:#0f0e14;
+  --glass:#16151d; --glass-2:#1b1a23; --panel:#16151d;
+  --radius:10px; --radius-lg:12px;
+  --mono:'JetBrains Mono','Noto Sans TC',ui-monospace,monospace;
+  --font:'Inter','Noto Sans TC',-apple-system,system-ui,sans-serif;
+}
+html{background:#0f0e14}
+body{background:#0f0e14 !important;font-family:var(--font)}
+body::before{display:none !important}
+/* 邊緣流光：薄荷、青、藍、薰衣草、粉慢慢輪替（首頁用 WebGL，這裡用輕量 CSS 版） */
+body::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;border-radius:0;
+  box-shadow:inset 0 -70px 110px -60px var(--rim1),inset 80px 0 120px -90px var(--rim2),inset -80px 0 120px -90px var(--rim3),inset 0 50px 90px -70px var(--rim2);
+  animation:labRim 16s ease-in-out infinite alternate}
+@keyframes labRim{
+  0%{--rim1:rgba(127,224,198,.32);--rim2:rgba(150,160,240,.30);--rim3:rgba(240,163,200,.28)}
+  33%{--rim1:rgba(127,200,240,.32);--rim2:rgba(190,160,240,.30);--rim3:rgba(127,224,198,.26)}
+  66%{--rim1:rgba(185,163,240,.32);--rim2:rgba(240,163,200,.28);--rim3:rgba(127,200,240,.28)}
+  100%{--rim1:rgba(240,163,200,.30);--rim2:rgba(127,224,198,.28);--rim3:rgba(150,160,240,.30)}}
+
+/* 頂列：拿掉玻璃膠囊，改成首頁的等寬小字 */
+.gbar,.tbar{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:10px 0}
+.gbar-home,.home{border-radius:6px;background:transparent;border:1px solid var(--line-strong);font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;min-height:34px}
+.gbar-home b,.home b{color:var(--ink)}
+.gswitch,.tswitch{background:transparent;border:0;padding:0;gap:4px}
+.gswitch a,.tswitch a{border-radius:6px;font:400 12px/1 var(--mono);letter-spacing:.04em;padding:9px 11px;color:var(--muted)}
+.gswitch a[aria-current="page"],.tswitch a[aria-current="page"]{background:rgba(231,228,238,.1);box-shadow:none;color:var(--ink)}
+.gs-icon{display:none}
+.tswitch a{font-size:0}
+.tswitch a .t{font-size:12px}
+@media (max-width:420px){.tswitch a:not([aria-current]) .t{display:inline}.tswitch a{padding:9px 8px}.tswitch a .t{font-size:11px}}
+
+/* 標題區 */
+.eyebrow,.lab-code{font:400 12px/1 var(--mono) !important;letter-spacing:.06em !important;text-transform:uppercase;color:var(--muted) !important}
+h1{font-weight:500;letter-spacing:-.02em}
+.lead{color:var(--muted)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:end}
+.head>*:not(.head-poster){grid-column:1}
+.head-poster{grid-column:2;grid-row:1/span 4;position:relative;width:118px;aspect-ratio:.68;border-radius:8px;overflow:hidden;background:#0b0b0f;transform:rotate(3deg);box-shadow:0 18px 40px -18px rgba(0,0,0,.8)}
+.head-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.head-poster .blocks{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(7,1fr)}
+.head-poster .blocks i{background:#0b0b0f;animation:labBlk .01s linear forwards}
+@keyframes labBlk{to{opacity:0}}
+@media (max-width:520px){.head-poster{width:78px}}
+
+/* 卡片、輸入、按鈕 */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px -14px rgba(0,0,0,.6)}
+.panel h2{font:500 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.input{border-radius:6px;background:#0f0e14;border-color:var(--line-strong)}
+.input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(231,228,238,.12)}
+.seg button{border-radius:6px;font-family:var(--mono);font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#0f0e14;border-color:var(--ink)}
+.check input{accent-color:#e7e4ee}
+.btn,.gbtn{border-radius:6px;font-family:var(--mono);font-weight:500;letter-spacing:.02em}
+.btn-primary,.gbtn-primary{background:var(--ink) !important;color:#0f0e14 !important;box-shadow:none !important}
+.btn-primary:hover,.gbtn-primary:not(:disabled):hover{background:#fff !important}
+.btn-ghost,.gbtn-ghost{background:transparent;border-color:var(--line-strong)}
+:focus-visible{outline-color:var(--ink)}
+.key{border-radius:6px;font-family:var(--mono);font-weight:500;background:#1b1a23;box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}
+.key.t-accent{border-color:rgba(231,228,238,.4);background:#23222c}
+.key.t-accent kbd{color:var(--ink)}
+.stat b,.num{font-family:var(--mono)}
+.receipt{border-radius:10px 10px 4px 4px}
+.foot{font-family:var(--mono);font-size:12px}
+
+/* 猜拳頁：被選中的手勢 */
+.hand.picked{border-color:var(--ink) !important;background:#23222c !important;box-shadow:0 0 0 3px rgba(231,228,238,.12) !important}
+.hand.picked span{color:var(--ink) !important}
+.who button[aria-pressed="true"]{background:rgba(231,228,238,.12) !important;border-color:rgba(231,228,238,.4) !important;color:var(--ink) !important}
+
+/* 天氣頁（自己一套 inline 樣式） */
+.wx main{max-width:1040px}
+.wx .wx-back{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid var(--line-strong);border-radius:6px;font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.wx a{color:var(--ink)}
+.wx button{background:var(--ink);border-color:var(--ink);color:#0f0e14;border-radius:6px;font-family:var(--mono);font-weight:500}
+.wx .panel{background:#16151d}
+.wx .panel,.wx .day,.wx .tip{border-color:var(--line);border-radius:12px;background:#16151d}
+.wx .day:first-child{border-color:rgba(231,228,238,.35)}
+.wx #condition,.wx .tip h3{color:var(--ink)}
+.wx #temperature{font-family:var(--mono);font-weight:400;letter-spacing:-.04em}
+.wx h2{font:500 13px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.wx .muted,.wx #status,.wx footer{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}.head-poster .blocks{display:none}}

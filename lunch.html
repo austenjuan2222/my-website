@@ -46,6 +46,9 @@
         details summary::after{content:" ▾";color:var(--muted)}
         details[open] summary::after{content:" ▴"}
     </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="lab/chrome.css?v=20261202d">
+    <script type="module" src="lab/chrome.js?v=20261202d"></script>
 </head>
 <body>
 <div class="wrap">
@@ -60,7 +63,8 @@
     </nav>
 
     <header class="head">
-        <span class="eyebrow">Tool 02 · Lunch roulette</span>
+        <div class="head-poster" aria-hidden="true"><img src="lab/img/lunch.jpg" alt=""><div class="blocks"></div></div>
+        <span class="eyebrow lab-code" data-code="LNCH PICK · 03/10">LNCH PICK · 03/10</span>
         <h1>午餐吃什麼？</h1>
         <p class="lead">按一下找出你附近的店，再按一下幫你決定。選擇障礙到此為止。</p>
     </header>
