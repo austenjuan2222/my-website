@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="XMv3OHit24Esb3mq4MGW6o7olYiCuXFtiipNV8K6IAk" />
     <title>關於阮孟杰｜AIoT 與互動網頁作品集</title>
-    <meta name="description" content="阮孟杰｜大同大學資工系，展示智慧物聯網與互動網頁作品">
+    <meta name="description" content="認識阮孟杰：大同大學資工系四年級，做 AIoT 專題與互動網頁，這裡有經歷、技能、作品與聯絡方式。">
     <link rel="canonical" href="https://austenjuan2222.github.io/my-website/about.html">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="favicon.png">
@@ -13,7 +13,8 @@
     <meta property="og:locale" content="zh_TW">
     <meta property="og:url" content="https://austenjuan2222.github.io/my-website/about.html">
     <meta property="og:title" content="關於阮孟杰｜AIoT 與互動網頁作品集">
-    <meta property="og:description" content="阮孟杰｜大同大學資工系，展示智慧物聯網與互動網頁作品">
+    <meta property="og:description" content="認識阮孟杰：大同大學資工系四年級，做 AIoT 專題與互動網頁，這裡有經歷、技能、作品與聯絡方式。">
+    <meta name="twitter:card" content="summary_large_image">
     <meta property="og:image" content="https://austenjuan2222.github.io/my-website/og.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
@@ -188,7 +189,7 @@
     </section>
 </main>
 
-    <script type="module" src="lab/about.js?v=20261202d"></script>
+    <script type="module" src="lab/about.js?v=20261202r"></script>
     <script>
         (() => {
             const set = (sel, text) => document.querySelectorAll(sel).forEach(el => { el.textContent = text; });
@@ -205,22 +206,39 @@
                 71:'小雪', 73:'雪', 75:'大雪', 77:'雪粒', 80:'陣雨', 81:'陣雨', 82:'強陣雨',
                 85:'陣雪', 86:'陣雪', 95:'雷雨', 96:'雷雨伴冰雹', 99:'雷雨伴冰雹'
             };
-            fetch('https://api.open-meteo.com/v1/forecast?' + query, { signal: AbortSignal.timeout(10000) })
+            // 快取 30 分鐘：免費 API 偶爾回 429，失敗時改顯示上次的資料
+            const KEY = 'wx-tpe-about', FRESH = 30 * 60 * 1000;
+            const show = ({ current, daily }, at) => {
+                const probability = daily.precipitation_probability_max?.[0];
+                const rain = (daily.rain_sum?.[0] ?? 0) + (daily.showers_sum?.[0] ?? 0);
+                const rainText = rain > 1 || probability >= 40 ? '可能下雨'
+                    : Number.isFinite(probability) ? '降雨機率低' : '降雨機率暫缺';
+                const stale = Date.now() - at > FRESH;
+                const time = new Date(at).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+                set('.js-temp', Math.round(current.temperature_2m) + '°C');
+                set('.js-summary', (conditions[current.weather_code] ?? '天況暫缺') + ' · ' + rainText
+                    + (Number.isFinite(probability) ? '（' + probability + '%）' : '')
+                    + (stale ? ' · ' + time + ' 的資料' : ' · Open-Meteo'));
+            };
+            let cached = null;
+            try { cached = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* 無痕模式 */ }
+            if (cached && Date.now() - cached.at < FRESH) { show(cached.data, cached.at); return; }
+            // 不用 AbortSignal.timeout：舊版 Safari 沒有，會直接丟錯
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 10000);
+            fetch('https://api.open-meteo.com/v1/forecast?' + query, { signal: ctrl.signal })
                 .then(response => {
                     if (!response.ok) throw new Error('Weather request failed');
                     return response.json();
                 })
-                .then(({ current, daily }) => {
-                    if (!Number.isFinite(current?.temperature_2m) || !daily) throw new Error('Weather data missing');
-                    const probability = daily.precipitation_probability_max?.[0];
-                    const rain = (daily.rain_sum?.[0] ?? 0) + (daily.showers_sum?.[0] ?? 0);
-                    const rainText = rain > 1 || probability >= 40 ? '可能下雨'
-                        : Number.isFinite(probability) ? '降雨機率低' : '降雨機率暫缺';
-                    set('.js-temp', Math.round(current.temperature_2m) + '°C');
-                    set('.js-summary', (conditions[current.weather_code] ?? '天況暫缺') + ' · ' + rainText
-                        + (Number.isFinite(probability) ? '（' + probability + '%）' : '') + ' · Open-Meteo');
+                .then(data => {
+                    if (!Number.isFinite(data.current?.temperature_2m) || !data.daily) throw new Error('Weather data missing');
+                    const at = Date.now();
+                    try { localStorage.setItem(KEY, JSON.stringify({ at, data: { current: data.current, daily: data.daily } })); } catch (e) { /* 存不了就算了 */ }
+                    show(data, at);
                 })
-                .catch(() => { set('.js-summary', '即時資料暫時無法載入'); });
+                .catch(() => { if (cached) show(cached.data, cached.at); else set('.js-summary', '即時資料暫時無法載入'); })
+                .finally(() => clearTimeout(timer));
         })();
     </script>
     <script>
