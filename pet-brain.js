@@ -15,9 +15,9 @@
       text: '程式：C / C++、Python、HTML5 / CSS3 / JavaScript，也常用 AI 輔助開發。物聯網：感測器整合、Arduino / ESP32 微控制器、基本網路通訊協定。',
       links: [{ label: '看技能區', href: '#skills' }] },
     { id: 'projects', keys: ['專案', '專題', '作品', '研究', 'aiot', '物聯網', '經歷', '畢業'],
-      text: '畢業專題做智慧物聯網（AIoT）應用：用物聯網裝置加數據分析，做自動感測和遠端控制。另外還有這個 Glassmorphism 個人網站、小遊戲，和 Firebase 即時連線的猜拳對決。',
+      text: '畢業專題做智慧物聯網（AIoT）應用：用物聯網裝置加數據分析，做自動感測和遠端控制。另外還有這個「作品實驗室」個人網站、格鬥小遊戲，和 Firebase 即時連線的猜拳對決。',
       links: [{ label: '看專案區', href: '#projects' }] },
-    { id: 'tools', keys: ['工具', '小工具', '功能', '有什麼', '有哪些', '能做什麼', '網站有'],
+    { id: 'tools', keys: ['工具', '小工具', '功能'], weak: ['有什麼', '有哪些', '能做什麼', '網站有'],
       text: '網站有四個生活小工具：💸 聚餐分帳、🍱 午餐吃什麼、🌙 睡眠週期計算機、🔊 噪音計。另外還有台北天氣和兩款小遊戲。',
       links: [{ label: '分帳', href: 'split.html' }, { label: '午餐', href: 'lunch.html' }, { label: '睡眠', href: 'sleep.html' }, { label: '噪音', href: 'noise.html' }] },
     { id: 'split', keys: ['分帳', 'aa', '聚餐', '付錢', '服務費'],
@@ -33,9 +33,9 @@
       text: '噪音計用手機麥克風即時測音量，顯示大約分貝和「圖書館／教室／捷運」等級。不錄音、不上傳。',
       links: [{ label: '開始測量', href: 'noise.html' }] },
     { id: 'weather', keys: ['天氣', '下雨', '氣溫', '溫度', '台北'],
-      text: '首頁有台北今日天氣，點進去可以看完整預報。',
+      text: '關於頁的台北地圖卡片有今日天氣，點進去可以看 7 天預報。',
       links: [{ label: '看天氣', href: 'weather.html' }] },
-    { id: 'games', keys: ['遊戲', '玩', '格鬥', '猜拳', '對戰', '排行榜', '無聊'],
+    { id: 'games', keys: ['遊戲', '小遊戲', '玩', '格鬥', '猜拳', '對戰', '排行榜', '無聊'],
       text: '有兩款小遊戲：極限街頭對決（格鬥，有排行榜），和猜拳對決（兩支手機輸入同一個 4 位數房號就能即時連線）。',
       links: [{ label: '格鬥遊戲', href: 'game.html' }, { label: '猜拳對決', href: 'rps.html' }] },
     { id: 'contact', keys: ['聯絡', '聯繫', 'email', 'mail', '信箱', '合作', '找他', '寫信'],
@@ -44,7 +44,7 @@
     { id: 'hobby', keys: ['興趣', '嗜好', '健身', '運動', '旅遊', '旅行', '重訓', '平常'],
       text: 'Austen 課餘熱衷重量訓練和健康管理，也喜歡自助旅行、體驗不同文化。' },
     { id: 'news', keys: ['新聞', '消息', '法說會', '快訊'],
-      text: '首頁「最新消息：法說會」每天早上 8 點自動更新，來源是 Google 快訊。',
+      text: '關於頁的「最新消息：法說會」每天早上 8 點自動更新，來源是 Google 快訊。',
       links: [{ label: '看最新消息', href: '#news' }] },
     { id: 'hello', keys: ['你好', '哈囉', '嗨', 'hi', 'hello', '安安', '早安', '晚安'],
       text: '嗨！我是小鞭 👋 想認識 Austen，還是想知道網站有哪些工具？' },
@@ -66,6 +66,9 @@
         var key = norm(KB[i].keys[k]);
         if (t.indexOf(key) !== -1) score += key.length;
       }
+      // 「有什麼、有哪些」這類泛用詞只算 0.5 分，問句裡有具體主題（例如遊戲）時讓主題勝出
+      var weak = KB[i].weak || [];
+      for (var w = 0; w < weak.length; w++) if (t.indexOf(norm(weak[w])) !== -1) score += 0.5;
       if (score > bestScore) { bestScore = score; best = KB[i]; }
     }
     return best || FALLBACK;
