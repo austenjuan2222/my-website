@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>猜拳對決 | 線上對戰</title>
+    <title>猜拳對決：線上即時對戰 | Meng-Jie</title>
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="description" content="阮孟杰作品集中的線上猜拳對戰，用 Firebase 即時連線和朋友比賽。">
     <link rel="canonical" href="https://austenjuan2222.github.io/my-website/rps.html">
     <link rel="icon" type="image/png" href="favicon.png">
@@ -87,7 +88,7 @@
     <script type="module" src="lab/chrome.js?v=20261202d"></script>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
     <!-- 共用頂列 -->
     <header class="gbar">
         <a href="index.html" class="gbar-home" aria-label="回首頁"><b aria-hidden="true">←</b>首頁</a>
@@ -115,7 +116,7 @@
             <button id="createBtn" class="btn btn-primary">建立房間</button>
         </div>
         <div class="divider">或輸入房號加入</div>
-        <input id="codeInput" class="code-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off">
+        <input id="codeInput" class="code-input" aria-label="4 位數房間號碼" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off">
         <div class="row">
             <button id="joinBtn" class="btn btn-outline">加入房間</button>
         </div>
@@ -181,7 +182,7 @@
     </div>
 
     <p class="foot">Firebase Realtime Database · 每間房 2 人</p>
-</div>
+</main>
 
 <script>
 // ↓↓↓ 把你的 firebaseConfig 貼在這裡（整段換掉，要有 databaseURL） ↓↓↓
