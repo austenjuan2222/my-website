@@ -88,6 +88,7 @@ body:has(.lab-detail.has-showcase.open){touch-action:pan-y}
 
 @media (max-width:759px){
   .n-exp,.n-talk,.f-hub,.f-copy{display:none}
+  .lab-nav .n-exp{display:block;left:6%;top:9%;font-size:11px}
   .n-grid{left:6%}
   .n-about{left:auto;right:6%}
   .lab-nav>*:not(.n-logo){top:3%;font-size:11px}

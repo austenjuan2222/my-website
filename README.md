@@ -6,6 +6,8 @@
 
 ## 作品
 
+- [作品搜尋與收藏](https://austenjuan2222.github.io/my-website/projects.html)：關鍵字與分類篩選、收藏、最近從此頁開啟的 4 件作品。收藏及紀錄只保存在訪客的瀏覽器；作品資料沿用 `lab/works.js`。
+
 - [首頁作品集](https://austenjuan2222.github.io/my-website/)
 - [極限街頭對決：Cyber Fighter](https://austenjuan2222.github.io/my-website/game.html)：瀏覽器格鬥小遊戲
 - [猜拳對決](https://austenjuan2222.github.io/my-website/rps.html)：Firebase 即時連線的線上猜拳

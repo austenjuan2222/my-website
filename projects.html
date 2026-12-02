@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>作品搜尋與收藏 | Meng-Jie</title>
+  <meta name="description" content="快速搜尋阮孟杰的互動遊戲、生活工具與 AIoT 專題，收藏常用作品，接著上次的探索。">
+  <link rel="canonical" href="https://austenjuan2222.github.io/my-website/projects.html">
+  <meta property="og:title" content="作品搜尋與收藏 | Meng-Jie">
+  <meta property="og:description" content="找到你需要的工具，也發現下一個想玩的作品。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://austenjuan2222.github.io/my-website/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="lab/projects.css?v=20261202a">
+</head>
+<body>
+  <a class="skip" href="#main">跳至作品搜尋</a>
+  <header class="bar"><a href="./" class="brand">MJ <span>/ EXPERIMENTS HUB</span></a><nav aria-label="主要導覽"><a href="./">動態首頁</a><a href="about.html">關於我</a></nav></header>
+  <main id="main">
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">THE COLLECTION</p>
+      <h1 id="title">找個作品，<br>解決一件小事。</h1>
+      <p class="lead">從今天的午餐到下一場對決。搜尋、收藏，下次更快找到。</p>
+    </section>
+    <section class="finder" aria-label="搜尋與篩選">
+      <label for="query">搜尋作品</label>
+      <div class="search-row"><input id="query" type="search" placeholder="試試「分帳」、「遊戲」或「AIoT」" autocomplete="off"><button type="button" id="reset">重設</button></div>
+      <div class="filter-row"><div class="categories" role="group" aria-label="作品分類">
+        <button type="button" data-category="all" aria-pressed="true">全部</button>
+        <button type="button" data-category="tools" aria-pressed="false">生活工具</button>
+        <button type="button" data-category="games" aria-pressed="false">互動遊戲</button>
+        <button type="button" data-category="projects" aria-pressed="false">專題與設計</button>
+      </div><label class="saved-filter"><input id="only-saved" type="checkbox">只看收藏 <span id="saved-count">0</span></label></div>
+    </section>
+    <section class="recent" aria-labelledby="recent-title" hidden><div class="section-line"><h2 id="recent-title">最近從這裡開啟</h2><button id="clear-recent" type="button">清除紀錄</button></div><ul id="recent-list"></ul></section>
+    <section aria-labelledby="results-title"><div class="section-line"><h2 id="results-title">所有作品</h2><p id="result-count" role="status" aria-live="polite"></p></div>
+      <div id="results"></div>
+      <div id="empty" class="empty" hidden><h3>這裡還沒有符合的作品</h3><p>試試其他關鍵字，或取消「只看收藏」。按作品旁的星號就能收藏。</p></div>
+    </section>
+    <p id="storage-status" class="privacy" role="status">收藏與開啟紀錄只存在這個瀏覽器，不會上傳。</p>
+    <noscript><p>啟用 JavaScript 即可使用搜尋與收藏，也可以直接瀏覽：</p><p><a href="game.html">格鬥遊戲</a> · <a href="rps.html">猜拳</a> · <a href="lunch.html">午餐</a> · <a href="split.html">分帳</a> · <a href="sleep.html">睡眠</a> · <a href="noise.html">噪音計</a> · <a href="weather.html">天氣</a> · <a href="about.html">小鞭與專題</a> · <a href="白色/白/index.html">設計版本</a></p></noscript>
+  </main>
+  <footer><span>MENG-JIE / MADE TO EXPLORE</span><a href="about.html#contact">聊聊新點子</a></footer>
+  <script type="module" src="lab/projects.js?v=20261202a"></script>
+</body>
+</html>
