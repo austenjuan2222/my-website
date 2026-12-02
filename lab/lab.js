@@ -328,7 +328,9 @@ export function initLab() {
     dGo.href = w.href; dGo.textContent = w.href.startsWith('about.html') ? '到關於頁看看 →' : '開啟作品 →';
     dBlocks.innerHTML = '';
     for (let k = 0; k < 35; k++) { const s = document.createElement('i'); s.style.animationDelay = (300 + Math.random() * 700) + 'ms'; dBlocks.appendChild(s); }
-    lastFocus = document.activeElement;
+    // 用 Enter 從空白處開的，關掉後焦點回到清單裡同一件作品，Tab 才接得下去
+    lastFocus = document.activeElement === document.body || document.activeElement === canvas
+      ? document.querySelector(`[data-open="${i}"]`) : document.activeElement;
     clearTimeout(closeTimer);
     detail.hidden = false; requestAnimationFrame(() => detail.classList.add('open'));
     setInert(true);

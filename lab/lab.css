@@ -86,7 +86,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--txt);outline-offset
   .lab-rule{left:6%;top:89%;width:50%}
   .lab-cross{top:70%;width:14vw;height:14vw}
   .lab-detail{grid-template-columns:minmax(0,1fr);align-content:start;overflow-y:auto;padding:64px 20px 32px;gap:20px}
-  .d-media{height:auto;width:min(100%,300px);aspect-ratio:.68;border-radius:6px}
+  .d-media{width:min(100%,300px);height:calc(min(100vw - 40px,300px) / .68);aspect-ratio:auto;border-radius:6px}
   .d-code{font-size:10vw}
   .lab-detail{align-items:start;background:var(--base)}
   .is-grid .lab-labels{display:none}
