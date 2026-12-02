@@ -174,6 +174,48 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .share-status{font-size:13px;color:var(--sec)}
 .copy{margin-top:24px;font:400 12.5px/1 var(--mono);color:var(--mute)}
 
+
+/* ---------- AIoT 專題展示 ---------- */
+.aiot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.aiot-videos{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.aiot-video{padding:11px;display:flex;flex-direction:column;gap:11px}
+.aiot-vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 5px 0}
+.aiot-vhead .chip svg{fill:var(--orange);stroke:none}
+.aiot-vhead small{font:400 12px/1 var(--mono);color:var(--mute)}
+.aiot-frame{position:relative;aspect-ratio:16/9}
+.aiot-frame>*{position:absolute!important;inset:0;min-height:0}
+.aiot-frame iframe,.aiot-play{display:block;width:100%;height:100%;border:0;border-radius:9px;overflow:hidden;background:var(--chip)}
+.aiot-play img{width:100%;height:100%;object-fit:cover}
+.aiot-pbtn{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;box-shadow:var(--shadow-up);transition:transform .16s var(--ease)}
+.aiot-pbtn svg{width:20px;height:20px;fill:currentColor;margin-left:3px}
+.aiot-play:active .aiot-pbtn{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.aiot-play:hover .aiot-pbtn{transform:scale(1.06)}}
+.aiot-demo{grid-column:span 2;padding:11px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:26px}
+.aiot-shot{display:block;align-self:start;border-radius:9px;overflow:hidden;background:#f2f1ee}
+.aiot-shot img{display:block;width:100%;height:auto}
+.aiot-dtext{padding:14px 14px 14px 0;display:flex;flex-direction:column;gap:14px}
+.aiot-dtext .chip{align-self:flex-start}
+.aiot-dtext .live{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.aiot-dtext h3{font-size:clamp(22px,2.2vw,28px);font-weight:500;line-height:1.3;letter-spacing:-.015em}
+.aiot-dtext p{font-size:15.5px;line-height:1.7;color:var(--sec)}
+.aiot-legend{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.aiot-legend li{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:999px;background:var(--chip);font-size:12.5px;color:var(--sec)}
+.aiot-legend i{width:8px;height:8px;border-radius:2px}
+.aiot-dtext .actions{margin-top:auto}
+.aiot-url{font:400 12.5px/1 var(--mono);color:var(--mute)}
+.aiot-side{padding:11px}
+.aiot-poster{position:relative;display:block;height:100%;min-height:260px;border-radius:9px;overflow:hidden;background:#fff}
+.aiot-poster img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 0}
+.aiot-poster .ppill{color:var(--ink);position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:var(--card);font-size:13.5px;font-weight:500;box-shadow:var(--shadow)}
+.aiot-pdf{position:absolute;inset:0;display:grid;place-items:center;font:500 40px/1 var(--mono);color:var(--orange)}
+.aiot-soon{position:relative;height:100%;min-height:200px;border-radius:9px;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.aiot-soon .chip{position:absolute;left:14px;top:14px;background:var(--card)}
+.aiot-soon p{font:500 14px/1 var(--mono);letter-spacing:.06em;color:var(--mute)}
+.aiot-figs{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.aiot-fig{padding:11px;margin:0}
+.aiot-fig img{display:block;width:100%;aspect-ratio:2000/840;object-fit:contain;background:#fff;border-radius:9px}
+.aiot-fig figcaption{padding:12px 6px 4px;font-size:14px;line-height:1.6;color:var(--sec)}
+
 /* ---------- 窄螢幕：舞台變成一般直欄 ---------- */
 @media (max-width:820px){
   .viewport{height:auto;overflow:visible}
@@ -204,7 +246,10 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
   .seg button{font-size:12px}
   .more{padding:8px 16px 64px}
   .block{padding-top:56px}
-  .grid3,.grid-proj,.grid2,.fcols{grid-template-columns:minmax(0,1fr)}
+  .grid3,.grid-proj,.grid2,.fcols,.aiot-grid,.aiot-figs,.aiot-videos{grid-template-columns:minmax(0,1fr)}
+  .aiot-demo{grid-column:auto;grid-template-columns:minmax(0,1fr);gap:4px}
+  .aiot-shot{max-height:340px}
+  .aiot-dtext{padding:14px 8px 8px}
   .fcols{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tool{grid-template-columns:96px minmax(0,1fr);gap:14px}
   .tool img{width:96px;height:130px}
