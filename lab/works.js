@@ -10,4 +10,7 @@ export const works = [
   { id: 'pet', code: 'STCK PET', title: '火柴人小鞭', desc: '會跟著滑鼠走、點空白處就甩鞭的網站寵物，也能問它關於這個網站的問題。它住在關於頁。', href: 'about.html', img: 'lab/img/pet.jpg' },
   { id: 'aiot', code: 'AIOT LAB', title: '國道車速預報 · AIoT 畢業專題', desc: '用國道 VD 真實車速資料做車速預測：每個偵測器只在本地訓練（聯邦學習），加上差分隱私與 IoT 安全機制，原始資料不出端。', href: 'about.html#aiot', img: 'lab/img/aiot-demo.jpg' },
   { id: 'designs', code: 'DSGN VRSN', title: '五種設計版本', desc: '同一份個人網站做成 Glassmorphism、Minimalism、Bento Grid、Dark Mode、Flat Swiss 五種風格。', href: '白色/白/index.html', img: 'lab/img/designs.jpg' },
+  { id: 'escape', code: 'BREAK ORBIT', title: '空堂逃生艙', desc: '把往返、停留、預算與雨天緩衝放上雷達，看看空堂時間夠去哪裡。可定位找餐飲，或加入自己的地點。', href: 'escape.html', img: 'lab/img/escape.svg' },
+  { id: 'table', code: 'COMMON TABLE', title: '聚餐協商桌', desc: '把每個人的預算、腳程與不吃的料理放上桌，找出共同選項、分享討論快照，再帶進分帳。', href: 'table.html', img: 'lab/img/table.svg' },
+  { id: 'privacy', code: 'PRIVACY LAB', title: 'AIoT 隱私實驗台', desc: '調整節點數、雜訊與中斷機率，觀看聯邦平均的合成車速曲線。可分享設定及下載實驗數值。教學模擬，非真實交通預報。', href: 'privacy-lab.html', img: 'lab/img/privacy.svg' },
 ];

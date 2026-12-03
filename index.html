@@ -34,9 +34,9 @@
     <script type="importmap">
     { "imports": { "three": "https://unpkg.com/three@0.143.0/build/three.module.js" } }
     </script>
-    <link rel="stylesheet" href="lab/lab.css?v=20261202finder">
+    <link rel="stylesheet" href="lab/lab.css?v=20261204a">
 </head>
-<!-- 版面照 motionsites「Experiments Gallery」prompt 逐字重做；內容換成阮孟杰自己的 10 件作品 -->
+<!-- 版面照 motionsites「Experiments Gallery」prompt 逐字重做；內容換成阮孟杰自己的 13 件作品 -->
 <body class="lab-page">
     <h1 class="sr-only">阮孟杰的作品實驗室</h1>
     <canvas class="lab-canvas" aria-hidden="true"></canvas>
@@ -56,7 +56,7 @@
     <span class="lab-hint" aria-hidden="true">左右滑看作品，點海報開啟</span>
     <div class="lab-rule" aria-hidden="true"><i class="lab-tick"></i></div>
     <p class="sr-only" aria-live="polite" id="lab-now"></p>
-    <div class="lab-list sr-only" role="group" aria-label="作品清單"><button type="button" data-open="0">CYBR FGHT　極限街頭對決</button><button type="button" data-open="1">RPS LIVE　線上猜拳對決</button><button type="button" data-open="2">LNCH PICK　午餐吃什麼</button><button type="button" data-open="3">SPLT BILL　聚餐分帳計算機</button><button type="button" data-open="4">SLP CYCL　睡眠週期計算機</button><button type="button" data-open="5">NOIS METR　噪音計</button><button type="button" data-open="6">WTHR TPE　台北天氣預報</button><button type="button" data-open="7">STCK PET　火柴人小鞭</button><button type="button" data-open="8">AIOT LAB　AIoT 畢業專題</button><button type="button" data-open="9">DSGN VRSN　五種設計版本</button></div>
+    <div class="lab-list sr-only" role="group" aria-label="作品清單"><button type="button" data-open="0">CYBR FGHT　極限街頭對決</button><button type="button" data-open="1">RPS LIVE　線上猜拳對決</button><button type="button" data-open="2">LNCH PICK　午餐吃什麼</button><button type="button" data-open="3">SPLT BILL　聚餐分帳計算機</button><button type="button" data-open="4">SLP CYCL　睡眠週期計算機</button><button type="button" data-open="5">NOIS METR　噪音計</button><button type="button" data-open="6">WTHR TPE　台北天氣預報</button><button type="button" data-open="7">STCK PET　火柴人小鞭</button><button type="button" data-open="8">AIOT LAB　AIoT 畢業專題</button><button type="button" data-open="9">DSGN VRSN　五種設計版本</button><button type="button" data-open="10">BREAK ORBIT　空堂逃生艙</button><button type="button" data-open="11">COMMON TABLE　聚餐協商桌</button><button type="button" data-open="12">PRIVACY LAB　AIoT 隱私實驗台</button></div>
 
     <footer class="lab-foot">
         <button type="button" class="f-sfx" aria-pressed="false"><svg viewBox="0 0 16 12" aria-hidden="true"><path class="spk" d="M1 4h3l4-3v10L4 8H1z"/><path class="wave" d="M10.5 3.5q2 2.5 0 5M12.5 1.5q3.5 4.5 0 9"/></svg>SFX</button>
@@ -109,6 +109,9 @@
             <a id="work-pet" href="about.html"><img src="lab/img/pet.jpg" alt="火柴人小鞭 畫面" loading="lazy"><span>STCK PET</span><b>火柴人小鞭</b></a>
             <a id="work-aiot" href="about.html#aiot"><img src="lab/img/aiot-demo.jpg" alt="AIoT 畢業專題 畫面" loading="lazy"><span>AIOT LAB</span><b>AIoT 畢業專題</b></a>
             <a id="work-designs" href="白色/白/index.html"><img src="lab/img/designs.jpg" alt="五種設計版本 畫面" loading="lazy"><span>DSGN VRSN</span><b>五種設計版本</b></a>
+            <a id="work-escape" href="escape.html"><img src="lab/img/escape.svg" alt="空堂逃生艙 示意海報" loading="lazy"><span>BREAK ORBIT</span><b>空堂逃生艙</b></a>
+            <a id="work-table" href="table.html"><img src="lab/img/table.svg" alt="聚餐協商桌 示意海報" loading="lazy"><span>COMMON TABLE</span><b>聚餐協商桌</b></a>
+            <a id="work-privacy" href="privacy-lab.html"><img src="lab/img/privacy.svg" alt="AIoT 隱私實驗台 示意海報" loading="lazy"><span>PRIVACY LAB</span><b>AIoT 隱私實驗台</b></a>
         </div>
     </main>
 
@@ -122,7 +125,7 @@
             }
         };
         try {
-            const { initLab } = await import('./lab/lab.js?v=20261202u');
+            const { initLab } = await import('./lab/lab.js?v=20261204a');
             if (!initLab()) off();
         } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
     </script>

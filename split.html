@@ -354,6 +354,12 @@ try {
 document.addEventListener('change', () => {
     try { localStorage.setItem(PREF, JSON.stringify({ people: Number($('people').value), service: $('service').checked, roundUp: $('roundup').checked })); } catch (e) { /* 存不了就算了 */ }
 });
+// 聚餐協商桌帶入估算，仍可依實際帳單修改。
+const sharedPlan = new URLSearchParams(location.search);
+const sharedPeople = Number(sharedPlan.get('people'));
+const sharedTotal = Number(sharedPlan.get('total'));
+if (sharedPlan.has('people') && validPeople(sharedPeople)) $('people').value = sharedPeople;
+if (sharedPlan.has('total') && Number.isFinite(sharedTotal) && sharedTotal > 0 && sharedTotal <= 80000) $('total').value = sharedTotal;
 for (let i = 0; i < 3; i++) addPerson();
 addDish();
 document.getElementById('people-list').addEventListener('input', (e) => { if (e.target.classList.contains('p-name')) syncWho(); });

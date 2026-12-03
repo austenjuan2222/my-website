@@ -1,0 +1,52 @@
+export function escapePlan(place, { minutes, stay, buffer, budget, maxWalk, now = Date.now() }) {
+  const walk = Number(place.walk);
+  const cost = place.cost === null || place.cost === '' ? null : Number(place.cost);
+  const total = walk * 2 + stay + buffer;
+  const reasons = [];
+  if (walk > maxWalk) reasons.push('超過步行上限');
+  if (total > minutes) reasons.push(`少 ${Math.ceil(total - minutes)} 分鐘`);
+  if (budget !== null && cost === null) reasons.push('待確認價格');
+  else if (budget !== null && cost > budget) reasons.push('超過預算');
+  return { ...place, total, reasons, feasible: reasons.length === 0,
+    leaveAt: now + (minutes - buffer - walk) * 60000, slack: minutes - total };
+}
+
+export function groupMatch(place, members) {
+  const reasons = [];
+  for (const member of members) {
+    if (place.cost === null) { if (!reasons.includes('待確認價格')) reasons.push('待確認價格'); }
+    else if (place.cost > member.budget) reasons.push(`${member.name} 的預算不足`);
+    if (place.walk > member.walk) reasons.push(`${member.name} 不想走那麼遠`);
+    const banned = member.avoid.split(/[,，、]/).map(s => s.trim().toLowerCase()).filter(Boolean);
+    if (banned.some(tag => place.type.toLowerCase().includes(tag))) reasons.push(`${member.name} 不吃這類料理`);
+  }
+  return { ...place, reasons, feasible: reasons.length === 0 };
+}
+
+export function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
+}
+// 教學用的單一數值聯邦平均：各節點觀測合成車速，裁剪更新、加高斯雜訊再平均。
+// 沒有訓練神經網路、沒有安全聚合；noise 不是 epsilon 或正式 DP 保證。
+export function simulate({ nodes, noise, dropout, seed = 42 }) {
+  const random = seededRandom(seed), rounds = 24, truth = [], prediction = [], active = [], clients = [];
+  let estimate = 60, error = 0, totalActive = 0;
+  const normal = () => Math.sqrt(-2 * Math.log(Math.max(1e-8, random()))) * Math.cos(2 * Math.PI * random());
+  for (let t = 0; t < rounds; t++) {
+    const target = 63 + Math.sin(t / 3) * 12 - (t > 10 && t < 16 ? 18 : 0);
+    let sum = 0, count = 0, participating = [];
+    for (let i = 0; i < nodes; i++) {
+      if (random() < dropout / 100) continue;
+      const observation = target + normal() * 6;
+      const update = Math.max(-15, Math.min(15, observation - estimate));
+      sum += update + normal() * noise;
+      count++;
+      participating.push(i);
+    }
+    if (count) estimate += sum / count;
+    truth.push(target); prediction.push(estimate); active.push(count); clients.push(participating);
+    totalActive += count; error += Math.abs(target - estimate);
+  }
+  return { truth, prediction, active, clients, mae: error / rounds, participation: totalActive / (nodes * rounds) * 100 };
+}

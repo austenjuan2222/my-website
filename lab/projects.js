@@ -1,6 +1,6 @@
-import { works } from './works.js';
+import { works } from './works.js?v=20261204a';
 
-const groups = { fighter: 'games', rps: 'games', lunch: 'tools', split: 'tools', sleep: 'tools', noise: 'tools', weather: 'tools', pet: 'projects', aiot: 'projects', designs: 'projects' };
+const groups = { fighter: 'games', rps: 'games', lunch: 'tools', split: 'tools', sleep: 'tools', noise: 'tools', weather: 'tools', pet: 'projects', aiot: 'projects', designs: 'projects', escape:'tools', table:'tools', privacy:'projects' };
 const labels = { games: '互動遊戲', tools: '生活工具', projects: '專題與設計' };
 const ids = new Set(works.map(work => work.id));
 const $ = selector => document.querySelector(selector);

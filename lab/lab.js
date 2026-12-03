@@ -1,8 +1,8 @@
 // 首頁作品實驗室：照 motionsites「Experiments Gallery」prompt 逐字重做（單一全螢幕畫面、滾輪帶動）。
 // 圖片與文字全部換成阮孟杰自己的 10 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
 import * as THREE from 'three';
-import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js';
-import { works } from './works.js?v=20261202u';
+import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js?v=20261204a';
+import { works } from './works.js?v=20261204a';
 import { aiot } from './aiot.js';
 import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
 
@@ -225,7 +225,7 @@ export function initLab() {
     const tl = topAt(cx - hw), tr = topAt(cx + hw), b = botAt(c.x), cy = (Math.min(tl, tr) + b) / 2;
     const strip = { l: cx - hw * s, r: cx + hw * s, t: cy + (Math.min(tl, tr) - cy) * s, b: cy + (b - cy) * s, tl: cy + (tl - cy) * s, tr: cy + (tr - cy) * s };
     if (!c.primary || gridP < .001) return strip;
-    const g = gridRect(c.w, W, H), gx = g.x + g.w / 2, gy = g.y + g.h / 2;
+    const g = gridRect(c.w, W, H, N), gx = g.x + g.w / 2, gy = g.y + g.h / 2;
     const G = { l: gx - g.w / 2 * s, r: gx + g.w / 2 * s, t: gy - g.h / 2 * s, b: gy + g.h / 2 * s };
     const m = (a, b) => a + (b - a) * gridP;
     return { l: m(strip.l, G.l), r: m(strip.r, G.r), t: m(strip.t, G.t), b: m(strip.b, G.b), tl: m(strip.tl, G.t), tr: m(strip.tr, G.t) };
@@ -432,7 +432,7 @@ export function initLab() {
       u.uRev.value = REDUCED ? 1 : Math.min(1, Math.max(0, time < 2.4 && c.revStart < 0 ? intro : rev));
       u.uGrid.value = c.primary ? gridP : 0;
       u.uFade.value = c.primary ? 1 : 1 - gridP;
-      if (c.primary) { const g = gridRect(c.w, W, H); u.uGR.value.set(g.x, g.y, g.w, g.h); }
+      if (c.primary) { const g = gridRect(c.w, W, H, N); u.uGR.value.set(g.x, g.y, g.w, g.h); }
       c.hover += ((hoverCard === c ? 1 : 0) - c.hover) * Math.min(1, dt * 12);
       u.uHover.value = c.hover; u.uS.value = 1 + .015 * c.hover;
       const r = rectOf(c);
