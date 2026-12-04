@@ -1,0 +1,32 @@
+name: 更新 WEAR 預覽圖庫
+on:
+  schedule:
+    - cron: '20 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: wear-catalogue
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/update-wear.py
+      - name: 儲存來源清單
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add lab/wear-catalogue.json
+          git diff --cached --quiet || git commit -m '更新 WEAR 預覽圖庫'
+          git pull --rebase origin main
+          git push
+      - name: 更新 Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST 'repos/${{ github.repository }}/pages/builds'
