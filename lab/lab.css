@@ -21,6 +21,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--txt);outline-offset
 .n-grid{left:37.5%;top:4.5%}
 .n-about{left:61.6%;top:4.5%}
 .n-talk{left:66.4%;top:1.7%}
+.n-explore{left:76%;top:4.5%}
 .lab-nav .n-logo{left:50%;top:.6%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:max(8px,.62vw);letter-spacing:.12em}
 .n-logo svg{width:max(20px,2.2vw);height:auto;fill:none;stroke:var(--txt);stroke-width:1.6;stroke-linecap:round}
 
@@ -53,6 +54,9 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--txt);outline-offset
 .lab-detail[hidden]{display:none}
 .d-media{position:relative;height:70vh;aspect-ratio:.68;border-radius:.6vw;overflow:hidden;background:#0b0b0f}
 .d-media img{width:100%;height:100%;object-fit:cover;display:block}
+.d-media:has(.d-preview:not([hidden]))>img:not(.d-preview){height:48%;object-position:center 25%}
+.d-media img.d-preview{position:absolute;left:4%;bottom:4%;width:92%;height:46%;object-fit:cover;border-radius:6px;box-shadow:0 12px 36px #0005;transition:transform .6s var(--ease)}
+.d-media:hover img.d-preview{transform:translateY(-5px) scale(1.025)}
 .d-blocks{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(7,1fr)}
 .d-blocks i{background:#0b0b0f;animation:dBlock .01s linear forwards}
 @keyframes dBlock{to{opacity:0}}
@@ -116,6 +120,8 @@ body:has(.lab-detail.has-showcase.open){touch-action:pan-y}
 .fb-grid a:target{outline:2px solid currentColor;outline-offset:4px}
 .is-grid .lab-caption,.lab-off .lab-caption{display:none}
 @media(max-width:759px){
+  .lab-nav a.n-explore{left:auto;right:6%;top:9%;font-size:11px}
+  .lab-nav a.n-exp{top:9%}
   .lab-caption{left:6%;top:86%}
   .lab-rule{top:91%}
   .lab-hint:not([hidden]){display:block;position:fixed;top:12%;left:6%;font-size:13px;color:var(--txt);pointer-events:none}

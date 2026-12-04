@@ -1,8 +1,8 @@
 // 首頁作品實驗室：照 motionsites「Experiments Gallery」prompt 逐字重做（單一全螢幕畫面、滾輪帶動）。
-// 圖片與文字全部換成阮孟杰自己的 10 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
+// 圖片與文字全部換成阮孟杰自己的 15 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
 import * as THREE from 'three';
 import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js?v=20261204a';
-import { works } from './works.js?v=20261204a';
+import { works } from './works.js?v=20261204c';
 import { aiot } from './aiot.js';
 import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
 
@@ -171,6 +171,15 @@ export function initLab() {
   glass.frustumCulled = false; glassScene.add(glass);
   const baseTarget = new THREE.Vector3(...PALETTES.GREEN);
 
+  // 日夜場景：site-upgrade.js 派發 window 事件 mj-scene（detail 'day'/'night'），
+  // 初始化也讀 document.documentElement.dataset.scene；day 用亮色，night 還原原色（目前色盤）。
+  const DAY_BASE = [0.88, 0.90, 0.86];
+  let paletteName = 'GREEN';
+  let sceneDay = document.documentElement.dataset.scene === 'day';
+  function applySceneBase() { baseTarget.set(...(sceneDay ? DAY_BASE.map((value, i) => Math.min(.96, value + (PALETTES[paletteName][i] - .06) * 2)) : PALETTES[paletteName])); }
+  addEventListener('mj-scene', e => { sceneDay = e.detail === 'day'; applySceneBase(); });
+  applySceneBase();
+
   // 十字（獨立透視場景，畫進同一張 render target，所以也會被玻璃邊折射）
   const crossScene = new THREE.Scene();
   const pcam = new THREE.PerspectiveCamera(30, 1, .1, 50); pcam.position.z = 10;
@@ -297,7 +306,8 @@ export function initLab() {
 
   // 調色盤
   document.querySelectorAll('[data-palette]').forEach(b => b.addEventListener('click', () => {
-    baseTarget.set(...PALETTES[b.dataset.palette]);
+    paletteName = b.dataset.palette;
+    applySceneBase();
     document.querySelectorAll('[data-palette]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
   }));
 
@@ -365,6 +375,17 @@ export function initLab() {
     showcase.hidden = !isAiot;
     detail.classList.toggle('has-showcase', isAiot);
     dImg.src = w.img; dImg.alt = w.title + ' 海報';
+    // 專屬預覽圖（非海報）：AIOT→aiot-demo、campus→preview-campus、fitting→preview-fitting，其他隱藏
+    let dPreview = detail.querySelector('.d-preview');
+    if (!dPreview) {
+      dPreview = document.createElement('img');
+      dPreview.className = 'd-preview';
+      dPreview.alt = '';
+      dImg.after(dPreview);
+    }
+    const previewSrc = { aiot: 'lab/img/aiot-demo.jpg', campus: 'lab/img/preview-campus.webp', fitting: 'lab/img/preview-fitting.webp' }[w.id];
+    if (previewSrc) { dPreview.src = previewSrc; dPreview.alt = w.title + ' 預覽'; dPreview.hidden = false; }
+    else { dPreview.removeAttribute('src'); dPreview.alt = ''; dPreview.hidden = true; }
     dNum.textContent = 'EXPERIMENT ' + String(i + 1).padStart(2, '0');
     dCode.textContent = w.code; dTitle.textContent = w.title; dDesc.textContent = w.desc;
     dGo.href = w.href;
