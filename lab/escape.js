@@ -39,6 +39,23 @@ function render() {
   if(!places.length)$('results').append(el('p','尚無地點，新增自己的選項或載入示範。','empty'));
 }
 function recalculate(){calculatedAt=Date.now();render();}
+// 其他頁面（例如 campus.html）可用 ?minutes=N 在初始化帶入剩餘時間：15..720 的整數分鐘
+function readMinutesParam(search){
+  const raw=new URLSearchParams(search).get('minutes');
+  if(raw===null)return null;
+  const text=raw.trim();
+  if(!/^\d+$/.test(text))return null;
+  const n=Number(text);
+  return Number.isInteger(n)&&n>=15&&n<=720?n:null;
+}
+function syncMinutesOutput(){
+  const input=$('minutes');
+  const output=document.querySelector(`output[for="${input.id}"]`);
+  if(output)output.textContent=input.value+(input.dataset.unit||'');
+}
+const initialMinutes=readMinutesParam(location.search);
+if(initialMinutes!==null)$('minutes').value=String(initialMinutes);
+syncMinutesOutput();
 $('plan-form').addEventListener('submit',event=>{event.preventDefault();recalculate();message('已依目前時間重新計算。');});
 $('plan-form').addEventListener('input',recalculate);
 $('demo').addEventListener('click',()=>{requestNumber++;places=demo();$('locate').disabled=false;recalculate();message('已載入示範，這些不是實際搜尋結果。');});
