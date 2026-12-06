@@ -26,8 +26,8 @@
 - [穿搭試驗室](https://austenjuan2222.github.io/my-website/fitting.html)（`fitting.html`）：逛 WEAR 商品與穿搭預覽，收藏一套靈感，或上傳自己的衣服建立搭配板；主要檔案為 `lab/fitting.js`、`lab/site-upgrade.js`、`lab/upgrade-core.js`、`lab/fitting.css`。
   - **WEAR 外部圖片預覽**：目錄資料在 `lab/wear-catalogue.json`，圖片為外部來源，需要網路才能顯示，也可能因原站移除或限制而失效；只預覽不代表原站授權。安全規則見 `lab/upgrade-core.js` 的 `safeImage`／`safeSource`／`validWear`：圖片僅允許 `https` 且 hostname 為 `images.wear2.jp`、`cdn.wimg.jp`、`c.imgz.jp`，商品來源僅允許 `https://wear.jp` 的 `/item/<數字>/` 或 `/<帳號>/<數字>/`，一律拒絕 userinfo、假網域與非白名單；無效項目不顯示。
   - **每天 GitHub Actions 更新**：`.github/workflows/update-wear.yml`（每天 `cron: '20 1 * * *'`，另可 `workflow_dispatch` 手動觸發）執行 `python scripts/update-wear.py`，重新抓取並重新產生 `lab/wear-catalogue.json`，以 `github-actions[bot]` commit 後 `git pull --rebase` 再 push，最後觸發 GitHub Pages 重新建置；正規化與 allowlist 驗證見 `scripts/update-wear.py`，測試 `python scripts/test-wear.py`。
-  - **上傳本地處理**：自己上傳的衣服圖片只在瀏覽器本地處理（縮圖、儲存），不會上傳到伺服器；透明背景圖片適合拼搭，此版本不自動去背；WEAR 圖片與自選圖片的來源與授權由使用者自行確認。
-  - **手動模特兒搭配**：WEAR 單品或自己的照片可放到模特兒畫布，手動拖曳、縮放、旋轉、裁切並調整前後順序；支援 PNG 圖片與 JSON 備份。搭配儲存在瀏覽器的 `mj-manual-fit`，與原有搭配板分開。這是平面圖片拼搭，不模擬布料、去背或真實合身，不呼叫 AI，也不需要雲端生成帳號。五套示範換裝仍為預製圖片。細節見 `docs/manual-fit.md`。
+  - **上傳本地處理**：自己上傳的衣服圖片只在瀏覽器本地處理（縮圖、儲存、去背），不會上傳到伺服器；WEAR 圖片與自選圖片的來源與授權由使用者自行確認。
+  - **手動模特兒搭配**：WEAR 單品或自己的照片可放到模特兒畫布，手動拖曳、縮放、旋轉、裁切並調整前後順序。「去背／修邊」以背景色移除邊緣連通區域，提供擦除／還原筆刷；支援 PNG 圖片與含去背結果的 JSON 備份。搭配儲存在瀏覽器的 `mj-manual-fit`，與原有搭配板分開。這是平面圖片拼搭，不模擬布料或真實合身，不呼叫 AI，也不需要雲端生成帳號。五套示範換裝仍為預製圖片。細節見 `docs/manual-fit.md`。
 - [課表空堂助手](https://austenjuan2222.github.io/my-website/campus.html)（`campus.html`）：建立每週課表，看下一堂課倒數與目前上課，把真正的空堂帶進出發計劃；課表只留在你的瀏覽器，不會上傳；主要檔案為 `lab/campus.js`、`lab/campus.css` 與 `lab/upgrade-core.js`。
   - **帶入空堂**：把空檔時間以 `escape.html?minutes=N` 帶入[空堂逃生艙](https://austenjuan2222.github.io/my-website/escape.html)，N 為 15..720 的整數分鐘（本載入上限 720）；`escape.html` 初始化會讀取 `minutes` 並同步滑桿（max 720、step 1）與 output，無效值沿用預設。空堂逃生艙也載入 `lab/site-upgrade.js`。
   - **行事曆匯出**：下載 `.ics`，從各科下一次日期起每週重複 18 次（`RRULE:FREQ=WEEKLY;COUNT=18`），不含國定假日與停課資訊；文字轉義 CRLF／逗號／分號，每行 UTF-8 不超過 75 bytes。邏輯在 `lab/upgrade-core.js`，測試 `scripts/upgrade.test.mjs`。

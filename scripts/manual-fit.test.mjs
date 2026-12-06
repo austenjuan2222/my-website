@@ -447,6 +447,17 @@ test('normalizeState requires version===1', () => {
   assert.equal(normalizeState(noVersion), null);
 });
 
+test('cutout survives save/import and rejects unsafe or oversized replacements', () => {
+  const state=sampleState();state.layers[0].cutout=OWN_IMG;
+  const restored=normalizeState(JSON.stringify(state));
+  assert.equal(restored.layers[0].cutout,OWN_IMG);
+  assert.deepEqual(restored.layers[0].item,normalizeState(sampleState()).layers[0].item);
+  for(const cutout of ['https://evil.example/image.png','data:image/svg+xml;base64,AAAA',null,42,'data:image/png;base64,'+'A'.repeat(2_000_000)]){
+    state.layers[0].cutout=cutout;assert.equal(normalizeState(state),null);
+  }
+  delete state.layers[0].cutout;assert.ok(normalizeState(state));
+});
+
 test('normalizeState rejects over8 layers', () => {
   const one = { id: 'x', item: wearItem(), transform: defaultTransform('tops'), crop: { top: 0, bottom: 0, left: 0, right: 0 } };
   const ok = normalizeState({ version: 1, layers: Array.from({ length: MAX_LAYERS }, (_, i) => ({ ...one, id: `l${i}` })), selected: 0 });
