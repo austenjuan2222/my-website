@@ -316,10 +316,12 @@ function normalizeLayer(layer) {
   if (!layer || typeof layer !== 'object') return null;
   const item = canonicalizeSource(layer.item || layer);
   if (!item) return null;
+  if (layer.cutout !== undefined && (typeof layer.cutout !== 'string' || !safeImage(layer.cutout, true))) return null;
   return {
     item,
     transform: normalizeTransform(layer.transform, defaultTransform(item.category)),
     crop: normalizeCrop(layer.crop),
+    ...(layer.cutout === undefined ? {} : {cutout: layer.cutout}),
   };
 }
 

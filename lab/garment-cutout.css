@@ -1,0 +1,229 @@
+/* Garment cutout dialog (lab/garment-cutout.js). Loaded by fitting.html
+   or injected by the module itself. Scoped to .gc-dialog. */
+
+.gc-dialog {
+  box-sizing: border-box;
+  width: min(720px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #94a3b8;
+  border-radius: 16px;
+  background: #f5f3ee;
+  color: #0f172a;
+  overflow: auto;
+}
+
+.gc-dialog * {
+  box-sizing: border-box;
+}
+
+.gc-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.gc-inner {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.gc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gc-title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.gc-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.gc-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #94a3b8;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gc-preview {
+  min-width: 0;
+  border: 1px solid #94a3b8;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #f1f5f9;
+  background-image: conic-gradient(
+    #cbd5e1 25%,
+    #f5f3ee 0 50%,
+    #cbd5e1 0 75%,
+    #f5f3ee 0
+  );
+  background-size: 24px 24px;
+}
+
+.gc-canvas {
+  display: block;
+  width: min(100%, calc(42vh * var(--gc-aspect)));
+  width: min(100%, calc(42dvh * var(--gc-aspect)));
+  height: auto;
+  max-width: 100%;
+  margin: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.gc-canvas:focus-visible {
+  outline: 3px solid #53694c;
+  outline-offset: -3px;
+}
+
+.gc-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.gc-toolbar,
+.gc-actions,
+.gc-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gc-footer {
+  justify-content: flex-end;
+}
+
+.gc-btn {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border: 1px solid #64748b;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.gc-btn[aria-pressed="true"] {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.gc-btn-primary {
+  background: #53694c;
+  border-color: #53694c;
+  color: #ffffff;
+}
+
+.gc-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gc-btn:focus-visible,
+.gc-close:focus-visible {
+  outline: 3px solid #53694c;
+  outline-offset: 2px;
+}
+
+.gc-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 200px;
+  min-width: 0;
+  font-size: 0.95rem;
+}
+
+.gc-control label {
+  flex: none;
+}
+
+.gc-control input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 80px;
+  max-width: 100%;
+}
+
+.gc-control output {
+  flex: none;
+  min-width: 2.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.gc-picked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gc-swatch {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.gc-status {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.gc-status[data-error="true"] {
+  color: #b91c1c;
+}
+
+@media (max-width: 560px) {
+  .gc-inner {
+    padding: 12px;
+  }
+
+  .gc-title {
+    font-size: 1.1rem;
+  }
+
+  .gc-control {
+    flex-basis: 100%;
+  }
+
+  .gc-footer .gc-btn {
+    flex: 1 1 auto;
+  }
+}
+
+.gc-dialog .gc-footer{padding:12px 0 0;background:transparent;border-top:1px solid #cbd0c3}.gc-dialog input[type=range]{accent-color:#53694c}

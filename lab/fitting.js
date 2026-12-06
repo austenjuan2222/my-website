@@ -1,5 +1,5 @@
 import {categories,validWear,safeImage,escapeHtml} from './upgrade-core.js?v=20261204c';
-import {initManualFit,addManualGarment} from './manual-fit.js?v=20261204e';
+import {initManualFit,addManualGarment} from './manual-fit.js?v=20261206a';
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
