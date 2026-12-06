@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {fillMatteHoles,cleanFootwearMatte} from '../lab/garment-mask-cleanup.js';
+test('footwear matte repairs enclosed holes and retains outside transparency',()=>{const mask=new Uint8Array(25);for(let y=1;y<4;y++)for(let x=1;x<4;x++)mask[y*5+x]=255;mask[12]=0;const fixed=fillMatteHoles(mask,5,5);assert.equal(fixed[12],255);assert.equal(fixed[0],0);assert.equal(mask[12],0);});
+test('open background and invalid shapes are not filled',()=>{const mask=new Uint8Array(25).fill(255);mask[2]=mask[7]=mask[12]=0;assert.equal(fillMatteHoles(mask,5,5)[12],0);assert.throws(()=>fillMatteHoles(new Uint8Array(4),3,3));});
+test('footwear cleanup removes isolated noise and keeps a closed white panel',()=>{const mask=new Uint8Array(100);for(let y=2;y<8;y++)for(let x=2;x<8;x++)mask[y*10+x]=255;mask[44]=0;mask[0]=255;mask[9]=160;const fixed=cleanFootwearMatte(mask,10,10);assert.equal(fixed[44],255);assert.equal(fixed[0],0);assert.equal(fixed[9],0);});

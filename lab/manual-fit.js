@@ -1,6 +1,7 @@
-import {WIDTH,HEIGHT,MAX_LAYERS,X_MIN,X_MAX,Y_MIN,Y_MAX,MIN_SCALE,MAX_SCALE,MIN_OPACITY,MAX_OPACITY,validGarment,createLayer,normalizeTransform,setCrop,normalizeState} from './manual-fit-core.js?v=20261206a';
+import {WIDTH,HEIGHT,MAX_LAYERS,X_MIN,X_MAX,Y_MIN,Y_MAX,MIN_SCALE,MAX_SCALE,MIN_OPACITY,MAX_OPACITY,validGarment,createLayer,defaultTransform,normalizeTransform,setCrop,normalizeState} from './manual-fit-core.js?v=20261206b';
 import {safeImage} from './upgrade-core.js?v=20261204c';
 import {openGarmentCutout} from './garment-cutout.js?v=20261206a';
+import {openAiGarment} from './garment-ai-ui.js?v=20261206b';
 
 const KEY='mj-manual-fit';
 let state={version:1,layers:[],selected:-1},root,canvas,ctx,model,modelReady=false,drag=null,saveTimer,editing=false;
@@ -37,8 +38,7 @@ function draw(selection=true){
   const dpr=Math.min(devicePixelRatio||1,2);ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle='#eeeae2';ctx.fillRect(0,0,WIDTH,HEIGHT);
   if(modelReady){
-    const sw=model.naturalWidth/5.13,sh=model.naturalHeight/1.1176,fit=Math.min((WIDTH-90)/sw,(HEIGHT-70)/sh);
-    ctx.drawImage(model,(model.naturalWidth-sw)*.0037,model.naturalHeight-sh,sw,sh,(WIDTH-sw*fit)/2,(HEIGHT-sh*fit)/2,sw*fit,sh*fit);
+    ctx.drawImage(model,0,0,WIDTH,HEIGHT);
   }
   state.layers.forEach((layer,index)=>{
     const entry=pictures.get(layerImage(layer));if(!entry?.ready)return;
@@ -74,6 +74,32 @@ function hit(point){
   }return -1;
 }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function originalImage(item){
+  const url=new URL(item.image,location.href);
+  if(item.kind==='item'&&url.hostname==='c.imgz.jp'&&/_215\.(jpg|png)$/i.test(url.pathname)){
+    const clearer=imageFor(url.href.replace(/_215\.(jpg|png)$/i,'_500.$1'));
+    if(clearer.ready||await clearer.loaded)return clearer.image;
+  }
+  const entry=imageFor(item.image);if(!entry.ready&&!await entry.loaded)throw Error('原圖無法載入');return entry.image;
+}
+function applyAi(layer,result){
+  const item={...layer.item,image:result.sourceImage||layer.item.image,category:result.category};
+  if(!state.layers.includes(layer)||!safeImage(result.dataURL,true)||!validGarment(item))throw Error('擷取圖片無法儲存');
+  layer.cutout=result.dataURL;layer.item=item;layer.crop={top:0,bottom:0,left:0,right:0};layer.transform=defaultTransform(result.category);
+  imageFor(layer.cutout);renderLayers();changed();announce('已將 AI 擷取的衣物放到全身人台，可拖曳調整或手動修邊。');
+}
+export async function beginAiGarment(item){
+  if(!root||editing||!validGarment(item))return false;
+  if(state.layers.length>=MAX_LAYERS){announce('最多 8 件衣物，請先移除一件。');return false;}
+  editing=true;
+  try{const original=await originalImage(item);
+    await openAiGarment({image:original,images:item.images||[],category:item.category,onApply:result=>{
+      if(!addManualGarment(item))throw Error('無法加入衣物');applyAi(selected(),result);
+      root.scrollIntoView({behavior:'instant',block:'start'});
+    }});
+    return true;
+  }catch(error){announce(`AI 衣物擷取無法開啟：${error.message}`);return false;}finally{editing=false;}
+}
 export function addManualGarment(item){
   if(!root||!validGarment(item))return false;
   if(state.layers.length>=MAX_LAYERS){announce(`最多 ${MAX_LAYERS} 件衣服，請先移除一件。`);return false;}
@@ -83,10 +109,10 @@ export function addManualGarment(item){
 export function initManualFit(){
   root=document.getElementById('manual-fit');if(!root||canvas)return;
   root.className='manual-fit';
-  root.innerHTML=`<div class="section-heading"><div><p class="eyebrow">自己搭，才是你的風格</p><h2>把靈感，<br>穿在畫布上。</h2></div><p class="intro-copy">從下方 WEAR 圖庫點「放上模特兒」，或加入自己的照片。<br>這是手動平面拼搭，不模擬布料與真實合身；透明 PNG 效果最好。</p></div>
+  root.innerHTML=`<div class="section-heading"><div><p class="eyebrow">自己搭，才是你的風格</p><h2>把靈感，<br>穿在畫布上。</h2></div><p class="intro-copy">從下方 WEAR 圖庫點「放上模特兒」，或加入自己的照片。<br>先用 AI 留下衣物，再放到全身人台搭配。這是平面預覽，不模擬真實合身。</p></div>
     <div class="mf-workspace"><div class="mf-preview"><canvas id="mf-canvas" tabindex="0" role="img" aria-label="手動穿搭畫布，點選衣服後拖曳，或以方向鍵移動；Shift 加快移動"></canvas><p>拖曳調位置 · 方向鍵微調 · Shift 加快</p></div>
     <div class="mf-panel"><h3>你的搭配圖層</h3><p id="mf-empty">畫布還沒有衣服。<a href="#catalogue">前往圖庫挑一件 →</a></p><ol id="mf-layers" aria-label="衣服圖層，由前至後"></ol>
-    <fieldset id="mf-controls"><legend>調整選中的衣服</legend><div id="mf-fields"></div><details><summary>手動裁切圖片</summary><p>裁掉圖片四邊；要留下衣服輪廓，請使用「去背／修邊」。</p><div id="mf-crops"></div></details><div class="mf-actions"><button id="mf-cutout" type="button">去背／修邊</button><button id="mf-back" type="button">往後一層</button><button id="mf-front" type="button">往前一層</button><button id="mf-reset" type="button">重設這件</button><button id="mf-remove" type="button">移除這件</button></div></fieldset>
+    <fieldset id="mf-controls"><legend>調整選中的衣服</legend><div id="mf-fields"></div><details><summary>手動裁切圖片</summary><p>裁掉圖片四邊；要留下衣服輪廓，請使用「去背／修邊」。</p><div id="mf-crops"></div></details><div class="mf-actions"><button id="mf-ai" type="button">AI 只取衣服</button><button id="mf-cutout" type="button">手動修邊</button><button id="mf-original" type="button">恢復原圖</button><button id="mf-back" type="button">往後一層</button><button id="mf-front" type="button">往前一層</button><button id="mf-reset" type="button">重設這件</button><button id="mf-remove" type="button">移除這件</button></div></fieldset>
     <div class="mf-actions mf-exports"><button type="button" id="mf-png">下載搭配 PNG</button><button type="button" id="mf-json">備份 JSON</button><label class="mf-import">匯入 JSON<input type="file" id="mf-import" accept=".json,application/json"></label></div><p class="mf-note">搭配自動存在這台裝置。WEAR 圖片需連網，圖片權利屬原作者與品牌。</p><p id="mf-status" role="status" aria-live="polite">挑選第一件衣服開始搭配。</p></div></div>`;
   canvas=$('canvas');const dpr=Math.min(devicePixelRatio||1,2);canvas.width=WIDTH*dpr;canvas.height=HEIGHT*dpr;ctx=canvas.getContext('2d');
   if(!ctx){announce('這個瀏覽器無法使用畫布，請換個瀏覽器再試。');return;}
@@ -108,18 +134,27 @@ export function initManualFit(){
     const layer=selected();if(!layer||editing)return;editing=true;
     try{
       announce('正在讀取原圖，準備去背…');
-      const original=imageFor(layer.item.image);if(!original.ready&&!await original.loaded)throw Error('image');
+      const base=layer.cutout||null,original=imageFor(layerImage(layer));if(!original.ready&&!await original.loaded)throw Error('image');
       if(!state.layers.includes(layer))return;
-      await openGarmentCutout({image:original.image,cutout:layer.cutout||null,onApply:cutout=>{
+      await openGarmentCutout({image:original.image,cutout:null,onApply:cutout=>{
         if(!state.layers.includes(layer))return;
         if(cutout!==null&&(typeof cutout!=='string'||!safeImage(cutout,true))){announce('去背圖片格式或大小無法儲存，原搭配保持不變。');return;}
-        if(cutout===null)delete layer.cutout;else layer.cutout=cutout;
+        if(cutout===null){if(base)layer.cutout=base;else delete layer.cutout;}else layer.cutout=cutout;
         imageFor(layerImage(layer));renderLayers();changed();announce(cutout?'已套用去背，可繼續調整衣服位置。':'已還原衣服原圖。');
       }});
       announce('去背視窗已開啟；只有按「套用」才會改變搭配。');
     }catch{announce('原圖無法讀取或不允許去背處理。請稍後重試，或上傳自己的衣服照片。');}
     finally{editing=false;}
   };
+  $('ai').onclick=async()=>{
+    const layer=selected();if(!layer||editing)return;editing=true;
+    try{const original=await originalImage(layer.item);if(!state.layers.includes(layer))return;
+      await openAiGarment({image:original,images:layer.item.images||[],category:layer.item.category,onApply:result=>{
+        applyAi(layer,result);
+      }});
+    }catch(error){announce(`AI 衣物擷取無法開啟：${error.message}`);}finally{editing=false;}
+  };
+  $('original').onclick=()=>{const layer=selected();if(!layer)return;delete layer.cutout;imageFor(layer.item.image);renderLayers();changed();announce('已恢復來源原圖。');};
   const move=delta=>{const next=state.selected+delta;if(!selected()||next<0||next>=state.layers.length)return;[state.layers[state.selected],state.layers[next]]=[state.layers[next],state.layers[state.selected]];state.selected=next;renderLayers();changed();};
   $('back').onclick=()=>move(-1);$('front').onclick=()=>move(1);
   canvas.onpointerdown=e=>{if(e.button!==0)return;const p=position(e),index=hit(p);if(index<0)return;state.selected=index;const t=selected().transform;drag={id:e.pointerId,x:p.x,y:p.y,startX:t.x,startY:t.y};canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});renderLayers();draw();};
@@ -139,7 +174,7 @@ export function initManualFit(){
     catch{announce('圖片來源不允許匯出，請改用自己的照片。也可以下載 JSON 保留編輯內容。');}
     finally{draw();$('png').disabled=false;}
   };
-  model=new Image();model.onload=()=>{modelReady=true;draw();};model.onerror=()=>announce('模特兒圖片無法載入，請重新整理再試。');model.src=new URL('./img/fitting/model.webp',import.meta.url).href;
+  model=new Image();model.onload=()=>{modelReady=true;draw();};model.onerror=()=>announce('人台圖片無法載入，請重新整理再試。');model.src=new URL('./img/fitting/mannequin.svg',import.meta.url).href;
   try{const stored=localStorage.getItem(KEY);if(stored){const restored=normalizeState(JSON.parse(stored));if(restored){state=restored;announce('已還原這台裝置的手動搭配。');}else announce('舊搭配資料無法讀取。你可以重新搭配或匯入備份。');}}
   catch{announce('無法讀取瀏覽器儲存資料。仍可搭配並下載 JSON 備份。');}
   for(const layer of state.layers)imageFor(layerImage(layer));renderLayers();draw();
