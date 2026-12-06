@@ -458,6 +458,13 @@ test('cutout survives save/import and rejects unsafe or oversized replacements',
   delete state.layers[0].cutout;assert.ok(normalizeState(state));
 });
 
+test('source photo galleries survive save/import and reject unsafe alternatives',()=>{
+  const item=wearItem({images:['https://c.imgz.jp/1/item_b_1_500.jpg']});
+  const state={version:1,layers:[createLayer(item)],selected:0};
+  assert.deepEqual(normalizeState(JSON.stringify(state)).layers[0].item.images,item.images);
+  for(const images of [['https://evil.example/a.jpg'],['https://u:p@c.imgz.jp/a.jpg'],Array(25).fill(WEAR_IMG),'not an array'])assert.equal(createLayer(wearItem({images})),null);
+});
+
 test('normalizeState rejects over8 layers', () => {
   const one = { id: 'x', item: wearItem(), transform: defaultTransform('tops'), crop: { top: 0, bottom: 0, left: 0, right: 0 } };
   const ok = normalizeState({ version: 1, layers: Array.from({ length: MAX_LAYERS }, (_, i) => ({ ...one, id: `l${i}` })), selected: 0 });

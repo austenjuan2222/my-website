@@ -49,10 +49,10 @@ export const MODEL_SPRITE_POS_Y = 1;
 
 // 分類對應人物區域的預設位置（600×900 畫布，中心錨點，全身人物內縮後大致對位）
 const PLACEMENTS = Object.freeze({
-  tops: { x: 300, y: 470, scale: 1.1, rotation: 0, opacity: 1 },
-  outerwear: { x: 300, y: 470, scale: 1.2, rotation: 0, opacity: 1 },
-  bottoms: { x: 300, y: 730, scale: 0.8, rotation: 0, opacity: 1 },
-  shoes: { x: 300, y: 820, scale: 0.32, rotation: 0, opacity: 1 },
+  tops: { x: 300, y: 335, scale: 0.9, rotation: 0, opacity: 1 },
+  outerwear: { x: 300, y: 335, scale: 1, rotation: 0, opacity: 1 },
+  bottoms: { x: 300, y: 645, scale: 0.7, rotation: 0, opacity: 1 },
+  shoes: { x: 300, y: 829, scale: 0.44, rotation: 0, opacity: 1 },
   accessories: { x: 300, y: 140, scale: 0.3, rotation: 0, opacity: 1 },
 });
 
@@ -92,6 +92,7 @@ function canonicalItemSource(item) {
   if (!isGarmentCategory(item.category)) return null;
   if (!safeImage(item.image)) return null;
   if (!safeSource(item.source)) return null;
+  if(item.images!==undefined&&(!Array.isArray(item.images)||item.images.length>24||item.images.some(image=>typeof image!=='string'||!safeImage(image))))return null;
   return {
     kind: 'item',
     id: cleanString(item.id, ID_MAX - 1),
@@ -99,6 +100,7 @@ function canonicalItemSource(item) {
     category: normalizeCategory(item.category),
     image: item.image,
     source: item.source,
+    ...(item.images===undefined?{}:{images:[...item.images]}),
   };
 }
 

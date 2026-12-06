@@ -1,5 +1,5 @@
 import {categories,validWear,safeImage,escapeHtml} from './upgrade-core.js?v=20261204c';
-import {initManualFit,addManualGarment} from './manual-fit.js?v=20261206a';
+import {initManualFit,addManualGarment,beginAiGarment} from './manual-fit.js?v=20261206b';
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,7 +96,7 @@ function renderGrid(){
     const article=node('article',undefined,'wear-card');article.dataset.kind=item.kind;article.append(imageNode(item),node('h3',item.title));const actions=node('div',undefined,'actions');const button=node('button',board.some(i=>i.id===item.id)?'已加入':'加入搭配');button.type='button';button.setAttribute('aria-pressed',String(board.some(i=>i.id===item.id)));button.onclick=()=>add(item);actions.append(button);
     if(item.source){const source=node('a','WEAR 原頁');source.href=item.source;source.target='_blank';source.rel='noopener';actions.append(source);}
     else{const remove=node('button','刪除照片');remove.type='button';remove.onclick=()=>{own=own.filter(i=>i.id!==item.id);board=board.filter(i=>i.id!==item.id);save();renderGrid();renderBoard();$('wear-search').focus();};actions.append(remove);}
-    if(item.kind==='item'||item.kind==='own'){const place=node('button','放上模特兒');place.type='button';place.className='manual-place';place.setAttribute('aria-label',`放上模特兒：${item.title}`);place.onclick=()=>{addManualGarment(item);document.getElementById('manual-fit').scrollIntoView({behavior:reduced?'instant':'smooth',block:'start'});};actions.append(place);}
+    if(item.kind==='item'||item.kind==='own'){const place=node('button','AI 取衣服搭配');place.type='button';place.className='manual-place';place.setAttribute('aria-label',`放上模特兒：${item.title}`);place.onclick=async()=>{place.disabled=true;place.textContent='正在載入照片…';const opened=await beginAiGarment(item);place.disabled=false;place.textContent=opened?'AI 取衣服搭配':$('mf-status').textContent;};actions.append(place);}
     article.append(actions);return article;
   }));
 }
