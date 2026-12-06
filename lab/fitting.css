@@ -10,3 +10,5 @@ html[data-scene=night] main{color:#e5e9df}html[data-scene=night]{--paper:#1f2520
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.garment-card:after{animation:none!important}.garment-card{will-change:auto}}
 @media(max-width:767px){.garment-card small{display:none}.garment-card strong{bottom:8%;font-size:13px;line-height:1.4}.buy-actions a{padding:10px 0}}
 @media(pointer:fine) and (min-width:768px) and (prefers-reduced-motion:no-preference){.stage,.stage button{cursor:none}.cur.visible{display:grid;place-items:center;width:58px;height:58px;position:fixed;left:0;top:0;z-index:100;border:1.5px solid #fffffff2;border-radius:50%;background:#ffffffa6;backdrop-filter:blur(6px);box-shadow:0 6px 20px -8px #0006;pointer-events:none}.cur span{font-size:12px;font-weight:700;color:#242923}}
+
+.wear-card .actions{flex-wrap:wrap}.wear-card .manual-place{flex-basis:100%;background:#53694c;color:#fff;border-color:#53694c}html[data-scene=night] .board-buttons button,html[data-scene=night] .upload-box button{background:#dce5d3;color:#242923}
