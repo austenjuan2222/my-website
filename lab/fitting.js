@@ -141,7 +141,7 @@ $('export-png').onclick=async()=>{
   }catch{status('部分來源不允許圖片匯出或暫時連不上。請改用「下載搭配頁」，會保留原圖與來源連結。');}finally{button.disabled=false;}
 };
 try{
-  const response=await fetch('lab/wear-catalogue.json',{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('catalogue');const data=await response.json();if(!Array.isArray(data.items))throw Error('shape');catalogue=data.items.filter(validWear);if(!catalogue.length)throw Error('empty');
+  const response=await fetch('lab/wear-catalogue.json?v=20261206b',{cache:'no-cache',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('catalogue');const data=await response.json();if(!Array.isArray(data.items))throw Error('shape');catalogue=data.items.filter(validWear);if(!catalogue.length)throw Error('empty');
   const date=new Date(data.updatedAt);$('catalogue-status').textContent=`${catalogue.filter(i=>i.kind==='item').length} 件單品、${catalogue.filter(i=>i.kind==='look').length} 張穿搭 · 圖庫更新：${Number.isNaN(+date)?'時間未知':date.toLocaleString('zh-TW')} · 原圖預覽`;
   renderGrid();
 }catch{$('catalogue-status').textContent='WEAR 圖庫暫時無法讀取。可重新整理，或展開下方「加入自己的衣服照片」繼續搭配。';}
