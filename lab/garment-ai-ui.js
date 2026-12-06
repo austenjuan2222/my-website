@@ -21,7 +21,7 @@ export async function openAiGarment({image,images=[],category,onApply}){
       thumb.onerror=()=>{button.hidden=true;};
       thumb.onload=async()=>{if(!thumb.src.startsWith('https://c.imgz.jp/'))return;try{const bytes=await(await fetch(thumb.src,{referrerPolicy:'no-referrer'})).arrayBuffer(),hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');if(hash==='f7a901214c8655e28f3fb813aa225943bffbee57092b7884e5d6305e904d8c81')button.hidden=true;}catch{}};
       button.onclick=async()=>{
-        clearResult();busy(true);status.textContent='正在載入這張原站照片…';
+        clearResult();busy(true);stop.hidden=true;status.textContent='正在載入這張原站照片…';
         try{const next=await new Promise((resolve,reject)=>{const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';const timer=setTimeout(()=>{img.src='';reject(Error('圖片讀取逾時'));},15000);img.onload=()=>{clearTimeout(timer);resolve(img);};img.onerror=()=>{clearTimeout(timer);reject(Error('原站圖片無法讀取'));};img.src=url;});if(closed)return;currentImage=next;imgs[0].src=url;photoType.value='';for(const b of photoButtons)b.setAttribute('aria-pressed',String(b===button));status.textContent='照片已切換。請選擇這是單品照或真人照，再開始擷取。';}
         catch(error){if(!closed)status.textContent=`${error.message}，保留原本照片。`;}
         finally{if(!closed)busy(false);}
