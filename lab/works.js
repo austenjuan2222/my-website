@@ -2,7 +2,7 @@
 export const works = [
   { id: 'aiot', code: 'AIOT LAB', title: '國道車速預報 · AIoT 畢業專題', desc: '用國道 VD 真實車速資料做車速預測：每個偵測器只在本地訓練（聯邦學習），加上差分隱私與 IoT 安全機制，原始資料不出端。', href: 'about.html#aiot', img: 'lab/img/series-aiot.svg' },
   { id: 'campus', code: 'CAMPUS TIME', title: '課表空堂助手', desc: '建立每週課表，看下一堂課倒數與當下課堂，把真正的空堂帶進出發計畫；課表只留在你的瀏覽器，可匯出行事曆。', href: 'campus.html', img: 'lab/img/series-campus.svg' },
-  { id: 'fitting', code: 'FITTING LAB', title: '穿搭試驗室', desc: '從 WEAR 圖庫挑衣服，放到模特兒上手動拖曳、裁切和調整大小；也能上傳自己的照片，下載一套搭配。', href: 'fitting.html', img: 'lab/img/series-fitting.svg' },
+  { id: 'fitting', code: 'FITTING LAB', title: '穿搭試驗室', desc: '在玻璃卡片試衣間切換五套示範穿搭，收藏喜歡的造型。', href: 'fitting.html', img: 'lab/img/series-fitting.svg' },
   { id: 'fighter', code: 'CYBR FGHT', title: '極限街頭對決', desc: '瀏覽器格鬥小遊戲：鍵盤或觸控出招，打完上排行榜。', href: 'game.html', img: 'lab/img/game.jpg' },
   { id: 'rps', code: 'RPS LIVE', title: '線上猜拳對決', desc: '兩支手機輸入同一個 4 位數房號就能即時猜拳，用 Firebase Realtime Database 同步出拳。', href: 'rps.html', img: 'lab/img/rps.jpg' },
   { id: 'lunch', code: 'LNCH PICK', title: '午餐吃什麼', desc: '用定位找附近 300 公尺到 1 公里的餐廳，隨機抽一家，附步行時間和 Google 地圖導航。', href: 'lunch.html', img: 'lab/img/lunch.jpg' },
