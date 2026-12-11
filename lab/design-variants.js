@@ -1,6 +1,6 @@
 // 兩種設計版本（Shelf / Digital Director）共用邏輯。
-// 作品資料全部來自既有 lab/works.js 的八件作品；不新增、不捏造項目。
-import { works as rawWorks } from './works.js?v=20261211c';
+// 作品資料全部來自既有 lab/works.js 的七件作品；不新增、不捏造項目。
+import { works as rawWorks } from './works.js?v=20261212a';
 
 const base = document.documentElement.dataset.base || '';
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,13 +14,12 @@ const META = {
   rps:     { accent: '#7A4FA3', group: 'interactive', short: '線上猜拳對決', label: '即時連線 · Firebase' },
   weather: { accent: '#2E7D8C', group: 'tools',       short: '台北天氣預報', label: '生活資訊 · Open-Meteo' },
   pet:     { accent: '#C77B29', group: 'interactive', short: '火柴人小鞭',   label: '網站寵物 · 住在關於頁' },
-  designs: { accent: '#3D7A4E', group: 'design',      short: '兩種設計版本', label: '展示版型 · Shelf 與 Director' },
   table:   { accent: '#8C2F4A', group: 'tools',       short: '聚餐助手',     label: '生活工具 · 找餐廳與分帳' },
 };
 
 const works = rawWorks.map((w) => {
   const meta = META[w.id] || { accent: '#555', group: 'tools', short: w.code, label: w.code };
-  // 作品標題、說明與連結直接採用 works.js 正規資料（設計版本項目已於 catalogue 更新）。
+  // 作品標題、說明與連結直接採用 works.js 正規資料。
   return {
     ...w,
     ...meta,
@@ -34,44 +33,12 @@ const pad = (n) => String(n).padStart(2, '0');
 
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-/* ================= 選擇器 ================= */
-function initSelector() {
-  const spinesEl = $('#selectorSpines');
-  if (!spinesEl) return;
-  spinesEl.innerHTML = works.map((w) => `
-    <span class="mini-spine" style="--accent:${w.accent}" aria-hidden="true">
-      <img src="${w.img}" alt="" loading="lazy">
-      <span>${w.short}</span><em>MJ</em>
-    </span>`).join('');
-
-  const coverImg = $('#selectorCoverImg');
-  const coverCap = $('#selectorCoverCap');
-  const shelfTitle = $('#selectorShelfTitle');
-  if (!coverImg) return;
-  let i = 0;
-  const show = () => {
-    const w = works[i % works.length];
-    coverImg.src = w.img;
-    coverImg.alt = `${w.title} 海報`;
-    if (coverCap) coverCap.textContent = `${w.code} · ${w.short}`;
-    if (shelfTitle) shelfTitle.textContent = w.title;
-  };
-  show();
-  if (reduced.matches) return;
-  let timer = setInterval(() => { i += 1; show(); }, 3200);
-  const card = $('#selectorShelfCard');
-  const stop = () => { clearInterval(timer); timer = null; };
-  card?.addEventListener('pointerenter', stop);
-  card?.addEventListener('focusin', stop);
-}
-
 /* ================= Shelf 版 ================= */
 const GROUPS = [
   { id: 'all', label: 'All / 全部' },
   { id: 'research', label: 'AIoT 研究' },
   { id: 'interactive', label: '互動作品' },
   { id: 'tools', label: '生活工具' },
-  { id: 'design', label: '設計展示' },
 ];
 
 function initShelf() {
@@ -184,18 +151,81 @@ function initShelf() {
     else if (e.key === 'End') { e.preventDefault(); select(visible[visible.length - 1].id, 1); }
   });
 
-  // 觸控 / 拖曳滑動書架
-  let startX = null;
-  track.addEventListener('pointerdown', (e) => { startX = e.clientX; });
-  track.addEventListener('pointerup', (e) => {
-    if (startX === null) return;
-    const dx = e.clientX - startX;
-    startX = null;
-    if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
-  });
-  track.addEventListener('pointercancel', () => { startX = null; });
+  // 指標光影與舞台微傾：只在桌機指標移動時更新 CSS 變數（rAF 節流），減少動態時不啟動。
+  const wrapEl = track.closest('.shelf-wrap');
+  let dragPx = null;
+  let suppressClick = false;
+  if (wrapEl && !reduced.matches && window.matchMedia('(pointer:fine)').matches) {
+    let raf = 0, tx = 0, ty = 0;
+    wrapEl.addEventListener('pointermove', (e) => {
+      if (dragPx?.moved) return;
+      const r = wrapEl.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      tx = (e.clientX - r.left) / r.width - 0.5;
+      ty = (e.clientY - r.top) / r.height - 0.5;
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0;
+        wrapEl.style.setProperty('--plx', tx.toFixed(3));
+        wrapEl.style.setProperty('--ply', ty.toFixed(3));
+        wrapEl.style.setProperty('--mx', `${((tx + 0.5) * 100).toFixed(1)}%`);
+        wrapEl.style.setProperty('--my', `${((ty + 0.5) * 100).toFixed(1)}%`);
+      });
+    });
+    wrapEl.addEventListener('pointerleave', () => {
+      wrapEl.style.setProperty('--plx', '0');
+      wrapEl.style.setProperty('--ply', '0');
+    });
+  }
 
-  // 下方完整作品清單（同八件，皆為真實連結）
+  // 拖曳滑動書架：拖曳時直接捲動書架，放開依速度投影步數並吸附到選中作（select 會捲到置中）。
+  const spinePitch = () => {
+    const sp = track.querySelectorAll('.spine');
+    return sp.length > 1 ? Math.max(40, Math.abs(sp[1].offsetLeft - sp[0].offsetLeft)) : 64;
+  };
+  track.addEventListener('pointerdown', (e) => {
+    dragPx = { x: e.clientX, t: performance.now(), scroll: track.scrollLeft, moved: false, vx: 0, lastX: e.clientX, lastT: performance.now() };
+  });
+  track.addEventListener('pointermove', (e) => {
+    if (!dragPx || e.pointerType !== 'mouse') return;
+    const dx = e.clientX - dragPx.x;
+    if (Math.abs(dx) > 6) dragPx.moved = true;
+    if (!dragPx.moved) return;
+    track.scrollLeft = dragPx.scroll - dx;
+    const now = performance.now(), dt = now - dragPx.lastT;
+    if (dt > 0) { dragPx.vx = (e.clientX - dragPx.lastX) / dt; dragPx.lastX = e.clientX; dragPx.lastT = now; }
+  });
+  const endDrag = (e, cancelled) => {
+    if (!dragPx) return;
+    const d = dragPx;
+    dragPx = null;
+    if (!d.moved) return;
+    suppressClick = true;
+    const dx = e.clientX - d.x;
+    const projected = reduced.matches ? dx : dx + d.vx * 160;
+    const steps = Math.max(-3, Math.min(3, Math.round(-projected / spinePitch())));
+    if (!cancelled && steps !== 0) step(steps);
+    else select(selectedId, 0); // 取消或力道不足：吸附回目前選中作
+  };
+  track.addEventListener('pointerup', (e) => endDrag(e, false));
+  track.addEventListener('pointercancel', (e) => endDrag(e, true));
+  track.addEventListener('click', (e) => {
+    if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
+  // 觸控板橫向滾輪：累積水平位移過門檻切一件，冷卻避免連跳。
+  let wheelAcc = 0, wheelCool = 0;
+  track.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) < 4) return;
+    wheelAcc += e.deltaX;
+    const now = performance.now();
+    if (Math.abs(wheelAcc) > 60 && now > wheelCool) {
+      step(wheelAcc > 0 ? 1 : -1);
+      wheelAcc = 0;
+      wheelCool = now + 280;
+    }
+  }, { passive: true });
+
+  // 下方完整作品清單（同七件，皆為真實連結）
   const grid = $('#shelfWorksGrid');
   if (grid) {
     grid.innerHTML = works.map((w) => `
@@ -213,9 +243,161 @@ function initShelf() {
 }
 
 /* ================= Director 版 ================= */
+// Hero 資料節點網：程序化節點＋連線＋沿線脈衝（呼應 AIoT 感測網路），單一 rAF 時鐘；
+// 離屏、分頁隱藏或減少動態時停止（減少動態只畫一幀靜態）。節點上限桌機 60、手機 30，DPR 上限 2。
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function initDirectorNet(hero, canvas) {
+  if (!hero || !canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const rand = mulberry32(20261212);
+  const mobileMq = window.matchMedia('(max-width: 760px)');
+  let nodes = [], edges = [], pulses = [], W = 0, H = 0, raf = 0, running = false, inView = true, lastT = 0;
+
+  function build() {
+    const limit = mobileMq.matches ? 30 : 60;
+    const count = Math.min(limit, Math.max(14, Math.round(W * H / 26000)));
+    nodes = Array.from({ length: count }, () => ({
+      x: rand(), y: rand(), r: 1.4 + rand() * 1.6,
+      accent: rand() < 0.22, ph: rand() * Math.PI * 2, sp: 0.4 + rand() * 0.8,
+    }));
+    edges = [];
+    const thresh = Math.min(W, H) * 0.24 || 180;
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const dx = (nodes[i].x - nodes[j].x) * W, dy = (nodes[i].y - nodes[j].y) * H;
+      if (dx * dx + dy * dy < thresh * thresh) edges.push([i, j]);
+    }
+    pulses = [];
+  }
+
+  function pos(n, t) {
+    const drift = reduced.matches ? 0 : 1;
+    return {
+      x: n.x * W + Math.sin(t * 0.001 * n.sp + n.ph) * 4 * drift,
+      y: n.y * H + Math.cos(t * 0.001 * n.sp * 0.8 + n.ph) * 4 * drift,
+    };
+  }
+
+  function draw(t) {
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+    const pts = nodes.map((n) => pos(n, t));
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.13)';
+    ctx.beginPath();
+    for (const [i, j] of edges) { ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); }
+    ctx.stroke();
+    for (let i = 0; i < nodes.length; i++) {
+      ctx.beginPath();
+      ctx.arc(pts[i].x, pts[i].y, nodes[i].r, 0, 6.2832);
+      ctx.fillStyle = nodes[i].accent ? 'rgba(248,113,113,0.95)' : 'rgba(255,255,255,0.8)';
+      ctx.fill();
+    }
+    for (const pu of pulses) {
+      const a = pts[pu.a], b = pts[pu.b];
+      const x = a.x + (b.x - a.x) * pu.t, y = a.y + (b.y - a.y) * pu.t;
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.2832);
+      ctx.fillStyle = pu.accent ? 'rgba(248,113,113,0.25)' : 'rgba(255,255,255,0.18)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 2, 0, 6.2832);
+      ctx.fillStyle = pu.accent ? '#f87171' : '#fff'; ctx.fill();
+    }
+  }
+
+  function tick(t) {
+    raf = requestAnimationFrame(tick);
+    const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016);
+    lastT = t;
+    if (edges.length && pulses.length < 9 && Math.random() < 0.06) {
+      const e = edges[(Math.random() * edges.length) | 0];
+      pulses.push({ a: e[0], b: e[1], t: 0, sp: 0.35 + Math.random() * 0.5, accent: Math.random() < 0.3 });
+    }
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      pulses[i].t += dt * pulses[i].sp;
+      if (pulses[i].t >= 1) pulses.splice(i, 1);
+    }
+    draw(t);
+  }
+
+  function start() {
+    if (running || reduced.matches || document.hidden || !inView) return;
+    running = true;
+    lastT = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+  function stop() {
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function resize() {
+    const r = hero.getBoundingClientRect();
+    W = r.width; H = r.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(W * dpr));
+    canvas.height = Math.max(1, Math.round(H * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+    if (reduced.matches) draw(performance.now());
+  }
+
+  resize();
+  if (reduced.matches) draw(performance.now());
+  else if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => {
+      inView = es[0].isIntersecting;
+      if (inView) start(); else stop();
+    }, { threshold: 0.04 }).observe(hero);
+  } else start();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { resize(); if (!reduced.matches) start(); }, 140);
+  });
+  reduced.addEventListener?.('change', () => {
+    if (reduced.matches) { stop(); draw(performance.now()); } else start();
+  });
+}
+
+// Hero 指標視差：巨大姓名與技術圖反向／同向小幅位移（有界 ±16px），減少動態或觸控時不啟動。
+function initDirectorParallax(hero) {
+  if (!hero || reduced.matches || !window.matchMedia('(pointer:fine)').matches) return;
+  const giant = hero.querySelector('.dir-giant'), ident = hero.querySelector('.dir-identity');
+  if (!giant && !ident) return;
+  let raf = 0, px = 0, py = 0;
+  hero.addEventListener('pointermove', (e) => {
+    const r = hero.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    px = (e.clientX - r.left) / r.width - 0.5;
+    py = (e.clientY - r.top) / r.height - 0.5;
+    if (!raf) raf = requestAnimationFrame(() => {
+      raf = 0;
+      if (giant) giant.style.transform = `translate(calc(-50% + ${(-px * 16).toFixed(1)}px), calc(-50% + ${(-py * 10).toFixed(1)}px))`;
+      if (ident) ident.style.transform = `translate(${(px * 12).toFixed(1)}px, ${(py * 8).toFixed(1)}px)`;
+    });
+  });
+  hero.addEventListener('pointerleave', () => {
+    if (giant) giant.style.transform = '';
+    if (ident) ident.style.transform = '';
+  });
+}
+
 function initDirector() {
   const viewerImg = $('#dirViewerImg');
   if (!viewerImg) return;
+  const hero = $('#dirHero');
+  initDirectorNet(hero, $('#dirNet'));
+  initDirectorParallax(hero);
+  viewerImg.addEventListener('animationend', () => viewerImg.classList.remove('reveal'));
   let idx = 0;
   let inView = false;
 
@@ -249,6 +431,16 @@ function initDirector() {
     const w = works[idx];
     viewerImg.src = w.img;
     viewerImg.alt = `${w.title} 海報`;
+    // 切換作品時的短掃描與圖片揭示（減少動態時 CSS 停用動畫、JS 不啟動）
+    const scan = $('#dirScan');
+    if (scan && !reduced.matches) {
+      scan.classList.remove('run');
+      void scan.offsetWidth;
+      scan.classList.add('run');
+    }
+    viewerImg.classList.remove('reveal');
+    void viewerImg.offsetWidth;
+    if (!reduced.matches) viewerImg.classList.add('reveal');
     const t = $('#dirViewerTitle'); if (t) t.textContent = w.title;
     const d = $('#dirViewerDesc'); if (d) d.textContent = w.desc;
     const m = $('#dirViewerMeta'); if (m) m.textContent = `${w.code} · ${w.label}`;
@@ -318,6 +510,5 @@ function initDirector() {
 
 /* ================= 依頁面分派 ================= */
 const variant = document.body.dataset.variant;
-if (variant === 'selector') initSelector();
-else if (variant === 'shelf') initShelf();
+if (variant === 'shelf') initShelf();
 else if (variant === 'director') initDirector();

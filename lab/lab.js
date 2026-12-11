@@ -1,8 +1,8 @@
 // 首頁作品實驗室：照 motionsites「Experiments Gallery」prompt 逐字重做（單一全螢幕畫面、滾輪帶動）。
-// 圖片與文字全部換成阮孟杰自己的 8 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
+// 圖片與文字全部換成阮孟杰自己的 7 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
 import * as THREE from 'three';
 import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js?v=20261204a';
-import { works } from './works.js?v=20261211c';
+import { works } from './works.js?v=20261212a';
 import { aiot } from './aiot.js';
 import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
 
@@ -174,9 +174,8 @@ export function initLab() {
   // 日夜場景：site-upgrade.js 派發 window 事件 mj-scene（detail 'day'/'night'），
   // 初始化也讀 document.documentElement.dataset.scene；day 用亮色，night 還原原色（目前色盤）。
   const DAY_BASE = [0.88, 0.90, 0.86];
-  let paletteName = 'GREEN';
   let sceneDay = document.documentElement.dataset.scene === 'day';
-  function applySceneBase() { baseTarget.set(...(sceneDay ? DAY_BASE.map((value, i) => Math.min(.96, value + (PALETTES[paletteName][i] - .06) * 2)) : PALETTES[paletteName])); }
+  function applySceneBase() { baseTarget.set(...(sceneDay ? DAY_BASE.map((value, i) => Math.min(.96, value + (PALETTES.GREEN[i] - .06) * 2)) : PALETTES.GREEN)); }
   addEventListener('mj-scene', e => { sceneDay = e.detail === 'day'; applySceneBase(); });
   applySceneBase();
 
@@ -186,7 +185,7 @@ export function initLab() {
   const cross = crossMesh(); crossScene.add(cross);
   let crossAng = 0, crossBoost = 0;
 
-  // 卡片：3 份 × 8 張，無限循環
+  // 卡片：3 份 × 7 張，無限循環
   const loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
   const textures = works.map(w => {
     const rec = { tex: null, aspect: .68 };
@@ -304,13 +303,6 @@ export function initLab() {
     clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 1800);
   }));
 
-  // 調色盤
-  document.querySelectorAll('[data-palette]').forEach(b => b.addEventListener('click', () => {
-    paletteName = b.dataset.palette;
-    applySceneBase();
-    document.querySelectorAll('[data-palette]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-  }));
-
   // LIST/GRID：每件作品取最靠近中間的那一份，變形成置中格線
   let now = performance.now();
   gridBtn.addEventListener('click', () => {
@@ -402,7 +394,7 @@ export function initLab() {
     blip(440);
   }
   // 詳情開著時，背景全部 inert，Tab 不會跑出去
-  const behind = ['.lab-nav', '.lab-foot', '.lab-cross', '.lab-list', '.lab-toast'].map(s => document.querySelector(s)).filter(Boolean);
+  const behind = ['.lab-nav', '.lab-foot', '.style-switcher', '.lab-cross', '.lab-list', '.lab-toast'].map(s => document.querySelector(s)).filter(Boolean);
   function setInert(on) { behind.forEach(el => { el.inert = on; if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }); }
   function closeDetail() {
     player.replaceChildren();

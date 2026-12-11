@@ -21,60 +21,9 @@ button{font-family:inherit;cursor:pointer}
 .box:hover{background:var(--ink);color:var(--paper)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ---------- 紙紋（Shelf / 選擇器亮面） ---------- */
+/* ---------- 紙紋（Shelf 亮面） ---------- */
 .grain::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;mix-blend-mode:multiply;opacity:.5;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.38 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
-
-/* ============================================================
-   選擇器 designs.html
-   ============================================================ */
-.selector-page{background:var(--paper);color:var(--ink);overflow-x:hidden}
-.sel-top{position:relative;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:84px;padding:0 32px;border-bottom:1px solid var(--rule);background:var(--paper)}
-.sel-top>a,.shelf-top>a{justify-self:start}
-.sel-top .end{justify-self:end;display:flex;gap:8px}
-.sel-logo{text-align:center;color:var(--cobalt);text-decoration:none;line-height:1.5}
-.sel-logo b{display:block;font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.04em}
-.sel-logo span{display:block;font-size:9px;font-weight:600;letter-spacing:.34em;padding-left:.34em}
-.sel-main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:56px 32px 24px}
-.sel-eyebrow{color:var(--cobalt)}
-.sel-main h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5vw,58px);line-height:1.08;letter-spacing:-.02em;margin:14px 0 12px;max-width:16ch}
-.sel-main .sel-lede{font-family:var(--serif);font-size:18px;line-height:1.55;color:#3d3a34;max-width:58ch;margin:0 0 40px}
-.sel-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.sel-card{display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--rule);background:var(--sheet);overflow:hidden;transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
-.sel-card:hover,.sel-card:focus-visible{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(20,16,10,.55)}
-.sel-preview{position:relative;min-height:290px;overflow:hidden}
-.sel-card-tx{padding:24px 24px 26px;border-top:1px solid var(--rule)}
-.sel-card-tx h2{font-family:var(--serif);font-size:30px;font-weight:400;margin:6px 0 8px;letter-spacing:-.01em}
-.sel-card-tx p{margin:0 0 16px;line-height:1.6;color:#3d3a34;font-size:15px}
-.sel-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
-.sel-open{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:1px solid var(--cobalt);color:var(--cobalt);font-weight:600;font-size:12px;letter-spacing:.08em}
-.sel-card:hover .sel-open{background:var(--cobalt);color:#fff}
-/* Shelf 預覽：奶油紙 + 小書脊 + 轉出封面 */
-.prev-shelf{background:var(--paper);padding:22px 22px 0}
-.prev-shelf .mini-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.prev-shelf .mini-bar i{display:block;width:52px;height:10px;border:1px solid var(--rule)}
-.prev-shelf .mini-bar b{color:var(--cobalt);font-family:var(--serif);font-size:15px}
-.prev-spines{display:flex;align-items:flex-end;gap:5px;border-bottom:10px solid #b9a888;padding:0 2px}
-.mini-spine{flex:0 0 auto;width:30px;height:150px;border:1px solid rgba(20,20,20,.55);border-top:3px solid var(--accent,#888);display:flex;flex-direction:column;align-items:center;padding:6px 0 5px;gap:6px;background:var(--sheet)}
-.mini-spine img{width:18px;height:26px;object-fit:cover;border:1px solid rgba(20,20,20,.3)}
-.mini-spine span{writing-mode:vertical-rl;font-size:9px;font-weight:600;letter-spacing:.06em}
-.mini-spine em{margin-top:auto;font-style:normal;font-size:7px;border:1px solid currentColor;padding:1px 2px}
-.mini-cover{position:absolute;right:20px;bottom:26px;width:118px;height:172px;transform:rotate(-5deg);box-shadow:0 24px 40px -18px rgba(20,16,10,.6);border:1px solid rgba(20,20,20,.4);overflow:hidden;background:#ddd}
-.mini-cover img{width:100%;height:100%;object-fit:cover;display:block}
-.mini-cover figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;background:linear-gradient(transparent,rgba(20,20,20,.82));color:#fff;font-size:9px;font-weight:600;letter-spacing:.05em;line-height:1.35}
-.prev-shelf .mini-cap{position:absolute;left:22px;bottom:26px;font-family:var(--serif);font-size:17px}
-/* Director 預覽：黑底大字 */
-.prev-director{background:#000;color:#fff;padding:22px}
-.prev-director .mini-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
-.prev-director .mini-nav i{width:22px;height:22px;display:block;background:
-  linear-gradient(#fff 0 0) 0 0/10px 10px no-repeat,linear-gradient(#fff 0 0) 12px 12px/10px 10px no-repeat,linear-gradient(#fff 0 0) 0 12px/10px 10px no-repeat}
-.prev-director .mini-nav small{letter-spacing:.25em;font-size:9px;color:rgba(255,255,255,.7)}
-.prev-director .pv-name{font-size:52px;font-weight:800;letter-spacing:.02em;line-height:.95}
-.prev-director .pv-pixel{font-family:var(--mono);font-weight:800;font-size:19px;letter-spacing:.18em;margin-top:6px;text-shadow:2px 2px 0 #C0392B}
-.prev-director .pv-head{margin-top:26px;font-size:19px;line-height:1.25;letter-spacing:.04em;text-transform:uppercase}
-.prev-director .pv-head .px{font-family:var(--mono);font-weight:800;font-size:1.28em;text-shadow:2px 2px 0 #C0392B}
-.sel-note{margin:28px 0 0;border:1px solid var(--rule);padding:14px 18px;font-size:14px;line-height:1.6;background:var(--sheet)}
-.sel-foot{position:relative;z-index:1;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:26px 32px 30px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 
 /* ============================================================
    Shelf 版 designs/shelf.html
@@ -96,8 +45,10 @@ button{font-family:inherit;cursor:pointer}
 .shelf-tabs button{position:relative;z-index:1;height:23px;padding:0 14px;margin-left:-1px;border:1px solid var(--rule);background:transparent;color:var(--ink);font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;transition:color .45s var(--ease)}
 .shelf-tabs button[aria-pressed="true"]{color:#fff}
 /* 書架本體 */
-.shelf-wrap{position:relative;perspective:1600px;margin-top:26px}
-.shelf-track{display:flex;align-items:flex-end;gap:12px;min-height:340px;padding:26px 58px 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y}
+.shelf-wrap{position:relative;perspective:1600px;margin-top:26px;overflow-x:clip}
+.shelf-track{display:flex;align-items:flex-end;gap:12px;min-height:340px;padding:26px 58px 18px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;perspective:1200px;overscroll-behavior-x:contain;transform:perspective(1500px) rotateX(calc(var(--ply,0) * -3deg)) rotateY(calc(var(--plx,0) * 4deg));transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.shelf-light{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .4s ease;background:radial-gradient(440px circle at var(--mx,50%) var(--my,42%),rgba(255,243,196,.55),rgba(255,243,196,0) 65%);mix-blend-mode:soft-light}
+.shelf-wrap:hover .shelf-light{opacity:1}
 .shelf-track::-webkit-scrollbar{display:none}
 .shelf-plank{height:14px;margin:0 8px;background:linear-gradient(#c9b896,#a98f62);border-top:1px solid #8a7350;box-shadow:0 18px 24px -14px rgba(20,16,10,.5)}
 .shelf-arrow{position:absolute;top:38%;z-index:5;width:44px;height:44px;border:1px solid var(--rule);background:var(--sheet);display:grid;place-items:center;color:var(--ink)}
@@ -162,6 +113,7 @@ button{font-family:inherit;cursor:pointer}
    Director 版 designs/director.html
    ============================================================ */
 .director-page{background:#000;color:#fff;overflow-x:hidden}
+.dir-net{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .dir-hero{position:relative;min-height:100svh;display:flex;flex-direction:column;padding:0 20px;overflow:clip;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px}
 .dir-giant{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(90px,17vw,250px);font-weight:900;letter-spacing:.01em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.16);white-space:nowrap;pointer-events:none;user-select:none}
 .dir-nav{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:22px 0}
@@ -194,7 +146,7 @@ button{font-family:inherit;cursor:pointer}
 .dir-chip{background:#0B0B0B;border:1px solid rgba(255,255,255,.14);padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.85)}
 .dir-chip b{color:#fff;font-size:14px}
 .dir-chip span{color:rgba(255,255,255,.5);font-size:11px}
-.dir-foot{display:grid;grid-template-columns:1fr auto;gap:10px;border-top:1px solid rgba(255,255,255,.25);padding:16px 0 18px;font-size:12px;color:rgba(255,255,255,.65)}
+.dir-foot{position:relative;z-index:5;display:grid;grid-template-columns:1fr auto;gap:10px;border-top:1px solid rgba(255,255,255,.25);padding:16px 0 18px;font-size:12px;color:rgba(255,255,255,.65)}
 .dir-foot a{color:#ef4444;text-decoration:none}
 .dir-foot a:hover{color:#f87171}
 /* Director 手機選單 */
@@ -218,8 +170,13 @@ button{font-family:inherit;cursor:pointer}
 .dir-block .bhead p{margin:0;color:rgba(255,255,255,.6);font-size:14px}
 .dir-viewer{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;border:1px solid rgba(255,255,255,.25);background:#050505}
 .dir-viewer:focus-visible{outline-offset:-2px}
-.dir-viewer .vimg{min-height:300px}
+.dir-viewer .vimg{position:relative;overflow:hidden;min-height:300px;background:#000}
 .dir-viewer .vimg img{width:100%;height:100%;min-height:300px;max-height:560px;object-fit:cover;display:block}
+.dir-viewer .vimg img.reveal{animation:dirImgIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes dirImgIn{from{transform:scale(1.06);opacity:.55}to{transform:scale(1);opacity:1}}
+.dir-scan{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(100deg,transparent 32%,rgba(248,113,113,.34) 47%,rgba(255,255,255,.55) 52%,transparent 68%);transform:translateX(-130%)}
+.dir-scan.run{animation:dirScan .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes dirScan{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
 .dir-viewer .vtx{padding:30px 30px 26px;display:flex;flex-direction:column;gap:14px}
 .dir-viewer .vtx h3{font-size:clamp(24px,3vw,38px);line-height:1.2;margin:0;font-weight:600}
 .dir-viewer .vtx .desc{color:rgba(255,255,255,.82);line-height:1.75;font-size:15.5px;margin:0}
@@ -232,7 +189,7 @@ button{font-family:inherit;cursor:pointer}
 .dir-segs{display:flex;gap:5px;margin-top:6px}
 .dir-segs button{flex:1;height:26px;border:1px solid rgba(255,255,255,.25);background:transparent;color:rgba(255,255,255,.65);font-family:var(--mono);font-size:10px}
 .dir-segs button[aria-current="true"]{background:#fff;color:#000;border-color:#fff}
-.dir-thumbs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:12px}
+.dir-thumbs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px}
 .dir-thumbs button{padding:0;border:1px solid rgba(255,255,255,.25);background:#0B0B0B;color:#fff;overflow:hidden}
 .dir-thumbs img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;opacity:.75}
 .dir-thumbs span{display:block;font-size:10px;padding:6px 4px;font-family:var(--mono);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -262,7 +219,6 @@ button{font-family:inherit;cursor:pointer}
 
 /* ---------- 平板 / 手機 ---------- */
 @media (max-width:900px){
-  .sel-grid{grid-template-columns:1fr}
   .shelf-skills,.dir-skills{grid-template-columns:1fr}
   .shelf-works,.dir-works{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dir-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -272,14 +228,13 @@ button{font-family:inherit;cursor:pointer}
   .shelf-info{grid-template-columns:1fr}
 }
 @media (max-width:767px){
-  .sel-top,.shelf-top{min-height:64px;padding:0 16px}
-  .sel-logo b,.shelf-logo b{font-size:17px}
-  .sel-logo span,.shelf-logo span{font-size:6.5px;letter-spacing:.18em;padding-left:.18em}
-  .sel-top .box,.shelf-top .box{white-space:nowrap}
-  .sel-top .lbl,.shelf-top .lbl{font-size:9px}
-  .sel-main,.shelf-hero,.shelf-block{padding-left:20px;padding-right:20px}
+  .shelf-top{min-height:64px;padding:0 16px}
+  .shelf-logo b{font-size:17px}
+  .shelf-logo span{font-size:6.5px;letter-spacing:.18em;padding-left:.18em}
+  .shelf-top .box{white-space:nowrap}
+  .shelf-top .lbl{font-size:9px}
+  .shelf-hero,.shelf-block{padding-left:20px;padding-right:20px}
   .shelf-foot{padding-left:20px;padding-right:20px}
-  .sel-foot{padding-left:20px;padding-right:20px}
   .shelf-track{min-height:300px;padding:22px 50px 16px;gap:9px}
   .shelf-tabs{overflow-x:auto;scrollbar-width:none}
   .shelf-tabs::-webkit-scrollbar{display:none}
@@ -305,4 +260,7 @@ button{font-family:inherit;cursor:pointer}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   .mask-line .slide{animation:none}
+  .dir-scan{display:none}
+  .shelf-track{transform:none}
+  .shelf-light{display:none}
 }

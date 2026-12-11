@@ -34,10 +34,10 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--txt);outline-offset
 .f-hub{left:29.1%}
 .f-mid{left:50%;transform:translateX(-50%)}
 .f-copy{left:68.8%}
-.f-pal{position:fixed;right:1%;bottom:2.1%;list-style:none;text-align:right;font:400 max(8px,.66vw)/1.18 var(--mono);letter-spacing:.04em;z-index:3}
-.f-pal button{opacity:.6;color:var(--txt)}
-.f-pal button[aria-pressed=true]{opacity:1}
-.f-pal button[aria-pressed=true]::before{content:"▪ "}
+.f-pal{position:fixed;right:1%;bottom:2.1%;text-align:right;font:400 max(8px,.66vw)/1.18 var(--mono);letter-spacing:.04em;z-index:3}
+.f-pal a{display:flex;align-items:center;justify-content:flex-end;min-height:44px;opacity:.6;color:var(--txt)}
+.f-pal a[aria-current="page"]{opacity:1}
+.f-pal a[aria-current="page"]::before{content:"▪ "}
 
 .lab-title{position:fixed;left:29%;top:85.7%;transform:translateY(-50%);font:400 4.5vw/1 var(--mono);letter-spacing:.02em;white-space:pre;pointer-events:none;z-index:2;transition:opacity .5s}
 .lab-rule{position:fixed;left:57.1%;top:89.7%;width:13.8%;height:1px;background:rgba(231,228,238,.5);z-index:2;transition:opacity .5s}
@@ -108,8 +108,6 @@ body:has(.lab-detail.has-showcase.open){touch-action:pan-y}
   .is-grid .lab-labels{display:none}
   /* 手機小字按鈕：外觀不變，用透明區塊把點擊範圍放大 */
   .lab-nav button::before,.lab-nav a:not(.n-logo)::before,.f-sfx::before{content:"";position:absolute;inset:-10px -8px}
-  .f-pal button{position:relative}
-  .f-pal button::after{content:"";position:absolute;inset:-3px -10px}
 }
 @media (prefers-reduced-motion:reduce){.lab-detail{transition:none}.lab-tick{transition:none}.d-blocks{display:none}}
 

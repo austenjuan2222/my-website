@@ -1,6 +1,6 @@
 if(window.top===window.self){
   if(['table.html'].includes(location.pathname.split('/').pop()))document.body.dataset.upgradeTheme='true';
-  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=new URL('./site-upgrade.css?v=20261204c',import.meta.url);document.head.append(sheet);
+  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=new URL('./site-upgrade.css?v=20261212a',import.meta.url);document.head.append(sheet);
   let setting='auto';try{setting=localStorage.getItem('mj-scene')||'auto';}catch{}
   if(!['day','night','auto'].includes(setting))setting='auto';
   function scene(value){setting=value;const hour=new Date().getHours(),actual=value==='auto'?(hour>=7&&hour<18?'day':'night'):value;document.documentElement.dataset.scene=actual;window.dispatchEvent(new CustomEvent('mj-scene',{detail:actual}));try{localStorage.setItem('mj-scene',value);}catch{}document.querySelectorAll('[data-scene-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sceneChoice===value)));}

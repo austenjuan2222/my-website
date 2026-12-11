@@ -31,7 +31,8 @@ assert.equal(progressToPos(1, 10), 9);
 assert.equal(progressToPos(-1, 10), 0);
 assert.equal(progressToPos(2, 10), 9);
 
-assert.equal(works.length, 8);
+assert.equal(works.length, 7);
+assert.ok(!works.some(w => w.id === 'designs'), '設計版本不再是作品項目');
 for (const w of works) {
   assert.match(w.code, /^[A-Z]{3,8} [A-Z]{3,8}$/, w.code);
   for (const k of ['title', 'desc', 'href', 'img']) assert.ok(w[k], `${w.code} 缺 ${k}`);
@@ -53,7 +54,7 @@ assert.equal(crossJump(() => 0), 3); assert.equal(crossJump(() => 0.999), 6);
 
 assert.ok(Math.abs(gridEase(0, 1, 1 / 60) - 0.12) < 1e-9);
 console.log('lab-core: all pass');
-// 現在共 8 件作品，每張卡的位置都不同，且在桌面及手機的可用區域內。
+// 現在共 7 件作品，每張卡的位置都不同，且在桌面及手機的可用區域內。
 for (const [W,H] of [[1280,720],[390,844]]) {
   const rects=Array.from({length:works.length},(_,i)=>gridRect(i,W,H,works.length));
   assert.equal(new Set(rects.map(r=>`${r.x},${r.y}`)).size,works.length);
