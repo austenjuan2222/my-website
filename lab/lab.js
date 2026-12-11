@@ -2,7 +2,7 @@
 // 圖片與文字全部換成阮孟杰自己的 8 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
 import * as THREE from 'three';
 import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js?v=20261204a';
-import { works } from './works.js?v=20261211b';
+import { works } from './works.js?v=20261211c';
 import { aiot } from './aiot.js';
 import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
 

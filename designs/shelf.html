@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shelf 書架版｜阮孟杰作品集</title>
+<meta name="description" content="阮孟杰的另一種作品集版面：奶油紙面上的 VHS 書架，點書脊或按方向鍵轉出八件作品的封面。">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../lab/design-variants.css?v=20261211c">
+</head>
+<body class="shelf-page grain" data-variant="shelf">
+
+<header class="shelf-top">
+  <a class="box lbl" href="../index.html">← Back / 回主站</a>
+  <a class="shelf-logo" href="../about.html" aria-label="阮孟杰，前往關於頁">
+    <b>阮孟杰</b><span>MENG-JIE SELECTED WORKS</span>
+  </a>
+  <span class="end">
+    <a class="box lbl" href="../about.html">About ↗</a>
+    <a class="box lbl" href="./director.html">Director 版 ⇄</a>
+  </span>
+</header>
+
+<main>
+  <section class="shelf-hero" aria-label="作品書架">
+    <div class="shelf-hero-head">
+      <div>
+        <p class="lbl sub" style="color:var(--cobalt)">Filmography → Selected Works · 八件作品</p>
+        <h1>書架上的八盒作品<br><span style="color:#55524b">點書脊，轉出封面。</span></h1>
+      </div>
+      <p class="lbl" style="color:var(--muted)">← → 方向鍵 / 滑動書架</p>
+    </div>
+
+    <div class="shelf-tabs" id="shelfTabs">
+      <nav aria-label="作品分類">
+        <button type="button" data-group="all" aria-pressed="true">All / 全部 08</button>
+        <button type="button" data-group="research" aria-pressed="false">AIoT 研究</button>
+        <button type="button" data-group="interactive" aria-pressed="false">互動作品</button>
+        <button type="button" data-group="tools" aria-pressed="false">生活工具</button>
+        <button type="button" data-group="design" aria-pressed="false">設計展示</button>
+      </nav>
+    </div>
+
+    <div class="shelf-wrap">
+      <button type="button" class="shelf-arrow prev" id="shelfPrev" aria-label="上一件作品">
+        <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M6 1L1 5l5 4M1 5h16" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+      <div class="shelf-track" id="shelfTrack" role="group" aria-label="作品書脊，點選轉出封面"></div>
+      <button type="button" class="shelf-arrow next" id="shelfNext" aria-label="下一件作品">
+        <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M12 1l5 4-5 4M17 5H1" stroke="currentColor" stroke-width="1.2"/></svg>
+      </button>
+      <div class="shelf-plank" aria-hidden="true"></div>
+    </div>
+
+    <div class="shelf-caption" aria-live="polite">
+      <div class="mask-line"><span class="cap-title slide" id="capTitle">國道車速預報 · AIoT 畢業專題</span></div>
+      <div class="mask-line"><p class="lbl cap-sub slide" id="capSub" style="margin:7px 0 0">AIOT LAB / 國道車速預報</p></div>
+      <p class="cap-year slide" id="capYear">AIoT 研究 · 2024—現在 · 01 / 08</p>
+    </div>
+
+    <div class="shelf-info">
+      <p class="desc" id="infoDesc">用國道 VD 真實車速資料做車速預測：每個偵測器只在本地訓練（聯邦學習），加上差分隱私與 IoT 安全機制，原始資料不出端。</p>
+      <div class="meta">
+        <span class="lbl shelf-index" id="infoMeta">AIoT 研究 · 2024—現在</span>
+        <a class="shelf-open" id="infoOpen" href="../about.html#aiot">開啟這件作品 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="shelf-block" id="about-shelf">
+    <div class="bhead"><span class="box lbl">About</span><h2>關於我</h2><p>大同大學資訊工程學系四年級（2022—現在）</p></div>
+    <div class="shelf-prose">
+      <p>我是<strong>阮孟杰</strong>，目前就讀於<strong>大同大學資訊工程學系四年級</strong>，專注於<strong>智慧物聯網（AIoT）</strong>相關專題研究，也積極探索 Vibe Coding 與現代化開發技術。</p>
+      <p>我喜歡把生活裡的小麻煩做成能玩的網頁：格鬥遊戲、線上猜拳、分帳和午餐抽籤。畢業專題用國道資料預測車速，每個偵測器只在本地訓練，再加上 HMAC、簽章與穩健聚合等 IoT 安全機制。課業之餘，我熱衷於健身訓練與出國旅遊。<br>
+      <a href="../about.html">看完整 ABOUT 頁 →</a></p>
+    </div>
+  </section>
+
+  <section class="shelf-block" id="skills">
+    <div class="bhead"><span class="box lbl">Skills</span><h2>專業技能與工具</h2><p>程式開發、物聯網硬體與持續學習</p></div>
+    <div class="shelf-skills">
+      <div class="shelf-skill"><span class="big">{ }</span><h3>程式開發與技術</h3>
+        <ul><li>C / C++ 程式設計</li><li>Python 基礎與應用</li><li>HTML5 / CSS3 / JavaScript</li><li>Vibe Coding &amp; AI 輔助開發</li></ul></div>
+      <div class="shelf-skill"><span class="big">IoT</span><h3>智慧物聯網（IoT）</h3>
+        <ul><li>感測器整合與數據擷取</li><li>微控制器開發（Arduino / ESP32）</li><li>基本網路通訊協定應用</li></ul></div>
+      <div class="shelf-skill"><span class="big">↗</span><h3>個人特質與興趣</h3>
+        <ul><li>自我驅動、持續充實新知</li><li>重量訓練與健康管理</li><li>自助旅遊、跨文化體驗</li></ul></div>
+    </div>
+  </section>
+
+  <section class="shelf-block" id="works">
+    <div class="bhead"><span class="box lbl">All Works</span><h2>全部八件作品</h2><p>與上方書架相同內容，依主站<a href="../index.html#works">作品實驗室</a>順序</p></div>
+    <div class="shelf-works" id="shelfWorksGrid"></div>
+  </section>
+
+  <section class="shelf-block" id="contact">
+    <div class="shelf-cta">
+      <span class="box lbl">Let’s connect</span>
+      <h2>一起聊聊新點子</h2>
+      <p style="margin:0;color:var(--muted)">歡迎來信交流專題、合作或任何有趣的想法，也可以先去玩玩小遊戲。</p>
+      <div class="actions">
+        <a class="shelf-open" href="mailto:austenjuan2@gmail.com">austenjuan2@gmail.com →</a>
+        <a class="shelf-open" href="../game.html">試玩格鬥遊戲</a>
+        <a class="shelf-open" href="./director.html">換看 Director 版 ⇄</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="shelf-foot">
+  <span>© <span data-year>2026</span> 阮孟杰 Meng-Jie · All rights reserved.</span>
+  <span><a href="../index.html">作品實驗室</a> · <a href="../about.html">About</a> · <a href="../designs.html">兩種設計版本</a> · 版型靈感 <a href="https://motionsites.ai/?prompt=vasari-vhs-hero" target="_blank" rel="noopener">MotionSites Shelf Hero ↗</a></span>
+</footer>
+
+<script type="module" src="../lab/design-variants.js?v=20261211c"></script>
+</body>
+</html>
