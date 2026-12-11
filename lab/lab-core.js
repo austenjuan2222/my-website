@@ -29,7 +29,7 @@ export const progressToPos = (p, count) => Math.min(1, Math.max(0, p)) * (count 
 export const wheelDelta = (dy, dx, mobile) => (Math.abs(dy) >= Math.abs(dx) ? dy : dx) * 0.00042 * (mobile ? 2 : 1);
 
 // LIST/GRID：第 i 張卡在置中 5×2 格裡的矩形（CSS 像素），卡寬 .13W、比例 .68
-export function gridRect(i, W, H, count = 10) {
+export function gridRect(i, W, H, count = 8) {
   const columns = W < 760 ? 3 : 5, rows = Math.ceil(count / columns);
   const gx = 0.012 * W, gy = 0.03 * H;
   const w = Math.min((W < 760 ? .22 : .13) * W, .68 * (H * .68 - (rows - 1) * gy) / rows), h = w / .68;

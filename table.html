@@ -1,8 +1,103 @@
-<!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>聚餐協商桌 | Meng-Jie</title><meta name="description" content="每個人的預算、腳程、不想吃的料理，放到同一張桌上。先找交集，再一起決定。"><meta property="og:title" content="聚餐協商桌 | Meng-Jie"><meta property="og:description" content="每個人的預算、腳程、不想吃的料理，放到同一張桌上。先找交集，再一起決定。"><meta property="og:image" content="https://austenjuan2222.github.io/my-website/og.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://austenjuan2222.github.io/my-website/table.html"><link rel="icon" href="favicon.png"><link rel="stylesheet" href="lab/experiments.css?v=20261204b"></head>
-<body data-tool="table"><a class="skip" href="#main">跳至工具</a><header class="bar"><a class="brand" href="./">MJ <small>/ EXPERIMENTS HUB</small></a><nav aria-label="工具導覽"><a href="escape.html">空堂逃生艙</a><a href="table.html">聚餐協商桌</a><a href="privacy-lab.html">隱私實驗台</a><a href="projects.html">全部作品</a></nav></header><main id="main"><div class="intro"><p class="kicker">COMMON TABLE / INTERACTIVE EXPERIMENT</p><h1>聚餐協商桌</h1><p>每個人的預算、腳程、不想吃的料理，放到同一張桌上。先找交集，再一起決定。</p></div>
-<div class="workspace"><section class="console"><h2>把條件放上桌</h2><p class="note">同一台手機輪流填，或先收集大家的偏好。方案連結是快照，沒有即時多人同步。</p><form id="members-form"><div id="members"></div><div class="buttons"><button type="button" id="add-member">加入一位</button><button type="submit" class="primary">找出共同選項</button></div></form><p id="status" class="status" role="status">目前是示範店家，請換成你們的口袋名單。</p></section>
-<section class="stage" aria-label="餐桌上的候選卡，文字結果列於下方"><span class="stage-label">CONSENSUS / FIND THE OVERLAP</span><div class="table-orbit" id="table-orbit" aria-hidden="true"></div><div class="stage-count" role="status"><strong id="match-count">0</strong>家大家都可以</div></section></div>
-<details><summary>新增一家口袋名單</summary><form id="candidate-form"><div class="controls"><label class="field">店名<input id="candidate-name" maxlength="60" required></label><label class="field">料理標籤<input id="candidate-type" maxlength="60" required placeholder="例如：拉麵、日式"></label><label class="field">每人預估花費（元）<input id="candidate-cost" type="number" min="0" max="10000" value="150" required></label><label class="field">單程步行（分鐘）<input id="candidate-walk" type="number" min="0" max="120" value="5" required></label></div><div class="buttons"><button type="submit">新增店家</button></div></form></details>
-<div class="section-top"><h2>共同選項與排除原因</h2><button type="button" class="primary" id="pick">從交集中幫我們選</button></div><div id="results" class="results"></div>
-<section class="console" style="margin-top:24px"><h2>把討論接下去</h2><p id="chosen" class="note">選定店家後，可將估算的人數和總額帶到分帳工具，再依帳單修改。</p><div class="buttons"><button type="button" id="share-plan">複製方案連結</button><a class="action" id="split" href="split.html">前往分帳</a><button type="button" id="reset-table">重新載入示範</button></div><label class="field" style="margin-top:16px">可複製的方案連結<textarea id="share-output" class="share-text" readonly hidden></textarea></label><p class="note">連結包含你填寫的暱稱與偏好，知道連結的人都能閱讀。分享前請確認；不會自動傳給任何人。不吃的料理僅依你填寫的文字標籤比對，食材與過敏需求請向店家確認。</p></section></main><footer><span>MENG-JIE / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer><script type="module" src="lab/table.js?v=20261204b"></script><script type="module" src="lab/site-upgrade.js?v=20261211a"></script></body></html>
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>聚餐助手 | Meng-Jie</title><meta content="找附近餐廳、協調大家的偏好，再依實際帳單分帳，一頁完成聚餐安排。" name="description"/><meta content="聚餐助手 | Meng-Jie" property="og:title"/><meta content="找附近餐廳、協調大家的偏好，再依實際帳單分帳，一頁完成聚餐安排。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og.jpg" property="og:image"/><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/table.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/experiments.css?v=20261204b" rel="stylesheet"/><link href="lab/dining.css?v=20261211b" rel="stylesheet"/></head>
+<body data-tool="table"><a class="skip" href="#main">跳至工具</a><header class="bar"><a class="brand" href="./">MJ <small>/ EXPERIMENTS HUB</small></a><nav aria-label="工具導覽"><a href="#nearby">找餐廳</a><a href="#consensus">協調偏好</a><a href="#bill">算分帳</a><a href="index.html#works">所有作品</a></nav></header><main id="main"><div class="intro"><p class="kicker">COMMON TABLE / INTERACTIVE EXPERIMENT</p><h1>聚餐助手</h1><p>找一家想吃的店，確認每個人的預算與偏好，吃完就在這裡分帳。</p></div>
+<section aria-labelledby="nearby-title" class="dining-step" id="nearby"><h2 id="nearby-title">找一家想吃的店</h2>
+
+
+<section class="panel">
+<button class="btn btn-primary btn-block" id="locate" type="button">📍 找我附近的餐廳</button>
+<p class="status" id="lunch-status" role="status">會詢問你的位置，只用來搜尋附近店家，不會儲存。</p>
+<div class="opts">
+<div class="field"><span class="label">距離</span>
+<div aria-label="距離" class="seg" id="radius" role="group">
+<button aria-pressed="false" data-v="300" type="button">300 m・走 4 分</button>
+<button aria-pressed="true" data-v="500" type="button">500 m・走 6 分</button>
+<button aria-pressed="false" data-v="1000" type="button">1 km・走 13 分</button>
+</div>
+</div>
+<div class="field"><span class="label">想吃</span>
+<div aria-label="類型" class="seg" id="kind" role="group">
+<button aria-pressed="true" data-v="all" type="button">都可以</button>
+<button aria-pressed="false" data-v="restaurant" type="button">餐廳</button>
+<button aria-pressed="false" data-v="fast_food" type="button">小吃速食</button>
+<button aria-pressed="false" data-v="cafe" type="button">咖啡甜點</button>
+</div>
+</div>
+</div>
+</section>
+<section aria-live="polite" class="receipt" id="lunch-result">
+<p class="muted" style="font-size:13px;letter-spacing:.12em">TODAY'S PICK · 今天就吃</p>
+<p class="pick-name" id="pick-name" style="margin-top:10px">？</p>
+<div class="tags" id="pick-tags"><span class="tag">先找附近的店，或用下面的自訂清單</span></div>
+<div class="actions">
+<button class="btn btn-primary" disabled="" id="draw" type="button">🎲 幫我選</button>
+<a class="btn btn-ghost hidden" id="nav" rel="noopener" target="_blank">🧭 Google 地圖導航</a>
+<button class="btn btn-ghost hidden" id="skip" type="button">🙅 不要這家</button>
+</div>
+<button class="btn" disabled="" id="use-for-group" type="button">把這家加入聚餐候選</button></section>
+<section class="panel" hidden="" id="nearby-panel" style="margin-top:14px">
+<h2 style="margin-bottom:6px">附近的店 <span class="count" id="count"></span></h2>
+<ul class="list" id="list"></ul>
+<p class="count" style="margin-top:10px">店家資料來自 <a href="https://www.openstreetmap.org/copyright" rel="noopener" style="text-decoration:underline" target="_blank">© OpenStreetMap</a> 貢獻者，可能不完整。</p>
+</section>
+<details class="panel" id="custom" style="margin-top:14px">
+<summary>✍️ 用自己的口袋名單抽</summary>
+<p class="count" style="margin:10px 0">沒開定位、或附近資料太少時用這個。一行一家，會記在這台裝置上。</p>
+<textarea aria-label="口袋名單，一行一家店" class="input" id="custom-list" placeholder="學餐
+巷口滷肉飯
+麥當勞
+便利商店"></textarea>
+<button class="btn btn-ghost btn-sm" id="use-custom" style="margin-top:10px" type="button">用這份清單抽</button>
+</details>
+
+</section><div class="workspace" id="consensus"><section class="console"><h2>把條件放上桌</h2><p class="note">同一台手機輪流填，或先收集大家的偏好。方案連結是快照，沒有即時多人同步。</p><form id="members-form"><div id="members"></div><div class="buttons"><button id="add-member" type="button">加入一位</button><button class="primary" type="submit">找出共同選項</button></div></form><p class="status" id="status" role="status">目前是示範店家，請換成你們的口袋名單。</p></section>
+<section aria-label="餐桌上的候選卡，文字結果列於下方" class="stage"><span class="stage-label">CONSENSUS / FIND THE OVERLAP</span><div aria-hidden="true" class="table-orbit" id="table-orbit"></div><div class="stage-count" role="status"><strong id="match-count">0</strong>家大家都可以</div></section></div>
+<details><summary>新增一家口袋名單</summary><form id="candidate-form"><div class="controls"><label class="field">店名<input id="candidate-name" maxlength="60" required=""/></label><label class="field">料理標籤<input id="candidate-type" maxlength="60" placeholder="例如：拉麵、日式" required=""/></label><label class="field">每人預估花費（元）<input id="candidate-cost" max="10000" min="0" required="" type="number" value="150"/></label><label class="field">單程步行（分鐘）<input id="candidate-walk" max="120" min="0" required="" type="number" value="5"/></label></div><div class="buttons"><button type="submit">新增店家</button></div></form></details>
+<div class="section-top"><h2>共同選項與排除原因</h2><button class="primary" id="pick" type="button">從交集中幫我們選</button></div><div class="results" id="results"></div>
+<section class="console" style="margin-top:24px"><h2>把討論接下去</h2><p class="note" id="chosen">選定店家後，將人數與估算帶到下方分帳，再依實際帳單修改。</p><div class="buttons"><button id="share-plan" type="button">複製方案連結</button><a class="action" href="#bill" id="split">帶入人數與估算，開始分帳</a><button id="reset-table" type="button">重新載入示範</button></div><label class="field" style="margin-top:16px">可複製的方案連結<textarea class="share-text" hidden="" id="share-output" readonly=""></textarea></label><p class="note">連結包含你填寫的暱稱與偏好，知道連結的人都能閱讀。分享前請確認；不會自動傳給任何人。不吃的料理僅依你填寫的文字標籤比對，食材與過敏需求請向店家確認。</p></section><section aria-labelledby="bill-title" class="dining-step" id="bill"><h2 id="bill-title">吃完一起分帳</h2>
+
+
+<section class="panel">
+<h2>分帳方式</h2>
+<div aria-label="分帳方式" class="seg" role="group">
+<button aria-pressed="true" data-mode="even" type="button">平均分</button>
+<button aria-pressed="false" data-mode="items" type="button">各點各的</button>
+</div>
+<div id="even-form" style="margin-top:18px">
+<div class="row">
+<label class="field"><span class="label">總金額（元）</span>
+<input class="input" id="total" inputmode="decimal" min="0" placeholder="例如 1280" step="1" type="number"/></label>
+<label class="field"><span class="label">人數</span>
+<input class="input" id="people" inputmode="numeric" max="100" min="1" step="1" type="number" value="4"/></label>
+</div>
+</div>
+<div class="hidden" id="items-form" style="margin-top:18px">
+<span class="label">每個人自己點的（點幾道就加幾格）</span>
+<div class="people" id="people-list" style="margin-top:8px"></div>
+<button class="btn btn-ghost btn-sm" id="add-person" style="margin-top:10px" type="button">＋ 加一個人</button>
+<div style="margin-top:22px">
+<span class="label">共用的（鍋底、合菜、運費…），點名字選誰要分</span>
+<div class="people" id="dish-list" style="margin-top:8px"></div>
+<button class="btn btn-ghost btn-sm" id="add-dish" style="margin-top:10px" type="button">＋ 加一道共用</button>
+</div>
+</div>
+<div style="margin-top:16px;display:grid;gap:2px">
+<label class="check"><input id="service" type="checkbox"/> 加 10% 服務費</label>
+<label class="check"><input checked="" id="roundup" type="checkbox"/> 每人金額無條件進位到整數元</label>
+</div>
+<label class="field" style="margin-top:8px"><span class="label">誰先付錢？（選填，會寫進結果）</span>
+<input class="input" id="payer" maxlength="20" placeholder="例如 小明" type="text"/></label>
+</section>
+<section aria-live="polite" class="receipt" id="bill-result">
+<p class="muted" style="font-size:13px;letter-spacing:.12em">RECEIPT · 分帳結果</p>
+<div id="result-body" style="margin-top:10px">
+<p class="muted">輸入金額後，結果會出現在這裡。</p>
+</div>
+<div class="actions">
+<button class="btn btn-primary" disabled="" id="copy" type="button">📋 複製結果</button>
+<button class="btn btn-ghost" hidden="" id="share" type="button">分享</button>
+</div>
+<p class="muted" id="copy-status" role="status" style="min-height:1.4em;margin-top:8px;font-size:14px"></p>
+</section>
+
+</section></main><footer><span>MENG-JIE / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer><script src="lab/table.js?v=20261211b" type="module"></script><script src="lab/site-upgrade.js?v=20261211b" type="module"></script><script src="lab/dining-nearby.js?v=20261211b" type="module"></script><script src="lab/dining-bill.js?v=20261211b" type="module"></script></body></html>

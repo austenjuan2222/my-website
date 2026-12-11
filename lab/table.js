@@ -37,8 +37,8 @@ function updateChosen(){
   const place=places[selected];
   if(place&&$('members-form').checkValidity()){
     $('chosen').textContent=`本次選定：${place.name}。${members.length} 人 × 每人估 ${place.cost} 元，總額估 ${place.cost*members.length} 元。`;
-    $('split').href=`split.html?people=${members.length}&total=${place.cost*members.length}`;
-  }else{$('chosen').textContent='選定店家後，可將估算的人數和總額帶到分帳工具，再依帳單修改。';$('split').href='split.html';}
+    $('split').href='#bill';
+  }else{$('chosen').textContent='選定店家後，可將人數與估算帶到下方分帳，再依實際帳單修改。';$('split').href='#bill';}
 }
 function renderResults(){
   const valid=$('members-form').checkValidity();
@@ -73,3 +73,6 @@ $('share-plan').addEventListener('click',async()=>{
 });
 $('reset-table').addEventListener('click',()=>{members=[{name:'我',budget:180,walk:10,avoid:''},{name:'朋友',budget:150,walk:8,avoid:'拉麵'}];places=samples();selected=-1;history.replaceState(null,'',location.pathname);$('share-output').hidden=true;renderMembers();renderResults();message('已恢復示範條件，這些不是實際店家。');});
 renderMembers();renderResults();
+
+$('split').addEventListener('click',event=>{const place=places[selected];if(!place||!$('members-form').reportValidity()){event.preventDefault();message('先從共同選項選定一家店，再帶入分帳。',true);return;}window.dispatchEvent(new CustomEvent('dining-bill',{detail:{names:members.map(m=>m.name.trim()),total:place.cost*members.length}}));});
+window.addEventListener('dining-candidate',event=>{const p=event.detail;$('candidate-name').value=p.name.slice(0,60);$('candidate-type').value=(p.cuisine?.join('、')||'餐飲').slice(0,60);$('candidate-walk').value=Math.min(120,Math.max(0,Math.round(p.walk)));$('candidate-cost').value='';message('店名與步行時間已帶入，請填每人預估花費再新增店家。');});
