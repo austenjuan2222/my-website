@@ -6,7 +6,7 @@
 
 ## 作品
 
-- [聚餐助手](https://austenjuan2222.github.io/my-website/table.html)：找餐廳、協調偏好、計算分帳；成員條件取交集、分享方案快照、帶入分帳估算，沒有即時多人同步。作品資料沿用 `lab/works.js`（共 8 件作品）。
+- [聚餐助手](https://austenjuan2222.github.io/my-website/table.html)：找餐廳、協調偏好、計算分帳；成員條件取交集、分享方案快照、帶入分帳估算，沒有即時多人同步。作品資料沿用 `lab/works.js`（共 7 件作品）。
 
 聚餐邏輯測試：`node scripts/experiments.test.mjs`。主要檔案為 `lab/table.js`、`lab/experiments-core.js` 與共用 `lab/experiments.css`。
 
