@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="mp-page-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>球形版｜阮孟杰作品集 Sphere Gallery</title>
+<meta name="description" content="阮孟杰的另一種作品集版面：21 面作品卡排成一顆會自轉的球，拖曳轉動、點選放大，七件作品都有真實連結。">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../lab/motion-portfolio.css?v=20261212b">
+<link rel="stylesheet" href="../lab/style-switcher.css?v=20261212b">
+<noscript><style>.sphere-stage-wrap{display:none}.mp-grid-section{padding-top:92px}</style></noscript>
+</head>
+<body class="mp-page sphere-page">
+
+<header class="mp-topbar">
+  <a href="../index.html">← 作品實驗室</a>
+  <span class="mp-topbar-title">SPHERE GALLERY / 球形</span>
+  <a href="../about.html">ABOUT ↗</a>
+</header>
+
+<div class="sphere-stage-wrap" id="sphereStageWrap">
+  <section class="mp-stage sphere-stage" id="sphereStage" data-ready="false" data-motion="paused" data-selected="" data-hover="" data-view="grid" tabindex="0" aria-label="3D 球形作品牆：拖曳轉動球體，點選作品卡放大，再點一次或按詳情看介紹">
+    <canvas class="mp-canvas" id="sphereCanvas" data-ready="false" aria-hidden="true"></canvas>
+
+    <div class="sphere-title">
+      <h1>七件作品，一顆球</h1>
+      <p>拖曳轉球 · 點卡片放大 · 點兩下看詳情</p>
+    </div>
+    <span class="mp-honest sphere-honest">動態海報預覽 · 非功能錄影</span>
+
+    <div class="sphere-hover" id="sphereHover" hidden>
+      <span id="sphereHoverTitle"></span>
+      <span class="mp-hover-sub" id="sphereHoverSub"></span>
+    </div>
+
+    <div class="sphere-detail" id="sphereDetail" role="dialog" aria-modal="false" aria-labelledby="sphereDetailTitle" data-open="false" hidden>
+      <img id="sphereDetailImg" src="../lab/img/series-aiot.svg" alt="">
+      <span class="mp-d-code" id="sphereDetailCode">AIOT LAB</span>
+      <h2 id="sphereDetailTitle">國道車速預報 · AIoT 畢業專題</h2>
+      <p id="sphereDetailDesc"></p>
+      <span class="mp-honest" style="margin-bottom:12px">動態海報預覽 · 非功能錄影</span>
+      <div class="mp-d-actions">
+        <a class="mp-btn mp-d-open" id="sphereDetailOpen" href="../about.html#aiot">開啟作品 ↗</a>
+        <button type="button" class="mp-btn" id="sphereDetailClose">關閉 ✕</button>
+      </div>
+    </div>
+
+    <div class="sphere-controls">
+      <button type="button" class="mp-btn" id="spherePrev" aria-label="上一件作品">← 上一件</button>
+      <button type="button" class="mp-btn" id="sphereNext" aria-label="下一件作品">下一件 →</button>
+      <button type="button" class="mp-btn" id="sphereDetailsBtn">詳情</button>
+      <button type="button" class="mp-btn" id="sphereCloseSelBtn" disabled>收起</button>
+      <button type="button" class="mp-btn" id="sphereMotionToggle" aria-pressed="false">播放動態</button>
+      <span class="mp-motion-status" id="sphereMotionStatus" role="status">動態已暫停（拖曳仍可操作）</span>
+      <a class="mp-btn" href="#works">作品列表 ↓</a>
+    </div>
+  </section>
+</div>
+
+<main class="mp-grid-section" id="works" aria-label="全部作品列表">
+  <h2>全部七件作品</h2>
+  <p class="mp-grid-note">球上的 21 面是這七件作品的重複排列，不是 21 件作品。用下方切換在卡片牆與列表之間選擇；每件都連到原本的真實作品頁，影片為海報動態預覽、非功能錄影。</p>
+  <div class="mp-view-toggle" role="group" aria-label="列表顯示方式">
+    <button type="button" class="mp-btn" id="sphereGridViewBtn" aria-pressed="true">卡片牆</button>
+    <button type="button" class="mp-btn" id="sphereListViewBtn" aria-pressed="false">清單</button>
+  </div>
+  <div class="mp-works-grid" id="sphereGridBox">
+    <a class="mp-work-card" href="../about.html#aiot"><img src="../lab/img/series-aiot.svg" alt="國道車速預報 · AIoT 畢業專題 海報" loading="lazy"><span class="mp-wtx"><span class="mp-wcode">AIOT LAB</span><h3>國道車速預報 · AIoT 畢業專題</h3><p>用國道 VD 真實車速資料做車速預測：每個偵測器只在本地訓練（聯邦學習），加上差分隱私與 IoT 安全機制，原始資料不出端。</p><span class="mp-wgo">開啟作品 →</span></span></a>
+    <a class="mp-work-card" href="../fitting.html"><img src="../lab/img/series-fitting.svg" alt="穿搭試驗室 海報" loading="lazy"><span class="mp-wtx"><span class="mp-wcode">FITTING LAB</span><h3>穿搭試驗室</h3><p>在玻璃卡片試衣間切換五套示範穿搭，收藏喜歡的造型。</p><span class="mp-wgo">開啟作品 →</span></span></a>
+    <a class="mp-work-card" href="../game.html"><img src="../lab/img/game.jpg" alt="極限街頭對決 畫面" loading="lazy"><span class="mp-wtx"><span class="mp-wcode">CYBR FGHT</span><h3>極限街頭對決</h3><p>瀏覽器格鬥小遊戲：鍵盤或觸控出招，打完上排行榜。</p><span class="mp-wgo">開啟作品 →</span></span></a>
+    <a class="mp-work-card" href="../rps.html"><img src="../lab/img/rps.jpg" alt="線上猜拳對決 畫面" loading="lazy"><span class="mp-wtx"><span class="mp-wcode">RPS LIVE</span><h3>線上猜拳對決</h3><p>兩支手機輸入同一個 4 位數房號就能即時猜拳，用 Firebase Realtime Database 同步出拳。</p><span class="mp-wgo">開啟作品 →</span></span></a>
+    <a class="mp-work-card" href="../weather.html"><img src="../lab/img/weather.jpg" alt="台北天氣預報 畫面" loading="lazy"><span class="mp-wtx"><span class="mp-wcode">WTHR TPE</span><h3>台北天氣預報</h3><p>台北即時天氣與未來 7 天預報，資料來自 Open-Meteo，也能改用你的位置。</p><span class="mp-wgo">開啟作品 →</span></span></a>
+    <a class="mp-work-card" href="../about.html"><img src="../lab/img/pet.jpg" alt="火柴人小鞭 畫面" loading="lazy"><span class="mp-wtx"><span class="mp-wcode">STCK PET</span><h3>火柴人小鞭</h3><p>會跟著滑鼠走、點空白處就甩鞭的網站寵物，也能問它關於這個網站的問題。它住在關於頁。</p><span class="mp-wgo">開啟作品 →</span></span></a>
+    <a class="mp-work-card" href="../table.html"><img src="../lab/img/table.svg" alt="聚餐助手 示意海報" loading="lazy"><span class="mp-wtx"><span class="mp-wcode">COMMON TABLE</span><h3>聚餐助手</h3><p>找餐廳、協調偏好、計算分帳。把每個人的預算、腳程與不吃的料理放上桌，找出共同店家，再把估算帶進分帳。</p><span class="mp-wgo">開啟作品 →</span></span></a>
+  </div>
+  <div class="mp-works-list" id="sphereListBox" hidden>
+    <a class="mp-work-row" href="../about.html#aiot"><img src="../lab/img/series-aiot.svg" alt="" loading="lazy"><span><span class="mp-wcode">AIOT LAB</span><h3>國道車速預報 · AIoT 畢業專題</h3><p>用國道 VD 真實車速資料做車速預測：每個偵測器只在本地訓練（聯邦學習），加上差分隱私與 IoT 安全機制，原始資料不出端。</p></span><span class="mp-wgo">開啟 →</span></a>
+    <a class="mp-work-row" href="../fitting.html"><img src="../lab/img/series-fitting.svg" alt="" loading="lazy"><span><span class="mp-wcode">FITTING LAB</span><h3>穿搭試驗室</h3><p>在玻璃卡片試衣間切換五套示範穿搭，收藏喜歡的造型。</p></span><span class="mp-wgo">開啟 →</span></a>
+    <a class="mp-work-row" href="../game.html"><img src="../lab/img/game.jpg" alt="" loading="lazy"><span><span class="mp-wcode">CYBR FGHT</span><h3>極限街頭對決</h3><p>瀏覽器格鬥小遊戲：鍵盤或觸控出招，打完上排行榜。</p></span><span class="mp-wgo">開啟 →</span></a>
+    <a class="mp-work-row" href="../rps.html"><img src="../lab/img/rps.jpg" alt="" loading="lazy"><span><span class="mp-wcode">RPS LIVE</span><h3>線上猜拳對決</h3><p>兩支手機輸入同一個 4 位數房號就能即時猜拳，用 Firebase Realtime Database 同步出拳。</p></span><span class="mp-wgo">開啟 →</span></a>
+    <a class="mp-work-row" href="../weather.html"><img src="../lab/img/weather.jpg" alt="" loading="lazy"><span><span class="mp-wcode">WTHR TPE</span><h3>台北天氣預報</h3><p>台北即時天氣與未來 7 天預報，資料來自 Open-Meteo，也能改用你的位置。</p></span><span class="mp-wgo">開啟 →</span></a>
+    <a class="mp-work-row" href="../about.html"><img src="../lab/img/pet.jpg" alt="" loading="lazy"><span><span class="mp-wcode">STCK PET</span><h3>火柴人小鞭</h3><p>會跟著滑鼠走、點空白處就甩鞭的網站寵物，也能問它關於這個網站的問題。它住在關於頁。</p></span><span class="mp-wgo">開啟 →</span></a>
+    <a class="mp-work-row" href="../table.html"><img src="../lab/img/table.svg" alt="" loading="lazy"><span><span class="mp-wcode">COMMON TABLE</span><h3>聚餐助手</h3><p>找餐廳、協調偏好、計算分帳。把每個人的預算、腳程與不吃的料理放上桌，找出共同店家，再把估算帶進分帳。</p></span><span class="mp-wgo">開啟 →</span></a>
+  </div>
+</main>
+
+<footer class="mp-foot">
+  © <span data-year>2026</span> 阮孟杰 Meng-Jie ·
+  <a href="../index.html">作品實驗室</a> · <a href="../about.html">About</a> ·
+  版型靈感 <a href="https://motionsites.ai/?prompt=sphere-gallery" target="_blank" rel="noopener">MotionSites Sphere Gallery ↗</a>
+</footer>
+
+<nav class="style-switcher" aria-label="網站風格">
+  <a href="../index.html?v=20261212b">原版</a>
+  <a href="./ribbon.html?v=20261212b">影像帶</a>
+  <a href="./sphere.html?v=20261212b" aria-current="page">球形</a>
+</nav>
+
+<script>document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });</script>
+<script type="module" src="../lab/sphere-gallery.js?v=20261212b"></script>
+</body>
+</html>

@@ -17,6 +17,11 @@
 - [猜拳對決](https://austenjuan2222.github.io/my-website/rps.html)：Firebase 即時連線的線上猜拳
 - [天氣預報](https://austenjuan2222.github.io/my-website/weather.html)：即時天氣與一週預報
 
+作品集另有兩種版型（右下角「原版／影像帶／球形」切換，同一批七件作品）：
+
+- [影像帶版](https://austenjuan2222.github.io/my-website/designs/ribbon.html)：捲動讓影像帶沿 3D 軌道前進、收成作品牆（`lab/video-ribbon.js`）。
+- [球形版](https://austenjuan2222.github.io/my-website/designs/sphere.html)：21 面作品卡的自轉球，拖曳/點選查看（`lab/sphere-gallery.js`）。兩版共用海報動態預覽（`lab/img/motion-previews/`，非功能錄影）與 WebGL 失敗時的真實列表保底。
+
 ## 穿搭試驗室
 
 - [穿搭試驗室](https://austenjuan2222.github.io/my-website/fitting.html)：五套預製穿搭切換及本地收藏。沿用 MotionSites Virtual Fitting 官方 prompt；來源與調整見 `docs/fitting-design-source.md`。目前不提供 WEAR 圖庫、任意衣服試穿或 AI 去背。
