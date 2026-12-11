@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-base="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>兩種設計版本｜阮孟杰作品集</title>
+<meta name="description" content="同一份個人作品集的兩種版面：Shelf VHS 書架與 Digital Director 黑白大字。八件作品、技能與聯絡方式相同。">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="lab/design-variants.css?v=20261211c">
+</head>
+<body class="selector-page grain" data-variant="selector">
+
+<header class="sel-top">
+  <a class="box lbl" href="index.html">← Back / 回主站</a>
+  <a class="sel-logo" href="about.html" aria-label="阮孟杰，前往關於頁">
+    <b>阮孟杰</b><span>MENG-JIE</span>
+  </a>
+  <span class="end">
+    <a class="box lbl" href="about.html">About ↗</a>
+  </span>
+</header>
+
+<main class="sel-main">
+  <p class="lbl sel-eyebrow">同一份作品集 · 兩種版面</p>
+  <h1>選一個版本，看同一批作品。</h1>
+  <p class="sel-lede">八件作品、技能與聯絡方式都和主站相同，只是換一種打開它的方式：一邊是奶油紙面上的 VHS 書架，一邊是黑底白字的 Digital Director。點進去之後，都可以用滑鼠、觸控或方向鍵切換作品。</p>
+
+  <div class="sel-grid">
+    <!-- Shelf 預覽（CSS 書脊由 JS 依 works.js 生成） -->
+    <a class="sel-card" id="selectorShelfCard" href="designs/shelf.html" aria-label="開啟 Shelf 版本">
+      <span class="sel-preview prev-shelf" aria-hidden="true">
+        <span class="mini-bar"><i></i><b>阮孟杰</b><i></i></span>
+        <span class="prev-spines" id="selectorSpines"></span>
+        <span class="mini-cap" id="selectorShelfTitle">國道車速預報 · AIoT 畢業專題</span>
+        <figure class="mini-cover" style="margin:0">
+          <img id="selectorCoverImg" src="lab/img/series-aiot.svg" alt="國道車速預報 · AIoT 畢業專題 海報">
+          <figcaption id="selectorCoverCap">AIOT LAB · 國道車速預報</figcaption>
+        </figure>
+      </span>
+      <span class="sel-card-tx">
+        <span class="lbl" style="color:var(--cobalt)">01 · Shelf / VHS 書架</span>
+        <h2>紙面書架，轉出封面</h2>
+        <p>奶油紙房間裡排著一整排有色碼的錄影帶書脊。點任一書脊、按左右箭頭或滑動書架，選中的那盒就會轉出來，露出大封面與作品說明。</p>
+        <span class="sel-tags">
+          <span class="box lbl">← → 切換作品</span>
+          <span class="box lbl">點擊書脊</span>
+          <span class="box lbl">觸控滑動</span>
+        </span>
+        <span class="sel-open">開啟 Shelf 版 →</span>
+      </span>
+    </a>
+
+    <!-- Director 預覽（純 CSS 字體排版） -->
+    <a class="sel-card" href="designs/director.html" aria-label="開啟 Digital Director 版本">
+      <span class="sel-preview prev-director" aria-hidden="true">
+        <span class="mini-nav"><i></i><small>MENG-JIE / PORTFOLIO</small></span>
+        <span class="pv-name" style="display:block">阮孟杰</span>
+        <span class="pv-pixel" style="display:block">MENG-JIE</span>
+        <span class="pv-head" style="display:block">把想法做成<br><span class="px">能玩的</span> 網頁<br>與 <span class="px">AIOT</span> 作品</span>
+      </span>
+      <span class="sel-card-tx">
+        <span class="lbl" style="color:var(--cobalt)">02 · Digital Director</span>
+        <h2>黑白大字，像素身份</h2>
+        <p>全黑底、超大姓名與像素字排版，配一張原創的電路身份圖。作品檢視器有大圖、上一件／下一件與縮圖列，技能欄直接放真實的 C/C++、Python 與 ESP32 經驗。</p>
+        <span class="sel-tags">
+          <span class="box lbl">大字排版</span>
+          <span class="box lbl">作品檢視器</span>
+          <span class="box lbl">手機選單</span>
+        </span>
+        <span class="sel-open">開啟 Director 版 →</span>
+      </span>
+    </a>
+  </div>
+
+  <p class="sel-note">這兩版是同一份作品集的展示版型，可互相切換，也隨時回主站與 <a href="about.html">ABOUT 關於頁</a>。</p>
+</main>
+
+<footer class="sel-foot">
+  <span>© <span data-year>2026</span> 阮孟杰 Meng-Jie</span>
+  <span><a href="index.html">作品實驗室</a> · <a href="about.html">About</a></span>
+</footer>
+
+<script type="module" src="lab/design-variants.js?v=20261211c"></script>
+</body>
+</html>
