@@ -31,7 +31,7 @@ assert.equal(progressToPos(1, 10), 9);
 assert.equal(progressToPos(-1, 10), 0);
 assert.equal(progressToPos(2, 10), 9);
 
-assert.equal(works.length, 15);
+assert.equal(works.length, 8);
 for (const w of works) {
   assert.match(w.code, /^[A-Z]{3,8} [A-Z]{3,8}$/, w.code);
   for (const k of ['title', 'desc', 'href', 'img']) assert.ok(w[k], `${w.code} 缺 ${k}`);
@@ -41,8 +41,8 @@ assert.ok(Math.abs(wheelDelta(100, 10, false) - 0.042) < 1e-9);
 assert.ok(Math.abs(wheelDelta(5, -100, false) + 0.042) < 1e-9);
 assert.ok(Math.abs(wheelDelta(100, 0, true) - 0.084) < 1e-9);
 
-// 5×2 格：卡寬 .13W、比例 .68、整體置中
-const g0 = gridRect(0, 1000, 800), g4 = gridRect(4, 1000, 800), g5 = gridRect(5, 1000, 800), g9 = gridRect(9, 1000, 800);
+// 格線：卡寬 .13W、比例 .68、整體置中
+const g0 = gridRect(0, 1000, 800), g4 = gridRect(4, 1000, 800), g5 = gridRect(5, 1000, 800), g9 = gridRect(7, 1000, 800);
 assert.ok(Math.abs(g0.w - 130) < 1e-9 && Math.abs(g0.h - 130 / 0.68) < 1e-9);
 assert.ok(Math.abs((g0.x + g4.x + g4.w) / 2 - 500) < 1e-6, '橫向置中');
 assert.ok(Math.abs((g0.y + g9.y + g9.h) / 2 - 400) < 1e-6, '縱向置中');
@@ -53,10 +53,10 @@ assert.equal(crossJump(() => 0), 3); assert.equal(crossJump(() => 0.999), 6);
 
 assert.ok(Math.abs(gridEase(0, 1, 1 / 60) - 0.12) < 1e-9);
 console.log('lab-core: all pass');
-// 新增到 15 件作品後，每張卡的位置都不同，且在桌面及手機的可用區域內。
+// 現在共 8 件作品，每張卡的位置都不同，且在桌面及手機的可用區域內。
 for (const [W,H] of [[1280,720],[390,844]]) {
-  const rects=Array.from({length:15},(_,i)=>gridRect(i,W,H,15));
-  assert.equal(new Set(rects.map(r=>`${r.x},${r.y}`)).size,15);
+  const rects=Array.from({length:works.length},(_,i)=>gridRect(i,W,H,works.length));
+  assert.equal(new Set(rects.map(r=>`${r.x},${r.y}`)).size,works.length);
   for (const r of rects) { assert.ok(r.w>0 && r.h>0); assert.ok(r.x>=0 && r.y>=0 && r.x+r.w<=W && r.y+r.h<=H); }
   for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){
     const a=rects[i],b=rects[j];assert.ok(a.x+a.w<=b.x+.001||b.x+b.w<=a.x+.001||a.y+a.h<=b.y+.001||b.y+b.h<=a.y+.001);

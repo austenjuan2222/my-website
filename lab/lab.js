@@ -1,8 +1,8 @@
 // 首頁作品實驗室：照 motionsites「Experiments Gallery」prompt 逐字重做（單一全螢幕畫面、滾輪帶動）。
-// 圖片與文字全部換成阮孟杰自己的 15 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
+// 圖片與文字全部換成阮孟杰自己的 8 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
 import * as THREE from 'three';
 import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js?v=20261204a';
-import { works } from './works.js?v=20261204c';
+import { works } from './works.js?v=20261211b';
 import { aiot } from './aiot.js';
 import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
 
@@ -186,7 +186,7 @@ export function initLab() {
   const cross = crossMesh(); crossScene.add(cross);
   let crossAng = 0, crossBoost = 0;
 
-  // 卡片：3 份 × 10 張，無限循環
+  // 卡片：3 份 × 8 張，無限循環
   const loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
   const textures = works.map(w => {
     const rec = { tex: null, aspect: .68 };
@@ -311,7 +311,7 @@ export function initLab() {
     document.querySelectorAll('[data-palette]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
   }));
 
-  // LIST/GRID：每件作品取最靠近中間的那一份，變形成置中 5×2 格
+  // LIST/GRID：每件作品取最靠近中間的那一份，變形成置中格線
   let now = performance.now();
   gridBtn.addEventListener('click', () => {
     gridOn = !gridOn;
@@ -375,7 +375,7 @@ export function initLab() {
     showcase.hidden = !isAiot;
     detail.classList.toggle('has-showcase', isAiot);
     dImg.src = w.img; dImg.alt = w.title + ' 海報';
-    // 專屬預覽圖（非海報）：AIOT→aiot-demo、campus→preview-campus、fitting→preview-fitting，其他隱藏
+    // 專屬預覽圖（非海報）：AIOT→aiot-demo、fitting→preview-fitting，其他隱藏
     let dPreview = detail.querySelector('.d-preview');
     if (!dPreview) {
       dPreview = document.createElement('img');
@@ -383,7 +383,7 @@ export function initLab() {
       dPreview.alt = '';
       dImg.after(dPreview);
     }
-    const previewSrc = { aiot: 'lab/img/aiot-demo.jpg', campus: 'lab/img/preview-campus.webp', fitting: 'lab/img/preview-fitting.webp' }[w.id];
+    const previewSrc = { aiot: 'lab/img/aiot-demo.jpg', fitting: 'lab/img/preview-fitting.webp' }[w.id];
     if (previewSrc) { dPreview.src = previewSrc; dPreview.alt = w.title + ' 預覽'; dPreview.hidden = false; }
     else { dPreview.removeAttribute('src'); dPreview.alt = ''; dPreview.hidden = true; }
     dNum.textContent = 'EXPERIMENT ' + String(i + 1).padStart(2, '0');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-// 從 split.html 取出純函式 calcSplit 來測
-const html = readFileSync(new URL('../split.html', import.meta.url), 'utf8');
+// 從合併後的 dining-bill.js 取出純函式 calcSplit 來測
+const html = readFileSync(new URL('../lab/dining-bill.js', import.meta.url), 'utf8');
 const src = html.slice(html.indexOf('function validPeople'), html.indexOf('window.calcSplit'));
 const calcSplit = new Function(src + '; return calcSplit;')();
 

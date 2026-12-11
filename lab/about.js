@@ -1,5 +1,5 @@
 // 關於頁的動態：照 Maya Lind Profile prompt（一個時鐘驅動所有小動畫），內容換成阮孟杰自己的
-import { works } from './works.js';
+import { works } from './works.js?v=20261211b';
 
 const $ = s => document.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,7 +36,7 @@ voice.addEventListener('click', () => {
   if (hit) hit.click();
 });
 
-// 正在玩：10 件作品輪流，前後切換、播放暫停
+// 正在玩：8 件作品輪流，前後切換、播放暫停
 const pImg = $('#pImg'), pAlbum = $('#pAlbum'), pTitle = $('#pTitle'), pSub = $('#pSub'), pFill = $('#pFill'), pNow = $('#pNow'), pToggle = $('#pToggle');
 const TRACK = 192;
 let wi = 0, playing = !reduced, songT = 34;
@@ -94,7 +94,7 @@ fetch('news.json', { cache: 'no-store' })
 
 // 我怎麼做：每 1.9 秒換一步，點了停 6 秒
 const STEPS = [
-  ['01 找問題', '從生活裡的小麻煩出發：選擇障礙、聚餐分帳、睡不飽，先想清楚誰會用、在哪裡用。'],
+  ['01 找問題', '從生活裡的小麻煩出發：午餐吃什麼、聚餐分帳、穿搭靈感，先想清楚誰會用、在哪裡用。'],
   ['02 快速原型', '用 Vibe Coding 和 AI 協作，一天內先做出能動的版本，再慢慢補細節。'],
   ['03 實際測試', '拿給同學用自己的手機試，找出看不懂、按不到、會卡住的地方。'],
   ['04 上線改版', '放上 GitHub Pages 讓大家用，依回饋持續修，畫面和速度都要顧到。']
