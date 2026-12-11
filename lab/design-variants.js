@@ -288,9 +288,15 @@ function initDirector() {
   const menu = $('#dirMenu');
   const burger = $('#dirBurger');
   const closeBtn = $('#dirMenuClose');
+  if (menu) menu.inert = true;
   const setMenu = (open) => {
     if (!menu) return;
     menu.classList.toggle('open', open);
+    menu.inert = !open;
+    menu.setAttribute('aria-modal', String(open));
+    for (const section of document.body.children) {
+      if (section !== menu && section.tagName !== 'SCRIPT') section.inert = open;
+    }
     menu.setAttribute('aria-hidden', String(!open));
     burger?.setAttribute('aria-expanded', String(open));
     if (open) closeBtn?.focus(); else burger?.focus();
@@ -298,6 +304,13 @@ function initDirector() {
   burger?.addEventListener('click', () => setMenu(true));
   closeBtn?.addEventListener('click', () => setMenu(false));
   menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  menu?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const controls = [...menu.querySelectorAll('a[href],button:not([disabled])')];
+    const first = controls[0], last = controls.at(-1);
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.classList.contains('open')) setMenu(false); });
 
   select(0);
