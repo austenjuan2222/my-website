@@ -1,0 +1,29 @@
+name: 更新國道路網資料
+
+on:
+  schedule:
+    - cron: '17 19 * * *'   # UTC 19:17 = 台灣時間 03:17
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/update-freeway.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 抓高公局路網與即時快照（交通部高速公路局「交通資料庫」）
+        run: node scripts/freeway-build.mjs
+
+      - name: 存回 repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/freeway
+          git diff --cached --quiet || git commit -m "更新國道路網資料"
+          git push
