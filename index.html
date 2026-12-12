@@ -35,6 +35,44 @@
     { "imports": { "three": "https://unpkg.com/three@0.143.0/build/three.module.js" } }
     </script>
     <link rel="stylesheet" href="lab/lab.css?v=20261212c">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1020">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://austenjuan2222.github.io/my-website/#person",
+      "name": "阮孟杰",
+      "alternateName": "Meng-Jie Juan",
+      "url": "https://austenjuan2222.github.io/my-website/",
+      "image": "https://austenjuan2222.github.io/my-website/favicon.png",
+      "jobTitle": "大同大學資訊工程系學生",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "大同大學"
+      },
+      "knowsAbout": [
+        "AIoT",
+        "智慧物聯網",
+        "互動網頁"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://austenjuan2222.github.io/my-website/#website",
+      "name": "阮孟杰作品集",
+      "url": "https://austenjuan2222.github.io/my-website/",
+      "inLanguage": "zh-Hant",
+      "author": {
+        "@id": "https://austenjuan2222.github.io/my-website/#person"
+      }
+    }
+  ]
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(e){console.warn('sw',e)})})}</script>
 </head>
 <!-- 版面照 motionsites「Experiments Gallery」prompt 逐字重做；內容換成阮孟杰自己的 11 件作品 -->
 <body class="lab-page">
