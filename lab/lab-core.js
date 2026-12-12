@@ -43,3 +43,18 @@ export const crossJump = rand => 3 + Math.min(3, Math.floor(rand() * 4));
 
 // LIST/GRID 進度的逼近
 export const gridEase = (p, target, dt) => p + (target - p) * (1 - 0.88 ** (dt * 60));
+
+// 最新消息：只收 http(s) 連結與字串標題，最多 max 則，日期壞掉就給空字串
+export function pickNews(items, max = 3) {
+  if (!Array.isArray(items)) return [];
+  const out = [];
+  for (const item of items) {
+    if (out.length >= max) break;
+    if (!item || typeof item.title !== 'string' || !item.title.trim() || typeof item.link !== 'string') continue;
+    let url; try { url = new URL(item.link); } catch { continue; }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
+    const d = new Date(item.date);
+    out.push({ title: item.title.trim(), href: url.href, date: Number.isNaN(+d) ? '' : d.toISOString().slice(0, 10) });
+  }
+  return out;
+}

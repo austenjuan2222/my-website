@@ -125,3 +125,16 @@ body:has(.lab-detail.has-showcase.open){touch-action:pan-y}
   .lab-hint:not([hidden]){display:block;position:fixed;top:12%;left:6%;font-size:13px;color:var(--txt);pointer-events:none}
   .lab-off .lab-hint,.is-grid .lab-hint{display:none}
 }
+
+/* 最新消息（小字面板，沿用同一組字體與色彩；失敗時 hidden） */
+.lab-news{position:fixed;left:1.1%;bottom:6%;z-index:3;width:min(26vw,320px);font:400 max(9px,.74vw)/1.5 var(--mono);letter-spacing:.04em}
+.lab-news[hidden]{display:none}
+.ln-head{color:var(--mute);text-transform:uppercase;margin-bottom:6px}
+.ln-list{list-style:none;display:grid;gap:6px}
+.ln-list li{display:grid;gap:1px}
+.ln-list time{color:var(--mute)}
+.ln-list a{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:2px 0}
+.ln-list a:hover{text-decoration:underline}
+body.is-grid .lab-news{opacity:0;pointer-events:none}
+.lab-news{transition:opacity .45s var(--ease)}
+@media (max-width:760px){.lab-news{width:auto;right:5%;left:5%;bottom:5.4%;font-size:11px}.ln-head,.ln-list time{display:none}.ln-list li:nth-child(n+2){display:none}}

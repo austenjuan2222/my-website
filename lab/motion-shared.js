@@ -1,6 +1,6 @@
-// 影像帶 / 球形兩個作品集版型共用：作品資料（來自 lab/works.js 正規七件）、
+// 影像帶 / 球形兩個作品集版型共用：作品資料（來自 lab/works.js 正規十一件）、
 // 海報 canvas（圖片＋標題列，背側鏡像版供翻面可讀）、動態預覽影片池（限制同時解碼數）。
-import { works } from './works.js?v=20261212b';
+import { works } from './works.js?v=20261212c';
 
 export const MOTION_WORKS = works.map((w) => ({
   ...w,
