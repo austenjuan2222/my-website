@@ -51,12 +51,25 @@
         .day p,.tip p{font-size:14px;color:var(--muted)}
         .tip h3{color:var(--accent);margin-bottom:4px}
         footer{border-top:1px solid var(--line);padding-top:16px;margin-top:28px;font-size:14px}
+        .live{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .live .tip{min-height:7.5rem}
+        .live .big{font-size:30px;font-weight:800;color:var(--ink);line-height:1.2}
+        .live .good{color:#5df0a8}.live .moderate{color:#f5d76e}.live .bad{color:#ffa45c}.live .very-bad{color:#ff6b6b}
+        .live ul{list-style:none;margin:0;padding:0;font-size:14px;color:var(--muted)}
+        .live li+li{margin-top:4px}
+        .live small{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+        @media(max-width:650px){.live{grid-template-columns:1fr}}
         @media(max-width:650px){.forecast,.tips{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:380px){main{padding:16px}.day,.tip{padding:10px}}
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="lab/chrome.css?v=20261202d">
     <script type="module" src="lab/chrome.js?v=20261202d"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1020">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"天氣預報","url":"https://austenjuan2222.github.io/my-website/weather.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"zh-Hant","description":"台北即時天氣、7 天預報、空氣品質與 YouBike 即時車位，資料來自 Open-Meteo 與臺北市開放資料。","author":{"@type":"Person","name":"阮孟杰"}}
+</script>
 </head>
 <body class="wx">
 <main>
@@ -87,7 +100,14 @@
         <h2 id="tips-title">生活建議</h2>
         <ul id="tips" class="tips"></ul>
     </section>
-    <footer>天氣資料來源 <a href="https://open-meteo.com/">Open-Meteo</a>。定位經同意後，座標會用於向 Open-Meteo 查詢當地預報。</footer>
+    <section aria-labelledby="live-title">
+        <h2 id="live-title">即時空品與 YouBike</h2>
+        <div class="live">
+            <article class="tip" id="air-card" aria-live="polite"><h3>空氣品質</h3><p>載入中…</p></article>
+            <article class="tip" id="bike-card" aria-live="polite"><h3>附近 YouBike</h3><p>載入中…</p></article>
+        </div>
+    </section>
+    <footer>天氣資料來源 <a href="https://open-meteo.com/">Open-Meteo</a>；空品來自 <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo Air Quality</a>（US AQI），YouBike 資料來自<a href="https://data.gov.tw/dataset/137993">臺北市資料大平台</a>。定位經同意後，座標會用於向 Open-Meteo 查詢當地預報。</footer>
 </main>
 <script>
     const taipei = { latitude: 25.033, longitude: 121.5654, name: '台北' };
@@ -201,6 +221,7 @@
         ui.forecast.replaceChildren(...days);
         ui.tips.replaceChildren(...tips);
         displayedPlace = place;
+        document.dispatchEvent(new CustomEvent('wx:place', { detail: place }));
     }
 
     // 台北的資料快取 30 分鐘：免費 API 偶爾回 429，失敗時改顯示上次的資料
@@ -276,6 +297,63 @@
     });
 
     loadForecast(taipei);
+</script>
+<script type="module">
+    import { parseAir, nearestStations, parseStations } from './lab/live-data-core.js';
+    const airCard = document.getElementById('air-card'), bikeCard = document.getElementById('bike-card');
+    const FAIL = '暫時無法取得';
+    const fill = (card, nodes) => card.replaceChildren(card.querySelector('h3'), ...nodes);
+    const p = (text, cls) => { const e = document.createElement('p'); e.textContent = text; if (cls) e.className = cls; return e; };
+    const note = text => { const e = document.createElement('small'); e.textContent = text; return e; };
+    const timed = async (url, ms = 10000) => {
+        const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+        try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+        finally { clearTimeout(t); }
+    };
+    let airToken = 0, bikeToken = 0, stations;
+    async function loadAir(place) {
+        const token = ++airToken;
+        fill(airCard, [p('載入中…')]);
+        try {
+            const q = new URLSearchParams({ latitude: place.latitude, longitude: place.longitude, current: 'us_aqi,pm2_5,pm10' });
+            const air = parseAir(await timed('https://air-quality-api.open-meteo.com/v1/air-quality?' + q));
+            if (token !== airToken) return;
+            if (!air) throw new Error('bad air data');
+            fill(airCard, [p('US AQI ' + air.aqi, 'big ' + air.level.tone), p(air.level.label),
+                note('PM2.5 ' + (air.pm25 ?? '—') + ' · PM10 ' + (air.pm10 ?? '—') + ' µg/m³ · 來源 Open-Meteo')]);
+        } catch { if (token === airToken) fill(airCard, [p(FAIL), note('來源 Open-Meteo Air Quality')]); }
+    }
+    async function loadBikes(place) {
+        const token = ++bikeToken;
+        fill(bikeCard, [p('載入中…')]);
+        try {
+            stations ??= parseStations(await timed('https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json', 15000));
+            if (!stations.length) throw new Error('empty list');
+            if (token !== bikeToken) return;
+            const near = nearestStations(stations, place.latitude, place.longitude, 3);
+            if (!near.length || near[0].distanceM > 5000) {
+                fill(bikeCard, [p('附近 5 公里內沒有 YouBike 站點'), note('資料涵蓋雙北，來源臺北市資料大平台')]);
+                return;
+            }
+            const list = document.createElement('ul');
+            for (const s of near) {
+                const li = document.createElement('li');
+                li.textContent = s.sna.replace(/^YouBike2\.0_/, '') + '（' + s.distanceM + ' m）可借 '
+                    + s.available_rent_bikes + ' · 可還 ' + s.available_return_bikes;
+                list.append(li);
+            }
+            fill(bikeCard, [list, note('來源 臺北市資料大平台，約每分鐘更新')]);
+        } catch { stations = undefined; if (token === bikeToken) fill(bikeCard, [p(FAIL), note('來源 臺北市資料大平台')]); }
+    }
+    // 先以台北載入，不依賴預報成功；定位成功（座標改變）才重載
+    let shown;
+    const refresh = place => {
+        const key = place.latitude + ',' + place.longitude;
+        if (key === shown) return;
+        shown = key; loadAir(place); loadBikes(place);
+    };
+    refresh({ latitude: 25.033, longitude: 121.5654 });
+    document.addEventListener('wx:place', e => refresh(e.detail));
 </script>
 <script type="module" src="lab/site-upgrade.js?v=20261211b"></script></body>
 </html>
