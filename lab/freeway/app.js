@@ -1,0 +1,279 @@
+// 國道數位孿生：頁面層（MapLibre 地圖、資料、面板、2D 降級）。
+// 純函式（speedColor / summarize / fmtDataTime / fmtClock）可在 node 測試；DOM 與 maplibre 只在 createApp 內使用。
+import { speedFor } from './data-core.js';
+import { buildNetwork } from './sim-core.js';
+import { sunPosition, sunsetTime, glowIndex, weatherFactor } from './sky-core.js';
+
+export const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+const TAIWAN = { center: [120.95, 23.75], zoom: 6.6 };
+
+/** 速度（km/h）→ 顏色：≥80 綠、40–80 黃、<40 紅。 */
+export function speedColor(kmh) {
+  return kmh >= 80 ? '#5df0a8' : kmh >= 40 ? '#ffd36b' : '#ff7a90';
+}
+
+/** 全網摘要：平均車速、壅塞（<40km/h）段數、最慢前 n 段。 */
+export function summarize(sections, live, n = 5) {
+  const rows = sections.map((s) => ({ s, v: speedFor(s, live) }));
+  if (!rows.length) return { avg: 0, congested: 0, top: [] };
+  let sum = 0, w = 0, congested = 0;
+  for (const r of rows) {
+    const wt = s_len(r.s);
+    sum += r.v * wt; w += wt;
+    if (r.v < 40) congested++;
+  }
+  const top = rows.filter((r) => r.v < 40).sort((a, b) => a.v - b.v).slice(0, n)
+    .map((r) => ({ id: r.s.id, name: r.s.name, speed: Math.round(r.v), section: r.s }));
+  return { avg: w ? sum / w : 0, congested, top };
+}
+function s_len(s) { return s.len > 0 ? s.len : 1; }
+
+/** '2026-12-12T22:04:00+08:00' → '22:04'（直接取字串，不受瀏覽器時區影響）。 */
+export function fmtDataTime(t) {
+  const m = /T(\d{2}:\d{2})/.exec(t || '');
+  return m ? m[1] : '--:--';
+}
+
+/** Date → 台灣時間 HH:MM。 */
+export function fmtClock(d) {
+  if (!d) return '--:--';
+  return new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+}
+
+const COMPASS = ['北', '東北', '東', '東南', '南', '西南', '西', '西北'];
+export function compass(az) { return COMPASS[Math.round(((az % 360) + 360) % 360 / 45) % 8]; }
+
+export function mapDistanceKm(a, b) {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (b[1] - a[1]) * rad, dLon = (b[0] - a[0]) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+async function fetchJson(url, timeoutMs) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+
+export function createApp({ mapEl, overlayCanvas }) {
+  const $ = (id) => document.getElementById(id);
+  const app = { live: null, liveKind: '', sections: [], net: null, weather: defaultWeather() };
+
+  function defaultWeather() {
+    return { precip: 0, visibility: 24000, cloudLow: 0, cloudMid: 0, cloudHigh: 0, pm25: 0, ok: false };
+  }
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const map = new maplibregl.Map({
+    container: mapEl, style: STYLE_URL, center: TAIWAN.center,
+    zoom: innerWidth < 640 ? 6 : TAIWAN.zoom, maxPitch: 85, attributionControl: { compact: true },
+  });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+  app.map = map;
+
+  const mapLoaded = new Promise((res) => map.once('load', res));
+
+  function geojson() {
+    return {
+      type: 'FeatureCollection',
+      features: app.sections.map((s) => ({
+        type: 'Feature', properties: { id: s.id, speed: speedFor(s, app.live) },
+        geometry: { type: 'LineString', coordinates: s.path },
+      })),
+    };
+  }
+
+  function ensureLayer() {
+    if (map.getSource('freeway')) { map.getSource('freeway').setData(geojson()); return; }
+    map.addSource('freeway', { type: 'geojson', data: geojson() });
+    map.addLayer({
+      id: 'freeway-line', type: 'line', source: 'freeway',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 9, 4, 13, 7],
+        'line-color': ['step', ['get', 'speed'], '#ff7a90', 40, '#ffd36b', 80, '#5df0a8'],
+        'line-opacity': 0.92,
+      },
+    });
+  }
+
+  function renderTraffic() {
+    const sum = summarize(app.sections, app.live);
+    const kind = app.liveKind === 'live' ? '即時' : '快照';
+    $('data-time').textContent = app.live ? `${fmtDataTime(app.live.t)}（${kind}）` : '無資料';
+    $('avg-speed').textContent = app.sections.length ? `${Math.round(sum.avg)} km/h` : '—';
+    $('cong-count').textContent = `${sum.congested} / ${app.sections.length} 段`;
+    const ul = $('top-list');
+    ul.textContent = '';
+    if (!sum.top.length) {
+      const li = document.createElement('li');
+      li.className = 'note'; li.textContent = '目前沒有低於 40 km/h 的路段';
+      ul.append(li);
+    }
+    for (const t of sum.top) {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      const n = document.createElement('span'); n.textContent = t.name;
+      const sp = document.createElement('span'); sp.className = 'sp'; sp.textContent = `${t.speed} km/h`;
+      b.append(n, sp);
+      b.addEventListener('click', () => flyTo(t.section));
+      li.append(b); ul.append(li);
+    }
+    if (map.isStyleLoaded() || map.getSource('freeway')) ensureLayer();
+  }
+
+  function flyTo(section) {
+    const b = new maplibregl.LngLatBounds();
+    for (const p of section.path) b.extend(p);
+    map.fitBounds(b, { padding: 120, maxZoom: 13, duration: reduced ? 0 : 1200 });
+  }
+
+  async function loadSections() {
+    const j = await fetchJson('data/freeway/sections.json', 15000);
+    app.sections = (j.sections || []).filter((s) => s.path && s.path.length >= 2);
+    app.net = buildNetwork(app.sections);
+    app.secById = new Map(app.sections.map((s) => [s.id, s]));
+  }
+
+  async function loadLive() {
+    const ep = window.FREEWAY_LIVE_ENDPOINT;
+    if (ep) {
+      try {
+        app.live = await fetchJson(ep.replace(/\/$/, '') + '/live', 8000);
+        app.liveKind = 'live';
+        return;
+      } catch { /* 改用快照 */ }
+    }
+    try {
+      app.live = await fetchJson('data/freeway/live-snapshot.json', 8000);
+      app.liveKind = 'snapshot';
+    } catch { app.live = null; app.liveKind = ''; }
+  }
+
+  // ---- 天氣 ----
+  let wxCenter = null;
+  async function loadWeather(force) {
+    const c = map.getCenter();
+    const here = [c.lng, c.lat];
+    if (!force && wxCenter && mapDistanceKm(wxCenter, here) < 20) return;
+    wxCenter = here;
+    const lat = c.lat.toFixed(3), lon = c.lng.toFixed(3);
+    const w = defaultWeather();
+    try {
+      const f = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=precipitation,visibility,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code&timezone=Asia%2FTaipei`, 8000);
+      const cur = f.current || {};
+      w.precip = cur.precipitation ?? 0; w.visibility = cur.visibility ?? 24000;
+      w.cloudLow = cur.cloud_cover_low ?? 0; w.cloudMid = cur.cloud_cover_mid ?? 0; w.cloudHigh = cur.cloud_cover_high ?? 0;
+      w.ok = true;
+    } catch { /* 保留預設 */ }
+    try {
+      const a = await fetchJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5&timezone=Asia%2FTaipei`, 8000);
+      w.pm25 = a.current?.pm2_5 ?? 0;
+    } catch { /* 保留預設 */ }
+    app.weather = w;
+    renderWeather();
+  }
+
+  function getWeather() {
+    const c = map.getCenter();
+    const w = app.weather;
+    return {
+      precip: w.precip, visibility: w.visibility, cloudLow: w.cloudLow, cloudMid: w.cloudMid, cloudHigh: w.cloudHigh,
+      pm25: w.pm25, sun: sunPosition(new Date(), c.lat, c.lng),
+    };
+  }
+
+  function renderWeather() {
+    const w = app.weather, c = map.getCenter();
+    $('w-precip').textContent = w.ok ? `${w.precip} mm/h` : '—';
+    $('w-vis').textContent = w.ok ? `${(w.visibility / 1000).toFixed(1)} km` : '—';
+    $('w-pm25').textContent = w.ok || w.pm25 ? `${Math.round(w.pm25)} µg/m³` : '—';
+    $('wx-status').textContent = w.ok ? '' : '天氣資料暫時取不到';
+    const g = glowIndex(w);
+    const now = new Date();
+    const set = sunsetTime(now, c.lat, c.lng);
+    $('glow-score').textContent = w.ok ? String(g.score) : '—';
+    $('glow-label').textContent = w.ok ? g.label : '';
+    if (set) {
+      const az = sunPosition(set, c.lat, c.lng).azimuthDeg;
+      $('sunset').textContent = `${fmtClock(set)}，方位${compass(az)}（${Math.round(az)}°）`;
+    } else $('sunset').textContent = '—';
+    const f = weatherFactor(w);
+    $('wx-effect').textContent = f.speedMul < 1 ? `天氣影響：模擬車速 ×${f.speedMul}、車距 ×${f.gapMul}` : '天氣對車流無明顯影響';
+    document.querySelector('.fallback-sky')?.style.setProperty('background',
+      `linear-gradient(${sunPosition(now, c.lat, c.lng).altitudeDeg > 0 ? '#16336e' : '#0b1230'},rgba(11,18,48,0))`);
+  }
+
+  function getTargetSpeeds() {
+    const f = weatherFactor(app.weather);
+    const segs = app.net ? app.net.segs : [];
+    const out = new Float32Array(segs.length);
+    for (let i = 0; i < segs.length; i++) {
+      const s = app.secById.get(segs[i].id);
+      out[i] = (s ? speedFor(s, app.live) : (segs[i].limit || 90) * 0.9) / 3.6 * f.speedMul;
+    }
+    return out;
+  }
+
+  async function detectGpu() {
+    try {
+      if (!navigator.gpu) return null;
+      const adapter = await navigator.gpu.requestAdapter();
+      return adapter ? await adapter.requestDevice() : null;
+    } catch { return null; }
+  }
+
+  async function startGpu(detail) {
+    const device = await detectGpu();
+    if (!device) return false;
+    let sim, sky;
+    try { sim = await import('./gpu-sim.js'); } catch { /* 尚未提供，維持 2D */ }
+    try { sky = await import('./gpu-sky.js'); } catch { /* 同上 */ }
+    let started = false;
+    try {
+      if (sky?.startGpuSky) {
+        await sky.startGpuSky({ device, canvas: $('sky-canvas'), map, getWeather });
+        document.querySelector('.fallback-sky')?.classList.add('hidden');
+        started = true;
+      }
+      if (sim?.startGpuSim) {
+        await sim.startGpuSim({ device, canvas: overlayCanvas, map, net: detail.net, getTargetSpeeds, getWeather });
+        started = true;
+      }
+    } catch (e) { console.warn('GPU 模組啟動失敗，維持 2D', e); started = false; }
+    if (started) map.setPaintProperty('freeway-line', 'line-opacity', 0.3);
+    return started;
+  }
+
+  $('tilt').addEventListener('click', () => map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 78, duration: reduced ? 0 : 900 }));
+  $('toggle').addEventListener('click', () => {
+    const p = $('panel'); const c = p.classList.toggle('collapsed');
+    $('toggle').textContent = c ? '展開' : '收合';
+  });
+
+  let refreshTimer = null;
+  const ready = (async () => {
+    await Promise.all([loadSections().catch(() => { app.sections = []; app.net = buildNetwork([]); app.secById = new Map(); }), mapLoaded]);
+    await loadLive();
+    ensureLayer();
+    renderTraffic();
+    renderWeather();
+    loadWeather(true);
+    map.on('moveend', () => loadWeather(false));
+    refreshTimer = setInterval(async () => { await loadLive(); renderTraffic(); }, 60000);
+    const detail = { map, net: app.net, getTargetSpeeds, getWeather };
+    window.dispatchEvent(new CustomEvent('freeway:ready', { detail }));
+    await startGpu(detail);
+    return detail;
+  })();
+
+  app.ready = ready;
+  app.stop = () => clearInterval(refreshTimer);
+  return app;
+}

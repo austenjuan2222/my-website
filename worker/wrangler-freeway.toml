@@ -1,0 +1,3 @@
+name = "freeway-live"
+main = "freeway-live.js"
+compatibility_date = "2025-01-01"
