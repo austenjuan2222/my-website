@@ -124,3 +124,5 @@ export function weatherFactor({ precip = 0, visibility = Infinity }) {
 export function hazeFromPm25(pm25) {
   return Math.max(0, Math.min(1, pm25 / 75));
 }
+
+export { localSiderealDegrees, precessJ2000, equatorialToHorizontal, horizontalDirection, moonState } from './astronomy.js';

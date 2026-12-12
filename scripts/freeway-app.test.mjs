@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { speedColor, summarize, fmtDataTime, compass, mapDistanceKm } from '../lab/freeway/app.js';
+import { createApp, speedColor, summarize, fmtDataTime, compass, mapDistanceKm } from '../lab/freeway/app.js';
 
 test('speedColor thresholds', () => {
   assert.equal(speedColor(80), '#5df0a8');
@@ -29,4 +29,45 @@ test('fmtDataTime / compass / distance', () => {
   assert.equal(compass(240), '西南');
   assert.equal(compass(359), '北');
   assert.ok(Math.abs(mapDistanceKm([121, 25], [121, 26]) - 111) < 1);
+});
+
+test('weather refresh uses current center and ignores older responses', async () => {
+  const originals = Object.fromEntries(['document', 'window', 'maplibregl', 'matchMedia', 'innerWidth', 'navigator', 'fetch', 'setInterval', 'clearInterval', 'CustomEvent'].map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  const timers = [], pending = [], elements = new Map();
+  let map;
+  class FakeMap {
+    constructor() { map = this; this.center = { lng: 121, lat: 25 }; this.handlers = {}; }
+    addControl() {} once(_, fn) { fn(); } getCenter() { return this.center; }
+    on(name, fn) { this.handlers[name] = fn; } getSource() { return null; }
+    addSource() {} addLayer() {} isStyleLoaded() { return false; }
+  }
+  const set = (key, value) => Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+  try {
+    set('document', { getElementById(id) { if (!elements.has(id)) elements.set(id, { textContent: '', addEventListener() {}, classList: { toggle() {} }, append() {} }); return elements.get(id); }, createElement() { return { append() {}, addEventListener() {} }; }, querySelector() { return null; } });
+    set('window', { dispatchEvent() {} }); set('maplibregl', { Map: FakeMap, NavigationControl: class {} });
+    set('matchMedia', () => ({ matches: false })); set('innerWidth', 800); set('navigator', {});
+    set('CustomEvent', class {}); set('setInterval', (fn, ms) => { const timer = { fn, ms, cleared: false }; timers.push(timer); return timer; }); set('clearInterval', timer => { if (timer) timer.cleared = true; });
+    set('fetch', async url => {
+      if (url.includes('forecast?')) return new Promise(resolve => pending.push({ url, resolve }));
+      if (url.includes('air-quality?')) return { ok: true, json: async () => ({ current: {} }) };
+      return { ok: true, json: async () => url.includes('sections') ? { sections: [] } : {} };
+    });
+    const app = createApp({});
+    await app.ready;
+    const timer = timers.find(t => t.ms === 600000);
+    assert.ok(timer);
+    assert.equal(pending.length, 1);
+    map.center = { lng: 122, lat: 24 };
+    timer.fn();
+    assert.match(pending[1].url, /latitude=24\.000&longitude=122\.000/);
+    pending[1].resolve({ ok: true, json: async () => ({ current: { precipitation: 2 } }) });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    pending[0].resolve({ ok: true, json: async () => ({ current: { precipitation: 1 } }) });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(app.weather.precip, 2);
+    app.stop();
+    assert.equal(timer.cleared, true);
+  } finally {
+    for (const [key, descriptor] of Object.entries(originals)) descriptor ? Object.defineProperty(globalThis, key, descriptor) : delete globalThis[key];
+  }
 });
