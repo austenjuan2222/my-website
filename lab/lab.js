@@ -320,7 +320,8 @@ export function initLab() {
   });
 
   // 詳情
-  const dImg = detail.querySelector('img'), dNum = detail.querySelector('.d-num'), dCode = detail.querySelector('.d-code'),
+  const dImg = detail.querySelector('img'), dPreview = detail.querySelector('.d-preview'),
+    dNum = detail.querySelector('.d-num'), dCode = detail.querySelector('.d-code'),
     dTitle = detail.querySelector('.d-title'), dDesc = detail.querySelector('.d-desc'), dGo = detail.querySelector('.d-go'),
     dClose = detail.querySelector('.d-close'), dBlocks = detail.querySelector('.d-blocks');
   const showcase = detail.querySelector('.d-showcase');
@@ -367,17 +368,18 @@ export function initLab() {
     showcase.hidden = !isAiot;
     detail.classList.toggle('has-showcase', isAiot);
     dImg.src = w.img; dImg.alt = w.title + ' 海報';
-    // 專屬預覽圖（非海報）：AIOT→aiot-demo、fitting→preview-fitting，其他隱藏
-    let dPreview = detail.querySelector('.d-preview');
-    if (!dPreview) {
-      dPreview = document.createElement('img');
-      dPreview.className = 'd-preview';
-      dPreview.alt = '';
-      dImg.after(dPreview);
-    }
+    dPreview.hidden = true;
     const previewSrc = { aiot: 'lab/img/aiot-demo.jpg', fitting: 'lab/img/preview-fitting.webp' }[w.id];
-    if (previewSrc) { dPreview.src = previewSrc; dPreview.alt = w.title + ' 預覽'; dPreview.hidden = false; }
-    else { dPreview.removeAttribute('src'); dPreview.alt = ''; dPreview.hidden = true; }
+    if (previewSrc) {
+      dPreview.src = previewSrc;
+      dPreview.alt = w.title + ' 預覽';
+      dPreview.decode().then(() => {
+        if (dPreview.getAttribute('src') === previewSrc) dPreview.hidden = false;
+      }).catch(() => { /* 預覽無法載入時保留完整海報 */ });
+    } else {
+      dPreview.removeAttribute('src');
+      dPreview.alt = '';
+    }
     dNum.textContent = 'EXPERIMENT ' + String(i + 1).padStart(2, '0');
     dCode.textContent = w.code; dTitle.textContent = w.title; dDesc.textContent = w.desc;
     dGo.href = w.href;
@@ -388,13 +390,14 @@ export function initLab() {
     lastFocus = document.activeElement === document.body || document.activeElement === canvas
       ? document.querySelector(`[data-open="${i}"]`) : document.activeElement;
     clearTimeout(closeTimer);
-    detail.hidden = false; requestAnimationFrame(() => detail.classList.add('open'));
+    detail.hidden = false; detail.inert = false; detail.scrollTop = 0;
+    requestAnimationFrame(() => { if (!detail.inert) detail.classList.add('open'); });
     setInert(true);
     dClose.focus();
     blip(440);
   }
   // 詳情開著時，背景全部 inert，Tab 不會跑出去
-  const behind = ['.lab-nav', '.lab-foot', '.style-switcher', '.lab-cross', '.lab-list', '.lab-toast'].map(s => document.querySelector(s)).filter(Boolean);
+  const behind = document.querySelectorAll('.lab-nav, .lab-foot, .style-switcher, .lab-cross, .lab-list, .lab-toast, .hub-launcher');
   function setInert(on) { behind.forEach(el => { el.inert = on; if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }); }
   function closeDetail() {
     player.replaceChildren();
@@ -406,11 +409,20 @@ export function initLab() {
       history.replaceState(history.state, '', url);
     }
     detail.classList.remove('open');
+    detail.inert = true;
     closeTimer = setTimeout(() => { detail.hidden = true; }, 700);
     lastFocus && lastFocus.focus && lastFocus.focus();
   }
   dClose.addEventListener('click', closeDetail);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && detailOpen()) closeDetail(); });
+  detail.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeDetail(); return; }
+    if (e.key !== 'Tab') return;
+    const focusable = [...detail.querySelectorAll('a[href], button, iframe')].filter(el => !el.closest('[hidden]'));
+    const first = focusable[0], last = focusable.at(-1);
+    if (e.shiftKey ? document.activeElement !== first : document.activeElement !== last) return;
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  });
   document.querySelectorAll('[data-open]').forEach(b => {
     b.addEventListener('click', () => openDetail(+b.dataset.open));
     // 鍵盤 Tab 到清單裡的作品時，輪播轉到那件，讓看得見的人也知道焦點在哪
