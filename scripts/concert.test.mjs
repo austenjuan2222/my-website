@@ -41,6 +41,7 @@ test('toEvent builds an event or rejects bad payloads', () => {
   assert.equal(ev.firstSeen, '2026-12-12T00:00:00Z');
   assert.equal(toEvent({ StatusCode: 1, Item: null }, artists, 'x'), null);
   assert.equal(toEvent(null, artists, 'x'), null);
+  assert.equal(toEvent({ StatusCode: 0, Item: { ActivityID: 9, ActivityName: '日本籃球友誼賽', ActivityCategoryCode: 'sport' } }, artists, 'x').genre, null);
   assert.equal(toEvent({ StatusCode: 0, Item: { ActivityID: 1, ActivityName: '' } }, artists, 'x'), null);
 });
 

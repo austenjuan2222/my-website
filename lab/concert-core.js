@@ -44,13 +44,15 @@ export function toEvent(payload, artists, nowIso) {
   const item = payload && payload.StatusCode === 0 ? payload.Item : null;
   const name = item && typeof item.ActivityName === 'string' ? item.ActivityName.trim() : '';
   if (!item || !Number.isFinite(Number(item.ActivityID)) || !name) return null;
-  const { genre, artist } = classify(name, artists);
+  const category = typeof item.ActivityCategoryCode === 'string' ? item.ActivityCategoryCode : null;
+  // 只替娛樂類活動分類，避免「日本籃球友誼賽」被當成 J-pop
+  const { genre, artist } = !category || category.includes('entertainment') ? classify(name, artists) : { genre: null, artist: null };
   return {
     id: Number(item.ActivityID),
     name,
     url: IBON_DETAIL + Number(item.ActivityID),
     image: typeof item.ActivityImageURL === 'string' ? item.ActivityImageURL : null,
-    category: item.ActivityCategoryCode ?? null,
+    category,
     platform: 'ibon',
     genre,
     artist,
