@@ -157,12 +157,13 @@ export function createApp({ mapEl, overlayCanvas }) {
   }
 
   // ---- 天氣 ----
-  let wxCenter = null;
+  let wxCenter = null, wxRequest = 0;
   async function loadWeather(force) {
     const c = map.getCenter();
     const here = [c.lng, c.lat];
     if (!force && wxCenter && mapDistanceKm(wxCenter, here) < 20) return;
     wxCenter = here;
+    const request = ++wxRequest;
     const lat = c.lat.toFixed(3), lon = c.lng.toFixed(3);
     const w = defaultWeather();
     try {
@@ -176,6 +177,7 @@ export function createApp({ mapEl, overlayCanvas }) {
       const a = await fetchJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5&timezone=Asia%2FTaipei`, 8000);
       w.pm25 = a.current?.pm2_5 ?? 0;
     } catch { /* 保留預設 */ }
+    if (request !== wxRequest) return;
     app.weather = w;
     renderWeather();
   }
@@ -183,9 +185,10 @@ export function createApp({ mapEl, overlayCanvas }) {
   function getWeather() {
     const c = map.getCenter();
     const w = app.weather;
+    const date = new Date();
     return {
       precip: w.precip, visibility: w.visibility, cloudLow: w.cloudLow, cloudMid: w.cloudMid, cloudHigh: w.cloudHigh,
-      pm25: w.pm25, sun: sunPosition(new Date(), c.lat, c.lng),
+      pm25: w.pm25, date, sun: sunPosition(date, c.lat, c.lng),
     };
   }
 
@@ -257,7 +260,7 @@ export function createApp({ mapEl, overlayCanvas }) {
     $('toggle').textContent = c ? '展開' : '收合';
   });
 
-  let refreshTimer = null;
+  let refreshTimer = null, weatherTimer = null;
   const ready = (async () => {
     await Promise.all([loadSections().catch(() => { app.sections = []; app.net = buildNetwork([]); app.secById = new Map(); }), mapLoaded]);
     await loadLive();
@@ -266,6 +269,7 @@ export function createApp({ mapEl, overlayCanvas }) {
     renderWeather();
     loadWeather(true);
     map.on('moveend', () => loadWeather(false));
+    weatherTimer = setInterval(() => loadWeather(true), 10 * 60 * 1000);
     refreshTimer = setInterval(async () => { await loadLive(); renderTraffic(); }, 60000);
     const detail = { map, net: app.net, getTargetSpeeds, getWeather };
     window.dispatchEvent(new CustomEvent('freeway:ready', { detail }));
@@ -274,6 +278,6 @@ export function createApp({ mapEl, overlayCanvas }) {
   })();
 
   app.ready = ready;
-  app.stop = () => clearInterval(refreshTimer);
+  app.stop = () => { clearInterval(refreshTimer); clearInterval(weatherTimer); wxRequest++; };
   return app;
 }

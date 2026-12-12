@@ -10,6 +10,8 @@
 //   ?pitch=60                      載入後把地圖 pitch 設成指定值
 //   ?sunalt=3&sunaz=250            覆寫太陽高度／方位（度）
 import { hazeFromPm25 } from './sky-core.js';
+import { precessJ2000, localSiderealDegrees, moonState, starColor } from './astronomy.js';
+import { STAR_CATALOG } from './star-catalog.js';
 
 const MAX_RAIN = 6000;
 const FORCED = {
@@ -26,6 +28,9 @@ struct U {
   c: vec4f, // sunDir.xyz, time
   d: vec4f, // fogDensity, rainCount, dt, wind
   e: vec4f, // fogColor.rgb, rainAlpha
+  f: vec4f, // moonDir.xyz, angularRadius
+  g: vec4f, // illuminatedFraction, moonlight, latitude, localSiderealTime
+  h: vec4f, // astronomical sunDir.xyz, reserved
 };
 @group(0) @binding(0) var<uniform> u: U;
 
@@ -134,27 +139,17 @@ fn sunTransmit(sd: vec3f, haze: f32) -> vec3f {
     var s = atmosphere(rdc, sunW, haze);
     let night = vec3f(0.012, 0.022, 0.06) * (1.0 + 1.5 * (1.0 - clamp(rdc.z * 3.0, 0.0, 1.0)));
     s = s + night;
+    let moonOpen = (1.0 - cloud * 0.92) * (1.0 - haze * 0.65);
+    let moonNight = 1.0 - smoothstep(-0.12, 0.05, sunW.z);
+    let moonlight = u.g.y * moonOpen * moonNight;
+    // A second scattering source follows the actual Moon, with visual night exposure.
+    if (moonlight > 0.001) {
+      s += atmosphere(rdc, u.f.xyz, haze) * moonlight * 0.003;
+    }
     let lum = dot(s, vec3f(0.299, 0.587, 0.114));
     let dayK = clamp((sunW.z * 57.2958 + 4.0) / 20.0, 0.0, 1.0);
     let horizon = 1.0 - clamp(rdc.z * 4.0, 0.0, 1.0);          // 越靠地平線越接近 1
-    // 星空：夜晚、雲少、霾少時才看得到；以視線方向的格點雜湊產生，緩慢閃爍
-    let starVis = clamp((-sunW.z * 57.2958 - 4.0) / 8.0, 0.0, 1.0) * (1.0 - cloud * 0.8) * (1.0 - haze) * clamp(rdc.z * 20.0, 0.0, 1.0);
-    if (starVis > 0.01) {
-      let q = floor(rdc * 380.0);
-      let qi = vec3u(vec3i(q) + vec3i(1024));
-      var hh = (qi.x * 73856093u) ^ (qi.y * 19349663u) ^ (qi.z * 83492791u);
-      hh = hh * 747796405u + 2891336453u;
-      hh = (((hh >> ((hh >> 28u) + 4u)) ^ hh)) * 277803737u;
-      hh = (hh >> 22u) ^ hh;
-      let hs = f32(hh) / 4294967295.0;
-      if (hs > 0.9972) {
-        let tw = 0.65 + 0.35 * sin(u.c.w * (1.5 + hs * 40.0) + hs * 90.0);
-        let fc = fract(rdc * 380.0) - vec3f(0.5);
-        let dot1 = 1.0 - smoothstep(0.12, 0.42, length(fc));   // 圓點，不是方塊
-        s = s + vec3f(0.9, 0.95, 1.0) * ((hs - 0.9972) / 0.0028) * 2.6 * tw * starVis * dot1;
-      }
-    }
-    // 霾：白天是貼近地平線的乳白氣膠層（不是整片變灰），天頂仍保留一些藍
+    // Daytime aerosol scattering brightens the horizon.
     let milky = vec3f(0.80, 0.78, 0.72) * (0.25 + 0.75 * dayK) * (0.5 + 0.5 * clamp(sunW.z * 4.0 + 0.3, 0.0, 1.0));
     s = mix(s, max(s, milky * (0.35 + 0.65 * horizon)), haze * (0.35 + 0.5 * horizon) * dayK);
     s = mix(s, vec3f(lum) * vec3f(1.02, 1.0, 0.95), haze * 0.18);
@@ -172,6 +167,20 @@ fn sunTransmit(sd: vec3f, haze: f32) -> vec3f {
     let glow = exp(-ang * 9.0) * 0.55 + exp(-ang * 45.0) * 0.8;
     s = s + tr * vec3f(1.0, 0.93, 0.8) * (disk * 14.0 + glow * 3.0) * sunOpen;
     // 色調映射
+    let moonDir = u.f.xyz;
+    let moonCos = dot(rd, moonDir);
+    let lunarOffset = (rd - moonDir * moonCos) / u.f.w;
+    let lunarR2 = dot(lunarOffset, lunarOffset);
+    if (moonCos > 0.0 && lunarR2 < 1.0 && rd.z > 0.0) {
+      let surface = lunarOffset - moonDir * sqrt(1.0 - lunarR2);
+      let tangentSun = u.h.xyz - moonDir * dot(u.h.xyz, moonDir);
+      let phaseZ = 2.0 * u.g.x - 1.0;
+      let light = tangentSun / max(length(tangentSun), 0.00001) * sqrt(max(0.0, 1.0 - phaseZ * phaseZ)) - moonDir * phaseZ;
+      let lit = max(0.0, dot(surface, light));
+      let edge = 1.0 - smoothstep(0.93, 1.0, lunarR2);
+      let lunarColor = vec3f(0.83, 0.86, 0.92) * (lit * 1.6 + 0.008);
+      s = mix(s, lunarColor * sunTransmit(moonDir, haze), edge * moonOpen);
+    }
     s = vec3f(1.0) - exp(-s * 1.6);
     s = pow(s, vec3f(0.92));
     col = s * skyA;
@@ -189,6 +198,51 @@ fn sunTransmit(sd: vec3f, haze: f32) -> vec3f {
     alpha = alpha * (1.0 - f) + f;
   }
   return vec4f(col, alpha);
+}
+
+// Catalog points are projected with the same ENU camera as the atmosphere.
+struct Star { directionMag: vec4f, colorSeed: vec4f };
+@group(3) @binding(0) var<storage, read> stars: array<Star>;
+struct SV { @builtin(position) pos: vec4f, @location(0) uv: vec2f, @location(1) color: vec3f };
+@vertex fn vsStar(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> SV {
+  let star = stars[ii];
+  let equatorial = star.directionMag.xyz;
+  let sl = sin(u.g.w); let cl = cos(u.g.w);
+  let sp = sin(u.g.z); let cp = cos(u.g.z);
+  let meridian = cl * equatorial.x + sl * equatorial.y;
+  var direction = vec3f(-sl * equatorial.x + cl * equatorial.y, -sp * meridian + cp * equatorial.z, cp * meridian + sp * equatorial.z);
+  let geometricAltitude = asin(clamp(direction.z, -1.0, 1.0));
+  if (geometricAltitude >= 0.0 && geometricAltitude < 1.56) {
+    let altitudeDeg = geometricAltitude * 57.2957795;
+    let refracted = geometricAltitude + (1.02 / tan((altitudeDeg + 10.3 / (altitudeDeg + 5.11)) * PI / 180.0) / 60.0) * PI / 180.0;
+    direction = vec3f(normalize(direction.xy) * cos(refracted), sin(refracted));
+  }
+  let pitch = u.b.x; let bearing = u.b.y;
+  let fwd = vec3f(sin(bearing) * sin(pitch), cos(bearing) * sin(pitch), -cos(pitch));
+  let up = vec3f(sin(bearing) * cos(pitch), cos(bearing) * cos(pitch), sin(pitch));
+  let right = vec3f(cos(bearing), -sin(bearing), 0.0);
+  let depth = dot(direction, fwd);
+  let corners = array<vec2f, 6>(vec2f(-1,-1), vec2f(1,-1), vec2f(-1,1), vec2f(-1,1), vec2f(1,-1), vec2f(1,1));
+  let uv = corners[vi];
+  let magnitude = star.directionMag.w;
+  let flux = pow(10.0, -0.4 * magnitude);
+  let radiusPx = 1.0 + 1.1 * pow(max(flux, 0.0), 0.2);
+  let center = vec2f(dot(direction, right) / (u.a.x / u.a.y), dot(direction, up)) / (max(depth, 0.001) * u.a.z);
+  var out: SV;
+  out.pos = vec4f(center + uv * radiusPx * 2.0 / u.a.xy, 0.0, 1.0);
+  out.uv = uv;
+  let darkness = 1.0 - smoothstep(-0.21, -0.07, u.c.z);
+  let extinction = exp(-0.16 / max(direction.z, 0.04));
+  let weather = (1.0 - u.b.w) * (1.0 - u.b.z) * (1.0 - u.d.x);
+  let moonWash = 1.0 / (1.0 + 3.0 * u.g.y);
+  let twinkle = 0.9 + 0.1 * sin(u.c.w * 2.0 + star.colorSeed.w);
+  let visibility = select(0.0, 1.0, depth > 0.0 && geometricAltitude > 0.0 && dot(direction, u.f.xyz) < cos(u.f.w));
+  out.color = star.colorSeed.rgb * min(1.5, pow(flux, 0.55) * 2.5) * extinction * darkness * weather * moonWash * twinkle * visibility * u.a.w;
+  return out;
+}
+@fragment fn fsStar(in: SV) -> @location(0) vec4f {
+  let profile = exp(-dot(in.uv, in.uv) * 3.0) * (1.0 - smoothstep(0.7, 1.0, length(in.uv)));
+  return vec4f(in.color * profile, 0.0);
 }
 
 // ---------- 雨（compute + 條紋） ----------
@@ -254,7 +308,28 @@ export async function startGpuSky({ device, canvas, map, getWeather }) {
   const errs = (info?.messages || []).filter((m) => m.type === 'error');
   if (errs.length) throw new Error('gpu-sky WGSL: ' + errs.map((m) => `${m.lineNum}:${m.message}`).join('; '));
 
-  const ubo = device.createBuffer({ size: 5 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const ubo = device.createBuffer({ size: 8 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const starBuf = device.createBuffer({ size: STAR_CATALOG.length * 32, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  const starData = new Float32Array(STAR_CATALOG.length * 8);
+  const starColors = STAR_CATALOG.map(row => starColor(row[4]));
+  let starEpochDay = NaN;
+  let astronomyTime = -Infinity, astronomyLat = NaN, astronomyLon = NaN, moon;
+  function updateAstronomy(date, latitude, longitude) {
+    // Precess once per UTC day; the shader rotates the catalog continuously with the observer.
+    const epochDay = Math.floor(date.getTime() / 86400000);
+    if (epochDay !== starEpochDay) {
+      starEpochDay = epochDay;
+      STAR_CATALOG.forEach(([id, ra, dec, magnitude], i) => {
+        const epoch = precessJ2000(ra, dec, date);
+        const a = epoch.raDeg * Math.PI / 180, d = epoch.decDeg * Math.PI / 180;
+        starData.set([Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d), magnitude, ...starColors[i], id % 6283 / 1000], i * 8);
+      });
+      device.queue.writeBuffer(starBuf, 0, starData);
+    }
+    if (Math.abs(date.getTime() - astronomyTime) < 1000 && Math.abs(latitude - astronomyLat) < 0.0001 && Math.abs(longitude - astronomyLon) < 0.0001) return;
+    astronomyTime = date.getTime(); astronomyLat = latitude; astronomyLon = longitude;
+    moon = moonState(date, latitude, longitude);
+  }
   const partBuf = device.createBuffer({ size: MAX_RAIN * 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
   const init = new Float32Array(MAX_RAIN * 4);
   for (let i = 0; i < MAX_RAIN; i++) {
@@ -269,11 +344,14 @@ export async function startGpuSky({ device, canvas, map, getWeather }) {
   const bglEmpty = device.createBindGroupLayout({ entries: [] });
   const bglC = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: C, buffer: { type: 'storage' } }] });
   const bglR = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: V, buffer: { type: 'read-only-storage' } }] });
+  const bglS = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: V, buffer: { type: 'read-only-storage' } }] });
+  const bindS = device.createBindGroup({ layout: bglS, entries: [{ binding: 0, resource: { buffer: starBuf } }] });
   const bind0 = device.createBindGroup({ layout: bgl0, entries: [{ binding: 0, resource: { buffer: ubo } }] });
   const bindEmpty = device.createBindGroup({ layout: bglEmpty, entries: [] });
   const bindC = device.createBindGroup({ layout: bglC, entries: [{ binding: 0, resource: { buffer: partBuf } }] });
   const bindR = device.createBindGroup({ layout: bglR, entries: [{ binding: 0, resource: { buffer: partBuf } }] });
   const layoutSky = device.createPipelineLayout({ bindGroupLayouts: [bgl0] });
+  const layoutS = device.createPipelineLayout({ bindGroupLayouts: [bgl0, bglEmpty, bglEmpty, bglS] });
   const layoutC = device.createPipelineLayout({ bindGroupLayouts: [bgl0, bglC] });
   const layoutR = device.createPipelineLayout({ bindGroupLayouts: [bgl0, bglEmpty, bglR] });
   const blend = {
@@ -283,6 +361,13 @@ export async function startGpuSky({ device, canvas, map, getWeather }) {
   const skyPipe = device.createRenderPipeline({
     layout: layoutSky, vertex: { module, entryPoint: 'vsFull' },
     fragment: { module, entryPoint: 'fsSky', targets: [{ format, blend }] }, primitive: { topology: 'triangle-list' },
+  });
+  const starPipe = device.createRenderPipeline({
+    layout: layoutS, vertex: { module, entryPoint: 'vsStar' },
+    fragment: { module, entryPoint: 'fsStar', targets: [{ format, blend: {
+      color: { srcFactor: 'one', dstFactor: 'one', operation: 'add' },
+      alpha: { srcFactor: 'zero', dstFactor: 'one', operation: 'add' },
+    } }] }, primitive: { topology: 'triangle-list' },
   });
   const rainPipe = device.createRenderPipeline({
     layout: layoutR, vertex: { module, entryPoint: 'vsRain' },
@@ -312,7 +397,7 @@ export async function startGpuSky({ device, canvas, map, getWeather }) {
 
   if (params.get('pitch')) map.jumpTo({ pitch: Number(params.get('pitch')) });
 
-  const ud = new Float32Array(20);
+  const ud = new Float32Array(32);
   let last = performance.now();
   let t0 = last;
   let running = true;
@@ -324,6 +409,10 @@ export async function startGpuSky({ device, canvas, map, getWeather }) {
     const dt = Math.min((now - last) / 1000, 0.1); last = now;
     resize();
     const w = { ...getWeather(), ...(forced || {}) };
+    const center = map.getCenter();
+    const suppliedDate = w.date instanceof Date ? w.date : new Date(w.date ?? Date.now());
+    const date = Number.isFinite(suppliedDate.getTime()) ? suppliedDate : new Date();
+    updateAstronomy(date, center.lat, center.lng);
     const sun = { ...(w.sun || { altitudeDeg: 30, azimuthDeg: 180 }) };
     if (params.get('sunalt')) sun.altitudeDeg = Number(params.get('sunalt'));
     if (params.get('sunaz')) sun.azimuthDeg = Number(params.get('sunaz'));
@@ -354,6 +443,9 @@ export async function startGpuSky({ device, canvas, map, getWeather }) {
     ud.set([sd[0], sd[1], sd[2], (now - t0) / 1000], 8);
     ud.set([fogDensity, rainN, dt, 0.18], 12);
     ud.set([fog[0], fog[1], fog[2], Math.min(0.55, 0.2 + (w.precip || 0) * 0.05)], 16);
+    ud.set([...moon.direction, moon.angularRadius], 20);
+    ud.set([moon.fraction, moon.moonlight, center.lat * Math.PI / 180, localSiderealDegrees(date, center.lng) * Math.PI / 180], 24);
+    ud.set([...moon.sunDirection, 0], 28);
     device.queue.writeBuffer(ubo, 0, ud);
 
     if (!needDraw) {
@@ -378,6 +470,10 @@ export async function startGpuSky({ device, canvas, map, getWeather }) {
     });
     pass.setBindGroup(0, bind0);
     pass.setPipeline(skyPipe); pass.draw(3);
+    if (needSky && sun.altitudeDeg < -4) {
+      pass.setPipeline(starPipe); pass.setBindGroup(1, bindEmpty); pass.setBindGroup(2, bindEmpty); pass.setBindGroup(3, bindS);
+      pass.draw(6, STAR_CATALOG.length);
+    }
     if (rainN > 0) { pass.setBindGroup(1, bindEmpty); pass.setBindGroup(2, bindR); pass.setPipeline(rainPipe); pass.draw(6, rainN); }
     pass.end();
     device.queue.submit([enc.finish()]);
@@ -386,6 +482,6 @@ export async function startGpuSky({ device, canvas, map, getWeather }) {
 
   return {
     horizonY,
-    stop() { running = false; },
+    stop() { running = false; ubo.destroy(); partBuf.destroy(); starBuf.destroy(); },
   };
 }
