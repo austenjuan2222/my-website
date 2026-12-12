@@ -31,8 +31,8 @@ assert.equal(progressToPos(1, 10), 9);
 assert.equal(progressToPos(-1, 10), 0);
 assert.equal(progressToPos(2, 10), 9);
 
-assert.equal(works.length, 11);
-assert.deepEqual(works.map(w => w.id), ['aiot','fitting','fighter','rps','weather','pet','table','leaderboard','color','convert','journey']);
+assert.equal(works.length, 12);
+assert.deepEqual(works.map(w => w.id), ['aiot','fitting','fighter','rps','weather','pet','table','leaderboard','color','convert','journey','freeway']);
 assert.ok(!works.some(w => w.id === 'designs'), '設計版本不再是作品項目');
 for (const w of works) {
   assert.match(w.code, /^[A-Z]{3,8} [A-Z]{3,8}$/, w.code);
@@ -59,7 +59,7 @@ assert.deepEqual(news.map(n => n.title), ['A', 'B', 'C']);
 assert.equal(news[0].date, '2026-12-12'); assert.equal(news[1].date, '');
 assert.deepEqual(pickNews({}), []); assert.deepEqual(pickNews(null), []);
 console.log('lab-core: all pass');
-// 現在共 11 件作品，每張卡的位置都不同，且在桌面及手機的可用區域內。
+// 現在共 12 件作品，每張卡的位置都不同，且在桌面及手機的可用區域內。
 for (const [W,H] of [[1280,720],[390,844]]) {
   const rects=Array.from({length:works.length},(_,i)=>gridRect(i,W,H,works.length));
   assert.equal(new Set(rects.map(r=>`${r.x},${r.y}`)).size,works.length);
