@@ -8,4 +8,6 @@ Source: the user-selected [MotionSites Virtual Fitting prompt](https://motionsit
 
 `model-extra.webp` and `garments-extra.webp` extend the demo with an indigo denim jacket, a forest-green sweater and a khaki field jacket. They were generated as one transparent sprite sheet with the existing model as a visual reference, then repacked as WebP for the same carousel.
 
+`model-wardrobe.webp` and `garments-wardrobe.webp` reuse that format for cargo pants, a crossbody bag with loose jeans, and a baseball cap with pleated trousers.
+
 WEAR images are separate: `lab/wear-catalogue.json` stores source URLs only. No WEAR image bytes are bundled here. Original asset and WEAR image rights remain with their respective owners; this implementation does not establish a license to redistribute or process third-party content.

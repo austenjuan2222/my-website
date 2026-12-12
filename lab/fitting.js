@@ -9,7 +9,10 @@ const demos=[
   {id:'demo-4',title:'黑邊滾領 Tee',g:[49.7,95.3],m:99.35},
   {id:'demo-5',title:'靛藍牛仔外套',g:[0,0],m:0,extra:true},
   {id:'demo-6',title:'森林綠針織上衣',g:[50,0],m:50,extra:true},
-  {id:'demo-7',title:'卡其工裝外套',g:[100,0],m:100,extra:true}
+  {id:'demo-7',title:'卡其工裝外套',g:[100,0],m:100,extra:true},
+  {id:'demo-8',title:'海軍藍 Tee × 米白工裝褲',g:[0,0],m:0,wardrobe:true},
+  {id:'demo-9',title:'淺藍牛仔褲 × 黑色斜背包',g:[50,0],m:50,wardrobe:true},
+  {id:'demo-10',title:'炭灰打褶褲 × 橄欖綠棒球帽',g:[100,0],m:100,wardrobe:true}
 ].map(d=>({...d,kind:'demo',category:'tops'}));
 const outfitCount=demos.length, cardCount=outfitCount*2;
 let pos=0,target=0,current=-1,drag=null,velocity=0,frame=0,last=performance.now(),intro=reduced?1:0;
@@ -19,8 +22,12 @@ $('studio').addEventListener('pointerenter',()=>cursor.classList.add('visible'))
 $('studio').addEventListener('pointerleave',()=>cursor.classList.remove('visible'));
 $('studio').addEventListener('pointermove',e=>{pointerX=e.clientX;pointerY=e.clientY;cursor.querySelector('span').textContent=e.target.closest('.garment-card')?'預覽':'拖曳';});
 const wrap=(n,size)=>((n%size)+size)%size;
-function crop(n,item){n.classList.toggle('extra',Boolean(item.extra));n.style.backgroundPosition=`${item.g[0]}% ${item.g[1]}%`;}
-function setFigure(n,item){n.classList.toggle('extra',Boolean(item.extra));n.style.backgroundPositionX=item.m+'%';}
+function setSheet(n,item){
+  n.classList.toggle('extra',Boolean(item.extra));
+  n.classList.toggle('wardrobe',Boolean(item.wardrobe));
+}
+function crop(n,item){setSheet(n,item);n.style.backgroundPosition=`${item.g[0]}% ${item.g[1]}%`;}
+function setFigure(n,item){setSheet(n,item);n.style.backgroundPositionX=item.m+'%';}
 function cardOffset(index,position){return wrap(index-position+outfitCount,cardCount)-outfitCount;}
 const cards=Array.from({length:cardCount},(_,i)=>{
   const item=demos[i%outfitCount],button=node('button',undefined,'glass garment-card');button.type='button';button.setAttribute('aria-label',`示範換裝：${item.title}`);
