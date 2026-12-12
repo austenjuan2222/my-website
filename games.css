@@ -78,4 +78,5 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   .gswitch a{padding:7px 11px;font-size:13px}
 }
 @media (max-width:400px){ .gswitch a .gs-icon{display:none} }
+@media (max-width:600px){ .gbar-full{display:none} }
 @media (prefers-reduced-motion:reduce){ *{transition-duration:.01ms !important;animation-duration:.01ms !important} }
