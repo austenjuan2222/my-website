@@ -42,6 +42,8 @@ const HR: f32 = 8000.0;
 const HM: f32 = 1200.0;
 const BR = vec3f(5.8e-6, 13.5e-6, 33.1e-6);
 const BM: f32 = 21e-6;
+// 臭氧吸收（只吸收不散射）：讓天頂更藍、黃昏不偏綠。以 Rayleigh 密度近似其柱量（×2.5）
+const BO = vec3f(0.650e-6, 1.881e-6, 0.085e-6) * 2.5;
 const PI: f32 = 3.14159265;
 
 // 射線與大氣球殼的離開距離（起點在球內）
@@ -84,7 +86,7 @@ fn atmosphere(rd: vec3f, sd: vec3f, haze: f32) -> vec3f {
         lR += exp(-hq / HR) * dl;
         lM += exp(-hq / hm) * dl;
       }
-      let tau = BR * (odR + lR) + mieK * 1.1 * (odM + lM);
+      let tau = (BR + BO) * (odR + lR) + mieK * 1.1 * (odM + lM);
       let att = exp(-tau);
       sumR += hr * att;
       sumM += hmv * att;
@@ -105,7 +107,7 @@ fn sunTransmit(sd: vec3f, haze: f32) -> vec3f {
     lR += exp(-hq / HR) * dl;
     lM += exp(-hq / hm) * dl;
   }
-  return exp(-(BR * lR + BM * (1.0 + haze * 7.0) * 1.1 * lM));
+  return exp(-((BR + BO) * lR + BM * (1.0 + haze * 7.0) * 1.1 * lM));
 }
 
 @fragment fn fsSky(in: VOut) -> @location(0) vec4f {
@@ -124,15 +126,40 @@ fn sunTransmit(sd: vec3f, haze: f32) -> vec3f {
   var alpha = 0.0;
 
   // --- 天空（地平線以上，附漸層融入地圖遠端） ---
-  let skyA = smoothstep(-0.03, 0.012, rd.z) * skyFade;
+  // 地平線以上不透明；地平線以下是「空氣透視」：遠方地面被大氣顏色蓋過，霾越重蓋得越深
+  let aerial = smoothstep(-(0.025 + 0.06 * haze), 0.0, rd.z) * (0.35 + 0.35 * haze);
+  let skyA = max(smoothstep(-0.004, 0.004, rd.z), aerial) * skyFade;
   if (skyA > 0.0) {
     let rdc = normalize(vec3f(rd.x, rd.y, max(rd.z, 0.0006)));
     var s = atmosphere(rdc, sunW, haze);
     let night = vec3f(0.012, 0.022, 0.06) * (1.0 + 1.5 * (1.0 - clamp(rdc.z * 3.0, 0.0, 1.0)));
     s = s + night;
     let lum = dot(s, vec3f(0.299, 0.587, 0.114));
-    // 霾：偏黃灰
-    s = mix(s, vec3f(lum) * vec3f(1.08, 1.0, 0.86) + vec3f(0.05, 0.045, 0.03) * lum, haze * 0.55);
+    let dayK = clamp((sunW.z * 57.2958 + 4.0) / 20.0, 0.0, 1.0);
+    let horizon = 1.0 - clamp(rdc.z * 4.0, 0.0, 1.0);          // 越靠地平線越接近 1
+    // 星空：夜晚、雲少、霾少時才看得到；以視線方向的格點雜湊產生，緩慢閃爍
+    let starVis = clamp((-sunW.z * 57.2958 - 4.0) / 8.0, 0.0, 1.0) * (1.0 - cloud * 0.8) * (1.0 - haze) * clamp(rdc.z * 20.0, 0.0, 1.0);
+    if (starVis > 0.01) {
+      let q = floor(rdc * 380.0);
+      let qi = vec3u(vec3i(q) + vec3i(1024));
+      var hh = (qi.x * 73856093u) ^ (qi.y * 19349663u) ^ (qi.z * 83492791u);
+      hh = hh * 747796405u + 2891336453u;
+      hh = (((hh >> ((hh >> 28u) + 4u)) ^ hh)) * 277803737u;
+      hh = (hh >> 22u) ^ hh;
+      let hs = f32(hh) / 4294967295.0;
+      if (hs > 0.9972) {
+        let tw = 0.65 + 0.35 * sin(u.c.w * (1.5 + hs * 40.0) + hs * 90.0);
+        let fc = fract(rdc * 380.0) - vec3f(0.5);
+        let dot1 = 1.0 - smoothstep(0.12, 0.42, length(fc));   // 圓點，不是方塊
+        s = s + vec3f(0.9, 0.95, 1.0) * ((hs - 0.9972) / 0.0028) * 2.6 * tw * starVis * dot1;
+      }
+    }
+    // 霾：白天是貼近地平線的乳白氣膠層（不是整片變灰），天頂仍保留一些藍
+    let milky = vec3f(0.80, 0.78, 0.72) * (0.25 + 0.75 * dayK) * (0.5 + 0.5 * clamp(sunW.z * 4.0 + 0.3, 0.0, 1.0));
+    s = mix(s, max(s, milky * (0.35 + 0.65 * horizon)), haze * (0.35 + 0.5 * horizon) * dayK);
+    s = mix(s, vec3f(lum) * vec3f(1.02, 1.0, 0.95), haze * 0.18);
+    // 夜間城市光害：霾越重，地平線的橘色天光越亮
+    s = s + vec3f(0.11, 0.065, 0.035) * (0.25 + 1.1 * haze) * horizon * horizon * (1.0 - dayK);
     // 雲量：調暗、壓平（對比降低、色彩變灰）
     let flat = vec3f(lum) * 0.62 + vec3f(0.01, 0.012, 0.02);
     s = mix(s, flat, cloud * 0.75);
@@ -140,12 +167,12 @@ fn sunTransmit(sd: vec3f, haze: f32) -> vec3f {
     // 太陽盤與光暈
     let ang = acos(clamp(dot(rdc, sunW), -1.0, 1.0));
     let tr = sunTransmit(sunW, haze);
-    let sunOpen = (1.0 - cloud * 0.92) * (1.0 - haze * 0.35);
+    let sunOpen = (1.0 - cloud * 0.92) * (1.0 - haze * 0.55);
     let disk = 1.0 - smoothstep(0.011, 0.015, ang);
     let glow = exp(-ang * 9.0) * 0.55 + exp(-ang * 45.0) * 0.8;
     s = s + tr * vec3f(1.0, 0.93, 0.8) * (disk * 14.0 + glow * 3.0) * sunOpen;
     // 色調映射
-    s = vec3f(1.0) - exp(-s * 1.1);
+    s = vec3f(1.0) - exp(-s * 1.6);
     s = pow(s, vec3f(0.92));
     col = s * skyA;
     alpha = skyA;
@@ -320,7 +347,10 @@ export async function startGpuSky({ device, canvas, map, getWeather }) {
     const needDraw = needSky || fogDensity > 0 || rainN > 0;
 
     ud.set([canvas.width, canvas.height, fovTan(), skyFade], 0);
-    ud.set([pitchDeg * Math.PI / 180, map.getBearing() * Math.PI / 180, haze, cloud], 4);
+    // MapLibre 的地圖在 0.85×幾何地平線處就截斷（transform 的 horizon 係數），
+    // 用「等效 pitch」讓天空的地平線剛好接在地圖遠端，中間不會露出一條暗帶
+    const effPitch = Math.PI / 2 - Math.atan(0.85 * Math.tan(Math.PI / 2 - pitchDeg * Math.PI / 180));
+    ud.set([effPitch, map.getBearing() * Math.PI / 180, haze, cloud], 4);
     ud.set([sd[0], sd[1], sd[2], (now - t0) / 1000], 8);
     ud.set([fogDensity, rainN, dt, 0.18], 12);
     ud.set([fog[0], fog[1], fog[2], Math.min(0.55, 0.2 + (w.precip || 0) * 0.05)], 16);

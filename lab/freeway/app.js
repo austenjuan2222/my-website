@@ -71,7 +71,7 @@ export function createApp({ mapEl, overlayCanvas }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const map = new maplibregl.Map({
     container: mapEl, style: STYLE_URL, center: TAIWAN.center,
-    zoom: innerWidth < 640 ? 6 : TAIWAN.zoom, maxPitch: 75, attributionControl: { compact: true },
+    zoom: innerWidth < 640 ? 6 : TAIWAN.zoom, maxPitch: 85, attributionControl: { compact: true },
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   app.map = map;
@@ -251,7 +251,7 @@ export function createApp({ mapEl, overlayCanvas }) {
     return started;
   }
 
-  $('tilt').addEventListener('click', () => map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 62, duration: reduced ? 0 : 900 }));
+  $('tilt').addEventListener('click', () => map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 78, duration: reduced ? 0 : 900 }));
   $('toggle').addEventListener('click', () => {
     const p = $('panel'); const c = p.classList.toggle('collapsed');
     $('toggle').textContent = c ? '展開' : '收合';

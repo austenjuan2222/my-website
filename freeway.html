@@ -62,6 +62,7 @@
   <p class="note">車輛為依路段平均車速模擬，非真實車輛位置。<br/>資料來源：交通部高速公路局「交通資料庫」、Open-Meteo。</p>
 </aside>
 
+<script>window.FREEWAY_LIVE_ENDPOINT = 'https://freeway-live.austenjuan4.workers.dev';</script>
 <script type="module">
   import { createApp } from './lab/freeway/app.js';
   window.__freeway = createApp({ mapEl: 'map', overlayCanvas: document.getElementById('overlay-canvas') });
