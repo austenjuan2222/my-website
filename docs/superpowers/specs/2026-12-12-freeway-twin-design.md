@@ -44,3 +44,8 @@
 
 ## 留給實作者
 配色、UI 面板細節沿用網站深色風格；車道數若資料無，國道預設單向 3 車道。
+
+## 變更（2026-12-12 實測後）
+- GitHub Actions（美國機房）連 tisvcloud 逾時（UND_ERR_CONNECT_TIMEOUT），疑似限制境外連線，故移除每日 workflow。
+- `data/freeway/sections.json` 改由台灣端瀏覽器抓取後提交（443 段），路網很少變動，需要時用 `scripts/freeway-build.mjs --from-dir` 手動更新。
+- Cloudflare Worker 是否能連上需部署後實測；若被擋，Worker 改接 TDX（transportdata.tw，免費金鑰存在 Worker secret）。
