@@ -36,3 +36,11 @@
 - Open Graph 圖：`og.jpg`（1200×630）
 - favicon：`favicon.png`
 - `sitemap.xml` 已提交到 Google Search Console
+
+## 演唱會雷達
+
+- [演唱會雷達](https://austenjuan2222.github.io/my-website/concerts.html)：整理 ibon 公開活動清單，標出 K-pop／J-pop，能追蹤場次（存在本機）。
+- `.github/workflows/update-concerts.yml` 每 6 小時執行 `scripts/update-concerts.mjs`，更新 `concerts.json`；有新的 K-pop／J-pop 演出或新聞就推 Telegram。
+- Telegram 設定：找 @BotFather 建機器人取得 token，傳一則訊息給它後到 `https://api.telegram.org/bot<token>/getUpdates` 找 chat id；在 repo Settings → Secrets and variables → Actions 新增 `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`。沒設定就只更新網頁不推播。
+- 藝人名單：`data/concert-artists.json`，可自行增補。測試：`node --test scripts/concert.test.mjs`。
+- 限制：拓元、KKTIX 會擋自動讀取，不做餘票輪詢；釋票通知可用票探 monitixx。
