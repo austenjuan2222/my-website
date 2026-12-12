@@ -161,7 +161,8 @@ export function createApp({ mapEl, overlayCanvas }) {
   async function loadWeather(force) {
     const c = map.getCenter();
     const here = [c.lng, c.lat];
-    if (!force && wxCenter && mapDistanceKm(wxCenter, here) < 20) return;
+    const moved = !wxCenter || mapDistanceKm(wxCenter, here) >= 20;
+    if (!force && !moved) return;
     wxCenter = here;
     const lat = c.lat.toFixed(3), lon = c.lng.toFixed(3);
     const w = defaultWeather();
@@ -176,6 +177,7 @@ export function createApp({ mapEl, overlayCanvas }) {
       const a = await fetchJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5&timezone=Asia%2FTaipei`, 8000);
       w.pm25 = a.current?.pm2_5 ?? 0;
     } catch { /* 保留預設 */ }
+    if (!w.ok && app.weather?.ok && !moved) return;   // 自動更新失敗時保留上一次的天氣
     app.weather = w;
     renderWeather();
   }
@@ -266,6 +268,7 @@ export function createApp({ mapEl, overlayCanvas }) {
     renderWeather();
     loadWeather(true);
     map.on('moveend', () => loadWeather(false));
+    setInterval(() => { if (!document.hidden) loadWeather(true); }, 10 * 60 * 1000);   // 天氣每 10 分鐘自動更新
     refreshTimer = setInterval(async () => { await loadLive(); renderTraffic(); }, 60000);
     const detail = { map, net: app.net, getTargetSpeeds, getWeather };
     window.dispatchEvent(new CustomEvent('freeway:ready', { detail }));

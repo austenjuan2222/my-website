@@ -1,4 +1,4 @@
-const CACHE = 'mj-v20261212';
+const CACHE = 'mj-v20261213';
 const SHELL = ['./', 'index.html', 'favicon.png', 'lab/lab.css?v=20261212c', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
