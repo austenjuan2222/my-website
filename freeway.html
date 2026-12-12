@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>國道數位孿生 | Meng-Jie</title>
+<meta content="以高公局每分鐘真實路段車速驅動的全台國道車流，疊上即時天氣、物理天空與晚霞指數。無 WebGPU 時自動降為 2D 路況圖。" name="description"/>
+<meta content="國道數位孿生 | Meng-Jie" property="og:title"/>
+<meta content="以高公局每分鐘真實路段車速驅動的全台國道車流，疊上即時天氣、物理天空與晚霞指數。" property="og:description"/>
+<meta content="https://austenjuan2222.github.io/my-website/og.jpg" property="og:image"/>
+<meta content="https://austenjuan2222.github.io/my-website/freeway.html" property="og:url"/>
+<meta content="website" property="og:type"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<link href="https://austenjuan2222.github.io/my-website/freeway.html" rel="canonical"/>
+<link href="favicon-freeway.svg" rel="icon" type="image/svg+xml"/>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZSVL2PNT60');
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"國道數位孿生","url":"https://austenjuan2222.github.io/my-website/freeway.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"zh-Hant","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"author":{"@type":"Person","name":"Meng-Jie"}}</script>
+<link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet"/>
+<link href="lab/freeway/freeway.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+</head>
+<body data-tool="freeway">
+<a class="sr-only" href="#panel">跳至路況面板</a>
+<div id="map" aria-label="全台國道路況地圖"></div>
+<div class="fallback-sky" aria-hidden="true"></div>
+<canvas id="sky-canvas" aria-hidden="true"></canvas>
+<canvas id="overlay-canvas" aria-hidden="true"></canvas>
+<a class="home" href="index.html"><b>←</b> 首頁</a>
+
+<aside id="panel" aria-label="路況與天氣">
+  <button id="toggle" type="button">收合</button>
+  <h1>國道數位孿生</h1>
+  <p class="lead">高公局每分鐘的真實路段車速，加上即時天氣。</p>
+
+  <h2>路況</h2>
+  <div class="row"><span>資料時間</span><span id="data-time">載入中…</span></div>
+  <div class="row"><span>全網平均車速</span><span id="avg-speed">—</span></div>
+  <div class="row"><span>壅塞路段（&lt;40）</span><span id="cong-count">—</span></div>
+  <div class="legend"><span><i style="background:#5df0a8"></i>≥80</span><span><i style="background:#ffd36b"></i>40–80</span><span><i style="background:#ff7a90"></i>&lt;40 km/h</span></div>
+  <h2>最慢路段 TOP 5</h2>
+  <ul id="top-list"></ul>
+
+  <h2>天氣（地圖中心）</h2>
+  <div class="row"><span>降雨</span><span id="w-precip">—</span></div>
+  <div class="row"><span>能見度</span><span id="w-vis">—</span></div>
+  <div class="row"><span>PM2.5</span><span id="w-pm25">—</span></div>
+  <p class="note" id="wx-effect"></p>
+  <p class="note" id="wx-status" role="status"></p>
+
+  <h2>晚霞指數</h2>
+  <div class="glow"><b id="glow-score">—</b><span id="glow-label"></span></div>
+  <div class="row"><span>今日日落</span><span id="sunset">—</span></div>
+
+  <button id="tilt" type="button">切換傾斜視角</button>
+  <p class="note">車輛為依路段平均車速模擬，非真實車輛位置。<br/>資料來源：交通部高速公路局「交通資料庫」、Open-Meteo。</p>
+</aside>
+
+<script type="module">
+  import { createApp } from './lab/freeway/app.js';
+  window.__freeway = createApp({ mapEl: 'map', overlayCanvas: document.getElementById('overlay-canvas') });
+</script>
+</body></html>
