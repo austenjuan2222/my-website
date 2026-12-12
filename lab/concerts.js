@@ -47,7 +47,7 @@ function render() {
   list.replaceChildren(...shown.map(e => card(e, now)));
   if (!shown.length) list.append(el('li', { className: 'empty', textContent: filter === 'watch' ? '還沒有追蹤的場次。' : '沒有符合的活動。' }));
   const when = updated ? new Date(updated).toLocaleString('zh-TW', { hour12: false }) : '—';
-  status.textContent = `共 ${shown.length} 檔・資料更新於 ${when}`;
+  status.textContent = `共 ${shown.length} 檔・清單最後變動 ${when}`;
 }
 
 for (const chip of document.querySelectorAll('[data-filter]')) {

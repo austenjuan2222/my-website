@@ -60,7 +60,10 @@ try {
 
 const events = mergeEvents(prev, fresh, liveIds);
 // 先前抓不到詳情的新 ID 會在下次執行補抓；避免把「沒抓到」誤當成下架
-await writeFile(OUT, JSON.stringify({ updated: now, source: 'ibon 公開活動清單', events }, null, 2) + '\n');
+// 只有活動有變動才改檔，避免每 6 小時都產生一個 commit
+if (firstRun || JSON.stringify(events) !== JSON.stringify(prev)) {
+  await writeFile(OUT, JSON.stringify({ updated: now, source: 'ibon 公開活動清單', events }, null, 2) + '\n');
+}
 
 // 2. 新聞（只進 Telegram，不公開放在網站）
 const seenList = await readJson(SEEN, null);
@@ -70,7 +73,7 @@ try {
   news = parseNewsRss(await getText(NEWS)).filter(n => classify(n.title, artists).genre && !seen.has(hash(n.link)));
 } catch (err) { console.warn('新聞讀取失敗：', err.message); }
 for (const n of news) seen.add(hash(n.link));
-await writeFile(SEEN, JSON.stringify([...seen].slice(-400)) + '\n');
+if (news.length || !seenList) await writeFile(SEEN, JSON.stringify([...seen].slice(-400)) + '\n');
 
 // 3. 通知：第一次執行只建立基準，不推播
 const notifyEvents = fresh.filter(e => e.genre);
