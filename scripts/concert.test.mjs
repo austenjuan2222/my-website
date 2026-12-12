@@ -57,6 +57,7 @@ test('isNew uses a 7-day window', () => {
   assert.equal(isNew({ firstSeen: '2026-12-05T00:00:01Z' }, now), true);
   assert.equal(isNew({ firstSeen: '2026-12-04T23:59:59Z' }, now), false);
   assert.equal(isNew({}, now), false);
+  assert.equal(isNew({ firstSeen: now, seed: true }, now), false);
 });
 
 test('parseNewsRss reads items', () => {

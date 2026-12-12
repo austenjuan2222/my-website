@@ -51,7 +51,7 @@ try {
   for (const id of todo) {
     try {
       const ev = toEvent(JSON.parse(await getText(DETAIL + id)), artists, now);
-      if (ev) fresh.push(ev);
+      if (ev) fresh.push(firstRun ? { ...ev, seed: true } : ev);
     } catch (err) { console.warn('跳過', id, err.message); }
     await sleep(1100);
   }

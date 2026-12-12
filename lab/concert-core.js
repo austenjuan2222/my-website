@@ -74,6 +74,7 @@ export function mergeEvents(prev, fresh, liveIds) {
 }
 
 export function isNew(event, nowIso, days = 7) {
+  if (event?.seed) return false; // 第一次建立基準時抓到的舊活動不算「新」
   const t = Date.parse(event?.firstSeen);
   return Number.isFinite(t) && Date.parse(nowIso) - t < days * DAY;
 }

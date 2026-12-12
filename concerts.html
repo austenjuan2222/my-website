@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="演唱會雷達：每 6 小時整理 ibon 新上架演出，標出 K-pop、J-pop 藝人，追蹤想看的場次。">
+    <meta name="theme-color" content="#0a0d19">
+    <title>演唱會雷達 | Meng-Jie</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="canonical" href="https://austenjuan2222.github.io/my-website/concerts.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://austenjuan2222.github.io/my-website/concerts.html">
+    <meta property="og:title" content="演唱會雷達 | Meng-Jie">
+    <meta property="og:description" content="每 6 小時整理 ibon 新上架演出，標出 K-pop、J-pop 藝人，追蹤想看的場次。">
+    <meta property="og:image" content="https://austenjuan2222.github.io/my-website/og.jpg">
+    <style>
+        :root{color-scheme:dark;--ink:#f3f6ff;--muted:#a9b6ce;--accent:#ff7ab6;--k:#7ad7ff;--j:#ffd36e;--line:#2a3350;--panel:#11172a;--ease:cubic-bezier(.23,1,.32,1)}
+        *{box-sizing:border-box}
+        body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 85% 0%,#3a1631,transparent 48rem),#0a0d19;font:16px/1.6 'Noto Sans TC',system-ui,sans-serif}
+        main{max-width:1080px;margin:auto;padding:clamp(20px,5vw,56px)}
+        a{color:var(--accent);text-underline-offset:4px}
+        h1,h2,h3,p{margin:0}
+        h1{font-size:clamp(34px,7vw,58px);letter-spacing:-.04em;line-height:1.2;margin-top:26px}
+        .lead{color:var(--muted);margin:10px 0 22px;max-width:46em}
+        .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+        .wx .chip{font-size:14px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:transform 140ms var(--ease),background-color 160ms ease,border-color 160ms ease}
+        .wx .chip:active,.wx .btn:active{transform:scale(.97)}
+        .wx .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#2a0618}
+        input[type=search]{flex:1 1 220px;font:inherit;font-size:15px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#0d1324;color:var(--ink)}
+        label.toggle{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+        :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+        #status{color:var(--muted);font-size:14px;min-height:1.6em;margin-bottom:12px}
+        .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+        .card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}
+        .card.ended{opacity:.55}
+        .card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a2138;display:block}
+        .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+        .tags{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:700}
+        .tag{padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+        .tag.kpop{color:var(--k);border-color:#2b5d72}.tag.jpop{color:var(--j);border-color:#6d5a2a}.tag.new{color:#2a0618;background:var(--accent);border-color:var(--accent)}
+        .card h3{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+        .actions{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+        .wx .btn{font-family:var(--mono,inherit);font-size:13px;font-weight:500;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;transition:transform 140ms var(--ease),border-color 160ms ease}
+        .wx .btn.watch[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+        @media (hover:hover) and (pointer:fine){.wx .btn:hover,.wx .chip:hover{border-color:var(--accent)}}
+        .empty{color:var(--muted);padding:24px;border:1px dashed var(--line);border-radius:18px;text-align:center}
+        details{margin-top:32px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
+        details summary{cursor:pointer;color:var(--ink);font-weight:700}
+        details li+li{margin-top:4px}
+        @media(max-width:420px){main{padding:16px}.grid{grid-template-columns:1fr}}
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="lab/chrome.css?v=20261202d">
+    <script type="module" src="lab/chrome.js?v=20261202d"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body class="wx">
+<main>
+    <a class="wx-back" href="index.html">← 作品實驗室</a>
+    <h1>演唱會雷達</h1>
+    <p class="lead">每 6 小時整理 ibon 新上架的演出，標出 K-pop、J-pop 藝人。看到想去的就按「追蹤」，追蹤清單只存在這台裝置。</p>
+
+    <div class="bar" role="group" aria-label="篩選">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">全部</button>
+        <button class="chip" type="button" data-filter="kpop" aria-pressed="false">K-pop</button>
+        <button class="chip" type="button" data-filter="jpop" aria-pressed="false">J-pop</button>
+        <button class="chip" type="button" data-filter="watch" aria-pressed="false">追蹤中</button>
+    </div>
+    <div class="bar">
+        <input id="q" type="search" placeholder="搜尋藝人或活動名稱" aria-label="搜尋">
+        <label class="toggle"><input id="ended" type="checkbox"> 顯示已下架</label>
+    </div>
+    <p id="status" role="status">載入中…</p>
+    <ul id="list" class="grid"></ul>
+
+    <details>
+        <summary>資料來源與限制</summary>
+        <ul>
+            <li>資料只來自 ibon 公開的活動清單，每次最多讀 40 檔新活動、每檔間隔 1 秒，不登入、不碰購票流程。</li>
+            <li>拓元、KKTIX 會擋自動讀取，所以這裡看不到它們的場次；也不做餘票輪詢。需要釋票通知可用 <a href="https://www.monitixx.com/" rel="noopener" target="_blank">票探 monitixx</a>。</li>
+            <li>K-pop／J-pop 依藝人名單與關鍵字判斷，可能漏標或誤標。</li>
+        </ul>
+    </details>
+</main>
+<script type="module" src="lab/concerts.js"></script>
+</body>
+</html>
