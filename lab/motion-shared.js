@@ -1,12 +1,15 @@
-// 影像帶 / 球形兩個作品集版型共用：作品資料（來自 lab/works.js 正規七件）、
+// 影像帶 / 球形兩個作品集版型共用：作品資料（來自 lab/works.js 正規十一件）、
 // 海報 canvas（圖片＋標題列，背側鏡像版供翻面可讀）、動態預覽影片池（限制同時解碼數）。
-import { works } from './works.js?v=20261212b';
+import { works } from './works.js?v=20261212c';
+
+// 只有這些作品有錄好的動態預覽（lab/img/motion-previews/<id>.mp4）；其餘只顯示海報。
+const HAS_PREVIEW = new Set(['aiot', 'fitting', 'fighter', 'rps', 'weather', 'pet', 'table']);
 
 export const MOTION_WORKS = works.map((w) => ({
   ...w,
   href: `../${w.href}`,
   img: `../${w.img}`,
-  preview: `../lab/img/motion-previews/${w.id}.mp4`,
+  preview: HAS_PREVIEW.has(w.id) ? `../lab/img/motion-previews/${w.id}.mp4` : null,
 }));
 
 export const prefersReducedMotion = () =>
@@ -159,6 +162,7 @@ export class PreviewPool {
       if (desired.length >= max) break;
       if (seen.has(entry.work.id)) continue;
       seen.add(entry.work.id);
+      if (!entry.work.preview) continue;
       const rec = this.ensure(entry.work.id, entry.work);
       if (rec.failed || rec.video.error) continue;
       desired.push({ entry, rec });

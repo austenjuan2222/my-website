@@ -1,8 +1,8 @@
 // 首頁作品實驗室：照 motionsites「Experiments Gallery」prompt 逐字重做（單一全螢幕畫面、滾輪帶動）。
-// 圖片與文字全部換成阮孟杰自己的 7 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
+// 圖片與文字全部換成阮孟杰自己的 11 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
 import * as THREE from 'three';
 import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js?v=20261204a';
-import { works } from './works.js?v=20261212a';
+import { works } from './works.js?v=20261212c';
 import { aiot } from './aiot.js';
 import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
 
@@ -185,7 +185,7 @@ export function initLab() {
   const cross = crossMesh(); crossScene.add(cross);
   let crossAng = 0, crossBoost = 0;
 
-  // 卡片：3 份 × 7 張，無限循環
+  // 卡片：3 份 × N 張，無限循環
   const loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
   const textures = works.map(w => {
     const rec = { tex: null, aspect: .68 };

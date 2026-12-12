@@ -1,0 +1,55 @@
+/* 學習歷程時間軸：沿用 about.css 的 token 與風格 */
+:root{--page:#efeee9;--card:#f8f7f3;--ink:#1f2221;--sec:#555b56;--hair:#d6d8d0;--hair2:#c8ccc2;--chip:#e1e5db;--orange:#365540;--mono:'JetBrains Mono',monospace;--font:'Helvetica Neue',Arial,'Noto Sans TC',sans-serif;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}
+button{font:inherit;cursor:pointer}p,h1,h2{margin:0}p{line-height:1.8}
+:focus-visible{outline:3px solid #8fa9ff;outline-offset:4px}
+.jhead{padding:32px 5vw 48px;color:#efeee9;background:radial-gradient(ellipse at 62% 50%,#7b817b,#414843 56%,#202823)}
+.jnav{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1280px;margin:auto}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.03em;min-height:44px;display:inline-flex;align-items:center}
+#present{border:1px solid #fff8;background:transparent;color:inherit;padding:10px 18px;min-height:44px;font-size:14px}
+#present:hover{background:#fff2}
+.intro{max-width:1280px;margin:56px auto 0}
+.chip{font-size:12px;color:var(--sec);margin:0}.jhead .chip{color:#d6dfd4}
+h1{font-size:clamp(38px,5vw,72px);font-weight:500;letter-spacing:-.05em;line-height:1.2;margin:18px 0}
+.lead{max-width:34em;color:#e4e7df;font-size:16px}
+.hint{margin-top:18px;font-size:13px;color:#d6dfd4}
+.steps{max-width:1280px;margin:auto;padding:24px 5vw 72px;position:relative}
+.step{display:grid;grid-template-columns:180px 1fr;gap:20px;padding:34px 0;border-top:1px solid var(--hair2);scroll-margin-top:16px}
+.step:focus{outline:none}.step.cur .wk b{color:var(--ink)}
+.step:focus-visible{outline:3px solid #8fa9ff;outline-offset:6px}
+.wk{display:flex;flex-direction:column;gap:6px}
+.wk b{font:500 clamp(48px,6vw,84px)/1 var(--mono);color:var(--orange);letter-spacing:-.06em}
+.body h2{font-size:clamp(22px,2.6vw,36px);font-weight:500;letter-spacing:-.04em;line-height:1.3}
+.body p{margin-top:14px;color:var(--sec);font-size:16px;max-width:42em}
+.lbl{display:block;font:12px/1.6 var(--mono);color:var(--orange);margin-bottom:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;min-height:44px;align-items:center;padding:10px 18px;border:1px solid var(--hair2);font-size:14px;color:var(--ink);background:transparent}
+.btn.dark{background:var(--ink);color:var(--page)}
+.final .wk b{font-size:clamp(40px,5vw,64px)}
+.jfoot{max-width:1280px;margin:auto;padding:0 5vw 40px;font-size:12px;color:var(--sec)}
+.pbar{display:none}
+[data-rise]{opacity:.35;transition:opacity .6s}[data-rise].seen{opacity:1}
+/* 發表模式：全螢幕逐張 */
+body.presenting{overflow:hidden}
+body.presenting .jhead,body.presenting .jfoot{display:none}
+body.presenting .steps{position:fixed;inset:0;max-width:none;padding:0;background:var(--page);z-index:10}
+body.presenting .step{display:none;position:absolute;inset:0;padding:8vh 8vw 14vh;border:0;align-content:center;grid-template-columns:minmax(0,1fr);gap:3vh;opacity:1}
+body.presenting .step.cur{display:grid}
+body.presenting .wk b{font-size:clamp(72px,14vw,200px)}
+body.presenting .body h2{font-size:clamp(28px,4.4vw,64px)}
+body.presenting .body p{font-size:clamp(17px,2vw,28px);max-width:36em}
+body.presenting .btn{font-size:clamp(14px,1.4vw,20px)}
+body.presenting .pbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;justify-content:space-between;align-items:center;gap:12px;padding:12px 5vw;background:var(--card);border-top:1px solid var(--hair2);font:14px var(--mono)}
+body.presenting .pbar[hidden]{display:flex}
+.pbtns{display:flex;gap:8px}.pbtns button{min-width:44px;min-height:44px;border:1px solid var(--hair2);background:transparent;padding:8px 14px}
+.pbtns button:hover{background:var(--chip)}
+@media(max-width:700px){
+.jhead{padding:22px 22px 36px}.intro{margin-top:36px}.steps{padding:12px 22px 56px}
+.step{grid-template-columns:1fr;gap:10px;padding:26px 0}
+.wk{flex-direction:row;align-items:baseline;gap:12px}.wk b{font-size:48px}
+body.presenting .step{padding:6vh 22px 16vh}
+body.presenting .wk b{font-size:25vw}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}[data-rise]{opacity:1}}
