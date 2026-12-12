@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { wrap, cardBounds, centerIndex, ease, randomCode, progressToPos, wheelDelta, gridRect, crossJump, gridEase, pickNews } from '../lab/lab-core.js';
 import { works } from '../lab/works.js';
 
@@ -34,6 +35,16 @@ assert.equal(progressToPos(2, 10), 9);
 assert.equal(works.length, 10);
 assert.deepEqual(works.map(w => w.id), ['aiot','fitting','fighter','rps','weather','pet','table','leaderboard','journey','freeway']);
 assert.ok(!works.some(w => w.id === 'designs'), '設計版本不再是作品項目');
+for (const [file, cardClasses] of [
+  ['ribbon', ['mp-work-card']],
+  ['sphere', ['mp-work-card', 'mp-work-row']],
+]) {
+  const html = readFileSync(new URL(`../designs/${file}.html`, import.meta.url), 'utf8');
+  for (const cardClass of cardClasses) {
+    const links = [...html.matchAll(new RegExp(`class="${cardClass}" href="\\.\\./([^"]+)"`, 'g'))].map(match => match[1]);
+    assert.deepEqual(links, works.map(work => work.href), `${file} ${cardClass}`);
+  }
+}
 for (const w of works) {
   assert.match(w.code, /^[A-Z]{3,8} [A-Z]{3,8}$/, w.code);
   for (const k of ['title', 'desc', 'href', 'img']) assert.ok(w[k], `${w.code} 缺 ${k}`);
