@@ -124,3 +124,32 @@ export function weatherFactor({ precip = 0, visibility = Infinity }) {
 export function hazeFromPm25(pm25) {
   return Math.max(0, Math.min(1, pm25 / 75));
 }
+
+/** 地方恆星時（度，0–360）。IAU 1982 GMST 簡式，對畫星空足夠（誤差 < 0.1 秒）。 */
+export function localSiderealDeg(date, lonDeg) {
+  const d = (date.getTime() - J2000_MS) / MS_DAY;
+  const T = d / 36525;
+  const gmst = 280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - (T * T * T) / 38710000;
+  return norm360(gmst + lonDeg);
+}
+
+/** 赤道座標 → 地平座標（不含折射）。方位自北順時針。 */
+export function raDecToAltAz(raDeg, decDeg, date, latDeg, lonDeg) {
+  const H = (localSiderealDeg(date, lonDeg) - raDeg) * RAD; // 時角
+  const dec = decDeg * RAD, lat = latDeg * RAD;
+  const sinAlt = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H);
+  const alt = Math.asin(Math.min(1, Math.max(-1, sinAlt)));
+  const az = Math.atan2(-Math.sin(H) * Math.cos(dec), Math.sin(dec) * Math.cos(lat) - Math.cos(dec) * Math.cos(H) * Math.sin(lat));
+  return { altitudeDeg: alt * DEG, azimuthDeg: norm360(az * DEG) };
+}
+
+/** B−V 色指數 → 近似 RGB（0–1），以 Ballesteros 式求色溫，再以黑體近似換算。 */
+export function starColor(bv) {
+  const b = Math.max(-0.4, Math.min(2.0, bv));
+  const T = 4600 * (1 / (0.92 * b + 1.7) + 1 / (0.92 * b + 0.62));
+  const t = T / 100;
+  const r = t <= 66 ? 1 : Math.min(1, 1.2929 * Math.pow(t - 60, -0.1332));
+  const g = t <= 66 ? Math.min(1, Math.max(0, 0.3901 * Math.log(t) - 0.6318)) : Math.min(1, 1.1299 * Math.pow(t - 60, -0.0755));
+  const bl = t >= 66 ? 1 : t <= 19 ? 0 : Math.min(1, Math.max(0, 0.5432 * Math.log(t - 10) - 1.1963));
+  return [r, g, bl];
+}

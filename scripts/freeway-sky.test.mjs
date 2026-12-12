@@ -90,3 +90,40 @@ assert.equal(hazeFromPm25(37.5), 0.5);
 assert.equal(hazeFromPm25(75), 1);
 assert.equal(hazeFromPm25(200), 1);
 assert.ok(hazeFromPm25(20) < hazeFromPm25(40));
+
+// ---- 星圖座標轉換 ----
+import { test } from 'node:test';
+import { localSiderealDeg, raDecToAltAz, starColor } from '../lab/freeway/sky-core.js';
+
+test('localSiderealDeg：J2000.0 格林威治恆星時 ≈ 280.46°', () => {
+  const g = localSiderealDeg(new Date(Date.UTC(2000, 0, 1, 12)), 0);
+  assert.ok(Math.abs(g - 280.46) < 0.01, String(g));
+  const t = localSiderealDeg(new Date(Date.UTC(2000, 0, 1, 12)), 121.5);
+  assert.ok(Math.abs(t - ((280.46 + 121.5) % 360)) < 0.01, String(t));
+});
+
+test('raDecToAltAz：赤緯 90° 的星高度 ≈ 緯度', () => {
+  const d = new Date(Date.UTC(2026, 11, 12, 15));
+  for (const lat of [25, -33, 60]) {
+    const { altitudeDeg } = raDecToAltAz(37.95, 90, d, lat, 121.5);
+    assert.ok(Math.abs(altitudeDeg - lat) < 0.01, `${lat}: ${altitudeDeg}`);
+  }
+});
+
+test('raDecToAltAz：上中天的星方位 180°、高度 90−緯度+赤緯', () => {
+  const d = new Date(Date.UTC(2026, 11, 12, 15));
+  const lst = localSiderealDeg(d, 121.5);
+  const { altitudeDeg, azimuthDeg } = raDecToAltAz(lst, -16.7, d, 25, 121.5);
+  assert.ok(Math.abs(altitudeDeg - (90 - 25 - 16.7)) < 0.01, String(altitudeDeg));
+  assert.ok(Math.abs(azimuthDeg - 180) < 0.01, String(azimuthDeg));
+  // 時角 +90°（已西沉一段）的星在西半邊
+  const w = raDecToAltAz(lst - 90, 0, d, 25, 121.5);
+  assert.ok(w.azimuthDeg > 180 && w.azimuthDeg < 360, String(w.azimuthDeg));
+});
+
+test('starColor：藍白星偏藍、紅巨星偏橘', () => {
+  const [r1, , b1] = starColor(-0.1);
+  const [r2, , b2] = starColor(1.6);
+  assert.ok(b1 >= r1, 'bv −0.1 應偏藍');
+  assert.ok(r2 > b2 + 0.2, 'bv 1.6 應偏橘');
+});
