@@ -1,4 +1,4 @@
-const CACHE = 'mj-v20261212';
+const CACHE = 'mj-v20261212d';
 const SHELL = ['./', 'index.html', 'favicon.png', 'lab/lab.css?v=20261212c', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
@@ -23,13 +23,16 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // 不快取跨網域（API、字型、CDN）
   const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
-  if (isHTML) {
+  if (isHTML || url.pathname === new URL('lab/works.js', self.registration.scope).pathname) {
     // network-first：線上永遠拿最新，離線才用快取
     e.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'no-cache' }).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
-      }).catch(() => caches.match(req).then((r) => r || caches.match('index.html')))
+      }).catch(async () => {
+        const cache = await caches.open(CACHE);
+        return (await cache.match(req)) || (isHTML && await cache.match('index.html')) || Response.error();
+      })
     );
     return;
   }
