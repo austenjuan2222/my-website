@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>格鬥遊戲排行榜 Top 10 | Meng-Jie</title>
+    <meta name="description" content="Cyber Fighter 網頁格鬥小遊戲的即時排行榜，顯示前十名挑戰者與分數。">
+    <link rel="canonical" href="https://austenjuan2222.github.io/my-website/leaderboard.html">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://austenjuan2222.github.io/my-website/leaderboard.html">
+    <meta property="og:title" content="格鬥遊戲排行榜 Top 10">
+    <meta property="og:description" content="Cyber Fighter 網頁格鬥小遊戲的即時排行榜，顯示前十名挑戰者與分數。">
+    <meta property="og:image" content="https://austenjuan2222.github.io/my-website/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-ZSVL2PNT60');
+    </script>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebPage","name":"格鬥遊戲排行榜 Top 10","url":"https://austenjuan2222.github.io/my-website/leaderboard.html","description":"Cyber Fighter 網頁格鬥小遊戲的即時排行榜。","isPartOf":{"@type":"WebSite","name":"阮孟杰作品集","url":"https://austenjuan2222.github.io/my-website/"}}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="games.css">
+    <link rel="stylesheet" href="lab/leaderboard.css">
+</head>
+<body>
+    <main class="shell">
+        <nav class="gbar" aria-label="頁面導覽">
+            <a class="gbar-home" href="index.html"><b aria-hidden="true">←</b> 首頁</a>
+            <div class="gbar-right"><a class="gbtn gbtn-primary gbtn-sm" href="game.html">去挑戰</a></div>
+        </nav>
+        <header class="hero">
+            <span class="eyebrow">Leaderboard</span>
+            <h1>格鬥遊戲排行榜</h1>
+            <p>Cyber Fighter 即時 Top 10。打贏、拿高分，就能把名字留在這裡。</p>
+        </header>
+        <section class="lb-card" aria-live="polite" aria-busy="true" id="card">
+            <table>
+                <thead><tr><th class="th-rank">名次</th><th>挑戰者</th><th class="th-score">分數</th></tr></thead>
+                <tbody id="body"><tr><td colspan="3" class="msg">連線至伺服器讀取中...</td></tr></tbody>
+            </table>
+        </section>
+        <div class="actions">
+            <button type="button" class="gbtn gbtn-ghost gbtn-md hidden" id="retry">重試</button>
+            <a class="gbtn gbtn-primary gbtn-md" href="game.html">去挑戰</a>
+        </div>
+        <p class="foot">資料來自遊戲後端（Google Apps Script），僅顯示暱稱與分數。</p>
+    </main>
+    <script type="module">
+        import { parseTop10, buildRow, withTimeout } from './lab/leaderboard-core.js';
+        const API_URL = "https://script.google.com/macros/s/AKfycbz5rbtHlcT1WqmbPrcSTMWsWMcmOqTo-Vx5ZJKAQOgtuo5c8UryiaE6GbpexjwKZWbiBw/exec";
+        const body = document.getElementById('body'), card = document.getElementById('card'), retry = document.getElementById('retry');
+        function message(text, cls) {
+            body.replaceChildren();
+            const tr = document.createElement('tr'), td = document.createElement('td');
+            td.colSpan = 3; td.className = 'msg' + (cls ? ' ' + cls : ''); td.textContent = text;
+            tr.append(td); body.append(tr);
+        }
+        async function load() {
+            retry.classList.add('hidden'); card.setAttribute('aria-busy', 'true');
+            message('連線至伺服器讀取中...');
+            try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 8000);
+                const res = await withTimeout(fetch(API_URL + '?action=getTop10', { signal: ctrl.signal }), 8000).finally(() => clearTimeout(timer));
+                const out = parseTop10(await res.json());
+                if (!out.ok) throw new Error('bad payload');
+                if (!out.rows.length) { message('目前尚無挑戰者，搶下第一吧！'); }
+                else { body.replaceChildren(...out.rows.map(r => buildRow(document, r))); }
+            } catch (e) {
+                message('排行榜暫時連不上，稍後再試試看', 'err');
+                retry.classList.remove('hidden');
+            } finally { card.setAttribute('aria-busy', 'false'); }
+        }
+        retry.addEventListener('click', load);
+        load();
+    </script>
+</body>
+</html>
