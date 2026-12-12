@@ -6,4 +6,6 @@ Source: the user-selected [MotionSites Virtual Fitting prompt](https://motionsit
 - `model.webp`: five pre-rendered model outfits; not live AI generation.
 - `garments.webp`: the corresponding garment sprite sheet.
 
+`model-extra.webp` and `garments-extra.webp` extend the demo with an indigo denim jacket, a forest-green sweater and a khaki field jacket. They were generated as one transparent sprite sheet with the existing model as a visual reference, then repacked as WebP for the same carousel.
+
 WEAR images are separate: `lab/wear-catalogue.json` stores source URLs only. No WEAR image bytes are bundled here. Original asset and WEAR image rights remain with their respective owners; this implementation does not establish a license to redistribute or process third-party content.

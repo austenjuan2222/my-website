@@ -6,8 +6,12 @@ const demos=[
   {id:'demo-1',title:'寬版白色大學 Tee',g:[49.7,1.39],m:25},
   {id:'demo-2',title:'亞麻白襯衫',g:[98.2,3.33],m:49.86},
   {id:'demo-3',title:'灰色連帽上衣',g:[1.14,93.3],m:74.77},
-  {id:'demo-4',title:'黑邊滾領 Tee',g:[49.7,95.3],m:99.35}
+  {id:'demo-4',title:'黑邊滾領 Tee',g:[49.7,95.3],m:99.35},
+  {id:'demo-5',title:'靛藍牛仔外套',g:[0,0],m:0,extra:true},
+  {id:'demo-6',title:'森林綠針織上衣',g:[50,0],m:50,extra:true},
+  {id:'demo-7',title:'卡其工裝外套',g:[100,0],m:100,extra:true}
 ].map(d=>({...d,kind:'demo',category:'tops'}));
+const outfitCount=demos.length, cardCount=outfitCount*2;
 let pos=0,target=0,current=-1,drag=null,velocity=0,frame=0,last=performance.now(),intro=reduced?1:0;
 let pointerX=0,pointerY=0,cursorX=0,cursorY=0,sx=0,sy=0;
 const cursor=document.querySelector('.cur'),sceneBox=document.querySelector('.fitting-scene');
@@ -15,21 +19,23 @@ $('studio').addEventListener('pointerenter',()=>cursor.classList.add('visible'))
 $('studio').addEventListener('pointerleave',()=>cursor.classList.remove('visible'));
 $('studio').addEventListener('pointermove',e=>{pointerX=e.clientX;pointerY=e.clientY;cursor.querySelector('span').textContent=e.target.closest('.garment-card')?'預覽':'拖曳';});
 const wrap=(n,size)=>((n%size)+size)%size;
-function crop(n,item){n.style.backgroundPosition=`${item.g[0]}% ${item.g[1]}%`;}
-const cards=Array.from({length:10},(_,i)=>{
-  const item=demos[i%5],button=node('button',undefined,'glass garment-card');button.type='button';button.setAttribute('aria-label',`示範換裝：${item.title}`);
+function crop(n,item){n.classList.toggle('extra',Boolean(item.extra));n.style.backgroundPosition=`${item.g[0]}% ${item.g[1]}%`;}
+function setFigure(n,item){n.classList.toggle('extra',Boolean(item.extra));n.style.backgroundPositionX=item.m+'%';}
+function cardOffset(index,position){return wrap(index-position+outfitCount,cardCount)-outfitCount;}
+const cards=Array.from({length:cardCount},(_,i)=>{
+  const item=demos[i%outfitCount],button=node('button',undefined,'glass garment-card');button.type='button';button.setAttribute('aria-label',`示範換裝：${item.title}`);
   const image=node('span',undefined,'garment');crop(image,item);button.append(image,node('strong',item.title),node('small','預製穿搭預覽'));
-  button.addEventListener('click',()=>{if(drag?.moved)return;target+=wrap(i-Math.round(target)+5,10)-5;});$('arc').append(button);return button;
+  button.addEventListener('click',()=>{if(drag?.moved)return;target+=cardOffset(i,Math.round(target));start();});$('arc').append(button);return button;
 });
 let animations=[];
 function show(index){
-  current=index;const item=demos[index];$('item-name').textContent=item.title;$('outfit-count').textContent=`${index+1} / 5 · 示範服裝`;crop($('buy-thumb'),item);updateSaveButton();
+  current=index;const item=demos[index];$('item-name').textContent=item.title;$('outfit-count').textContent=`${index+1} / ${outfitCount} · 示範服裝`;crop($('buy-thumb'),item);updateSaveButton();
   animations.forEach(a=>a.cancel());animations=[];
-  $('m-next').style.backgroundPositionX=item.m+'%';
-  if(reduced){$('m-cur').style.backgroundPositionX=item.m+'%';return;}
+  setFigure($('m-next'),item);
+  if(reduced){setFigure($('m-cur'),item);return;}
   const clip=$('m-next').animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],{duration:950,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
   animations=[clip,document.querySelector('.scan-grid').animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)',offset:.5},{clipPath:'inset(100% 0 0 0)'}],1092),document.querySelector('.scan').animate([{top:'0%',opacity:0,transform:'scaleX(.2)'},{top:'6%',opacity:1,transform:'scaleX(1)',offset:.08},{top:'94%',opacity:1,offset:.92},{top:'100%',opacity:0,transform:'scaleX(.2)'}],{duration:950,easing:'cubic-bezier(.65,0,.35,1)'})];
-  clip.finished.then(()=>{$('m-cur').style.backgroundPositionX=item.m+'%';animations.forEach(a=>a.cancel());animations=[];}).catch(()=>{});
+  clip.finished.then(()=>{setFigure($('m-cur'),item);animations.forEach(a=>a.cancel());animations=[];}).catch(()=>{});
 }
 function renderArc(time){
   const dt=Math.min(40,time-last);last=time;intro=Math.min(1,intro+dt/1300);const ie=1-(1-intro)**3;
@@ -39,7 +45,7 @@ function renderArc(time){
   const cw=mobile?Math.min(w*.30,170):Math.min(w*.148,h*.33);document.documentElement.style.setProperty('--CW',cw+'px');
   const xs=(mobile?[0,.36,.5,.56,.6,.62]:[0,.215,.345,.432,.49,.52]).map(x=>x*w);
   cards.forEach((card,i)=>{
-    const u=wrap(i-pos+5,10)-5,a=Math.abs(u),sg=Math.sign(u),b=Math.min(4,Math.floor(a)),x=sg*(xs[b]+(xs[b+1]-xs[b])*(a-b))*ie;
+    const u=cardOffset(i,pos),a=Math.abs(u),sg=Math.sign(u),b=Math.min(4,Math.floor(a)),x=sg*(xs[b]+(xs[b+1]-xs[b])*Math.min(1,a-b))*ie;
     const s=a<1?.55+.45*a:1/(1+.3*(a-1)**1.15),z=a<1?-260*(1-a):-110*(a-1),ry=-sg*(a<1?16*a:16+9*Math.min(2,a-1));
     const opacity=Math.max(0,Math.min(a,1,a>3.4?1-(a-3.4)/.8:1))*ie;
     const y=(reduced?0:Math.sin(time/1000*1.1+i)*h*.006*Math.min(1,a))-(1-s)*h*.04;
@@ -47,7 +53,7 @@ function renderArc(time){
     card.style.opacity=opacity;card.style.filter=`blur(${Math.max(0,a-1.6)*2.4}px)`;card.style.zIndex=a<1?1:Math.round(100-10*a);card.style.visibility=opacity<.01?'hidden':'visible';
     card.tabIndex=opacity<.2?-1:0;
   });
-  const index=wrap(Math.round(target),5);if(!drag&&Math.abs(target-pos)<.02&&index!==current)show(index);
+  const index=wrap(Math.round(target),outfitCount);if(!drag&&Math.abs(target-pos)<.02&&index!==current)show(index);
   if(!reduced&&!document.hidden&&document.querySelector('.fitting-scene').getBoundingClientRect().bottom>0)frame=requestAnimationFrame(renderArc);else frame=0;
 }
 function start(){if(!frame){last=performance.now();frame=requestAnimationFrame(renderArc);}}
@@ -72,7 +78,7 @@ function persistSaved(){
 }
 try{
   const raw=JSON.parse(localStorage.getItem(SAVED_KEY)||'[]');
-  saved=(Array.isArray(raw)?raw:[]).filter(id=>typeof id==='string').map(id=>demos.find(d=>d.id===id)).filter(Boolean).filter((item,index,list)=>list.indexOf(item)===index).slice(0,5);
+  saved=(Array.isArray(raw)?raw:[]).filter(id=>typeof id==='string').map(id=>demos.find(d=>d.id===id)).filter(Boolean).filter((item,index,list)=>list.indexOf(item)===index);
 }catch{savedStatus('收藏無法讀取，已開啟空白清單。');}
 function renderSaved(){
   $('saved-count').textContent=`${saved.length} 套`;
@@ -89,7 +95,8 @@ function renderSaved(){
 }
 function goToDemo(item){
   const index=demos.indexOf(item);if(index<0)return;
-  let diff=wrap(index-Math.round(target),5);if(diff>2)diff-=5;target+=diff;start();
+  const half=Math.floor(outfitCount/2);
+  target+=wrap(index-Math.round(target)+half,outfitCount)-half;start();
   document.querySelector('.fitting-scene').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
 }
 function toggleSaved(item){
