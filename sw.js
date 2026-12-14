@@ -1,4 +1,4 @@
-const CACHE = 'mj-v20261214a-live';
+const CACHE = 'mj-v20261214b-taiwan';
 const SHELL = ['./', 'index.html', 'favicon.png', 'lab/lab.css?v=20261213a', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
@@ -22,6 +22,11 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // 不快取跨網域（API、字型、CDN）
+  const relativePath = url.pathname.slice(new URL('./', self.registration.scope).pathname.length);
+  // Terrain has its own bounded loader and versioned datasets. A second,
+  // unbounded SW cache can retain old shaders or bypass loader fault handling.
+  // Let these requests use the browser's normal HTTP cache instead.
+  if (/^(?:data\/(?:taiwan|taroko)\/|lab\/flyover\/)/.test(relativePath)) return;
   const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (isHTML || url.pathname === new URL('lab/works.js', self.registration.scope).pathname) {
     // network-first：線上永遠拿最新，離線才用快取

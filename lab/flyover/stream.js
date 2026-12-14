@@ -1,42 +1,19 @@
 import * as THREE from 'three';
+import { stitchGeometry } from './terrain-lod.js?v=20261214-taiwan-v1';
 
 const ROOT = 'data/taiwan/pilot-v1/';
 const COLS = 10, ROWS = 7;
 
-export async function readPilot() {
-  const response = await fetch(ROOT + 'index.json');
+export async function readPilot(root = ROOT) {
+  const response = await fetch(root + 'index.json');
   if (!response.ok) throw new Error('找不到試飛區索引，請返回環線');
-  return { ...await response.json(), root: ROOT };
+  return { ...await response.json(), root };
 }
 
 // Keep the coarse grid's exact indexed boundary at every LOD. Collapse odd
 // boundary vertices onto the previous even sample, including at corners.
-function stitch(geometry, coarse, w, h) {
-  const indices = geometry.index.array;
-  // Flip the final diagonal so collapsing both edges at the SE corner
-  // leaves two triangles instead of one vertical sliver and a T-junction.
-  const end = w * h - 1;
-  indices.set([end - w - 1, end - 1, end, end - w - 1, end, end - w], indices.length - 6);
-  for (let i = 0; i < indices.length; i++) {
-    const c = indices[i] % w, r = Math.floor(indices[i] / w);
-    if ((c === 0 || c === w - 1) && r % 2) indices[i] -= w;
-    if ((r === 0 || r === h - 1) && c % 2) indices[i]--;
-  }
-
-  // At fade=0 the child must match the parent's triangular surface, including
-  // cell centres on the NE–SW diagonal (bilinear sampling would pop there).
-  const heights = new Float32Array(w * h);
-  const parent = coarse.attributes.position;
-  const stride = (w + 1) / 2;
-  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
-    const a = Math.floor(r / 2) * stride + Math.ceil(c / 2);
-    const b = Math.ceil(r / 2) * stride + Math.floor(c / 2);
-    // Interpolating between float32 bounds can shift a shared vertex one
-    // ULP. Copy the parent's exact XYZ where the two lattices coincide.
-    if (a === b) geometry.attributes.position.copyAt(r * w + c, parent, a);
-    heights[r * w + c] = (parent.getY(a) + parent.getY(b)) / 2;
-  }
-  geometry.setAttribute('coarseHeight', new THREE.BufferAttribute(heights, 1));
+function stitch(geometry, coarse, w, h, ratio) {
+  geometry.setAttribute('coarseHeight', new THREE.BufferAttribute(stitchGeometry(geometry, coarse, w, h, ratio), 1));
 }
 
 async function photo(url, signal, anisotropy) {
@@ -56,10 +33,12 @@ function releaseMap(map) {
 }
 
 export function streamTerrain({ index, inner, scene, material, gridGeometry, normalTexture, loadHeight, mobile }) {
-  const dx = (inner.w - 1) / COLS, dz = (inner.h - 1) / ROWS;
+  const cols = index.cols || COLS, rows = index.rows || ROWS;
+  const ratio = index.detailRatio || 2;
+  const dx = (inner.w - 1) / cols, dz = (inner.h - 1) / rows;
   const tiles = [];
   material.defines = { PILOT: 1 };
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const coarse = gridGeometry(inner, c * dx, (c + 1) * dx, r * dz, (r + 1) * dz, 1, false);
     const mesh = new THREE.Mesh(coarse, material);
     scene.add(mesh);
@@ -74,6 +53,16 @@ export function streamTerrain({ index, inner, scene, material, gridGeometry, nor
   let loading = 0, nextCheck = 0;
   let queue = [];
   const frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
+
+  // A temporary outage must not permanently exhaust retries for this flight.
+  // Keep the parent visible and retry only after connectivity returns.
+  addEventListener('online', () => {
+    for (const tile of tiles) {
+      tile.tries = 0;
+      tile.retry = 0;
+    }
+    nextCheck = 0;
+  });
 
   function evict(tile) {
     tile.mesh.geometry.dispose();
@@ -94,13 +83,13 @@ export function streamTerrain({ index, inner, scene, material, gridGeometry, nor
     const { entry, mesh, box } = tile;
     const imageFile = mobile && entry.mobileMap ? entry.mobileMap : entry.map;
     const pair = await Promise.allSettled([
-      loadHeight(ROOT + entry.height, signal),
-      photo(ROOT + imageFile, signal, material.uniforms.uMap.value.anisotropy),
+      loadHeight(index.root + entry.height, signal),
+      photo(index.root + imageFile, signal, material.uniforms.uMap.value.anisotropy),
     ]);
     const [hm, map] = pair.map(result => result.value);
     try {
       if (signal.aborted) return;
-      if (!map || hm?.w !== dx * 2 + 1 || hm.h !== dz * 2 + 1) {
+      if (!map || hm?.w !== dx * ratio + 1 || hm.h !== dz * ratio + 1) {
         tile.tries++;
         tile.retry = performance.now() + 900;
         return;
@@ -112,7 +101,7 @@ export function streamTerrain({ index, inner, scene, material, gridGeometry, nor
       }
       const grid = { ...hm, x0: box.min.x, x1: box.max.x, z0: box.min.z, z1: box.max.z };
       const fine = gridGeometry(grid, 0, hm.w - 1, 0, hm.h - 1, 1, false);
-      stitch(fine, tile.coarse, hm.w, hm.h);
+      stitch(fine, tile.coarse, hm.w, hm.h, ratio);
       // Reuse global lighting, normal and imagery samplers. Cloning uniforms
       // here would duplicate textures and disconnect the weather controls.
       const detail = new THREE.ShaderMaterial({
@@ -156,7 +145,7 @@ export function streamTerrain({ index, inner, scene, material, gridGeometry, nor
       t.score = Math.min(visible ? dist : Infinity, ahead + 1500);
       if (visible && active.has(t)) t.touched = now;
     }
-    queue = tiles.filter(t => t.score < 4900)
+    queue = tiles.filter(t => t.score < (index.detailDistance || 4900))
       .sort((a, b) => a.score - b.score).slice(0, limit);
     for (const t of tiles) if (t.controller && !queue.includes(t)) t.controller.abort();
     const pending = queue.filter(t => !active.has(t) && t.tries < 2);
