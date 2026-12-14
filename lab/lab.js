@@ -138,7 +138,7 @@ function matcapTexture() {
   const rim = g.createRadialGradient(170, 190, 4, 170, 190, 60);
   rim.addColorStop(0, 'rgba(190,186,210,.55)'); rim.addColorStop(1, 'rgba(190,186,210,0)');
   g.fillStyle = rim; g.fillRect(0, 0, 256, 256);
-  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function crossMesh() {
   const a = .17, b = .5, s = new THREE.Shape();

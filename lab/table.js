@@ -51,7 +51,7 @@ function renderResults(){
   $('results').replaceChildren(...matches.map((place,index)=>{
     const card=el('article',undefined,`result ${place.feasible?'good':'out'} ${index===selected?'selected':''}`);
     card.append(el('span',place.feasible?'大家都可以':'還沒達成共識','badge'),el('h3',place.name),el('p',`${place.type} · 每人約 ${place.cost} 元 · 步行 ${place.walk} 分鐘`),el('p',place.feasible?'符合每個人的預算、步行上限與料理偏好。':place.reasons.join('；')));
-    const buttons=el('div',undefined,'buttons');const choose=el('button',index===selected?'已選定':'選這家');choose.type='button';choose.disabled=!place.feasible;choose.setAttribute('aria-label',`選定${place.name}`);choose.addEventListener('click',()=>{selected=index;renderResults();message(`已選定 ${place.name}。`);$('chosen').scrollIntoView({block:'nearest',behavior:'auto'});});
+    const buttons=el('div',undefined,'buttons');const choose=el('button',index===selected?'已選定':'選這家');choose.type='button';choose.disabled=!place.feasible;choose.setAttribute('aria-label',`${index===selected?'已選定':'選這家'}：${place.name}`);choose.addEventListener('click',()=>{selected=index;renderResults();message(`已選定 ${place.name}。`);$('chosen').scrollIntoView({block:'nearest',behavior:'auto'});});
     const remove=el('button','移除');remove.type='button';remove.setAttribute('aria-label',`移除${place.name}`);remove.addEventListener('click',()=>{places.splice(index,1);selected=-1;renderResults();$('pick').focus();});buttons.append(choose,remove);if(!place.demo)buttons.append(mapsLink(place));card.append(buttons);return card;
   }));
   if(!count)$('results').prepend(el('p',places.length?'沒有共同選項。檢查排除原因，再討論預算、腳程或新增店家。':'先加入你們的口袋名單。','empty'));

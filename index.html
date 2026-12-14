@@ -19,7 +19,7 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:image:alt" content="深藍底的阮孟杰個人作品集封面">
+    <meta property="og:image:alt" content="阮孟杰作品集封面：首頁作品海報列與 MJ 標誌">
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -31,8 +31,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="modulepreload" href="lab/lib/three/three.module.min.js">
+    <link rel="modulepreload" href="lab/lib/three/three.core.min.js">
     <script type="importmap">
-    { "imports": { "three": "https://unpkg.com/three@0.143.0/build/three.module.js" } }
+    { "imports": { "three": "./lab/lib/three/three.module.min.js" } }
     </script>
     <link rel="stylesheet" href="lab/lab.css?v=20261213a">
 <link rel="manifest" href="manifest.webmanifest">
@@ -83,7 +85,7 @@
     <nav class="lab-nav" aria-label="主要導覽">
         <a class="n-exp" href="index.html#works">全部作品</a>
         <button type="button" class="n-grid" aria-pressed="false">作品總覽</button>
-        <a class="n-logo" href="./" aria-label="阮孟杰 作品實驗室"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2v40M10 12h20M6 22h4M30 22h4M14 44l6-6 6 6"/><circle cx="20" cy="22" r="7"/><circle cx="20" cy="22" r="2.4" fill="currentColor"/></svg><span>MJ</span></a>
+        <a class="n-logo" href="./" aria-label="MJ 阮孟杰 作品實驗室"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2v40M10 12h20M6 22h4M30 22h4M14 44l6-6 6 6"/><circle cx="20" cy="22" r="7"/><circle cx="20" cy="22" r="2.4" fill="currentColor"/></svg><span>MJ</span></a>
         <a class="n-about" href="about.html">ABOUT</a>
         <a class="n-talk" href="about.html#contact">LET'S TALK</a>
         <a class="n-explore" href="taiwan.html?route=stream">飛越真實台灣</a>
@@ -155,7 +157,7 @@
         </div>
     </main>
 
-    <script type="module" src="lab/site-upgrade.js?v=20261213b"></script>
+    <script type="module" src="lab/site-upgrade.js?v=20261214a"></script>
     <script type="module" src="lab/lab-news.js?v=20261212c"></script>
     <script type="module">
         const off = () => {
@@ -167,7 +169,7 @@
             }
         };
         try {
-            const { initLab } = await import('./lab/lab.js?v=20261214a');
+            const { initLab } = await import('./lab/lab.js?v=20261214b');
             if (!initLab()) off();
         } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
     </script>
