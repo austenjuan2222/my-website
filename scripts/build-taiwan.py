@@ -215,14 +215,14 @@ def build(cache, out):
                        'Overview only: terrain sampled at about 90–120 m; retain Taroko 20 m demonstration for close flight.',
                        'Area includes nearby coasts; view extent does not define an administrative boundary.']}
     for name,value in [('index.json',index),('meta.json',meta),('sources.json',manifest)]:
-        (out/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        (out/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     names={'parent-height.png','parent-map.jpg','outer-map.jpg','index.json','meta.json','sources.json'}
     for tile in index['tiles']:
         names.update(tile[key] for key in ('height','map','mobileMap'))
     files=[out/name for name in sorted(names)]
     report={'tiles':len(index['tiles']),'files':len(files),'bytes':sum(p.stat().st_size for p in files),
             'sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
-    (out/'build-report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+    (out/'build-report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps({k:v for k,v in report.items() if k!='sha256'}),flush=True)
 
 
