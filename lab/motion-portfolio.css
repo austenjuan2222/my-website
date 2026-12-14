@@ -343,3 +343,8 @@ html.mp-no-webgl .mp-grid-section { padding-top: 92px; }
 @media (prefers-reduced-motion: reduce) {
   .mp-btn, .mp-work-card, .mp-work-row { transition: none !important; }
 }
+/* 手機小字連結：外觀不變，用透明區塊把點擊範圍放大 */
+@media (max-width:759px){
+  .mp-foot a,.mp-grid-note a{position:relative}
+  .mp-foot a::before,.mp-grid-note a::before{content:"";position:absolute;inset:-10px -8px}
+}
