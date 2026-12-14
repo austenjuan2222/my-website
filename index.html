@@ -31,8 +31,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="modulepreload" href="lab/lib/three/three.module.min.js">
+    <link rel="modulepreload" href="lab/lib/three/three.core.min.js">
     <script type="importmap">
-    { "imports": { "three": "https://unpkg.com/three@0.143.0/build/three.module.js" } }
+    { "imports": { "three": "./lab/lib/three/three.module.min.js" } }
     </script>
     <link rel="stylesheet" href="lab/lab.css?v=20261213a">
 <link rel="manifest" href="manifest.webmanifest">
@@ -167,7 +169,7 @@
             }
         };
         try {
-            const { initLab } = await import('./lab/lab.js?v=20261214a');
+            const { initLab } = await import('./lab/lab.js?v=20261214b');
             if (!initLab()) off();
         } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
     </script>

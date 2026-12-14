@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8">
+<!-- 單件作品分享縮圖原稿（1200×630）：?code=&title=&img=&n=  img 為相對於專案根目錄的路徑 -->
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{position:relative;background:#e2e8dc;font-family:'JetBrains Mono','Noto Sans TC',monospace;color:#26372a}
+.glow{position:absolute;inset:0;background:
+ radial-gradient(40% 60% at 0% 10%,#f4b8ff99,transparent 70%),
+ radial-gradient(40% 60% at 100% 0%,#9fb4ff88,transparent 70%),
+ radial-gradient(45% 60% at 0% 100%,#a8ffd688,transparent 70%),
+ radial-gradient(40% 60% at 100% 100%,#ffd0b088,transparent 70%);filter:blur(10px)}
+.poster{position:absolute;left:84px;top:50%;width:300px;height:441px;transform:translateY(-50%);object-fit:cover;border-radius:6px;box-shadow:0 22px 48px #26372a33}
+.logo{position:absolute;right:64px;top:26px;text-align:center;font-size:10px;letter-spacing:.12em}
+.logo svg{display:block;width:30px;margin:0 auto 4px;fill:none;stroke:#26372a;stroke-width:1.6;stroke-linecap:round}
+.k{position:absolute;font-size:13px;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;margin:0}
+.n{position:absolute;left:452px;top:200px;font-size:15px;letter-spacing:.12em;color:#435940;margin:0}
+h1{position:absolute;left:450px;right:48px;top:226px;margin:0;font:400 72px/1.05 'JetBrains Mono',monospace;letter-spacing:.01em;white-space:nowrap}
+h2{position:absolute;left:452px;right:48px;top:322px;margin:0;font:400 30px/1.35 'Noto Sans TC','JetBrains Mono',sans-serif;color:#26372a}
+.url{position:absolute;left:452px;bottom:30px;margin:0;font-size:16px;color:#435940;letter-spacing:.02em}
+</style>
+<div class="glow"></div>
+<img class="poster" id="poster">
+<p class="k" style="left:452px;top:26px">MENG-JIE<br>EXPERIMENTS HUB</p>
+<div class="logo"><svg viewBox="0 0 40 46"><path d="M20 2v40M10 12h20M6 22h4M30 22h4M14 44l6-6 6 6"/><circle cx="20" cy="22" r="7"/><circle cx="20" cy="22" r="2.4" fill="#26372a"/></svg>MJ</div>
+<p class="n" id="n"></p>
+<h1 id="code"></h1>
+<h2 id="title"></h2>
+<p class="url">austenjuan2222.github.io/my-website</p>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById('code').textContent = q.get('code') || '';
+document.getElementById('title').textContent = q.get('title') || '';
+document.getElementById('n').textContent = q.get('n') ? 'WORK ' + q.get('n') : '';
+document.getElementById('poster').src = '../../' + (q.get('img') || '');
+// 太長就縮字，避免超出右緣
+const h = document.getElementById('code');
+let s = 72;
+while (h.scrollWidth > 700 && s > 40) h.style.fontSize = (s -= 2) + 'px';
+</script>
