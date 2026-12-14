@@ -1,10 +1,10 @@
 {
   "tiles": 175,
   "files": 531,
-  "bytes": 40354403,
+  "bytes": 40352819,
   "sha256": {
-    "index.json": "2fe8b579d05b43b8f9d63acde151f072053ddea2e2ea5133dd051e7b98547faa",
-    "meta.json": "74d38c487159789f3bc40c38978028b703a4b34180c606f56f8f4199ea6c9e47",
+    "index.json": "e7e09dbf0b5505dcdc106c2adac5760eaa7aec38ec072cbf0d30da72131d8fb4",
+    "meta.json": "b63538d2733432165bff3b03c1caef7fd7d6d78d84f89f1a70b6f2bb52994811",
     "outer-map.jpg": "fe5fd546b4b3a42c94bc37b701864f540c9249f6d50c64fed0b5ecc7de3f11ff",
     "parent-height.png": "f662c8a3eea33e16109f24f39f44df5945f0eee3b89fdee48c170010b213130e",
     "parent-map.jpg": "e1658decdf4fafc4dc05b39902c7968f3024f7c46778925fbf544d42903f3260",
@@ -533,6 +533,6 @@
     "r9c2-height.png": "b3194332bed1eb7c082670dbb301f6da9d5194d61c22c86d47dadda4550fb30f",
     "r9c2-map.jpg": "1bc3c88a7fdbc921dce214e62c47cb6f4e130e940566c46f01133516245564a7",
     "r9c2-mobile-map.jpg": "992c0ad77e1709aa3bdb1fb21b1487f8f9dd82177b456f20fdc2277b684fc285",
-    "sources.json": "f069a50950d58fd98bae359ab381fda8cf57a240f808704c43e31a8c795b4241"
+    "sources.json": "725f751e156802c66389a059577b9bc25e8ea9ded52eb08b71f16233ed0f2b44"
   }
 }
