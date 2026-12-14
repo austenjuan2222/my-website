@@ -12,16 +12,8 @@
 <meta content="summary_large_image" name="twitter:card"/>
 <link href="https://austenjuan2222.github.io/my-website/taiwan.html" rel="canonical"/>
 <link href="favicon.svg" rel="icon" type="image/svg+xml"/>
-<!-- Google Analytics (GA4) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-ZSVL2PNT60');
-</script>
 <link href="lab/flyover/flyover.css" rel="stylesheet"/>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./lab/lib/three/three.module.min.js"}}</script>
 </head>
 <body>
 <canvas id="scene" aria-label="太魯閣 3D 飛行畫面，可拖曳環顧"></canvas>
@@ -52,8 +44,9 @@
   <span class="spacer"></span>
   <details class="credit">
     <summary>資料來源 ⓘ</summary>
-    <p>地形：Copernicus DEM GLO-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA。<br/>
-    影像：內政部國土測繪中心正射影像（政府資料開放授權條款第 1 版）；外圍：Sentinel-2 cloudless 2016 by EOX IT Services GmbH（CC BY 4.0）。<br/>
+    <p>地形：內政部地政司 <a href="https://data.gov.tw/dataset/178729">2026 年版 20 公尺 DTM</a>（政府資料開放授權條款第 1 版）。<br/>
+    影像：內政部國土測繪中心 PHOTO2 正射影像（<a href="https://maps.nlsc.gov.tw/pro/use_clause.jsp">國土測繪圖資服務雲服務使用條款</a>）。<br/>
+    外圍影像：Sentinel-2 cloudless 2016 by EOX IT Services GmbH（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，包含經修改的 2016 年 Copernicus Sentinel 資料）。<br/>
     資料皆預先處理並放在本站，瀏覽時不呼叫外部 API。雲霧為依天氣選項模擬。</p>
   </details>
 </div>

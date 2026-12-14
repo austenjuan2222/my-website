@@ -2,19 +2,20 @@
 """飛越真實台灣（太魯閣示範）資料預處理。
 
 產出 data/taroko/：
-  height-inner.png / height-outer.png  高度（公分，16 位元拆成 R=高位、G=低位）
+  height-inner.png / height-outer.png  高度（0.1 公尺，16 位元拆成 R=高位、G=低位）
   ortho-inner-{r}{c}.jpg               國土測繪中心 PHOTO2 正射影像，重投影到經緯度格網（2x2 分塊）
+  ortho-gorge-*.jpg                     峽谷沿線 z15、手機縮圖及燕子口至九曲洞 z16
   ortho-outer.jpg                       外圍低解析影像（遠山與海岸）
   meta.json                             範圍、尺寸、來源
 
 來源：
-  地形 Copernicus DEM GLO-30（© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018
-       provided under COPERNICUS by the European Union and ESA）
-  影像 內政部國土測繪中心 正射影像（政府資料開放授權條款第 1 版）
+  地形 內政部地政司 2026 年版全臺灣 20 公尺網格數值地形模型 DTM（政府資料開放授權條款第 1 版）
+  影像 內政部國土測繪中心 PHOTO2 正射影像（國土測繪圖資服務雲服務使用條款）
   外圍影像 Sentinel-2 cloudless 2016 by EOX IT Services GmbH（CC BY 4.0）
 
 用法：python3 scripts/build-taroko.py --cache /tmp/taroko-cache --out data/taroko
-需要：numpy、Pillow、tifffile、imagecodecs、curl。
+只更新近景：加 --gorge-only（使用 --out 內現有的 meta.json）
+需要：numpy、Pillow、pyproj、scipy、curl。
 """
 import argparse
 import concurrent.futures as cf
@@ -24,18 +25,18 @@ import os
 import subprocess
 
 import numpy as np
-import tifffile
 from PIL import Image
 
-COP_URL = ("https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N{lat:02d}_00_E{lon:03d}_00_DEM/"
-           "Copernicus_DSM_COG_10_N{lat:02d}_00_E{lon:03d}_00_DEM.tif")
 NLSC_URL = "https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}"
 # 外圍用 EOX Sentinel-2 cloudless 2016（CC BY 4.0）：國土測繪中心小比例尺影像帶雲，立體化後很假
 S2_URL = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"
 
 # 內圈：太魯閣峽谷＋清水斷崖（細緻）；外圈：遠山與海（粗略、只畫在內圈以外）
 INNER = dict(w=121.40, e=121.75, s=24.08, n=24.32, z=14, img=(4096, 2816), dem_step=1, url=NLSC_URL, tag="nlsc")
-OUTER = dict(w=121.05, e=122.00, s=23.70, n=24.70, z=12, img=(2048, 2048), dem_step=4, url=S2_URL, tag="s2")
+# 西界避開 2026 年版 DTM 的無資料區域。
+OUTER = dict(w=121.14, e=122.00, s=23.70, n=24.70, z=12, img=(1854, 2048), dem_step=4, url=S2_URL, tag="s2")
+GORGE = dict(w=121.480, e=121.640, s=24.133, n=24.203)
+GORGE_CORE = dict(w=121.536, e=121.586, s=24.150, n=24.192)
 
 
 def curl(url, path):
@@ -50,32 +51,6 @@ def curl(url, path):
         raise RuntimeError(f"下載失敗 {url}")
     os.replace(tmp, path)
     return path
-
-
-def load_dem(cache):
-    """合併 N23、N24 兩張 1°×1° 圖磚 → 緯度 23–25、經度 121–122，1 角秒。"""
-    rows = []
-    for lat in (24, 23):  # 北到南
-        p = curl(COP_URL.format(lat=lat, lon=121), os.path.join(cache, f"cop_N{lat}_E121.tif"))
-        rows.append(tifffile.imread(p).astype(np.float32))
-    dem = np.vstack(rows)  # 7200 × 3600，左上角 (121.0, 25.0)
-    dem[dem < 0] = 0
-    return dem
-
-
-def crop_dem(dem, box):
-    res = 1 / 3600
-    c0 = round((box["w"] - 121.0) / res)
-    c1 = round((box["e"] - 121.0) / res)
-    r0 = round((25.0 - box["n"]) / res)
-    r1 = round((25.0 - box["s"]) / res)
-    sub = dem[r0:r1 + 1, c0:c1 + 1]
-    st = box["dem_step"]
-    if st > 1:  # 區塊平均再取樣，避免鋸齒
-        h = (sub.shape[0] // st) * st
-        w = (sub.shape[1] // st) * st
-        sub = sub[:h, :w].reshape(h // st, st, w // st, st).mean(axis=(1, 3))
-    return sub
 
 
 def save_height(arr, path):
@@ -149,18 +124,49 @@ def match_color(img, box, ref):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def build_gorge(cache, out):
+    detail = {}
+    for name, bounds, zoom, size, feather in (
+        ("corridor", GORGE, 15, (3712, 1792), 775),
+        ("core", GORGE_CORE, 16, (2304, 2048), 520),
+    ):
+        box = dict(bounds, z=zoom, img=size, url=NLSC_URL, tag="nlsc")
+        image = Image.fromarray(ortho(box, cache))
+        file = f"ortho-gorge-z{zoom}.jpg"
+        image.save(os.path.join(out, file), quality=85, optimize=True, progressive=True)
+        detail[name] = dict(bounds, file=file, zoom=zoom, feather=feather)
+        if name == "corridor":
+            mobile_file = f"ortho-gorge-z{zoom}-mobile.jpg"
+            image.resize((2496, 1205), Image.Resampling.LANCZOS).save(
+                os.path.join(out, mobile_file), quality=82, optimize=True, progressive=True)
+            detail[name]["mobileFile"] = mobile_file
+    return detail
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--gorge-only", action="store_true")
     a = ap.parse_args()
     os.makedirs(a.cache, exist_ok=True)
     os.makedirs(a.out, exist_ok=True)
 
+    meta_path = os.path.join(a.out, "meta.json")
+    if a.gorge_only:
+        with open(meta_path, encoding="utf-8") as f:
+            meta = json.load(f)
+        meta["gorge"] = build_gorge(a.cache, a.out)
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=1)
+        return
+
+    from taroko_dtm import crop_dem, load_dem
+
     dem = load_dem(a.cache)
     meta = {"sources": {
-        "terrain": "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA",
-        "imagery": "內政部國土測繪中心 正射影像（政府資料開放授權條款第1版）",
+        "terrain": "內政部地政司 2026 年版全臺灣 20 公尺網格數值地形模型 DTM（政府資料開放授權條款第 1 版）",
+        "imagery": "內政部國土測繪中心 PHOTO2 正射影像（國土測繪圖資服務雲服務使用條款）",
         "imageryOuter": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (CC BY 4.0), contains modified Copernicus Sentinel data 2016"}}
     ref = None
     for name, box in (("inner", INNER), ("outer", OUTER)):
@@ -181,7 +187,8 @@ def main():
         meta[name] = {k: box[k] for k in ("w", "e", "s", "n")}
         meta[name].update(gridW=int(h.shape[1]), gridH=int(h.shape[0]), maxH=float(h.max()))
         print(name, h.shape, "最高", h.max())
-    with open(os.path.join(a.out, "meta.json"), "w", encoding="utf-8") as f:
+    meta["gorge"] = build_gorge(a.cache, a.out)
+    with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
 
 

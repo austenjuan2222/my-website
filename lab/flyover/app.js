@@ -223,19 +223,29 @@ export async function start() {
   renderer.toneMappingExposure = EXPOSURE;
 
   let done = 0;
-  const total = 8;
+  let total = 8;
   const tick = (p) => p.then((v) => { done++; status.textContent = `載入真實地形與影像… ${Math.round(done / total * 100)}%`; return v; });
   const texLoader = new THREE.TextureLoader();
-  const loadTex = (u) => tick(texLoader.loadAsync(DATA + u)).then((t) => {
+  const loadTex = (u) => texLoader.loadAsync(DATA + u).then((t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     return t;
   });
   const meta = await tick(fetch(DATA + 'meta.json').then((r) => r.json()));
-  const [hIn, hOut, t00, t01, t10, t11, tOut] = await Promise.all([
+  const maxTexture = renderer.capabilities.maxTextureSize;
+  const corridor = maxTexture >= 2496 ? meta.gorge?.corridor : null;
+  const core = !MOBILE && maxTexture >= 2304 ? meta.gorge?.core : null;
+  const corridorFile = (MOBILE || maxTexture < 3712) ? corridor?.mobileFile : corridor?.file;
+  const loadDetail = (file) => {
+    if (!file) return null;
+    total++;
+    return tick(loadTex(file).catch(() => null));
+  };
+  const [hIn, hOut, t00, t01, t10, t11, tOut, tCorridor, tCore] = await Promise.all([
     tick(loadHeight(DATA + 'height-inner.png')), tick(loadHeight(DATA + 'height-outer.png')),
-    loadTex('ortho-inner-00.jpg'), loadTex('ortho-inner-01.jpg'), loadTex('ortho-inner-10.jpg'), loadTex('ortho-inner-11.jpg'),
-    loadTex('ortho-outer.jpg'),
+    tick(loadTex('ortho-inner-00.jpg')), tick(loadTex('ortho-inner-01.jpg')),
+    tick(loadTex('ortho-inner-10.jpg')), tick(loadTex('ortho-inner-11.jpg')), tick(loadTex('ortho-outer.jpg')),
+    loadDetail(corridorFile), loadDetail(core?.file),
   ]);
   const inner = makeGrid(meta.inner, hIn);
   const outer = makeGrid(meta.outer, hOut);
@@ -264,21 +274,31 @@ export async function start() {
   // 一次性：內圈的陰影與環境遮蔽
   const hTex = heightTexture(inner);
   const size = new THREE.Vector2(inner.x1 - inner.x0, inner.z1 - inner.z0);
+  const lightingScale = MOBILE ? Math.min(1, 768 / inner.w) : 1;
+  const lightW = Math.round(inner.w * lightingScale);
+  const lightH = Math.round(inner.h * lightingScale);
   const shadowPass = fullscreenPass(renderer, new THREE.ShaderMaterial({
     uniforms: { uHeight: { value: hTex }, uSunDir: shared.uSunDir, uSize: { value: size } },
     vertexShader: S.quadVert, fragmentShader: S.shadowFrag,
-  }), inner.w, inner.h);
+  }), lightW, lightH);
   const aoPass = fullscreenPass(renderer, new THREE.ShaderMaterial({
     uniforms: { uHeight: { value: hTex }, uSize: { value: size } },
     vertexShader: S.quadVert, fragmentShader: S.aoFrag,
-  }), inner.w, inner.h);
+  }), lightW, lightH);
   aoPass.run();
 
   const lightNorm = { value: 1 };
+  const detailBounds = (box) => box
+    ? new THREE.Vector4(toX(box.w), toX(box.e), toZ(box.n), toZ(box.s))
+    : new THREE.Vector4();
   const terrainMat = (map, g, isOuter, nTex) => new THREE.ShaderMaterial({
     uniforms: {
       ...shared,
       uMap: { value: map }, uNormal: { value: nTex },
+      uCorridor: { value: tCorridor || map }, uCore: { value: tCore || map },
+      uCorridorBounds: { value: detailBounds(corridor) }, uCoreBounds: { value: detailBounds(core) },
+      uCorridorFeather: { value: !isOuter && tCorridor ? corridor.feather : 0 },
+      uCoreFeather: { value: !isOuter && tCore ? core.feather : 0 },
       uShadow: { value: shadowPass.rt.texture }, uAO: { value: aoPass.rt.texture },
       uBounds: { value: new THREE.Vector4(g.x0, g.x1, g.z0, g.z1) },
       uHole: { value: new THREE.Vector4(inner.x0 + 30, inner.x1 - 30, inner.z0 + 30, inner.z1 - 30) },
@@ -287,7 +307,8 @@ export async function start() {
     vertexShader: S.terrainVert, fragmentShader: S.terrainFrag,
   });
   const nIn = normalTexture(inner), nOut = normalTexture(outer);
-  const step = MOBILE ? 2 : 1;
+  // 手機約每 60 公尺一點，避免 20 公尺 DTM 讓行動網格倍增。
+  const step = MOBILE ? Math.max(2, Math.round(60 * (inner.w - 1) / size.x)) : 1;
   const hc = Math.floor((inner.w - 1) / 2), hr = Math.floor((inner.h - 1) / 2);
   const tiles = [[t00, 0, hc, 0, hr], [t01, hc, inner.w - 1, 0, hr], [t10, 0, hc, hr, inner.h - 1], [t11, hc, inner.w - 1, hr, inner.h - 1]];
   for (const [tex, c0, c1, r0, r1] of tiles) {
@@ -354,8 +375,10 @@ export async function start() {
   function frame(now) {
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
-    if (!paused) s += dt * 62 * state.speed / path.len;
-    shared.uTime.value += dt;
+    if (!paused) {
+      s += dt * 62 * state.speed / path.len;
+      shared.uTime.value += dt;
+    }
 
     const p = posAt(s);
     const ahead = posAt(s + 420 / path.len);
@@ -429,7 +452,11 @@ export async function start() {
 
   // 供截圖驗證用：?t=0.3 指定航線位置並暫停
   const q = new URLSearchParams(location.search);
-  if (q.has('t')) { s = parseFloat(q.get('t')); paused = true; }
+  const startAt = parseFloat(q.get('t'));
+  if (Number.isFinite(startAt)) {
+    s = startAt;
+    $('pause').click();
+  }
   if (q.has('w')) document.querySelector(`[data-weather="${q.get('w')}"]`)?.click();
   if (q.has('time')) document.querySelector(`[data-time="${q.get('time')}"]`)?.click();
   status.textContent = '';

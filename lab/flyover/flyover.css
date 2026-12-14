@@ -32,6 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .credit summary{cursor:pointer;list-style:none}
 .credit summary::-webkit-details-marker{display:none}
 .credit[open] p{margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(10,14,20,.8)}
+.credit a{color:inherit;text-decoration:underline}
 #status{position:fixed;inset:0;z-index:6;display:grid;place-items:center;font-size:14px;color:var(--muted);
   background:#0b0f14;transition:opacity .8s;padding:24px;text-align:center}
 body.ready #status{opacity:0;pointer-events:none}

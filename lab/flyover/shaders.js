@@ -192,37 +192,44 @@ void main() {
 export const terrainFrag = /* glsl */`
 ${common}
 uniform sampler2D uMap;
+uniform sampler2D uCorridor;
+uniform sampler2D uCore;
 uniform sampler2D uNormal;
 uniform sampler2D uShadow;
 uniform sampler2D uAO;
 uniform vec4 uBounds;      // 本網格 xmin, xmax, zmin, zmax（法線貼圖範圍）
 uniform vec4 uHole;        // 外圍網格要挖掉的內圈範圍
+uniform vec4 uCorridorBounds;
+uniform vec4 uCoreBounds;
+uniform float uCorridorFeather;
+uniform float uCoreFeather;
 uniform float uLightNorm;
 uniform float uIsOuter;
 varying vec3 vWorld;
 varying vec2 vUv;
+vec3 blendOrtho(vec3 base, sampler2D detail, vec4 bounds, float feather) {
+  if (feather <= 0.0) return base;
+  vec2 offset = vWorld.xz - bounds.xz;
+  vec2 size = bounds.yw - bounds.xz;
+  vec2 edge = min(offset, size - offset);
+  float alpha = smoothstep(0.0, feather, min(edge.x, edge.y));
+  if (alpha <= 0.0) return base;
+  vec2 uv = offset / size;
+  return mix(base, texture2D(detail, vec2(uv.x, 1.0 - uv.y)).rgb, alpha);
+}
 void main() {
   if (uIsOuter > 0.5 && vWorld.x > uHole.x && vWorld.x < uHole.y && vWorld.z > uHole.z && vWorld.z < uHole.w) discard;
   vec2 g = vec2((vWorld.x - uBounds.x) / (uBounds.y - uBounds.x), (vWorld.z - uBounds.z) / (uBounds.w - uBounds.z));
   vec3 n = normalize(texture2D(uNormal, g).xyz * 2.0 - 1.0);
   vec3 alb = texture2D(uMap, vUv).rgb;
+  alb = blendOrtho(alb, uCorridor, uCorridorBounds, uCorridorFeather);
+  alb = blendOrtho(alb, uCore, uCoreBounds, uCoreFeather);
   // 去除正射影像本身的薄霧，並微調飽和
   alb = max(alb - vec3(0.010, 0.013, 0.018), 0.0) * 1.1;
   float l = dot(alb, vec3(0.2126, 0.7152, 0.0722));
   alb = max(mix(vec3(l), alb, 0.92), 0.0);
   alb *= vec3(1.03, 1.0, 0.94);   // 正射影像偏青，往自然的橄欖綠修
 
-  // 近景細節：以世界座標的雜訊打散影像放大後的糊感（林冠顆粒、崖壁紋理），遠處淡出
-  float camD = distance(cameraPosition, vWorld);
-  float near = 1.0 - smoothstep(600.0, 3500.0, camD);
-  if (near > 0.0) {
-    float steep = 1.0 - smoothstep(0.55, 0.8, n.y);
-    vec2 pf = mix(vWorld.xz, vec2(vWorld.x + vWorld.z, vWorld.y * 1.4), steep);
-    float canopy = fbm(pf / 7.0, 3) * 0.65 + vnoise(pf / 2.2) * 0.35;
-    float green = clamp((alb.g - max(alb.r, alb.b)) * 18.0, 0.0, 1.0);
-    float k = mix(0.38, 0.55, green) * near;
-    alb *= 1.0 + (canopy - 0.5) * k;
-  }
   float sh = 1.0, ao = 1.0;
   if (uIsOuter < 0.5) {
     sh = texture2D(uShadow, g).r;

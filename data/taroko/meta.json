@@ -1,7 +1,7 @@
 {
  "sources": {
-  "terrain": "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA",
-  "imagery": "內政部國土測繪中心 正射影像（政府資料開放授權條款第1版）",
+  "terrain": "內政部地政司 2026 年版全臺灣 20 公尺網格數值地形模型 DTM（政府資料開放授權條款第 1 版）",
+  "imagery": "內政部國土測繪中心 PHOTO2 正射影像（國土測繪圖資服務雲服務使用條款）",
   "imageryOuter": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (CC BY 4.0), contains modified Copernicus Sentinel data 2016"
  },
  "inner": {
@@ -9,17 +9,38 @@
   "e": 121.75,
   "s": 24.08,
   "n": 24.32,
-  "gridW": 1261,
-  "gridH": 865,
-  "maxH": 3659.186767578125
+  "gridW": 1781,
+  "gridH": 1331,
+  "maxH": 3694.5
  },
  "outer": {
-  "w": 121.05,
+  "w": 121.14,
   "e": 122.0,
   "s": 23.7,
   "n": 24.7,
   "gridW": 855,
-  "gridH": 900,
-  "maxH": 3842.936767578125
+  "gridH": 901,
+  "maxH": 3852.4
+ },
+ "gorge": {
+  "corridor": {
+   "w": 121.48,
+   "e": 121.64,
+   "s": 24.133,
+   "n": 24.203,
+   "file": "ortho-gorge-z15.jpg",
+   "zoom": 15,
+   "feather": 775,
+   "mobileFile": "ortho-gorge-z15-mobile.jpg"
+  },
+  "core": {
+   "w": 121.536,
+   "e": 121.586,
+   "s": 24.15,
+   "n": 24.192,
+   "file": "ortho-gorge-z16.jpg",
+   "zoom": 16,
+   "feather": 520
+  }
  }
 }
