@@ -71,3 +71,10 @@ test('weather refresh uses current center and ignores older responses', async ()
     for (const [key, descriptor] of Object.entries(originals)) descriptor ? Object.defineProperty(globalThis, key, descriptor) : delete globalThis[key];
   }
 });
+
+test('liveUrl：每 30 秒換一次參數，避免快取卡住舊資料', async () => {
+  const { liveUrl } = await import('../lab/freeway/app.js');
+  assert.equal(liveUrl('https://x.workers.dev/', 0), 'https://x.workers.dev/live?t=0');
+  assert.equal(liveUrl('https://x.workers.dev', 29999), 'https://x.workers.dev/live?t=0');
+  assert.notEqual(liveUrl('https://x.workers.dev', 0), liveUrl('https://x.workers.dev', 60000));
+});

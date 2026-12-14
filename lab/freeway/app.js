@@ -50,11 +50,16 @@ export function mapDistanceKm(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-async function fetchJson(url, timeoutMs) {
+/** 即時路況網址：加上每 30 秒換一次的參數，避免瀏覽器或中間快取一直回同一份舊資料。 */
+export function liveUrl(ep, nowMs = Date.now()) {
+  return `${String(ep).replace(/\/$/, '')}/live?t=${Math.floor(nowMs / 30000)}`;
+}
+
+async function fetchJson(url, timeoutMs, noStore = false) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const r = await fetch(url, { signal: ctl.signal });
+    const r = await fetch(url, noStore ? { signal: ctl.signal, cache: 'no-store' } : { signal: ctl.signal });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return await r.json();
   } finally { clearTimeout(timer); }
@@ -106,6 +111,12 @@ export function createApp({ mapEl, overlayCanvas }) {
     const sum = summarize(app.sections, app.live);
     const kind = app.liveKind === 'live' ? '即時' : '快照';
     $('data-time').textContent = app.live ? `${fmtDataTime(app.live.t)}（${kind}）` : '無資料';
+    const chk = $('data-check');
+    if (chk) {
+      chk.textContent = app.liveKind !== 'live' ? '即時路況暫時連不上，顯示的是快照資料'
+        : app.liveFailed ? `${fmtClock(app.liveCheckedAt)} 更新失敗，先沿用上一筆資料`
+        : `每分鐘自動更新，上次檢查 ${fmtClock(app.liveCheckedAt)}`;
+    }
     $('avg-speed').textContent = app.sections.length ? `${Math.round(sum.avg)} km/h` : '—';
     $('cong-count').textContent = `${sum.congested} / ${app.sections.length} 段`;
     const ul = $('top-list');
@@ -145,10 +156,15 @@ export function createApp({ mapEl, overlayCanvas }) {
     const ep = window.FREEWAY_LIVE_ENDPOINT;
     if (ep) {
       try {
-        app.live = await fetchJson(ep.replace(/\/$/, '') + '/live', 8000);
+        app.live = await fetchJson(liveUrl(ep), 8000, true);
         app.liveKind = 'live';
+        app.liveCheckedAt = new Date();
+        app.liveFailed = false;
         return;
-      } catch { /* 改用快照 */ }
+      } catch {
+        // 已經有即時資料時，單次失敗就沿用它，不要退回舊快照（否則時間會卡在快照那一刻）
+        if (app.liveKind === 'live' && app.live) { app.liveFailed = true; app.liveCheckedAt = new Date(); return; }
+      }
     }
     try {
       app.live = await fetchJson('data/freeway/live-snapshot.json', 8000);
@@ -261,6 +277,7 @@ export function createApp({ mapEl, overlayCanvas }) {
   });
 
   let refreshTimer = null, weatherTimer = null;
+  const onVisible = async () => { if (!document.hidden) { await loadLive(); renderTraffic(); } };
   const ready = (async () => {
     await Promise.all([loadSections().catch(() => { app.sections = []; app.net = buildNetwork([]); app.secById = new Map(); }), mapLoaded]);
     await loadLive();
@@ -271,6 +288,8 @@ export function createApp({ mapEl, overlayCanvas }) {
     map.on('moveend', () => loadWeather(false));
     weatherTimer = setInterval(() => loadWeather(true), 10 * 60 * 1000);
     refreshTimer = setInterval(async () => { await loadLive(); renderTraffic(); }, 60000);
+    // 分頁在背景時瀏覽器會延後計時器；切回來時立刻更新一次
+    document.addEventListener?.('visibilitychange', onVisible);
     const detail = { map, net: app.net, getTargetSpeeds, getWeather };
     window.dispatchEvent(new CustomEvent('freeway:ready', { detail }));
     await startGpu(detail);
@@ -278,6 +297,6 @@ export function createApp({ mapEl, overlayCanvas }) {
   })();
 
   app.ready = ready;
-  app.stop = () => { clearInterval(refreshTimer); clearInterval(weatherTimer); wxRequest++; };
+  app.stop = () => { clearInterval(refreshTimer); clearInterval(weatherTimer); document.removeEventListener?.('visibilitychange', onVisible); wxRequest++; };
   return app;
 }
