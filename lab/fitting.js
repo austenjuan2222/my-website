@@ -29,7 +29,7 @@ function crop(n,item){n.dataset.sheet=item.sheet||'';n.style.backgroundPosition=
 function setFigure(n,item){n.dataset.sheet=item.sheet||'';n.style.backgroundPositionX=item.m+'%';}
 function cardOffset(index,position){return wrap(index-position+outfitCount,cardCount)-outfitCount;}
 const cards=Array.from({length:cardCount},(_,i)=>{
-  const item=demos[i%outfitCount],button=node('button',undefined,'glass garment-card');button.type='button';button.setAttribute('aria-label',`示範換裝：${item.title}`);
+  const item=demos[i%outfitCount],button=node('button',undefined,'glass garment-card');button.type='button';button.setAttribute('aria-label',`${item.title}，預製穿搭預覽（點一下換上）`);
   const image=node('span',undefined,'garment');crop(image,item);button.append(image,node('strong',item.title),node('small','預製穿搭預覽'));
   button.addEventListener('click',()=>{if(drag?.moved)return;target+=cardOffset(i,Math.round(target));start();});$('arc').append(button);return button;
 });

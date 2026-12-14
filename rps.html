@@ -12,7 +12,10 @@
     <meta property="og:url" content="https://austenjuan2222.github.io/my-website/rps.html">
     <meta property="og:title" content="猜拳對決 | 線上對戰">
     <meta property="og:description" content="阮孟杰作品集中的線上猜拳對戰，用 Firebase 即時連線和朋友比賽。">
-    <meta property="og:image" content="https://austenjuan2222.github.io/my-website/og.jpg">
+    <meta property="og:image" content="https://austenjuan2222.github.io/my-website/og-rps.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -84,7 +87,7 @@
         .foot{text-align:center;color:var(--muted-2);font-size:12px;margin-top:28px}
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="lab/chrome.css?v=20261202d">
+    <link rel="stylesheet" href="lab/chrome.css?v=20261214a">
     <script type="module" src="lab/chrome.js?v=20261202d"></script>
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
@@ -95,7 +98,7 @@
       gtag('config', 'G-ZSVL2PNT60');
     </script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#0f0e14">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -449,5 +452,5 @@ $('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('jo
 const qsRoom = new URLSearchParams(location.search).get('room');
 if (qsRoom && /^[0-9]{4}$/.test(qsRoom)) $('codeInput').value = qsRoom;
 </script>
-<script type="module" src="lab/site-upgrade.js?v=20261211b"></script></body>
+<script type="module" src="lab/site-upgrade.js?v=20261214a"></script></body>
 </html>
