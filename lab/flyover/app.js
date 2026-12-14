@@ -1,0 +1,508 @@
+// 飛越真實台灣（太魯閣示範）
+// 只讀站內靜態檔：data/taroko/（地形高度、正射影像）。執行時不呼叫任何資料 API。
+import * as THREE from 'three';
+import { sunPosition } from '../freeway/sky-core.js';
+import * as S from './shaders.js';
+
+import { readPilot, streamTerrain } from './stream.js';
+
+const DATA = 'data/taroko/';
+const LON0 = 121.575, LAT0 = 24.20;
+const KX = 111320 * Math.cos(LAT0 * Math.PI / 180);
+const KZ = 110574;
+const toX = (lon) => (lon - LON0) * KX;
+const toZ = (lat) => -(lat - LAT0) * KZ;
+
+const MOBILE = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+const $ = (id) => document.getElementById(id);
+
+// ---------- 地名（依最近距離顯示）----------
+const PLACES = [
+  ['清水斷崖', 121.683, 24.215], ['崇德', 121.660, 24.172], ['立霧溪口', 121.652, 24.143],
+  ['太魯閣口', 121.620, 24.158], ['砂卡礑', 121.603, 24.162], ['燕子口', 121.568, 24.173],
+  ['九曲洞', 121.553, 24.172], ['綠水', 121.513, 24.180], ['天祥', 121.494, 24.181],
+].map(([name, lon, lat]) => ({ name, x: toX(lon), z: toZ(lat) }));
+
+// 航線：海上沿清水斷崖 → 立霧溪口 → 沿峽谷到天祥 → 爬升越過稜線回海岸（river=true 的點會吸附到溪谷最低處）
+const ROUTE = [
+  [121.745, 24.262], [121.716, 24.232], [121.694, 24.196], [121.668, 24.156],
+  [121.640, 24.149, 1], [121.621, 24.157, 1], [121.602, 24.162, 1], [121.580, 24.171, 1],
+  [121.566, 24.173, 1], [121.551, 24.172, 1], [121.530, 24.176, 1], [121.511, 24.178, 1],
+  [121.495, 24.182, 1], [121.478, 24.200], [121.500, 24.236], [121.560, 24.256],
+  [121.620, 24.266], [121.680, 24.276], [121.724, 24.282],
+];
+
+// 從綠水順流出峽谷，轉向北方沿斷崖飛，跨越山稜返回天祥。
+const PILOT_ROUTE = [
+  [121.513, 24.180, 1], [121.530, 24.176, 1], [121.551, 24.172, 1], [121.566, 24.173, 1],
+  [121.580, 24.171, 1], [121.602, 24.162, 1], [121.621, 24.157, 1], [121.640, 24.149, 1],
+  [121.662, 24.149], [121.674, 24.169], [121.686, 24.191], [121.693, 24.211],
+  [121.705, 24.230], [121.705, 24.245], [121.672, 24.245], [121.620, 24.219],
+  [121.572, 24.205], [121.527, 24.211], [121.495, 24.196], [121.494, 24.181, 1],
+];
+
+const TIMES = { dawn: [6, 35], morning: [9, 30], dusk: [16, 35] };
+const WEATHER = {
+  clear: { turbidity: 3.0, rayleigh: 2.2, mie: 0.004, fog: 1 / 60000, mist: 0.0, cloud: 0.25 },
+  haze: { turbidity: 5.5, rayleigh: 2.0, mie: 0.006, fog: 1 / 26000, mist: 0.55, cloud: 0.45 },
+  sea: { turbidity: 4.0, rayleigh: 2.1, mie: 0.005, fog: 1 / 32000, mist: 1.0, cloud: 0.35 },
+};
+
+// ---------- Preetham：在 CPU 算同一套係數，供 shader 與光照使用 ----------
+const totalRayleigh = new THREE.Vector3(5.804542996261093e-6, 1.3562911419845635e-5, 3.0265902468824876e-5);
+const MieConst = new THREE.Vector3(1.8399918514433978e14, 2.7798023919660528e14, 4.0790479543861094e14);
+function atmosphere(sunDir, w) {
+  const cosZ = THREE.MathUtils.clamp(sunDir.y, -1, 1);
+  const sunE = 1000 * Math.max(0, 1 - Math.exp(-((1.6110731556870734 - Math.acos(cosZ)) / 1.5)));
+  const sunfade = 1 - THREE.MathUtils.clamp(1 - Math.exp(sunDir.y / 450000), 0, 1);
+  const betaR = totalRayleigh.clone().multiplyScalar(w.rayleigh - (1 - sunfade));
+  const c = 0.2 * w.turbidity * 10e-18;
+  const betaM = MieConst.clone().multiplyScalar(0.434 * c * w.mie);
+  // 太陽直射光：沿太陽方向的消光
+  const z = Math.acos(Math.max(0, sunDir.y));
+  const inv = 1 / (Math.cos(z) + 0.15 * Math.pow(93.885 - (z * 180 / Math.PI), -1.253));
+  const ext = (i) => Math.exp(-(betaR.getComponent(i) * 8400 * inv + betaM.getComponent(i) * 1250 * inv));
+  const vis = THREE.MathUtils.smoothstep(sunDir.y, -0.015, 0.06);
+  const sunColor = new THREE.Vector3(ext(0), ext(1), ext(2)).multiplyScalar(3.1 * vis);
+  // 天空散射光：低太陽時偏藍且變暗
+  const alt = Math.max(sunDir.y, -0.2);
+  const dayK = THREE.MathUtils.smoothstep(alt, -0.12, 0.35);
+  const ambient = new THREE.Vector3(0.30, 0.40, 0.58).multiplyScalar(0.06 + 0.94 * dayK)
+    .add(new THREE.Vector3(0.10, 0.06, 0.03).multiplyScalar(THREE.MathUtils.smoothstep(alt, -0.05, 0.05) * (1 - dayK)));
+  return { sunE, sunfade, betaR, betaM, sunColor, ambient };
+}
+
+// ---------- 載入 ----------
+async function loadHeight(url, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(response.status);
+  const blob = await response.blob();
+  const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const cv = document.createElement('canvas');
+  cv.width = bmp.width; cv.height = bmp.height;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0);
+  const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data;
+  bmp.close();
+  const h = new Float32Array(cv.width * cv.height);
+  for (let i = 0; i < h.length; i++) h[i] = (px[i * 4] * 256 + px[i * 4 + 1]) / 10;
+  return { w: cv.width, h: cv.height, data: h };
+}
+
+function makeGrid(meta, hm) {
+  const x0 = toX(meta.w), x1 = toX(meta.e), z0 = toZ(meta.n), z1 = toZ(meta.s);
+  return {
+    ...hm, x0, x1, z0, z1,
+    at(x, z) {
+      const u = (x - x0) / (x1 - x0) * (hm.w - 1);
+      const v = (z - z0) / (z1 - z0) * (hm.h - 1);
+      if (u < 0 || v < 0 || u > hm.w - 1 || v > hm.h - 1) return null;
+      const c = Math.min(Math.floor(u), hm.w - 2), r = Math.min(Math.floor(v), hm.h - 2);
+      const fu = u - c, fv = v - r, d = hm.data, W = hm.w;
+      return (d[r * W + c] * (1 - fu) + d[r * W + c + 1] * fu) * (1 - fv)
+        + (d[(r + 1) * W + c] * (1 - fu) + d[(r + 1) * W + c + 1] * fu) * fv;
+    },
+  };
+}
+
+function normalTexture(g) {
+  const { w, h, data } = g;
+  const dx = (g.x1 - g.x0) / (w - 1), dz = (g.z1 - g.z0) / (h - 1);
+  const out = new Uint8Array(w * h * 4);
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const hl = data[r * w + Math.max(c - 1, 0)], hr = data[r * w + Math.min(c + 1, w - 1)];
+      const hu = data[Math.max(r - 1, 0) * w + c], hd = data[Math.min(r + 1, h - 1) * w + c];
+      let nx = -(hr - hl) / (2 * dx), ny = 1, nz = -(hd - hu) / (2 * dz);
+      const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+      const i = (r * w + c) * 4;
+      out[i] = (nx * 0.5 + 0.5) * 255; out[i + 1] = (ny * 0.5 + 0.5) * 255; out[i + 2] = (nz * 0.5 + 0.5) * 255; out[i + 3] = 255;
+    }
+  }
+  const t = new THREE.DataTexture(out, w, h, THREE.RGBAFormat);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+}
+
+function heightTexture(g) {
+  const half = new Uint16Array(g.data.length);
+  for (let i = 0; i < half.length; i++) half[i] = THREE.DataUtils.toHalfFloat(g.data[i]);
+  const t = new THREE.DataTexture(half, g.w, g.h, THREE.RedFormat, THREE.HalfFloatType);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
+// 由格網的一塊（c0..c1, r0..r1）建網格；flatEdge 時外框壓到海平面，避免看到切面
+function gridGeometry(g, c0, c1, r0, r1, step, flatEdge) {
+  const cols = []; for (let c = c0; c < c1; c += step) cols.push(c); cols.push(c1);
+  const rows = []; for (let r = r0; r < r1; r += step) rows.push(r); rows.push(r1);
+  const nx = cols.length, nz = rows.length;
+  const pos = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
+  let k = 0;
+  for (let j = 0; j < nz; j++) {
+    for (let i = 0; i < nx; i++) {
+      const c = cols[i], r = rows[j];
+      const edge = flatEdge && (c === 0 || r === 0 || c === g.w - 1 || r === g.h - 1);
+      pos[k * 3] = g.x0 + (g.x1 - g.x0) * c / (g.w - 1);
+      pos[k * 3 + 1] = edge ? -30 : g.data[r * g.w + c];
+      pos[k * 3 + 2] = g.z0 + (g.z1 - g.z0) * r / (g.h - 1);
+      uv[k * 2] = (c - c0) / (c1 - c0);
+      uv[k * 2 + 1] = 1 - (r - r0) / (r1 - r0);
+      k++;
+    }
+  }
+  const Index = nx * nz < 65535 ? Uint16Array : Uint32Array;
+  const idx = new Index((nx - 1) * (nz - 1) * 6);
+  let q = 0;
+  for (let j = 0; j < nz - 1; j++) {
+    for (let i = 0; i < nx - 1; i++) {
+      const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+      idx[q++] = a; idx[q++] = c; idx[q++] = b;
+      idx[q++] = b; idx[q++] = c; idx[q++] = d;
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+function fullscreenPass(renderer, material, w, h) {
+  const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType, depthBuffer: false });
+  rt.texture.minFilter = THREE.LinearFilter; rt.texture.magFilter = THREE.LinearFilter;
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+  const cam = new THREE.Camera();
+  return {
+    rt, run() {
+      const prev = renderer.getRenderTarget();
+      renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(prev);
+    },
+  };
+}
+
+// ---------- 航線 ----------
+function buildPath(heightAt, route = ROUTE) {
+  const pts = route.map(([lon, lat, river]) => {
+    let x = toX(lon), z = toZ(lat);
+    if (river) { // 在 450 m 內找最低點
+      let best = heightAt(x, z), bx = x, bz = z;
+      for (let dz = -450; dz <= 450; dz += 30) for (let dx = -450; dx <= 450; dx += 30) {
+        if (dx * dx + dz * dz > 450 * 450) continue;
+        const h = heightAt(x + dx, z + dz);
+        if (h < best) { best = h; bx = x + dx; bz = z + dz; }
+      }
+      x = bx; z = bz;
+    }
+    return new THREE.Vector3(x, 0, z);
+  });
+  const curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal');
+  const N = 3000;
+  const P = curve.getSpacedPoints(N).slice(0, N);
+  const req = P.map((p) => {
+    const g = heightAt(p.x, p.z);
+    let m = g;
+    for (let a = 0; a < 8; a++) for (const r of [70, 150]) {
+      m = Math.max(m, heightAt(p.x + Math.cos(a * 0.785) * r, p.z + Math.sin(a * 0.785) * r));
+    }
+    return Math.max(g + 330, m + 160, 160);
+  });
+  const W = 30;
+  const runMax = req.map((_, i) => { let m = 0; for (let k = -W; k <= W; k++) m = Math.max(m, req[(i + k + N) % N]); return m; });
+  const alt = runMax.map((_, i) => { let s = 0; for (let k = -W; k <= W; k++) s += runMax[(i + k + N) % N]; return s / (2 * W + 1); });
+  P.forEach((p, i) => { p.y = alt[i]; });
+  const len = curve.getLength();
+  return { P, N, len };
+}
+
+// ---------- 主程式 ----------
+export async function start() {
+  const q = new URLSearchParams(location.search);
+  const pilot = q.get('route') === 'stream';
+  document.body.classList.toggle('stream-pilot', pilot);
+  const status = $('status');
+  const canvas = $('scene');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    if (!renderer.capabilities.isWebGL2) throw new Error('需要 WebGL2');
+  } catch (e) {
+    status.textContent = '這台裝置的瀏覽器不支援 WebGL2，無法顯示 3D 地形。';
+    status.classList.add('error');
+    return;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const EXPOSURE = 0.55;
+  renderer.toneMappingExposure = EXPOSURE;
+
+  let done = 0;
+  let total = pilot ? 6 : 8;
+  const tick = (p) => p.then((v) => { done++; status.textContent = `載入真實地形與影像… ${Math.round(done / total * 100)}%`; return v; });
+  const texLoader = new THREE.TextureLoader();
+  const loadTex = (u, root = DATA) => texLoader.loadAsync(root + u).then((t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  });
+  const meta = await tick(fetch(DATA + 'meta.json').then((r) => r.json()));
+  const index = pilot ? await tick(readPilot()) : null;
+  const maxTexture = renderer.capabilities.maxTextureSize;
+  const corridor = !pilot && maxTexture >= 2496 ? meta.gorge?.corridor : null;
+  const core = !pilot && !MOBILE && maxTexture >= 2304 ? meta.gorge?.core : null;
+  const corridorFile = (MOBILE || maxTexture < 3712) ? corridor?.mobileFile : corridor?.file;
+  const loadDetail = (file) => {
+    if (!file) return null;
+    total++;
+    return tick(loadTex(file).catch(() => null));
+  };
+  const [hIn, hOut, t00, t01, t10, t11, tOut, tCorridor, tCore] = pilot ? await Promise.all([
+    tick(loadHeight(index.root + index.parentHeight)), tick(loadHeight(DATA + 'height-outer.png')),
+    tick(loadTex(index.parentMap, index.root)), null, null, null,
+    tick(loadTex(index.outerMap, index.root)), null, null,
+  ]) : await Promise.all([
+    tick(loadHeight(DATA + 'height-inner.png')), tick(loadHeight(DATA + 'height-outer.png')),
+    tick(loadTex('ortho-inner-00.jpg')), tick(loadTex('ortho-inner-01.jpg')),
+    tick(loadTex('ortho-inner-10.jpg')), tick(loadTex('ortho-inner-11.jpg')), tick(loadTex('ortho-outer.jpg')),
+    loadDetail(corridorFile), loadDetail(core?.file),
+  ]);
+  const inner = makeGrid(meta.inner, hIn);
+  const outer = makeGrid(meta.outer, hOut);
+  const heightAt = (x, z) => inner.at(x, z) ?? outer.at(x, z) ?? 0;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(MOBILE ? 62 : 55, innerWidth / innerHeight, 8, 160000);
+
+  const shared = {
+    uSunDir: { value: new THREE.Vector3(0, 1, 0) },
+    uBetaR: { value: new THREE.Vector3() }, uBetaM: { value: new THREE.Vector3() },
+    uSunE: { value: 0 }, uSunfade: { value: 1 },
+    uSunColor: { value: new THREE.Vector3() }, uAmbient: { value: new THREE.Vector3() },
+    uTime: { value: 0 }, uFogDensity: { value: 1 / 30000 }, uMist: { value: 0.5 }, uCloud: { value: 0.4 },
+    uMistSteps: { value: MOBILE ? 6 : 10 },
+  };
+
+  // 天空
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(140000, 48, 24), new THREE.ShaderMaterial({
+    uniforms: shared, vertexShader: S.skyVert, fragmentShader: S.skyFrag, side: THREE.BackSide, depthWrite: false,
+  }));
+  sky.frustumCulled = false;
+  sky.renderOrder = -1;
+  scene.add(sky);
+
+  // 一次性：內圈的陰影與環境遮蔽
+  const hTex = heightTexture(inner);
+  const size = new THREE.Vector2(inner.x1 - inner.x0, inner.z1 - inner.z0);
+  const lightingScale = MOBILE ? Math.min(1, 768 / inner.w) : 1;
+  const lightW = Math.round(inner.w * lightingScale);
+  const lightH = Math.round(inner.h * lightingScale);
+  const shadowPass = fullscreenPass(renderer, new THREE.ShaderMaterial({
+    uniforms: { uHeight: { value: hTex }, uSunDir: shared.uSunDir, uSize: { value: size } },
+    vertexShader: S.quadVert, fragmentShader: S.shadowFrag,
+  }), lightW, lightH);
+  const aoPass = fullscreenPass(renderer, new THREE.ShaderMaterial({
+    uniforms: { uHeight: { value: hTex }, uSize: { value: size } },
+    vertexShader: S.quadVert, fragmentShader: S.aoFrag,
+  }), lightW, lightH);
+  aoPass.run();
+
+  const lightNorm = { value: 1 };
+  const detailBounds = (box) => box
+    ? new THREE.Vector4(toX(box.w), toX(box.e), toZ(box.n), toZ(box.s))
+    : new THREE.Vector4();
+  const terrainMat = (map, g, isOuter, nTex) => new THREE.ShaderMaterial({
+    uniforms: {
+      ...shared,
+      uMap: { value: map }, uNormal: { value: nTex },
+      uCorridor: { value: tCorridor || map }, uCore: { value: tCore || map },
+      uCorridorBounds: { value: detailBounds(corridor) }, uCoreBounds: { value: detailBounds(core) },
+      uCorridorFeather: { value: !isOuter && tCorridor ? corridor.feather : 0 },
+      uCoreFeather: { value: !isOuter && tCore ? core.feather : 0 },
+      uShadow: { value: shadowPass.rt.texture }, uAO: { value: aoPass.rt.texture },
+      uBounds: { value: new THREE.Vector4(g.x0, g.x1, g.z0, g.z1) },
+      uHole: { value: new THREE.Vector4(inner.x0 + 30, inner.x1 - 30, inner.z0 + 30, inner.z1 - 30) },
+      uLightNorm: lightNorm, uIsOuter: { value: isOuter ? 1 : 0 },
+    },
+    vertexShader: S.terrainVert, fragmentShader: S.terrainFrag,
+  });
+  const nIn = normalTexture(inner), nOut = normalTexture(outer);
+  let updateTiles;
+  if (pilot) {
+    updateTiles = streamTerrain({
+      index, inner, scene, material: terrainMat(t00, inner, false, nIn), gridGeometry, normalTexture, loadHeight, mobile: MOBILE,
+    });
+  } else {
+    // 手機約每 60 公尺一點，避免 20 公尺 DTM 讓行動網格倍增。
+    const step = MOBILE ? Math.max(2, Math.round(60 * (inner.w - 1) / size.x)) : 1;
+    const hc = Math.floor((inner.w - 1) / 2), hr = Math.floor((inner.h - 1) / 2);
+    const tiles = [[t00, 0, hc, 0, hr], [t01, hc, inner.w - 1, 0, hr], [t10, 0, hc, hr, inner.h - 1], [t11, hc, inner.w - 1, hr, inner.h - 1]];
+    for (const [tex, c0, c1, r0, r1] of tiles) {
+      scene.add(new THREE.Mesh(gridGeometry(inner, c0, c1, r0, r1, step, false), terrainMat(tex, inner, false, nIn)));
+    }
+  }
+  scene.add(new THREE.Mesh(gridGeometry(outer, 0, outer.w - 1, 0, outer.h - 1, 2, true), terrainMat(tOut, outer, true, nOut)));
+
+  // 海
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(320000, 320000).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+    uniforms: shared, vertexShader: S.terrainVert, fragmentShader: S.waterFrag,
+  }));
+  water.position.y = 1.0;
+  scene.add(water);
+
+  // ---------- 時間與天氣 ----------
+  const state = { timeKey: 'auto', weather: 'haze', speed: 1 };
+  const twDate = (hh, mm) => {
+    const now = new Date();
+    const tw = new Date(now.getTime() + 8 * 3600e3);
+    return new Date(Date.UTC(tw.getUTCFullYear(), tw.getUTCMonth(), tw.getUTCDate(), hh - 8, mm));
+  };
+  const fmt = (d) => new Date(d.getTime() + 8 * 3600e3).toISOString().slice(11, 16);
+  function resolveTime() {
+    if (state.timeKey === 'now') return new Date();
+    if (state.timeKey === 'auto') {
+      const now = new Date();
+      return sunPosition(now, LAT0, LON0).altitudeDeg > 4 ? now : twDate(...TIMES.morning);
+    }
+    return twDate(...TIMES[state.timeKey]);
+  }
+  function applySky() {
+    const date = resolveTime();
+    const sp = sunPosition(date, LAT0, LON0);
+    const alt = sp.altitudeDeg * Math.PI / 180, az = sp.azimuthDeg * Math.PI / 180;
+    const dir = new THREE.Vector3(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt));
+    const w = WEATHER[state.weather];
+    const a = atmosphere(dir, w);
+    shared.uSunDir.value.copy(dir);
+    shared.uBetaR.value.copy(a.betaR); shared.uBetaM.value.copy(a.betaM);
+    shared.uSunE.value = a.sunE; shared.uSunfade.value = a.sunfade;
+    shared.uSunColor.value.copy(a.sunColor); shared.uAmbient.value.copy(a.ambient);
+    shared.uFogDensity.value = w.fog; shared.uMist.value = w.mist; shared.uCloud.value = w.cloud;
+    // 光照正規化：以太陽高度 55° 的晴天中午為基準，讓正射影像在白天接近原色
+    const ref = atmosphere(new THREE.Vector3(0, Math.sin(0.96), -Math.cos(0.96)), WEATHER.clear);
+    lightNorm.value = 1.3 / EXPOSURE / (ref.sunColor.y * Math.sin(0.96) + ref.ambient.y);
+    shadowPass.run();
+    $('clock').textContent = `${fmt(date)}　太陽仰角 ${sp.altitudeDeg.toFixed(0)}°`;
+  }
+  applySky();
+
+  // ---------- 飛行 ----------
+  const path = buildPath(heightAt, pilot ? PILOT_ROUTE : ROUTE);
+  const speed = pilot ? 125 : 62;
+  const look = { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, dragging: false, lastInput: -1e9 };
+  let s = 0.02; // 航線進度（0..1）
+  let roll = 0, paused = false, last = performance.now();
+  const posAt = (u) => {
+    const f = ((u % 1) + 1) % 1 * path.N;
+    const i = Math.floor(f), t = f - i;
+    return path.P[i].clone().lerp(path.P[(i + 1) % path.N], t);
+  };
+  const tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(0, 0, 0, 'YXZ');
+  let lastHeading = null;
+
+  function frame(now) {
+    if (pilot && document.hidden) {
+      last = now;
+      requestAnimationFrame(frame);
+      return;
+    }
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    if (!paused) {
+      s += dt * speed * state.speed / path.len;
+      shared.uTime.value += dt;
+    }
+
+    const p = posAt(s);
+    const ahead = posAt(s + 420 / path.len);
+    const far = posAt(s + 900 / path.len);
+    const dir = ahead.clone().sub(p);
+    const heading = Math.atan2(dir.x, -dir.z);
+    const pitch = Math.atan2(far.y - p.y, Math.hypot(far.x - p.x, far.z - p.z)) * 0.6 - 0.09;
+    if (lastHeading !== null) {
+      let dh = heading - lastHeading;
+      dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+      const targetRoll = THREE.MathUtils.clamp(-dh / Math.max(dt, 1e-3) * 0.9, -0.3, 0.3);
+      roll += (targetRoll - roll) * Math.min(dt * 1.5, 1);
+    }
+    lastHeading = heading;
+
+    if (!look.dragging && now - look.lastInput > 2500) { look.tYaw *= 0.97; look.tPitch *= 0.97; }
+    look.yaw += (look.tYaw - look.yaw) * Math.min(dt * 6, 1);
+    look.pitch += (look.tPitch - look.pitch) * Math.min(dt * 6, 1);
+
+    // 輕微晃動，像真實空拍機
+    const wob = shared.uTime.value;
+    const progress = s % 1;
+    const coast = pilot ? THREE.MathUtils.smoothstep(progress, 0.30, 0.40)
+      * (1 - THREE.MathUtils.smoothstep(progress, 0.46, 0.52)) : 0;
+    // 沿海段拉高並望向東北方遠處的岬角，避免轉彎時正對山壁。
+    camera.position.set(p.x, p.y + coast * 300 + Math.sin(wob * 0.7) * 4, p.z);
+    const viewPitch = THREE.MathUtils.lerp(pitch - (pilot ? 0.15 : 0), -0.17, coast);
+    const viewHeading = THREE.MathUtils.lerp(heading, 0.48, coast);
+    tmpE.set(viewPitch + look.pitch + Math.sin(wob * 0.53) * 0.004,
+      -viewHeading + look.yaw, roll + Math.sin(wob * 0.41) * 0.004);
+    camera.quaternion.setFromEuler(tmpE);
+    sky.position.copy(camera.position);
+    if (updateTiles) updateTiles(camera, posAt(s + 3 * speed * state.speed / path.len), now, dt);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  // HUD
+  setInterval(() => {
+    const p = camera.position;
+    let best = null, bd = 4500;
+    for (const pl of PLACES) { const d = Math.hypot(pl.x - p.x, pl.z - p.z); if (d < bd) { bd = d; best = pl; } }
+    $('place').textContent = best ? best.name : (p.x > toX(121.66) ? '太平洋' : '中央山脈北段');
+    $('alt').textContent = `海拔 ${Math.round(p.y).toLocaleString('zh-TW')} m`;
+  }, 300);
+
+  // 操作：拖曳看四周，放開後慢慢回到航向
+  canvas.addEventListener('pointerdown', (e) => { look.dragging = true; look.px = e.clientX; look.py = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!look.dragging) return;
+    look.tYaw += (e.clientX - look.px) * 0.004; look.tPitch = THREE.MathUtils.clamp(look.tPitch + (e.clientY - look.py) * 0.003, -0.9, 0.6);
+    look.px = e.clientX; look.py = e.clientY; look.lastInput = performance.now();
+  });
+  const up = () => { look.dragging = false; look.lastInput = performance.now(); };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+
+  const bindChips = (group, key, fn) => {
+    for (const b of document.querySelectorAll(`[data-${group}]`)) {
+      b.addEventListener('click', () => {
+        state[key] = b.dataset[group];
+        for (const o of document.querySelectorAll(`[data-${group}]`)) o.setAttribute('aria-pressed', String(o === b));
+        fn();
+      });
+    }
+  };
+  bindChips('time', 'timeKey', applySky);
+  bindChips('weather', 'weather', applySky);
+  $('pause').addEventListener('click', () => { paused = !paused; $('pause').textContent = paused ? '繼續飛行' : '暫停'; });
+  $('fast').addEventListener('click', () => { state.speed = state.speed === 1 ? 4 : 1; $('fast').setAttribute('aria-pressed', String(state.speed > 1)); });
+  document.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); $('pause').click(); } });
+
+  const resize = () => {
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  };
+  addEventListener('resize', resize);
+  resize();
+
+  // 供截圖驗證用：?t=0.3 指定航線位置並暫停
+  const startAt = parseFloat(q.get('t'));
+  if (Number.isFinite(startAt)) {
+    s = startAt;
+    $('pause').click();
+  }
+  if (q.has('w')) document.querySelector(`[data-weather="${q.get('w')}"]`)?.click();
+  if (q.has('time')) document.querySelector(`[data-time="${q.get('time')}"]`)?.click();
+  status.textContent = '';
+  document.body.classList.add('ready');
+  requestAnimationFrame((t) => { last = t; frame(t); });
+}
