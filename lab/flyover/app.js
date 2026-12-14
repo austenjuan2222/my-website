@@ -2,9 +2,9 @@
 // 只讀站內靜態檔：data/taroko/（地形高度、正射影像）。執行時不呼叫任何資料 API。
 import * as THREE from 'three';
 import { sunPosition } from '../freeway/sky-core.js';
-import * as S from './shaders.js';
+import * as S from './shaders.js?v=20261214-taiwan-v1';
 
-import { readPilot, streamTerrain } from './stream.js';
+import { readPilot, streamTerrain } from './stream.js?v=20261214-taiwan-v1';
 
 const DATA = 'data/taroko/';
 const LON0 = 121.575, LAT0 = 24.20;
@@ -18,6 +18,14 @@ const $ = (id) => document.getElementById(id);
 
 // ---------- 地名（依最近距離顯示）----------
 const PLACES = [
+  ['臺北盆地',121.54,25.04],['淡水河口',121.41,25.18],['北海岸',121.63,25.25],
+  ['宜蘭平原',121.76,24.72],['臺中',120.67,24.15],['日月潭',120.92,23.86],
+  ['合歡山',121.28,24.14],['玉山',120.96,23.47],['阿里山',120.8,23.51],
+  ['臺南',120.2,22.99],['高雄',120.3,22.62],['墾丁',120.79,21.95],
+  ['臺東',121.14,22.76],['花蓮',121.6,23.98],['縱谷',121.35,23.35],
+  ['澎湖',119.57,23.57],['望安',119.5,23.37],['七美',119.43,23.21],['花嶼',119.32,23.4],
+  ['小琉球',120.37,22.34],['龜山島',121.95,24.84],['金門',118.35,24.45],['南竿',119.94,26.16],
+  ['北竿',120.0,26.22],['莒光',119.96,25.96],['東引',120.49,26.37],['蘭嶼',121.55,22.04],['綠島',121.49,22.66],
   ['清水斷崖', 121.683, 24.215], ['崇德', 121.660, 24.172], ['立霧溪口', 121.652, 24.143],
   ['太魯閣口', 121.620, 24.158], ['砂卡礑', 121.603, 24.162], ['燕子口', 121.568, 24.173],
   ['九曲洞', 121.553, 24.172], ['綠水', 121.513, 24.180], ['天祥', 121.494, 24.181],
@@ -40,6 +48,18 @@ const PILOT_ROUTE = [
   [121.705, 24.230], [121.705, 24.245], [121.672, 24.245], [121.620, 24.219],
   [121.572, 24.205], [121.527, 24.211], [121.495, 24.196], [121.494, 24.181, 1],
 ];
+
+const WORLD_ROUTES = {
+  taiwan: {name:'本島環遊',points:[[121.54,25.04],[121.7,25.15],[121.85,24.7],[121.65,24.12],[121.6,23.98],[121.25,23.3],[121.15,22.75],[120.86,22.3],[120.79,21.96],[120.5,22.35],[120.3,22.62],[120.2,22.99],[120.6,23.5],[120.67,24.15],[120.95,24.65],[121.25,24.95]]},
+  north: {name:'北臺灣',points:[[121.54,25.04],[121.42,25.18],[121.63,25.27],[121.9,25.13],[121.95,24.84],[121.86,24.75],[121.55,24.65],[121.3,24.9]]},
+  mountains: {name:'中央山脈',points:[[121.28,24.14],[121.1,23.9],[120.92,23.86],[120.8,23.51],[120.96,23.47],[121.15,23.7],[121.35,24.0]]},
+  south: {name:'南臺灣',points:[[120.2,22.99],[120.3,22.62],[120.37,22.34],[120.79,21.96],[120.88,22.25],[120.65,22.75],[120.35,23.05]]},
+  east: {name:'花東海岸',points:[[121.6,23.98],[121.5,23.65],[121.35,23.35],[121.14,22.76],[121.3,22.9],[121.5,23.3],[121.65,23.8]]},
+  penghu: {name:'澎湖群島',points:[[119.57,23.57],[119.63,23.67],[119.55,23.72],[119.48,23.64],[119.47,23.55],[119.5,23.37],[119.43,23.21],[119.32,23.4],[119.48,23.55]]},
+  kinmen: {name:'金門',points:[[118.35,24.45],[118.45,24.48],[118.47,24.42],[118.37,24.39],[118.27,24.43],[118.24,24.47]]},
+  matsu: {name:'馬祖列島',points:[[119.94,26.16],[120.0,26.22],[120.23,26.27],[120.49,26.37],[120.3,26.43],[119.96,25.96]]},
+  islands: {name:'綠島・蘭嶼',points:[[121.50,22.72],[121.49,22.66],[121.58,22.4],[121.57,22.04],[121.5,21.99],[121.45,22.15],[121.4,22.45]]},
+};
 
 const TIMES = { dawn: [6, 35], morning: [9, 30], dusk: [16, 35] };
 const WEATHER = {
@@ -186,7 +206,7 @@ function fullscreenPass(renderer, material, w, h) {
 }
 
 // ---------- 航線 ----------
-function buildPath(heightAt, route = ROUTE) {
+function buildPath(heightAt, route = ROUTE, world = false) {
   const pts = route.map(([lon, lat, river]) => {
     let x = toX(lon), z = toZ(lat);
     if (river) { // 在 450 m 內找最低點
@@ -206,10 +226,10 @@ function buildPath(heightAt, route = ROUTE) {
   const req = P.map((p) => {
     const g = heightAt(p.x, p.z);
     let m = g;
-    for (let a = 0; a < 8; a++) for (const r of [70, 150]) {
+    for (let a = 0; a < 8; a++) for (const r of (world ? [500, 1200] : [70, 150])) {
       m = Math.max(m, heightAt(p.x + Math.cos(a * 0.785) * r, p.z + Math.sin(a * 0.785) * r));
     }
-    return Math.max(g + 330, m + 160, 160);
+    return world ? Math.max(g + 1500, m + 1200, 1500) : Math.max(g + 330, m + 160, 160);
   });
   const W = 30;
   const runMax = req.map((_, i) => { let m = 0; for (let k = -W; k <= W; k++) m = Math.max(m, req[(i + k + N) % N]); return m; });
@@ -222,7 +242,25 @@ function buildPath(heightAt, route = ROUTE) {
 // ---------- 主程式 ----------
 export async function start() {
   const q = new URLSearchParams(location.search);
-  const pilot = q.get('route') === 'stream';
+  const bar = document.querySelector('.bar');
+  const measureBar = () => document.documentElement.style.setProperty('--flight-bar-height', `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+  new ResizeObserver(measureBar).observe(bar);
+  measureBar();
+  const routeKey = q.get('route') || 'taiwan';
+  const world = Object.hasOwn(WORLD_ROUTES, routeKey);
+  const pilot = world || routeKey === 'stream';
+  $('route').value = world || ['stream','demo'].includes(routeKey) ? routeKey : 'demo';
+  $('route').addEventListener('change', e => {
+    const next = new URL(location.href);
+    next.search = new URLSearchParams({route:e.target.value}).toString();
+    location.assign(next.href);
+  });
+  if (world) {
+    document.title = `飛越真實台灣・${WORLD_ROUTES[routeKey].name} | Meng-Jie`;
+    document.querySelector('.title p').textContent = WORLD_ROUTES[routeKey].name + '　衛星實景巡航';
+    $('scene').setAttribute('aria-label', WORLD_ROUTES[routeKey].name + ' 3D 飛行畫面，可拖曳環顧');
+    $('source-credit').innerHTML = '影像：Contains modified Copernicus Sentinel data 2023–2026；Sentinel-2 COGs / Element 84 / AWS。<br>地形：Copernicus GLO-30 DSM；produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.<br>影像拍攝年份依區域不同，並非即時畫面。全臺巡航的近景精細度低於太魯閣示範；雲霧為情境模擬。<br><a href="data/taiwan/island-v1/sources.json">逐景日期、來源與授權</a>。所有資料從本站載入，瀏覽時不呼叫外部 API。';
+  }
   document.body.classList.toggle('stream-pilot', pilot);
   const status = $('status');
   const canvas = $('scene');
@@ -249,8 +287,11 @@ export async function start() {
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     return t;
   });
-  const meta = await tick(fetch(DATA + 'meta.json').then((r) => r.json()));
-  const index = pilot ? await tick(readPilot()) : null;
+  const index = pilot ? await tick(readPilot(world ? 'data/taiwan/island-v1/' : undefined)) : null;
+  const meta = await tick(fetch((world ? index.root : DATA) + 'meta.json').then((r) => {
+    if (!r.ok) throw new Error('找不到地形範圍資料');
+    return r.json();
+  }));
   const maxTexture = renderer.capabilities.maxTextureSize;
   const corridor = !pilot && maxTexture >= 2496 ? meta.gorge?.corridor : null;
   const core = !pilot && !MOBILE && maxTexture >= 2304 ? meta.gorge?.core : null;
@@ -261,7 +302,7 @@ export async function start() {
     return tick(loadTex(file).catch(() => null));
   };
   const [hIn, hOut, t00, t01, t10, t11, tOut, tCorridor, tCore] = pilot ? await Promise.all([
-    tick(loadHeight(index.root + index.parentHeight)), tick(loadHeight(DATA + 'height-outer.png')),
+    tick(loadHeight(index.root + index.parentHeight)), tick(loadHeight(world ? index.root + index.parentHeight : DATA + 'height-outer.png')),
     tick(loadTex(index.parentMap, index.root)), null, null, null,
     tick(loadTex(index.outerMap, index.root)), null, null,
   ]) : await Promise.all([
@@ -275,7 +316,7 @@ export async function start() {
   const heightAt = (x, z) => inner.at(x, z) ?? outer.at(x, z) ?? 0;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(MOBILE ? 62 : 55, innerWidth / innerHeight, 8, 160000);
+  const camera = new THREE.PerspectiveCamera(MOBILE ? 62 : 55, innerWidth / innerHeight, 8, world ? 400000 : 160000);
 
   const shared = {
     uSunDir: { value: new THREE.Vector3(0, 1, 0) },
@@ -347,7 +388,8 @@ export async function start() {
   scene.add(new THREE.Mesh(gridGeometry(outer, 0, outer.w - 1, 0, outer.h - 1, 2, true), terrainMat(tOut, outer, true, nOut)));
 
   // 海
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(320000, 320000).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+  const seaSize = world ? 1200000 : 320000;
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(seaSize, seaSize).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
     uniforms: shared, vertexShader: S.terrainVert, fragmentShader: S.waterFrag,
   }));
   water.position.y = 1.0;
@@ -390,8 +432,8 @@ export async function start() {
   applySky();
 
   // ---------- 飛行 ----------
-  const path = buildPath(heightAt, pilot ? PILOT_ROUTE : ROUTE);
-  const speed = pilot ? 125 : 62;
+  const path = buildPath(heightAt, world ? WORLD_ROUTES[routeKey].points : pilot ? PILOT_ROUTE : ROUTE, world);
+  const speed = world ? 550 : pilot ? 125 : 62;
   const look = { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, dragging: false, lastInput: -1e9 };
   let s = 0.02; // 航線進度（0..1）
   let roll = 0, paused = false, last = performance.now();
@@ -417,8 +459,8 @@ export async function start() {
     }
 
     const p = posAt(s);
-    const ahead = posAt(s + 420 / path.len);
-    const far = posAt(s + 900 / path.len);
+    const ahead = posAt(s + (world ? 3000 : 420) / path.len);
+    const far = posAt(s + (world ? 6000 : 900) / path.len);
     const dir = ahead.clone().sub(p);
     const heading = Math.atan2(dir.x, -dir.z);
     const pitch = Math.atan2(far.y - p.y, Math.hypot(far.x - p.x, far.z - p.z)) * 0.6 - 0.09;
@@ -437,7 +479,7 @@ export async function start() {
     // 輕微晃動，像真實空拍機
     const wob = shared.uTime.value;
     const progress = s % 1;
-    const coast = pilot ? THREE.MathUtils.smoothstep(progress, 0.30, 0.40)
+    const coast = pilot && !world ? THREE.MathUtils.smoothstep(progress, 0.30, 0.40)
       * (1 - THREE.MathUtils.smoothstep(progress, 0.46, 0.52)) : 0;
     // 沿海段拉高並望向東北方遠處的岬角，避免轉彎時正對山壁。
     camera.position.set(p.x, p.y + coast * 300 + Math.sin(wob * 0.7) * 4, p.z);
@@ -455,9 +497,9 @@ export async function start() {
   // HUD
   setInterval(() => {
     const p = camera.position;
-    let best = null, bd = 4500;
+    let best = null, bd = world ? 30000 : 4500;
     for (const pl of PLACES) { const d = Math.hypot(pl.x - p.x, pl.z - p.z); if (d < bd) { bd = d; best = pl; } }
-    $('place').textContent = best ? best.name : (p.x > toX(121.66) ? '太平洋' : '中央山脈北段');
+    $('place').textContent = best ? best.name : world ? WORLD_ROUTES[routeKey].name : (p.x > toX(121.66) ? '太平洋' : '中央山脈北段');
     $('alt').textContent = `海拔 ${Math.round(p.y).toLocaleString('zh-TW')} m`;
   }, 300);
 
@@ -484,7 +526,11 @@ export async function start() {
   bindChips('weather', 'weather', applySky);
   $('pause').addEventListener('click', () => { paused = !paused; $('pause').textContent = paused ? '繼續飛行' : '暫停'; });
   $('fast').addEventListener('click', () => { state.speed = state.speed === 1 ? 4 : 1; $('fast').setAttribute('aria-pressed', String(state.speed > 1)); });
-  document.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); $('pause').click(); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.repeat || e.target.closest('button,a,input,select,textarea,summary,[contenteditable="true"]')) return;
+    e.preventDefault();
+    $('pause').click();
+  });
 
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight, false);

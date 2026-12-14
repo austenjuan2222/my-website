@@ -232,6 +232,9 @@ vec3 blendOrtho(vec3 base, sampler2D detail, vec4 bounds, float feather) {
 }
 void main() {
   if (uIsOuter > 0.5 && vWorld.x > uHole.x && vWorld.x < uHole.y && vWorld.z > uHole.z && vWorld.z < uHole.w) discard;
+  // The sea plane is at 1 m. Do not let submerged terrain compete with it
+  // in the depth buffer: at long distances 0 m and 1 m can quantize alike.
+  if (vWorld.y < 1.0) discard;
   vec2 g = vec2((vWorld.x - uBounds.x) / (uBounds.y - uBounds.x), (vWorld.z - uBounds.z) / (uBounds.w - uBounds.z));
   vec3 n = normalize(texture2D(uNormal, g).xyz * 2.0 - 1.0);
   #ifdef PILOT
