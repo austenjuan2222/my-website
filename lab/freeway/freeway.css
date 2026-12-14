@@ -18,6 +18,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #overlay-canvas{z-index:2}
 .fallback-sky{position:fixed;inset:0 0 auto 0;height:22vh;z-index:1;pointer-events:none;
   background:linear-gradient(#0b1230,rgba(11,18,48,0));transition:background 1s}
+.fallback-sky.hidden{display:none}
 .home{position:fixed;top:12px;left:12px;z-index:5;padding:8px 14px;border-radius:999px;background:var(--panel);
   border:1px solid var(--line-strong);backdrop-filter:blur(10px);font-size:14px;font-weight:600}
 .home b{color:var(--accent)}

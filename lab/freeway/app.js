@@ -5,6 +5,25 @@ import { buildNetwork } from './sim-core.js';
 import { sunPosition, sunsetTime, glowIndex, weatherFactor } from './sky-core.js';
 
 export const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+export const STYLE_URL_DAY = 'https://tiles.openfreemap.org/styles/positron';
+
+/** 依太陽高度決定地圖要用白天（亮色）或夜晚（暗色）底圖；民用曙暮光 −4° 為界。 */
+export function mapModeFor(sunAltitudeDeg) {
+  return sunAltitudeDeg > -4 ? 'day' : 'night';
+}
+
+/** 路段顏色：白天底圖較亮，改用深一點的綠黃紅，對比才夠。 */
+export function lineColors(mode) {
+  return mode === 'day' ? ['#e5394f', '#d99a00', '#12a463'] : ['#ff7a90', '#ffd36b', '#5df0a8'];
+}
+
+/** 抓取失敗的原因（給面板顯示，方便判斷是被擋還是伺服器錯誤）。 */
+export function failReason(err) {
+  const m = /HTTP (\d+)/.exec(String(err?.message || ''));
+  if (m) return `伺服器回 ${m[1]}`;
+  if (err?.name === 'AbortError') return '逾時';
+  return '連線被擋或網路中斷';
+}
 const TAIWAN = { center: [120.95, 23.75], zoom: 6.6 };
 
 /** 速度（km/h）→ 顏色：≥80 綠、40–80 黃、<40 紅。 */
@@ -74,8 +93,11 @@ export function createApp({ mapEl, overlayCanvas }) {
   }
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sunNow = () => { const c = TAIWAN.center; return sunPosition(new Date(), c[1], c[0]).altitudeDeg; };
+  app.mapMode = mapModeFor(sunNow());
+  app.lineOpacity = 0.92;
   const map = new maplibregl.Map({
-    container: mapEl, style: STYLE_URL, center: TAIWAN.center,
+    container: mapEl, style: app.mapMode === 'day' ? STYLE_URL_DAY : STYLE_URL, center: TAIWAN.center,
     zoom: innerWidth < 640 ? 6 : TAIWAN.zoom, maxPitch: 85, attributionControl: { compact: true },
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
@@ -101,8 +123,8 @@ export function createApp({ mapEl, overlayCanvas }) {
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 9, 4, 13, 7],
-        'line-color': ['step', ['get', 'speed'], '#ff7a90', 40, '#ffd36b', 80, '#5df0a8'],
-        'line-opacity': 0.92,
+        'line-color': ['step', ['get', 'speed'], lineColors(app.mapMode)[0], 40, lineColors(app.mapMode)[1], 80, lineColors(app.mapMode)[2]],
+        'line-opacity': app.lineOpacity,
       },
     });
   }
@@ -113,8 +135,8 @@ export function createApp({ mapEl, overlayCanvas }) {
     $('data-time').textContent = app.live ? `${fmtDataTime(app.live.t)}（${kind}）` : '無資料';
     const chk = $('data-check');
     if (chk) {
-      chk.textContent = app.liveKind !== 'live' ? '即時路況暫時連不上，顯示的是快照資料'
-        : app.liveFailed ? `${fmtClock(app.liveCheckedAt)} 更新失敗，先沿用上一筆資料`
+      chk.textContent = app.liveKind !== 'live' ? `即時路況暫時連不上（${app.liveError || '未設定'}），顯示快照資料，15 秒後重試`
+        : app.liveFailed ? `${fmtClock(app.liveCheckedAt)} 更新失敗（${app.liveError}），先沿用上一筆資料`
         : `每分鐘自動更新，上次檢查 ${fmtClock(app.liveCheckedAt)}`;
     }
     $('avg-speed').textContent = app.sections.length ? `${Math.round(sum.avg)} km/h` : '—';
@@ -161,7 +183,8 @@ export function createApp({ mapEl, overlayCanvas }) {
         app.liveCheckedAt = new Date();
         app.liveFailed = false;
         return;
-      } catch {
+      } catch (e) {
+        app.liveError = failReason(e);
         // 已經有即時資料時，單次失敗就沿用它，不要退回舊快照（否則時間會卡在快照那一刻）
         if (app.liveKind === 'live' && app.live) { app.liveFailed = true; app.liveCheckedAt = new Date(); return; }
       }
@@ -226,7 +249,7 @@ export function createApp({ mapEl, overlayCanvas }) {
     const f = weatherFactor(w);
     $('wx-effect').textContent = f.speedMul < 1 ? `天氣影響：模擬車速 ×${f.speedMul}、車距 ×${f.gapMul}` : '天氣對車流無明顯影響';
     document.querySelector('.fallback-sky')?.style.setProperty('background',
-      `linear-gradient(${sunPosition(now, c.lat, c.lng).altitudeDeg > 0 ? '#16336e' : '#0b1230'},rgba(11,18,48,0))`);
+      sunPosition(now, c.lat, c.lng).altitudeDeg > 0 ? 'linear-gradient(rgba(140,190,240,.55),rgba(140,190,240,0))' : 'linear-gradient(#0b1230,rgba(11,18,48,0))');
   }
 
   function getTargetSpeeds() {
@@ -266,7 +289,7 @@ export function createApp({ mapEl, overlayCanvas }) {
         started = true;
       }
     } catch (e) { console.warn('GPU 模組啟動失敗，維持 2D', e); started = false; }
-    if (started) map.setPaintProperty('freeway-line', 'line-opacity', 0.3);
+    if (started) { app.lineOpacity = 0.3; map.setPaintProperty('freeway-line', 'line-opacity', 0.3); }
     return started;
   }
 
@@ -277,6 +300,13 @@ export function createApp({ mapEl, overlayCanvas }) {
   });
 
   let refreshTimer = null, weatherTimer = null;
+  // 白天／夜晚自動切換底圖（換底圖後 style.load 會把路段圖層加回來）
+  function syncMapMode() {
+    const mode = mapModeFor(sunNow());
+    if (mode === app.mapMode || !map.setStyle) return;
+    app.mapMode = mode;
+    map.setStyle(mode === 'day' ? STYLE_URL_DAY : STYLE_URL);
+  }
   const onVisible = async () => { if (!document.hidden) { await loadLive(); renderTraffic(); } };
   const ready = (async () => {
     await Promise.all([loadSections().catch(() => { app.sections = []; app.net = buildNetwork([]); app.secById = new Map(); }), mapLoaded]);
@@ -287,7 +317,13 @@ export function createApp({ mapEl, overlayCanvas }) {
     loadWeather(true);
     map.on('moveend', () => loadWeather(false));
     weatherTimer = setInterval(() => loadWeather(true), 10 * 60 * 1000);
-    refreshTimer = setInterval(async () => { await loadLive(); renderTraffic(); }, 60000);
+    // 每分鐘更新；還沒拿到即時資料時改成 15 秒重試一次
+    const tick = async () => {
+      await loadLive(); renderTraffic(); syncMapMode();
+      refreshTimer = setTimeout(tick, app.liveKind === 'live' && !app.liveFailed ? 60000 : 15000);
+    };
+    refreshTimer = setTimeout(tick, app.liveKind === 'live' ? 60000 : 15000);
+    map.on?.('style.load', () => ensureLayer());
     // 分頁在背景時瀏覽器會延後計時器；切回來時立刻更新一次
     document.addEventListener?.('visibilitychange', onVisible);
     const detail = { map, net: app.net, getTargetSpeeds, getWeather };
@@ -297,6 +333,6 @@ export function createApp({ mapEl, overlayCanvas }) {
   })();
 
   app.ready = ready;
-  app.stop = () => { clearInterval(refreshTimer); clearInterval(weatherTimer); document.removeEventListener?.('visibilitychange', onVisible); wxRequest++; };
+  app.stop = () => { clearTimeout(refreshTimer); clearInterval(weatherTimer); document.removeEventListener?.('visibilitychange', onVisible); wxRequest++; };
   return app;
 }
