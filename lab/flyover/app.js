@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { sunPosition } from '../freeway/sky-core.js';
 import * as S from './shaders.js';
 
+import { readPilot, streamTerrain } from './stream.js';
+
 const DATA = 'data/taroko/';
 const LON0 = 121.575, LAT0 = 24.20;
 const KX = 111320 * Math.cos(LAT0 * Math.PI / 180);
@@ -28,6 +30,15 @@ const ROUTE = [
   [121.566, 24.173, 1], [121.551, 24.172, 1], [121.530, 24.176, 1], [121.511, 24.178, 1],
   [121.495, 24.182, 1], [121.478, 24.200], [121.500, 24.236], [121.560, 24.256],
   [121.620, 24.266], [121.680, 24.276], [121.724, 24.282],
+];
+
+// 從綠水順流出峽谷，轉向北方沿斷崖飛，跨越山稜返回天祥。
+const PILOT_ROUTE = [
+  [121.513, 24.180, 1], [121.530, 24.176, 1], [121.551, 24.172, 1], [121.566, 24.173, 1],
+  [121.580, 24.171, 1], [121.602, 24.162, 1], [121.621, 24.157, 1], [121.640, 24.149, 1],
+  [121.662, 24.149], [121.674, 24.169], [121.686, 24.191], [121.693, 24.211],
+  [121.705, 24.230], [121.705, 24.245], [121.672, 24.245], [121.620, 24.219],
+  [121.572, 24.205], [121.527, 24.211], [121.495, 24.196], [121.494, 24.181, 1],
 ];
 
 const TIMES = { dawn: [6, 35], morning: [9, 30], dusk: [16, 35] };
@@ -62,17 +73,20 @@ function atmosphere(sunDir, w) {
 }
 
 // ---------- 載入 ----------
-async function loadHeight(url) {
-  const blob = await (await fetch(url)).blob();
+async function loadHeight(url, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(response.status);
+  const blob = await response.blob();
   const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const cv = document.createElement('canvas');
   cv.width = bmp.width; cv.height = bmp.height;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(bmp, 0, 0);
   const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data;
-  const h = new Float32Array(bmp.width * bmp.height);
+  bmp.close();
+  const h = new Float32Array(cv.width * cv.height);
   for (let i = 0; i < h.length; i++) h[i] = (px[i * 4] * 256 + px[i * 4 + 1]) / 10;
-  return { w: bmp.width, h: bmp.height, data: h };
+  return { w: cv.width, h: cv.height, data: h };
 }
 
 function makeGrid(meta, hm) {
@@ -139,7 +153,8 @@ function gridGeometry(g, c0, c1, r0, r1, step, flatEdge) {
       k++;
     }
   }
-  const idx = new Uint32Array((nx - 1) * (nz - 1) * 6);
+  const Index = nx * nz < 65535 ? Uint16Array : Uint32Array;
+  const idx = new Index((nx - 1) * (nz - 1) * 6);
   let q = 0;
   for (let j = 0; j < nz - 1; j++) {
     for (let i = 0; i < nx - 1; i++) {
@@ -171,8 +186,8 @@ function fullscreenPass(renderer, material, w, h) {
 }
 
 // ---------- 航線 ----------
-function buildPath(heightAt) {
-  const pts = ROUTE.map(([lon, lat, river]) => {
+function buildPath(heightAt, route = ROUTE) {
+  const pts = route.map(([lon, lat, river]) => {
     let x = toX(lon), z = toZ(lat);
     if (river) { // 在 450 m 內找最低點
       let best = heightAt(x, z), bx = x, bz = z;
@@ -206,6 +221,9 @@ function buildPath(heightAt) {
 
 // ---------- 主程式 ----------
 export async function start() {
+  const q = new URLSearchParams(location.search);
+  const pilot = q.get('route') === 'stream';
+  document.body.classList.toggle('stream-pilot', pilot);
   const status = $('status');
   const canvas = $('scene');
   let renderer;
@@ -223,25 +241,30 @@ export async function start() {
   renderer.toneMappingExposure = EXPOSURE;
 
   let done = 0;
-  let total = 8;
+  let total = pilot ? 6 : 8;
   const tick = (p) => p.then((v) => { done++; status.textContent = `載入真實地形與影像… ${Math.round(done / total * 100)}%`; return v; });
   const texLoader = new THREE.TextureLoader();
-  const loadTex = (u) => texLoader.loadAsync(DATA + u).then((t) => {
+  const loadTex = (u, root = DATA) => texLoader.loadAsync(root + u).then((t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     return t;
   });
   const meta = await tick(fetch(DATA + 'meta.json').then((r) => r.json()));
+  const index = pilot ? await tick(readPilot()) : null;
   const maxTexture = renderer.capabilities.maxTextureSize;
-  const corridor = maxTexture >= 2496 ? meta.gorge?.corridor : null;
-  const core = !MOBILE && maxTexture >= 2304 ? meta.gorge?.core : null;
+  const corridor = !pilot && maxTexture >= 2496 ? meta.gorge?.corridor : null;
+  const core = !pilot && !MOBILE && maxTexture >= 2304 ? meta.gorge?.core : null;
   const corridorFile = (MOBILE || maxTexture < 3712) ? corridor?.mobileFile : corridor?.file;
   const loadDetail = (file) => {
     if (!file) return null;
     total++;
     return tick(loadTex(file).catch(() => null));
   };
-  const [hIn, hOut, t00, t01, t10, t11, tOut, tCorridor, tCore] = await Promise.all([
+  const [hIn, hOut, t00, t01, t10, t11, tOut, tCorridor, tCore] = pilot ? await Promise.all([
+    tick(loadHeight(index.root + index.parentHeight)), tick(loadHeight(DATA + 'height-outer.png')),
+    tick(loadTex(index.parentMap, index.root)), null, null, null,
+    tick(loadTex(index.outerMap, index.root)), null, null,
+  ]) : await Promise.all([
     tick(loadHeight(DATA + 'height-inner.png')), tick(loadHeight(DATA + 'height-outer.png')),
     tick(loadTex('ortho-inner-00.jpg')), tick(loadTex('ortho-inner-01.jpg')),
     tick(loadTex('ortho-inner-10.jpg')), tick(loadTex('ortho-inner-11.jpg')), tick(loadTex('ortho-outer.jpg')),
@@ -307,12 +330,19 @@ export async function start() {
     vertexShader: S.terrainVert, fragmentShader: S.terrainFrag,
   });
   const nIn = normalTexture(inner), nOut = normalTexture(outer);
-  // 手機約每 60 公尺一點，避免 20 公尺 DTM 讓行動網格倍增。
-  const step = MOBILE ? Math.max(2, Math.round(60 * (inner.w - 1) / size.x)) : 1;
-  const hc = Math.floor((inner.w - 1) / 2), hr = Math.floor((inner.h - 1) / 2);
-  const tiles = [[t00, 0, hc, 0, hr], [t01, hc, inner.w - 1, 0, hr], [t10, 0, hc, hr, inner.h - 1], [t11, hc, inner.w - 1, hr, inner.h - 1]];
-  for (const [tex, c0, c1, r0, r1] of tiles) {
-    scene.add(new THREE.Mesh(gridGeometry(inner, c0, c1, r0, r1, step, false), terrainMat(tex, inner, false, nIn)));
+  let updateTiles;
+  if (pilot) {
+    updateTiles = streamTerrain({
+      index, inner, scene, material: terrainMat(t00, inner, false, nIn), gridGeometry, normalTexture, loadHeight, mobile: MOBILE,
+    });
+  } else {
+    // 手機約每 60 公尺一點，避免 20 公尺 DTM 讓行動網格倍增。
+    const step = MOBILE ? Math.max(2, Math.round(60 * (inner.w - 1) / size.x)) : 1;
+    const hc = Math.floor((inner.w - 1) / 2), hr = Math.floor((inner.h - 1) / 2);
+    const tiles = [[t00, 0, hc, 0, hr], [t01, hc, inner.w - 1, 0, hr], [t10, 0, hc, hr, inner.h - 1], [t11, hc, inner.w - 1, hr, inner.h - 1]];
+    for (const [tex, c0, c1, r0, r1] of tiles) {
+      scene.add(new THREE.Mesh(gridGeometry(inner, c0, c1, r0, r1, step, false), terrainMat(tex, inner, false, nIn)));
+    }
   }
   scene.add(new THREE.Mesh(gridGeometry(outer, 0, outer.w - 1, 0, outer.h - 1, 2, true), terrainMat(tOut, outer, true, nOut)));
 
@@ -360,7 +390,8 @@ export async function start() {
   applySky();
 
   // ---------- 飛行 ----------
-  const path = buildPath(heightAt);
+  const path = buildPath(heightAt, pilot ? PILOT_ROUTE : ROUTE);
+  const speed = pilot ? 125 : 62;
   const look = { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, dragging: false, lastInput: -1e9 };
   let s = 0.02; // 航線進度（0..1）
   let roll = 0, paused = false, last = performance.now();
@@ -373,10 +404,15 @@ export async function start() {
   let lastHeading = null;
 
   function frame(now) {
+    if (pilot && document.hidden) {
+      last = now;
+      requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     if (!paused) {
-      s += dt * 62 * state.speed / path.len;
+      s += dt * speed * state.speed / path.len;
       shared.uTime.value += dt;
     }
 
@@ -400,10 +436,18 @@ export async function start() {
 
     // 輕微晃動，像真實空拍機
     const wob = shared.uTime.value;
-    camera.position.set(p.x, p.y + Math.sin(wob * 0.7) * 4, p.z);
-    tmpE.set(pitch + look.pitch + Math.sin(wob * 0.53) * 0.004, -heading + look.yaw, roll + Math.sin(wob * 0.41) * 0.004);
+    const progress = s % 1;
+    const coast = pilot ? THREE.MathUtils.smoothstep(progress, 0.30, 0.40)
+      * (1 - THREE.MathUtils.smoothstep(progress, 0.46, 0.52)) : 0;
+    // 沿海段拉高並望向東北方遠處的岬角，避免轉彎時正對山壁。
+    camera.position.set(p.x, p.y + coast * 300 + Math.sin(wob * 0.7) * 4, p.z);
+    const viewPitch = THREE.MathUtils.lerp(pitch - (pilot ? 0.15 : 0), -0.17, coast);
+    const viewHeading = THREE.MathUtils.lerp(heading, 0.48, coast);
+    tmpE.set(viewPitch + look.pitch + Math.sin(wob * 0.53) * 0.004,
+      -viewHeading + look.yaw, roll + Math.sin(wob * 0.41) * 0.004);
     camera.quaternion.setFromEuler(tmpE);
     sky.position.copy(camera.position);
+    if (updateTiles) updateTiles(camera, posAt(s + 3 * speed * state.speed / path.len), now, dt);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
@@ -451,7 +495,6 @@ export async function start() {
   resize();
 
   // 供截圖驗證用：?t=0.3 指定航線位置並暫停
-  const q = new URLSearchParams(location.search);
   const startAt = parseFloat(q.get('t'));
   if (Number.isFinite(startAt)) {
     s = startAt;

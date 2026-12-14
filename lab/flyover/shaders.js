@@ -180,11 +180,19 @@ void main() {
 }`;
 
 export const terrainVert = /* glsl */`
+#ifdef DETAIL
+attribute float coarseHeight;
+uniform float uFade;
+#endif
 varying vec3 vWorld;
 varying vec2 vUv;
 void main() {
   vUv = uv;
-  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vec3 p = position;
+  #ifdef DETAIL
+    p.y = mix(coarseHeight, position.y, uFade);
+  #endif
+  vec4 wp = modelMatrix * vec4(p, 1.0);
   vWorld = wp.xyz;
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`;
@@ -192,6 +200,11 @@ void main() {
 export const terrainFrag = /* glsl */`
 ${common}
 uniform sampler2D uMap;
+#ifdef DETAIL
+uniform sampler2D uDetail;
+uniform sampler2D uDetailNormal;
+uniform float uFade;
+#endif
 uniform sampler2D uCorridor;
 uniform sampler2D uCore;
 uniform sampler2D uNormal;
@@ -221,9 +234,23 @@ void main() {
   if (uIsOuter > 0.5 && vWorld.x > uHole.x && vWorld.x < uHole.y && vWorld.z > uHole.z && vWorld.z < uHole.w) discard;
   vec2 g = vec2((vWorld.x - uBounds.x) / (uBounds.y - uBounds.x), (vWorld.z - uBounds.z) / (uBounds.w - uBounds.z));
   vec3 n = normalize(texture2D(uNormal, g).xyz * 2.0 - 1.0);
+  #ifdef PILOT
+  vec3 alb = texture2D(uMap, vec2(g.x, 1.0 - g.y)).rgb;
+  #ifdef DETAIL
+    vec2 edge = min(vUv, 1.0 - vUv);
+    float alpha = smoothstep(0.0, 0.025, min(edge.x, edge.y)) * uFade;
+    alb = mix(alb, texture2D(uDetail, vUv).rgb, alpha);
+    // DTM samples include both edges; sample texel centres, north first.
+    vec2 dims = vec2(textureSize(uDetailNormal, 0));
+    vec2 uv = (vec2(vUv.x, 1.0 - vUv.y) * (dims - 1.0) + 0.5) / dims;
+    vec3 fineNormal = texture2D(uDetailNormal, uv).xyz * 2.0 - 1.0;
+    n = normalize(mix(n, fineNormal, alpha));
+  #endif
+  #else
   vec3 alb = texture2D(uMap, vUv).rgb;
   alb = blendOrtho(alb, uCorridor, uCorridorBounds, uCorridorFeather);
   alb = blendOrtho(alb, uCore, uCoreBounds, uCoreFeather);
+  #endif
   // 去除正射影像本身的薄霧，並微調飽和
   alb = max(alb - vec3(0.010, 0.013, 0.018), 0.0) * 1.1;
   float l = dot(alb, vec3(0.2126, 0.7152, 0.0722));
