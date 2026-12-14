@@ -60,7 +60,7 @@ h1{font-weight:500;letter-spacing:-.02em}
 .check input{accent-color:#e7e4ee}
 .btn,.gbtn{border-radius:6px;font-family:var(--mono);font-weight:500;letter-spacing:.02em}
 .btn-primary,.gbtn-primary{background:var(--ink) !important;color:#0f0e14 !important;box-shadow:none !important}
-.btn-primary:hover,.gbtn-primary:not(:disabled):hover{background:#fff !important}
+@media (hover:hover) and (pointer:fine){.btn-primary:hover,.gbtn-primary:not(:disabled):hover{background:#fff !important}}
 .btn-ghost,.gbtn-ghost{background:transparent;border-color:var(--line-strong)}
 :focus-visible{outline-color:var(--ink)}
 .key{border-radius:6px;font-family:var(--mono);font-weight:500;background:#1b1a23;box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}

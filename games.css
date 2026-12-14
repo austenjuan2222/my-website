@@ -36,8 +36,11 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 .gbar-home:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){ .gbar-home:hover{background:rgba(255,255,255,.1)} }
 .gbar-right{display:flex;align-items:center;gap:8px}
+/* 頂列右側按鈕與「← 首頁」同高，避免三個元件高度各異 */
+.gbar .gbtn-sm{min-height:34px;padding:0 14px}
 .gswitch{display:flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
-.gswitch a{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;transition:color .2s ease,background-color .2s ease}
+.gswitch a{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;transition:color .2s ease,background-color .2s ease,transform 160ms ease-out}
+.gswitch a:active{transform:scale(.97)}
 .gswitch a[aria-current="page"]{color:var(--ink);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line-strong)}
 @media (hover:hover) and (pointer:fine){ .gswitch a:not([aria-current]):hover{color:var(--ink)} }
 
@@ -55,6 +58,10 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   .gbtn-primary:not(:disabled):hover{box-shadow:0 14px 36px -10px rgba(93,240,168,.8),inset 0 1px 0 rgba(255,255,255,.4)}
   .gbtn-ghost:not(:disabled):hover{background:rgba(255,255,255,.1)}
 }
+
+/* ===== 鍵盤焦點：統一可見的焦點環（滑鼠點擊不觸發） ===== */
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gswitch a:focus-visible{outline-offset:-2px}
 
 /* ===== 小元件 ===== */
 .eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
@@ -74,9 +81,10 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 
 @media (max-width:600px){
   .gbar{padding:6px;gap:6px}
+  .gbar .gbtn-sm{padding:0 11px}
   .gbar-home{padding:0 11px 0 9px;font-size:13px}
   .gswitch a{padding:7px 11px;font-size:13px}
 }
 @media (max-width:400px){ .gswitch a .gs-icon{display:none} }
 @media (max-width:600px){ .gbar-full{display:none} }
-@media (prefers-reduced-motion:reduce){ *{transition-duration:.01ms !important;animation-duration:.01ms !important} }
+@media (prefers-reduced-motion:reduce){ *{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-iteration-count:1 !important} }
