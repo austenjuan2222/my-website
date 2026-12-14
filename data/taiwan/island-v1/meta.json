@@ -1,0 +1,18 @@
+{
+  "inner": {
+    "w": 118.05,
+    "e": 122.25,
+    "s": 21.75,
+    "n": 26.5
+  },
+  "outer": {
+    "w": 118.05,
+    "e": 122.25,
+    "s": 21.75,
+    "n": 26.5
+  },
+  "sources": {
+    "terrain": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+    "imagery": "Contains modified Copernicus Sentinel data 2023–2026; Sentinel-2 COGs / Element 84 / AWS"
+  }
+}

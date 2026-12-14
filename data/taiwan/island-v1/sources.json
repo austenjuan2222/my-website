@@ -1,0 +1,155 @@
+{
+  "version": "island-v1",
+  "built": "2026-12-14",
+  "bounds": {
+    "w": 118.05,
+    "e": 122.25,
+    "s": 21.75,
+    "n": 26.5
+  },
+  "terrain": {
+    "sources": [
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N21_00_E120_00_DEM/Copernicus_DSM_COG_10_N21_00_E120_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N21_00_E121_00_DEM/Copernicus_DSM_COG_10_N21_00_E121_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E120_00_DEM/Copernicus_DSM_COG_10_N22_00_E120_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E121_00_DEM/Copernicus_DSM_COG_10_N22_00_E121_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N23_00_E119_00_DEM/Copernicus_DSM_COG_10_N23_00_E119_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N23_00_E120_00_DEM/Copernicus_DSM_COG_10_N23_00_E120_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N23_00_E121_00_DEM/Copernicus_DSM_COG_10_N23_00_E121_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N24_00_E118_00_DEM/Copernicus_DSM_COG_10_N24_00_E118_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N24_00_E119_00_DEM/Copernicus_DSM_COG_10_N24_00_E119_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N24_00_E120_00_DEM/Copernicus_DSM_COG_10_N24_00_E120_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N24_00_E121_00_DEM/Copernicus_DSM_COG_10_N24_00_E121_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N24_00_E122_00_DEM/Copernicus_DSM_COG_10_N24_00_E122_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N25_00_E118_00_DEM/Copernicus_DSM_COG_10_N25_00_E118_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N25_00_E119_00_DEM/Copernicus_DSM_COG_10_N25_00_E119_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N25_00_E121_00_DEM/Copernicus_DSM_COG_10_N25_00_E121_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N25_00_E122_00_DEM/Copernicus_DSM_COG_10_N25_00_E122_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N26_00_E118_00_DEM/Copernicus_DSM_COG_10_N26_00_E118_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N26_00_E119_00_DEM/Copernicus_DSM_COG_10_N26_00_E119_00_DEM.tif",
+      "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N26_00_E120_00_DEM/Copernicus_DSM_COG_10_N26_00_E120_00_DEM.tif"
+    ],
+    "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+    "license": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+    "method": "Copernicus GLO-30 DSM: area-average to 90 m then bilinear sample at shared grid endpoints; sea level zero"
+  },
+  "imagery": {
+    "license": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+    "catalog": "https://registry.opendata.aws/sentinel-2-l2a-cogs/",
+    "acquisitions": [
+      {
+        "id": "S2C_50QRK_20250325_0_L2A",
+        "date": "2025-03-25T02:41:59.868000Z",
+        "cloudPercent": 0.024857,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/Q/RK/2025/3/S2C_50QRK_20250325_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2B_51QTF_20230301_0_L2A",
+        "date": "2023-03-01T02:41:23.532000Z",
+        "cloudPercent": 0.022273,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/Q/TF/2023/3/S2B_51QTF_20230301_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2B_50QRM_20250228_0_L2A",
+        "date": "2025-02-28T02:41:11.751000Z",
+        "cloudPercent": 0.022883,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/Q/RM/2025/2/S2B_50QRM_20250228_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2A_50RRN_20230306_0_L2A",
+        "date": "2023-03-06T02:40:50.717000Z",
+        "cloudPercent": 0.002634,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/R/RN/2023/3/S2A_50RRN_20230306_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2A_50RRP_20230306_0_L2A",
+        "date": "2023-03-06T02:40:36.187000Z",
+        "cloudPercent": 0.001539,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/R/RP/2023/3/S2A_50RRP_20230306_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2C_51QTE_20250325_0_L2A",
+        "date": "2025-03-25T02:41:59.042000Z",
+        "cloudPercent": 0.035733,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/Q/TE/2025/3/S2C_51QTE_20250325_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2C_51QUF_20261105_0_L2A",
+        "date": "2026-11-05T02:41:14.239000Z",
+        "cloudPercent": 0.667008,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/Q/UF/2026/11/S2C_51QUF_20261105_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2B_51QUG_20240214_0_L2A",
+        "date": "2024-02-14T02:41:05.793000Z",
+        "cloudPercent": 0.029725,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/Q/UG/2024/2/S2B_51QUG_20240214_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2B_51RUH_20240214_1_L2A",
+        "date": "2024-02-14T02:40:51.815000Z",
+        "cloudPercent": 0.004502,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/R/UH/2024/2/S2B_51RUH_20240214_1_L2A/TCI.tif"
+      },
+      {
+        "id": "S2B_51RUJ_20240214_0_L2A",
+        "date": "2024-02-14T02:40:36.950000Z",
+        "cloudPercent": 0.001267,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/R/UJ/2024/2/S2B_51RUJ_20240214_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2A_51QUE_20230704_0_L2A",
+        "date": "2023-07-04T02:41:38.152000Z",
+        "cloudPercent": 0.174916,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/Q/UE/2023/7/S2A_51QUE_20230704_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2B_50QQM_20250323_0_L2A",
+        "date": "2025-03-23T02:51:10.267000Z",
+        "cloudPercent": 0.002527,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/Q/QM/2025/3/S2B_50QQM_20250323_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2B_50RPN_20250323_0_L2A",
+        "date": "2025-03-23T02:50:59.282000Z",
+        "cloudPercent": 0.007153,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/R/PN/2025/3/S2B_50RPN_20250323_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2B_50RQQ_20250323_0_L2A",
+        "date": "2025-03-23T02:50:26.988000Z",
+        "cloudPercent": 0.001603,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/R/QQ/2025/3/S2B_50RQQ_20250323_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2C_51RTK_20260221_0_L2A",
+        "date": "2026-02-21T02:50:22.212000Z",
+        "cloudPercent": 0.001491,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/R/TK/2026/2/S2C_51RTK_20260221_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2A_50QQL_20230309_0_L2A",
+        "date": "2023-03-09T02:51:16.663000Z",
+        "cloudPercent": 0.011609,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/Q/QL/2023/3/S2A_50QQL_20230309_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2B_51QTG_20250228_0_L2A",
+        "date": "2025-02-28T02:41:11.132000Z",
+        "cloudPercent": 0.023308,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/Q/TG/2025/2/S2B_51QTG_20250228_0_L2A/TCI.tif"
+      },
+      {
+        "id": "S2B_50RQP_20250323_0_L2A",
+        "date": "2025-03-23T02:50:41.587000Z",
+        "cloudPercent": 0.004068,
+        "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/R/QP/2025/3/S2B_50RQP_20250323_0_L2A/TCI.tif"
+      }
+    ]
+  },
+  "notes": [
+    "Satellite acquisitions vary by region and year; not live imagery.",
+    "Overview only: terrain sampled at about 90–120 m; retain Taroko 20 m demonstration for close flight.",
+    "Area includes nearby coasts; view extent does not define an administrative boundary."
+  ]
+}
