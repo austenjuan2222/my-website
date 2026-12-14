@@ -1,0 +1,6 @@
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:544px;height:800px;overflow:hidden}
+body{position:relative;font-family:'JetBrains Mono',monospace}
+.c{position:absolute;font-size:13px;line-height:1.5;letter-spacing:.06em;text-transform:uppercase}
+.tl{left:19px;top:16px}.br{right:19px;bottom:16px;text-align:right}
+svg.art{position:absolute;inset:0;width:544px;height:800px}
