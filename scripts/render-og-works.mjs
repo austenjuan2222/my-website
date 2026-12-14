@@ -15,6 +15,7 @@ export const pages = [
   { id: 'leaderboard', n: '08', code: 'RANK BOARD', title: '格鬥遊戲排行榜', img: 'lab/img/poster-leaderboard.jpg' },
   { id: 'table', n: '07', code: 'COMMON TABLE', title: '聚餐助手', img: 'lab/img/poster-table.jpg' },
   { id: 'fitting', n: '02', code: 'FITTING LAB', title: '穿搭試驗室', img: 'lab/img/poster-fitting.jpg' },
+  { id: 'taiwan', n: '', code: 'TWN FLYOVER', title: '飛越真實台灣', img: 'lab/img/poster-taiwan.jpg' },
 ];
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
