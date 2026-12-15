@@ -856,6 +856,41 @@ export function sanitizeLook(raw) {
   look.open = raw.open !== false;
   return look;
 }
+// ---------- 分享連結：#look=inner-tee-white,outer-denim-indigo,tuck,shut ----------
+// 款式與顏色 id 只含 a-z0-9.，所以用 - 與 , 分隔不會衝突；解碼一律交給 sanitizeLook
+export function encodeLook(look) {
+  const parts = SLOT_IDS.filter(s => look.slots[s]).map(s => `${s}-${look.slots[s].item}-${look.slots[s].color}`);
+  if (look.tuck) parts.push('tuck');
+  if (!look.open) parts.push('shut');
+  return parts.join(',');
+}
+export function decodeLook(text) {
+  if (typeof text !== 'string' || text.length > 600) return null;
+  const raw = { slots: {}, tuck: false, open: true };
+  let any = false;
+  for (const part of text.split(',')) {
+    if (part === 'tuck') { raw.tuck = true; continue; }
+    if (part === 'shut') { raw.open = false; continue; }
+    const [slot, item, color, ...rest] = part.split('-');
+    if (rest.length || !slot || !item || !color || !Object.hasOwn(CATALOG, slot) || Object.hasOwn(raw.slots, slot)) continue;
+    raw.slots[slot] = { item, color }; any = true;
+  }
+  const look = sanitizeLook(raw);
+  return any && look && !isEmptyLook(look) ? look : null;
+}
+export const lookFromHash = hash => {
+  const m = /^#?(?:.*&)?look=([^&]*)/.exec(typeof hash === 'string' ? hash : '');
+  return m ? decodeLook(m[1]) : null;
+};
+
+// ---------- 復原（past 為舊到新的陣列，不就地修改）----------
+export const UNDO_LIMIT = 50;
+export function pushHistory(past, prev, next, limit = UNDO_LIMIT) {
+  if (JSON.stringify(prev) === JSON.stringify(next)) return past;
+  return [...past, cloneLook(prev)].slice(-limit);
+}
+export const popHistory = past => (past.length ? { look: past[past.length - 1], past: past.slice(0, -1) } : null);
+
 export const isEmptyLook = look => SLOT_IDS.every(s => !look.slots[s]);
 // 舊版 v1 存的是 'demo-0'..'demo-13'，對應第 N 套靈感
 export function migrateV1(ids) {

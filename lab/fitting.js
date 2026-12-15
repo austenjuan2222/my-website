@@ -2,17 +2,19 @@ import {
   SLOTS, CATALOG, PRESETS, emptyLook, cloneLook, wearItem, setColor, takeOff, withToggle, entryName, lookName, lookKey,
   layerOrder, renderLayers, renderLook, thumbnail, describeLook, sanitizeLook, isEmptyLook, migrateV1, randomLook,
   countStyles, countColors, countCombos, wornLayers, findItem,
-} from './fitting-wardrobe.js?v=20261215a';
+  encodeLook, lookFromHash, pushHistory, popHistory,
+} from './fitting-wardrobe.js?v=20261215b';
 
 const $ = id => document.getElementById(id);
 const node = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const slotLabel = id => SLOTS.find(s => s.id === id).label;
 
-let look = cloneLook(PRESETS[5].look);
+let look = lookFromHash(location.hash) ?? cloneLook(PRESETS[5].look); // 分享連結壞掉就當沒有
 let tab = 'outer';
 let saved = [];
 let flip = false;
+let past = [];
 
 // ---------- 播報 ----------
 function say(text) { flip = !flip; $('fit-status').textContent = text + (flip ? '' : '​'); }
@@ -60,7 +62,8 @@ function paint(animate = []) {
 }
 
 // ---------- 變更入口 ----------
-function apply(next, { animate = [], message } = {}) {
+function apply(next, { animate = [], message, record = true } = {}) {
+  if (record) past = pushHistory(past, look, next);
   look = next;
   paint(animate);
   renderAll();
@@ -170,8 +173,31 @@ function renderSaveButton() {
   const on = saved.some(l => lookKey(l) === lookKey(look)), b = $('save-look');
   b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '已收藏' : '收藏這套';
 }
-function renderAll() { renderTabs(); renderGrid(); renderSwatches(); renderWorn(); renderToggles(); renderSaveButton(); }
+function renderUndo() { $('undo').disabled = !past.length; }
+function renderAll() { renderUndo(); renderTabs(); renderGrid(); renderSwatches(); renderWorn(); renderToggles(); renderSaveButton(); }
 
+function undo() {
+  const h = popHistory(past);
+  if (!h) return say('沒有更早的步驟了');
+  const from = look; past = h.past;
+  apply(h.look, { animate: diffSlots(from, h.look).concat(from.tuck !== h.look.tuck ? ['inner', 'mid'] : [], from.open !== h.look.open ? ['outer'] : []), message: '已回到上一步', record: false });
+}
+$('undo').onclick = undo;
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+  if (e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+  e.preventDefault(); undo();
+});
+$('share-look').onclick = async () => {
+  if (isEmptyLook(look)) return say('還沒穿任何東西，先搭一套再分享');
+  const url = `${location.origin}${location.pathname}${location.search}#look=${encodeLook(look)}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: `穿搭試驗室：${lookName(look)}`, url }); return say('已開啟分享'); }
+    catch (e) { if (e?.name === 'AbortError') return; /* 其他錯誤改走複製 */ }
+  }
+  try { await navigator.clipboard.writeText(url); say('已複製這套穿搭的連結，貼給朋友就能看到'); }
+  catch { say(`無法自動複製，請手動複製網址列的連結`); }
+};
 $('tuck-toggle').onclick = () => replaceLook(withToggle(look, 'tuck', !look.tuck), look.tuck ? '上衣已拉出來，不紮進褲子' : '上衣已紮進褲子');
 $('open-toggle').onclick = () => replaceLook(withToggle(look, 'open', !look.open), look.open ? '外套已扣上' : '外套已敞開');
 $('random-look').onclick = () => { const next = randomLook(); replaceLook(next, `已隨機搭配：${lookName(next)}`); };
