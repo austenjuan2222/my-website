@@ -1,8 +1,8 @@
-// 飛越真實台灣（太魯閣示範）
-// 只讀站內靜態檔：data/taroko/（地形高度、正射影像）。執行時不呼叫任何資料 API。
+// 飛越真實台灣。地形與影像由站內載入，啟用國道路況時才請求即時路況。
 import * as THREE from 'three';
 import { sunPosition } from '../freeway/sky-core.js';
-import * as S from './shaders.js?v=20261214-taiwan-v1';
+import * as S from './shaders.js?v=20261215a';
+import { beginFlight, FLIGHT_KEYS, flightConfig, stepFlight } from './manual-flight.js?v=20261215a';
 
 import { readPilot, streamTerrain } from './stream.js?v=20261214-taiwan-v1';
 
@@ -252,14 +252,16 @@ export async function start() {
   $('route').value = world || ['stream','demo'].includes(routeKey) ? routeKey : 'demo';
   $('route').addEventListener('change', e => {
     const next = new URL(location.href);
-    next.search = new URLSearchParams({route:e.target.value}).toString();
+    next.search = new URLSearchParams({ route: e.target.value }).toString();
+    if ($('flight-mode')?.getAttribute('aria-pressed') === 'true') next.searchParams.set('flight', 'manual');
+    if ($('flight-traffic')?.getAttribute('aria-pressed') === 'true') next.searchParams.set('traffic', '1');
     location.assign(next.href);
   });
   if (world) {
     document.title = `飛越真實台灣・${WORLD_ROUTES[routeKey].name} | Meng-Jie`;
     document.querySelector('.title p').textContent = WORLD_ROUTES[routeKey].name + '　衛星實景巡航';
     $('scene').setAttribute('aria-label', WORLD_ROUTES[routeKey].name + ' 3D 飛行畫面，可拖曳環顧');
-    $('source-credit').innerHTML = '影像：Contains modified Copernicus Sentinel data 2023–2026；Sentinel-2 COGs / Element 84 / AWS。<br>地形：Copernicus GLO-30 DSM；produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.<br>影像拍攝年份依區域不同，並非即時畫面。全臺巡航的近景精細度低於太魯閣示範；雲霧為情境模擬。<br><a href="data/taiwan/island-v1/sources.json">逐景日期、來源與授權</a>。所有資料從本站載入，瀏覽時不呼叫外部 API。';
+    $('source-credit').innerHTML = '影像：Contains modified Copernicus Sentinel data 2023–2026；Sentinel-2 COGs / Element 84 / AWS。<br>地形：Copernicus GLO-30 DSM；produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.<br>影像拍攝年份依區域不同，並非即時畫面。全臺巡航的近景精細度低於太魯閣示範；雲霧為情境模擬。<br><a href="data/taiwan/island-v1/sources.json">逐景日期、來源與授權</a>。地形與影像從本站載入；開啟國道圖層才讀取路況資料。';
   }
   document.body.classList.toggle('stream-pilot', pilot);
   const status = $('status');
@@ -313,7 +315,8 @@ export async function start() {
   ]);
   const inner = makeGrid(meta.inner, hIn);
   const outer = makeGrid(meta.outer, hOut);
-  const heightAt = (x, z) => inner.at(x, z) ?? outer.at(x, z) ?? 0;
+  const sampleHeight = (x, z) => inner.at(x, z) ?? outer.at(x, z);
+  const heightAt = (x, z) => sampleHeight(x, z) ?? 0;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(MOBILE ? 62 : 55, innerWidth / innerHeight, 8, world ? 400000 : 160000);
@@ -325,6 +328,7 @@ export async function start() {
     uSunColor: { value: new THREE.Vector3() }, uAmbient: { value: new THREE.Vector3() },
     uTime: { value: 0 }, uFogDensity: { value: 1 / 30000 }, uMist: { value: 0.5 }, uCloud: { value: 0.4 },
     uMistSteps: { value: MOBILE ? 6 : 10 },
+    uCinematic: { value: 0 },
   };
 
   // 天空
@@ -435,6 +439,13 @@ export async function start() {
   const path = buildPath(heightAt, world ? WORLD_ROUTES[routeKey].points : pilot ? PILOT_ROUTE : ROUTE, world);
   const speed = world ? 550 : pilot ? 125 : 62;
   const look = { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, dragging: false, lastInput: -1e9 };
+  const controls = $('flight-controls');
+  const modeButton = $('flight-mode');
+  const headingField = $('flight-heading');
+  const speedField = $('flight-speed');
+  const manualConfig = flightConfig(outer, world);
+  const pressedKeys = new Set(), pressedPointers = new Map(), pressedActions = new Set();
+  let freeFlight = null;
   let s = 0.02; // 航線進度（0..1）
   let roll = 0, paused = false, last = performance.now();
   const posAt = (u) => {
@@ -442,11 +453,55 @@ export async function start() {
     const i = Math.floor(f), t = f - i;
     return path.P[i].clone().lerp(path.P[(i + 1) % path.N], t);
   };
-  const tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(0, 0, 0, 'YXZ');
+  const tmpE = new THREE.Euler(0, 0, 0, 'YXZ');
+  const manualAhead = new THREE.Vector3(), viewDirection = new THREE.Vector3();
   let lastHeading = null;
 
+  function releaseControls() {
+    pressedKeys.clear();
+    pressedPointers.clear();
+    for (const button of controls?.querySelectorAll('[data-flight]') ?? []) button.classList.remove('holding');
+  }
+
+  function setManual(on, launch = false) {
+    if (on) {
+      const start = lastHeading === null ? posAt(s) : camera.position;
+      const ahead = posAt(s + (world ? 3000 : 420) / path.len);
+      if (lastHeading !== null) camera.getWorldDirection(viewDirection);
+      let heading = lastHeading === null
+        ? Math.atan2(ahead.x - start.x, start.z - ahead.z)
+        : Math.atan2(viewDirection.x, -viewDirection.z);
+      let position = start;
+      if (launch && q.has('lon') && q.has('lat')) {
+        const x = toX(Number(q.get('lon'))), z = toZ(Number(q.get('lat')));
+        if (x >= manualConfig.x0 && x <= manualConfig.x1 && z >= manualConfig.z0 && z <= manualConfig.z1) {
+          position = { x, z, y: Math.max(850, heightAt(x, z) + (world ? 850 : 260)) };
+          const seededHeading = Number(q.get('heading'));
+          if (q.has('heading') && Number.isFinite(seededHeading)) heading = (seededHeading % 360) * Math.PI / 180;
+        }
+      }
+      freeFlight = beginFlight(position, heading, manualConfig, heightAt);
+      Object.assign(look, { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, dragging: false });
+    } else {
+      freeFlight = null;
+      lastHeading = null;
+      roll = 0;
+    }
+    releaseControls();
+    if (modeButton) {
+      modeButton.setAttribute('aria-pressed', String(on));
+      modeButton.textContent = on ? '返回自動巡航' : '自由飛行';
+    }
+    if (controls) controls.hidden = !on;
+    if (headingField) headingField.hidden = !on;
+    if (speedField) speedField.hidden = !on;
+    $('fast').disabled = on;
+    document.body.classList.toggle('manual-flight', on);
+    shared.uCinematic.value = Number(on);
+  }
+
   function frame(now) {
-    if (pilot && document.hidden) {
+    if ((pilot || freeFlight) && document.hidden) {
       last = now;
       requestAnimationFrame(frame);
       return;
@@ -454,42 +509,58 @@ export async function start() {
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     if (!paused) {
-      s += dt * speed * state.speed / path.len;
+      if (!freeFlight) s += dt * speed * state.speed / path.len;
       shared.uTime.value += dt;
     }
-
-    const p = posAt(s);
-    const ahead = posAt(s + (world ? 3000 : 420) / path.len);
-    const far = posAt(s + (world ? 6000 : 900) / path.len);
-    const dir = ahead.clone().sub(p);
-    const heading = Math.atan2(dir.x, -dir.z);
-    const pitch = Math.atan2(far.y - p.y, Math.hypot(far.x - p.x, far.z - p.z)) * 0.6 - 0.09;
-    if (lastHeading !== null) {
-      let dh = heading - lastHeading;
-      dh = Math.atan2(Math.sin(dh), Math.cos(dh));
-      const targetRoll = THREE.MathUtils.clamp(-dh / Math.max(dt, 1e-3) * 0.9, -0.3, 0.3);
-      roll += (targetRoll - roll) * Math.min(dt * 1.5, 1);
-    }
-    lastHeading = heading;
 
     if (!look.dragging && now - look.lastInput > 2500) { look.tYaw *= 0.97; look.tPitch *= 0.97; }
     look.yaw += (look.tYaw - look.yaw) * Math.min(dt * 6, 1);
     look.pitch += (look.tPitch - look.pitch) * Math.min(dt * 6, 1);
 
-    // 輕微晃動，像真實空拍機
-    const wob = shared.uTime.value;
-    const progress = s % 1;
-    const coast = pilot && !world ? THREE.MathUtils.smoothstep(progress, 0.30, 0.40)
-      * (1 - THREE.MathUtils.smoothstep(progress, 0.46, 0.52)) : 0;
-    // 沿海段拉高並望向東北方遠處的岬角，避免轉彎時正對山壁。
-    camera.position.set(p.x, p.y + coast * 300 + Math.sin(wob * 0.7) * 4, p.z);
-    const viewPitch = THREE.MathUtils.lerp(pitch - (pilot ? 0.15 : 0), -0.17, coast);
-    const viewHeading = THREE.MathUtils.lerp(heading, 0.48, coast);
-    tmpE.set(viewPitch + look.pitch + Math.sin(wob * 0.53) * 0.004,
-      -viewHeading + look.yaw, roll + Math.sin(wob * 0.41) * 0.004);
+    let prefetch;
+    if (freeFlight) {
+      if (!paused) {
+        pressedActions.clear();
+        for (const key of pressedKeys) pressedActions.add(FLIGHT_KEYS[key]);
+        for (const button of pressedPointers.values()) pressedActions.add(button.dataset.flight);
+        stepFlight(freeFlight, pressedActions, dt, manualConfig, heightAt);
+      }
+      const p = freeFlight;
+      camera.position.set(p.x, p.y, p.z);
+      tmpE.set(p.pitch - 0.15 + look.pitch, -p.heading + look.yaw, p.bank);
+      const distance = p.speed * 3;
+      prefetch = manualAhead.set(p.x + Math.sin(p.heading) * distance, p.y, p.z - Math.cos(p.heading) * distance);
+    } else {
+      const p = posAt(s);
+      const ahead = posAt(s + (world ? 3000 : 420) / path.len);
+      const far = posAt(s + (world ? 6000 : 900) / path.len);
+      const dir = ahead.clone().sub(p);
+      const heading = Math.atan2(dir.x, -dir.z);
+      const pitch = Math.atan2(far.y - p.y, Math.hypot(far.x - p.x, far.z - p.z)) * 0.6 - 0.09;
+      if (lastHeading !== null) {
+        let dh = heading - lastHeading;
+        dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+        const targetRoll = THREE.MathUtils.clamp(-dh / Math.max(dt, 1e-3) * 0.9, -0.3, 0.3);
+        roll += (targetRoll - roll) * Math.min(dt * 1.5, 1);
+      }
+      lastHeading = heading;
+
+      // 輕微晃動，像真實空拍機
+      const wob = shared.uTime.value;
+      const progress = s % 1;
+      const coast = pilot && !world ? THREE.MathUtils.smoothstep(progress, 0.30, 0.40)
+        * (1 - THREE.MathUtils.smoothstep(progress, 0.46, 0.52)) : 0;
+      // 沿海段拉高並望向東北方遠處的岬角，避免轉彎時正對山壁。
+      camera.position.set(p.x, p.y + coast * 300 + Math.sin(wob * 0.7) * 4, p.z);
+      const viewPitch = THREE.MathUtils.lerp(pitch - (pilot ? 0.15 : 0), -0.17, coast);
+      const viewHeading = THREE.MathUtils.lerp(heading, 0.48, coast);
+      tmpE.set(viewPitch + look.pitch + Math.sin(wob * 0.53) * 0.004,
+        -viewHeading + look.yaw, roll + Math.sin(wob * 0.41) * 0.004);
+      if (updateTiles) prefetch = posAt(s + 3 * speed * state.speed / path.len);
+    }
     camera.quaternion.setFromEuler(tmpE);
     sky.position.copy(camera.position);
-    if (updateTiles) updateTiles(camera, posAt(s + 3 * speed * state.speed / path.len), now, dt);
+    if (updateTiles) updateTiles(camera, prefetch, now, dt);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
@@ -501,6 +572,11 @@ export async function start() {
     for (const pl of PLACES) { const d = Math.hypot(pl.x - p.x, pl.z - p.z); if (d < bd) { bd = d; best = pl; } }
     $('place').textContent = best ? best.name : world ? WORLD_ROUTES[routeKey].name : (p.x > toX(121.66) ? '太平洋' : '中央山脈北段');
     $('alt').textContent = `海拔 ${Math.round(p.y).toLocaleString('zh-TW')} m`;
+    if (freeFlight) {
+      const heading = Math.round(freeFlight.heading * 180 / Math.PI);
+      if (headingField) headingField.textContent = `航向 ${String((heading + 360) % 360).padStart(3, '0')}°`;
+      if (speedField) speedField.textContent = freeFlight.blocked ? '已到圖資邊界，請轉向' : `${Math.round(freeFlight.speed * 3.6)} km/h`;
+    }
   }, 300);
 
   // 操作：拖曳看四周，放開後慢慢回到航向
@@ -526,11 +602,79 @@ export async function start() {
   bindChips('weather', 'weather', applySky);
   $('pause').addEventListener('click', () => { paused = !paused; $('pause').textContent = paused ? '繼續飛行' : '暫停'; });
   $('fast').addEventListener('click', () => { state.speed = state.speed === 1 ? 4 : 1; $('fast').setAttribute('aria-pressed', String(state.speed > 1)); });
+  modeButton?.addEventListener('click', () => setManual(!freeFlight));
+  for (const button of controls?.querySelectorAll('button[data-flight]') ?? []) {
+    button.addEventListener('pointerdown', (e) => {
+      if (!freeFlight || e.button !== 0) return;
+      pressedPointers.set(e.pointerId, button);
+      button.setPointerCapture(e.pointerId);
+      button.classList.add('holding');
+    });
+    const release = (e) => {
+      pressedPointers.delete(e.pointerId);
+      if (![...pressedPointers.values()].includes(button)) button.classList.remove('holding');
+    };
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(event, release);
+    button.addEventListener('click', (e) => {
+      if (e.detail === 0 && freeFlight && !paused) {
+        stepFlight(freeFlight, new Set([button.dataset.flight]), 0.12, manualConfig, heightAt);
+      }
+    });
+  }
+  addEventListener('blur', releaseControls);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseControls(); });
   document.addEventListener('keydown', (e) => {
-    if (e.code !== 'Space' || e.repeat || e.target.closest('button,a,input,select,textarea,summary,[contenteditable="true"]')) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const target = e.target instanceof Element ? e.target : null;
+    const editing = target?.isContentEditable || target?.closest('input,select,textarea');
+    if (freeFlight && Object.hasOwn(FLIGHT_KEYS, e.code) && !editing) {
+      e.preventDefault();
+      pressedKeys.add(e.code);
+      return;
+    }
+    if (e.code !== 'Space' || e.repeat || editing || target?.closest('button,a,summary')) return;
     e.preventDefault();
     $('pause').click();
   });
+  document.addEventListener('keyup', (e) => pressedKeys.delete(e.code));
+
+  const trafficButton = $('flight-traffic'), trafficStatus = $('flight-traffic-status');
+  if (trafficButton) {
+    let enabled = false, pending;
+    const statusText = {
+      loading: '載入國道路況…',
+      live: '即時國道路況',
+      snapshot: '國道路況快照',
+      network: '國道路網・暫無車速資料',
+      unavailable: '此區域暫無國道路況',
+    };
+    const reportTraffic = ({ kind, time }) => {
+      if (!trafficStatus || !enabled) return;
+      const date = new Date(time ?? '');
+      const timestamp = kind === 'snapshot' ? new Date(date.getTime() + 8 * 3600e3) : date;
+      const updated = Number.isFinite(timestamp.getTime()) && (kind === 'live' || kind === 'snapshot')
+        ? ` · ${kind === 'snapshot' ? timestamp.toISOString().slice(0, 16).replace('T', ' ') : fmt(timestamp)}` : '';
+      trafficStatus.textContent = (statusText[kind] ?? statusText.unavailable) + updated;
+    };
+    const toggleTraffic = async () => {
+      enabled = !enabled;
+      trafficButton.setAttribute('aria-pressed', String(enabled));
+      if (trafficStatus) trafficStatus.hidden = !enabled;
+      if (enabled) {
+        reportTraffic({ kind: 'loading' });
+        pending ??= import('./freeway-layer.js?v=20261215a').then(({ createFreewayLayer }) => createFreewayLayer({
+          scene, project: (lon, lat) => [toX(lon), toZ(lat)], heightAt: sampleHeight, onStatus: reportTraffic,
+        }));
+      }
+      try { (await pending)?.setVisible(enabled); }
+      catch {
+        pending = undefined;
+        reportTraffic({ kind: 'unavailable' });
+      }
+    };
+    trafficButton.addEventListener('click', toggleTraffic);
+    if (q.get('traffic') === '1') toggleTraffic();
+  }
 
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight, false);
@@ -546,8 +690,11 @@ export async function start() {
     s = startAt;
     $('pause').click();
   }
-  if (q.has('w')) document.querySelector(`[data-weather="${q.get('w')}"]`)?.click();
-  if (q.has('time')) document.querySelector(`[data-time="${q.get('time')}"]`)?.click();
+  for (const [parameter, group] of [['w', 'weather'], ['time', 'time']]) {
+    if (!q.has(parameter)) continue;
+    [...document.querySelectorAll(`[data-${group}]`)].find(button => button.dataset[group] === q.get(parameter))?.click();
+  }
+  if (q.get('flight') === 'manual') setManual(true, true);
   status.textContent = '';
   document.body.classList.add('ready');
   requestAnimationFrame((t) => { last = t; frame(t); });

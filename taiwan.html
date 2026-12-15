@@ -3,7 +3,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <title>飛越真實台灣 | Meng-Jie</title>
-<meta content="用真實地形與衛星影像巡航臺灣本島、澎湖、金門、馬祖、綠島與蘭嶼，並保留太魯閣與清水斷崖精細示範航線。" name="description"/>
+<meta content="以真實地形與衛星影像自由飛行或自動巡航臺灣，並可疊加國道數位孿生的路況。" name="description"/>
 <meta content="飛越真實台灣 | Meng-Jie" property="og:title"/>
 <meta content="真實地形與實景影像的臺灣 3D 飛行。" property="og:description"/>
 <meta content="https://austenjuan2222.github.io/my-website/og-taiwan.jpg" property="og:image"/>
@@ -15,16 +15,18 @@
 <meta content="summary_large_image" name="twitter:card"/>
 <link href="https://austenjuan2222.github.io/my-website/taiwan.html" rel="canonical"/>
 <link href="favicon.svg" rel="icon" type="image/svg+xml"/>
-<link href="lab/flyover/flyover.css?v=20261214-taiwan-v1" rel="stylesheet"/>
+<link href="lab/flyover/flyover.css?v=20261215-flight-v1" rel="stylesheet"/>
 <script type="importmap">{"imports":{"three":"./lab/lib/three/three.module.min.js"}}</script>
 </head>
 <body>
-<canvas id="scene" aria-label="太魯閣與清水斷崖 3D 飛行畫面，可拖曳環顧"></canvas>
+<canvas id="scene" tabindex="0" aria-label="臺灣 3D 飛行畫面，可拖曳環顧"></canvas>
 <nav class="flight-nav" aria-label="頁面與航線">
   <a href="index.html">← 首頁</a>
   <a class="pilot-link" href="taiwan.html?route=stream">太魯閣 → 清水斷崖</a>
   <a class="demo-link" href="taiwan.html?route=demo">太魯閣環線</a>
+  <a href="freeway.html">國道數位孿生</a>
 </nav>
+<div class="flight-options">
 <label class="route-picker">航線 <select id="route" aria-label="選擇飛行航線">
   <option value="taiwan">本島環遊</option><option value="north">北臺灣</option>
   <option value="mountains">中央山脈</option><option value="south">南臺灣</option>
@@ -33,11 +35,38 @@
   <option value="islands">綠島・蘭嶼</option><option value="stream">太魯閣 → 清水斷崖</option>
   <option value="demo">太魯閣環線</option>
 </select></label>
+  <button type="button" id="flight-mode" aria-pressed="false" aria-controls="flight-controls">自由飛行</button>
+  <button type="button" id="flight-traffic" aria-pressed="false" aria-controls="flight-traffic-legend">國道路況</button>
+</div>
 <div class="title"><h1>飛越真實台灣</h1><p>太魯閣・清水斷崖　示範</p></div>
 
-<div class="hud" aria-live="polite">
+<div class="flight-traffic-legend" id="flight-traffic-legend">
+  <p id="flight-traffic-status" role="status"></p>
+  <div class="traffic-keys" aria-label="路況顏色">
+    <span><i class="traffic-fast"></i>80 以上</span><span><i class="traffic-mid"></i>40 至未滿 80</span>
+    <span><i class="traffic-slow"></i>未滿 40</span><span><i class="traffic-none"></i>無資料</span>
+    <span>km/h</span>
+  </div>
+</div>
+
+<div class="hud">
   <div id="place">太魯閣</div>
   <div class="sub"><span id="alt">—</span><span id="clock">—</span></div>
+</div>
+
+<div id="flight-controls" hidden>
+  <div class="flight-instruments" aria-label="飛行儀表">
+    <span id="flight-speed">—</span><span id="flight-heading">—</span>
+  </div>
+  <p class="flight-keyboard">方向鍵轉向與升降 · Q / E 減速與加速 · 拖曳環顧</p>
+  <div class="flight-buttons" role="group" aria-label="按住以控制飛行">
+    <button type="button" data-flight="left">↶ 左轉</button>
+    <button type="button" data-flight="right">↷ 右轉</button>
+    <button type="button" data-flight="climb">↑ 爬升</button>
+    <button type="button" data-flight="descend">↓ 下降</button>
+    <button type="button" data-flight="slower">− 減速</button>
+    <button type="button" data-flight="faster">＋ 加速</button>
+  </div>
 </div>
 
 <div class="bar">
@@ -62,13 +91,13 @@
     <p id="source-credit" tabindex="0" aria-label="圖資來源與授權">地形：內政部地政司 <a href="https://data.gov.tw/dataset/178729" aria-label="2026 年版 20 公尺 DTM（前往政府資料開放平台資料集頁面）">2026 年版 20 公尺 DTM</a>（政府資料開放授權條款第 1 版）。<br/>
     影像：內政部國土測繪中心 PHOTO2 正射影像（<a href="https://maps.nlsc.gov.tw/pro/use_clause.jsp">國土測繪圖資服務雲服務使用條款</a>）。<br/>
     外圍影像：Sentinel-2 cloudless 2016 by EOX IT Services GmbH（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，包含經修改的 2016 年 Copernicus Sentinel 資料）。<br/>
-    資料皆預先處理並放在本站，瀏覽時不呼叫外部 API。雲霧為依天氣選項模擬。</p>
+    地形與影像存放於本站。雲霧依選項模擬。開啟國道路況會嘗試讀取即時車速，連線失敗時顯示快照。</p>
   </details>
 </div>
 <div id="status" role="status">載入真實地形與影像…</div>
 
 <script type="module">
-  import { start } from './lab/flyover/app.js?v=20261214-taiwan-v1';
+  import { start } from './lab/flyover/app.js?v=20261215-flight-v1';
   start().catch((e) => {
     const s = document.getElementById('status');
     s.textContent = '載入失敗：' + e.message;

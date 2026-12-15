@@ -15,6 +15,7 @@ uniform float uFogDensity;   // 海平面消光係數（1/m）
 uniform float uMist;          // 雲霧量 0..1
 uniform float uCloud;         // 高空雲量 0..1
 uniform int uMistSteps;
+uniform float uCinematic;     // 手動飛行的暖光與遠景層次
 
 const float PI = 3.141592653589793;
 
@@ -40,6 +41,16 @@ vec3 skyRadiance(vec3 dir) {
   vec3 L0 = vec3(0.1) * Fex;
   vec3 c = (Lin + L0) * 0.04 + vec3(0.0, 0.0003, 0.00075);
   return pow(c, vec3(1.0 / (1.2 + 1.2 * uSunfade)));
+}
+
+float lowSun() {
+  return smoothstep(-0.015, 0.12, uSunDir.y) * (1.0 - smoothstep(0.24, 0.66, uSunDir.y));
+}
+
+vec3 sunHalo(vec3 dir) {
+  float angle = max(dot(dir, uSunDir), 0.0);
+  float glow = pow(angle, 16.0) * 0.12 + pow(angle, 90.0) * 0.38;
+  return uSunColor * vec3(1.0, 0.80, 0.58) * glow * lowSun();
 }
 
 // ---- 雜訊 ----
@@ -84,16 +95,22 @@ float cloudShadow(vec3 wp) {
 // ---- 大氣透視：指數高度霧（解析積分）----
 vec3 aerial(vec3 col, vec3 ro, vec3 wp) {
   vec3 d = wp - ro;
-  float dist = length(d);
+  float dist = max(length(d), 0.01);
   vec3 rd = d / dist;
   float b = 1.0 / 1600.0;
   float fy = rd.y;
   float f;
   if (abs(fy) < 1e-4) f = uFogDensity * exp(-ro.y * b) * dist;
   else f = uFogDensity * exp(-ro.y * b) * (1.0 - exp(-dist * fy * b)) / (fy * b);
+  if (uCinematic > 0.5) {
+    // 高空仍保留分隔遠山的薄層，不把近處地形洗白。
+    float altitude = max((ro.y + wp.y) * 0.5, 0.0);
+    f += min(dist * 0.0000035, 0.32) / (1.0 + altitude / 6500.0);
+  }
   vec3 T = exp(-f * vec3(0.72, 0.9, 1.18));
   vec3 skyDir = normalize(vec3(rd.x, max(rd.y, 0.0) * 0.35 + 0.03, rd.z));
   vec3 ins = skyRadiance(skyDir);
+  if (uCinematic > 0.5) ins += sunHalo(skyDir);
   return col * T + ins * (1.0 - T);
 }
 
@@ -104,7 +121,7 @@ float mistDensity(vec3 p) {
   vec2 q = p.xz / 2600.0 + vec2(uTime * 0.004, -uTime * 0.002);
   float n = fbm(q, 4);
   float top = mix(MIST_LO + 220.0, MIST_LO + 380.0 + 650.0 * uMist, n);   // 雲頂高度隨雜訊起伏
-  float prof = smoothstep(top, top - 220.0, p.y) * smoothstep(MIST_LO - 150.0, MIST_LO + 100.0, p.y);
+  float prof = (1.0 - smoothstep(top - 220.0, top, p.y)) * smoothstep(MIST_LO - 150.0, MIST_LO + 100.0, p.y);
   float cov = mix(0.85, 0.38, uMist);
   float d = smoothstep(cov, cov + 0.25, fbm(q * 2.7 + 13.1, 4));
   return d * prof;
@@ -128,6 +145,7 @@ vec3 mist(vec3 col, vec3 ro, vec3 rd, float tMax) {
   vec3 acc = vec3(0.0);
   float phase = 0.55 + 0.9 * hgPhase(dot(rd, uSunDir), 0.55) * 4.0 * PI * 0.25;
   vec3 lightCol = uSunColor * phase * 0.38 + uAmbient * 1.25;
+  if (uCinematic > 0.5) lightCol += sunHalo(rd) * 0.42;
   float j = 0.5;
   for (int i = 0; i < 12; i++) {
     if (i >= uMistSteps) break;
@@ -161,6 +179,7 @@ void main() {
   // 太陽盤
   float cosT = dot(rd, uSunDir);
   col += uSunColor * 6.0 * smoothstep(0.99996, 0.99999, cosT);
+  if (uCinematic > 0.5) col += sunHalo(rd);
   // 高空雲
   if (rd.y > 0.0 && uCloud > 0.01) {
     float t = (CLOUD_Y - cameraPosition.y) / rd.y;
@@ -169,6 +188,7 @@ void main() {
       float den = cloudDensity(xz, 5);
       float thick = cloudDensity(xz + uSunDir.xz * 400.0, 4);
       vec3 lit = uSunColor * (0.75 - 0.45 * thick) * (0.6 + 0.6 * hgPhase(cosT, 0.6) * 12.0) + uAmbient * 1.6;
+      if (uCinematic > 0.5) lit += sunHalo(rd) * (1.0 - thick) * 0.55;
       float fade = exp(-t / 60000.0) * smoothstep(0.03, 0.14, rd.y);
       col = mix(col, lit, den * fade * 0.92);
     }
@@ -268,6 +288,11 @@ void main() {
   float ndl = max(dot(n, uSunDir), 0.0);
   vec3 direct = uSunColor * ndl * sh * cloudShadow(vWorld);
   vec3 amb = uAmbient * (0.55 + 0.45 * n.y) * ao;
+  if (uCinematic > 0.5) {
+    float warm = lowSun();
+    direct *= mix(vec3(1.0), vec3(1.12, 1.01, 0.85), warm);
+    amb *= mix(vec3(1.0), vec3(0.87, 0.94, 1.06), warm);
+  }
   vec3 col = alb * (direct + amb) * uLightNorm;
 
   // 海面以下交給海面材質
