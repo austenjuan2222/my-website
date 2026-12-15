@@ -1,10 +1,10 @@
 // 飛越真實台灣。地形與影像由站內載入，啟用國道路況時才請求即時路況。
 import * as THREE from 'three';
 import { sunPosition } from '../freeway/sky-core.js';
-import * as S from './shaders.js?v=20261215a';
+import * as S from './shaders.js?v=20261216-realism';
 import { beginFlight, FLIGHT_KEYS, flightConfig, stepFlight } from './manual-flight.js?v=20261215a';
 
-import { readPilot, streamTerrain } from './stream.js?v=20261214-taiwan-v1';
+import { readPilot, streamTerrain } from './stream.js?v=20261216-realism';
 
 const DATA = 'data/taroko/';
 const LON0 = 121.575, LAT0 = 24.20;
@@ -15,6 +15,8 @@ const toZ = (lat) => -(lat - LAT0) * KZ;
 
 const MOBILE = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 const $ = (id) => document.getElementById(id);
+// ?depth=std 回到一般深度緩衝（只供比對閃爍用）
+const LOG_DEPTH = new URLSearchParams(location.search).get('depth') !== 'std';
 
 // ---------- 地名（依最近距離顯示）----------
 const PLACES = [
@@ -145,6 +147,31 @@ function normalTexture(g) {
   return t;
 }
 
+// 到陸地（高於 2 m）的距離場，兩趟倒角距離轉換；海面據此染出近岸淺灘。
+function coastDistance(g) {
+  const { w, h, data } = g;
+  const dx = (g.x1 - g.x0) / (w - 1), dz = Math.abs(g.z1 - g.z0) / (h - 1), dd = Math.hypot(dx, dz);
+  const MAX = 6000, d = new Float32Array(w * h);
+  for (let i = 0; i < d.length; i++) d[i] = data[i] > 2 ? 0 : MAX;
+  const relax = (i, j, c) => { if (j >= 0 && d[j] + c < d[i]) d[i] = d[j] + c; };
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    const i = r * w + c;
+    if (c) relax(i, i - 1, dx);
+    if (r) { relax(i, i - w, dz); if (c) relax(i, i - w - 1, dd); if (c < w - 1) relax(i, i - w + 1, dd); }
+  }
+  for (let r = h - 1; r >= 0; r--) for (let c = w - 1; c >= 0; c--) {
+    const i = r * w + c;
+    if (c < w - 1) relax(i, i + 1, dx);
+    if (r < h - 1) { relax(i, i + w, dz); if (c < w - 1) relax(i, i + w + 1, dd); if (c) relax(i, i + w - 1, dd); }
+  }
+  const out = new Uint8Array(w * h);
+  for (let i = 0; i < out.length; i++) out[i] = Math.round(Math.min(d[i], MAX) / MAX * 255);
+  const t = new THREE.DataTexture(out, w, h, THREE.RedFormat);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
 function heightTexture(g) {
   const half = new Uint16Array(g.data.length);
   for (let i = 0; i < half.length; i++) half[i] = THREE.DataUtils.toHalfFloat(g.data[i]);
@@ -268,7 +295,7 @@ export async function start() {
   const canvas = $('scene');
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: LOG_DEPTH });
     if (!renderer.capabilities.isWebGL2) throw new Error('需要 WebGL2');
   } catch (e) {
     status.textContent = '這台裝置的瀏覽器不支援 WebGL2，無法顯示 3D 地形。';
@@ -394,7 +421,8 @@ export async function start() {
   // 海
   const seaSize = world ? 1200000 : 320000;
   const water = new THREE.Mesh(new THREE.PlaneGeometry(seaSize, seaSize).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-    uniforms: shared, vertexShader: S.terrainVert, fragmentShader: S.waterFrag,
+    uniforms: { ...shared, uCoast: { value: coastDistance(outer) }, uCoastBounds: { value: new THREE.Vector4(outer.x0, outer.x1, outer.z0, outer.z1) } },
+    vertexShader: S.terrainVert, fragmentShader: S.waterFrag,
   }));
   water.position.y = 1.0;
   scene.add(water);
