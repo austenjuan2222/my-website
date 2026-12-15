@@ -1,115 +1,250 @@
-const $=id=>document.getElementById(id);
-const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const demos=[
-  {id:'demo-0',title:'白色基本 Tee',g:[1.14,3.06],m:.37},
-  {id:'demo-1',title:'寬版白色大學 Tee',g:[49.7,1.39],m:25},
-  {id:'demo-2',title:'亞麻白襯衫',g:[98.2,3.33],m:49.86},
-  {id:'demo-3',title:'灰色連帽上衣',g:[1.14,93.3],m:74.77},
-  {id:'demo-4',title:'黑邊滾領 Tee',g:[49.7,95.3],m:99.35},
-  {id:'demo-5',title:'靛藍牛仔外套',g:[0,0],m:0,sheet:'extra'},
-  {id:'demo-6',title:'森林綠針織上衣',g:[50,0],m:50,sheet:'extra'},
-  {id:'demo-7',title:'卡其工裝外套',g:[100,0],m:100,sheet:'extra'},
-  {id:'demo-8',title:'海軍藍 Tee × 米白工裝褲',g:[0,0],m:0,sheet:'wardrobe'},
-  {id:'demo-9',title:'淺藍牛仔褲 × 黑色斜背包',g:[50,0],m:50,sheet:'wardrobe'},
-  {id:'demo-10',title:'炭灰打褶褲 × 橄欖綠棒球帽',g:[100,0],m:100,sheet:'wardrobe'},
-  {id:'demo-11',title:'橄欖綠襯衫外套 × 米色直筒褲',g:[0,0],m:0,sheet:'lookbook'},
-  {id:'demo-12',title:'酒紅條紋橄欖球衫 × 奶油色斜紋褲',g:[50,0],m:50,sheet:'lookbook'},
-  {id:'demo-13',title:'黑色西裝外套 × 灰色西褲',g:[100,0],m:100,sheet:'lookbook'}
-].map(d=>({...d,kind:'demo',category:'tops'}));
-const outfitCount=demos.length, cardCount=outfitCount*2;
-let pos=0,target=0,current=-1,drag=null,velocity=0,frame=0,last=performance.now(),intro=reduced?1:0;
-let pointerX=0,pointerY=0,cursorX=0,cursorY=0,sx=0,sy=0;
-const cursor=document.querySelector('.cur'),sceneBox=document.querySelector('.fitting-scene');
-$('studio').addEventListener('pointerenter',()=>cursor.classList.add('visible'));
-$('studio').addEventListener('pointerleave',()=>cursor.classList.remove('visible'));
-$('studio').addEventListener('pointermove',e=>{pointerX=e.clientX;pointerY=e.clientY;cursor.querySelector('span').textContent=e.target.closest('.garment-card')?'預覽':'拖曳';});
-const wrap=(n,size)=>((n%size)+size)%size;
-function crop(n,item){n.dataset.sheet=item.sheet||'';n.style.backgroundPosition=`${item.g[0]}% ${item.g[1]}%`;}
-function setFigure(n,item){n.dataset.sheet=item.sheet||'';n.style.backgroundPositionX=item.m+'%';}
-function cardOffset(index,position){return wrap(index-position+outfitCount,cardCount)-outfitCount;}
-const cards=Array.from({length:cardCount},(_,i)=>{
-  const item=demos[i%outfitCount],button=node('button',undefined,'glass garment-card');button.type='button';button.setAttribute('aria-label',`${item.title}，預製穿搭預覽（點一下換上）`);
-  const image=node('span',undefined,'garment');crop(image,item);button.append(image,node('strong',item.title),node('small','預製穿搭預覽'));
-  button.addEventListener('click',()=>{if(drag?.moved)return;target+=cardOffset(i,Math.round(target));start();});$('arc').append(button);return button;
-});
-let animations=[];
-function show(index){
-  current=index;const item=demos[index];$('item-name').textContent=item.title;$('outfit-count').textContent=`${index+1} / ${outfitCount} · 示範服裝`;crop($('buy-thumb'),item);updateSaveButton();
-  animations.forEach(a=>a.cancel());animations=[];
-  setFigure($('m-next'),item);
-  if(reduced){setFigure($('m-cur'),item);return;}
-  const clip=$('m-next').animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)'}],{duration:950,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
-  animations=[clip,document.querySelector('.scan-grid').animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)',offset:.5},{clipPath:'inset(100% 0 0 0)'}],1092),document.querySelector('.scan').animate([{top:'0%',opacity:0,transform:'scaleX(.2)'},{top:'6%',opacity:1,transform:'scaleX(1)',offset:.08},{top:'94%',opacity:1,offset:.92},{top:'100%',opacity:0,transform:'scaleX(.2)'}],{duration:950,easing:'cubic-bezier(.65,0,.35,1)'})];
-  clip.finished.then(()=>{setFigure($('m-cur'),item);animations.forEach(a=>a.cancel());animations=[];}).catch(()=>{});
+import {
+  SLOTS, CATALOG, PRESETS, emptyLook, cloneLook, wearItem, setColor, takeOff, withToggle, entryName, lookName, lookKey,
+  layerOrder, renderLayers, renderLook, thumbnail, describeLook, sanitizeLook, isEmptyLook, migrateV1, randomLook,
+  countStyles, countColors, countCombos, wornLayers, findItem,
+} from './fitting-wardrobe.js?v=20261215a';
+
+const $ = id => document.getElementById(id);
+const node = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const slotLabel = id => SLOTS.find(s => s.id === id).label;
+
+let look = cloneLook(PRESETS[5].look);
+let tab = 'outer';
+let saved = [];
+let flip = false;
+
+// ---------- 播報 ----------
+function say(text) { flip = !flip; $('fit-status').textContent = text + (flip ? '' : '​'); }
+function savedSay(text) { $('saved-status').textContent = text; }
+
+// ---------- 人台：每個部位一個獨立 <g>，換某層只改那一層 ----------
+const stage = $('mannequin');
+stage.innerHTML = renderLook(look);
+const svgEl = stage.querySelector('svg');
+const layers = {}, cache = {};
+for (const g of svgEl.querySelectorAll('g[data-layer]')) layers[g.dataset.layer] = g;
+for (const l of renderLayers(look)) cache[l.id] = l.markup;
+
+function reveal(g) {
+  if (reduced()) return;
+  g.animate([{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  const scan = document.querySelector('.scan');
+  let box; try { box = g.getBBox(); } catch { return; }
+  if (!box.height) return;
+  const y0 = box.y / 9, y1 = (box.y + box.height) / 9;
+  scan.animate([{ top: y0 + '%', opacity: 0 }, { top: y0 + '%', opacity: 1, offset: .12 }, { top: y1 + '%', opacity: 1, offset: .88 }, { top: y1 + '%', opacity: 0 }], { duration: 640, easing: 'cubic-bezier(.65,0,.35,1)' });
 }
-function renderArc(time){
-  const dt=Math.min(40,time-last);last=time;intro=Math.min(1,intro+dt/1300);const ie=1-(1-intro)**3;
-  if(!drag)pos=reduced?target:pos+(target-pos)*(1-.89**(dt/16.67));
-  const w=document.documentElement.clientWidth,h=document.querySelector('.fitting-scene').clientHeight,mobile=w<768;
-  if(!reduced&&!mobile){cursorX+=(pointerX-cursorX)*.22;cursorY+=(pointerY-cursorY)*.22;cursor.style.transform=`translate(${cursorX-29}px,${cursorY-29}px)`;sx+=((pointerX/w-.5)-sx)*.06;sy+=((pointerY/h-.5)-sy)*.06;sceneBox.querySelector('.room').style.transform=`translate(${-sx*22}px,${-sy*14}px) scale(${1.08-.03*ie})`;}
-  const cw=mobile?Math.min(w*.30,170):Math.min(w*.148,h*.33);document.documentElement.style.setProperty('--CW',cw+'px');
-  const xs=(mobile?[0,.36,.5,.56,.6,.62]:[0,.215,.345,.432,.49,.52]).map(x=>x*w);
-  cards.forEach((card,i)=>{
-    const u=cardOffset(i,pos),a=Math.abs(u),sg=Math.sign(u),b=Math.min(4,Math.floor(a)),x=sg*(xs[b]+(xs[b+1]-xs[b])*Math.min(1,a-b))*ie;
-    const s=a<1?.55+.45*a:1/(1+.3*(a-1)**1.15),z=a<1?-260*(1-a):-110*(a-1),ry=-sg*(a<1?16*a:16+9*Math.min(2,a-1));
-    const opacity=Math.max(0,Math.min(a,1,a>3.4?1-(a-3.4)/.8:1))*ie;
-    const y=(reduced?0:Math.sin(time/1000*1.1+i)*h*.006*Math.min(1,a))-(1-s)*h*.04;
-    card.style.transform=`translate(${x}px,${y}px) perspective(1300px) translateZ(${z}px) rotateY(${ry}deg) scale(${s*(.6+.4*ie)})`;
-    card.style.opacity=opacity;card.style.filter=`blur(${Math.max(0,a-1.6)*2.4}px)`;card.style.zIndex=a<1?1:Math.round(100-10*a);card.style.visibility=opacity<.01?'hidden':'visible';
-    card.tabIndex=opacity<.2?-1:0;
-  });
-  const index=wrap(Math.round(target),outfitCount);if(!drag&&Math.abs(target-pos)<.02&&index!==current)show(index);
-  if(!reduced&&!document.hidden&&document.querySelector('.fitting-scene').getBoundingClientRect().bottom>0)frame=requestAnimationFrame(renderArc);else frame=0;
+function fadeOut(g, oldMarkup) {
+  const ghost = g.cloneNode(false);
+  ghost.removeAttribute('data-layer'); ghost.innerHTML = oldMarkup;
+  g.after(ghost);
+  const done = () => ghost.remove();
+  ghost.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished.then(done, done);
 }
-function start(){if(!frame){last=performance.now();frame=requestAnimationFrame(renderArc);}}
-addEventListener('scroll',start,{passive:true});addEventListener('resize',start);document.addEventListener('visibilitychange',start);
-$('next').onclick=()=>{target++;start();};$('previous').onclick=()=>{target--;start();};
-$('studio').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();target+=e.key==='ArrowRight'?1:-1;start();});
-$('studio').addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,pos,lastX:e.clientX,time:e.timeStamp,moved:false};velocity=0;});
-$('studio').addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-drag.y)){drag.moved=true;pos=drag.pos-dx/(innerWidth*(innerWidth<768?.36:.215));velocity=(e.clientX-drag.lastX)/Math.max(1,e.timeStamp-drag.time);drag.lastX=e.clientX;drag.time=e.timeStamp;start();}});
-function release(){if(!drag)return;const moved=drag.moved;if(moved)target=Math.round(pos-velocity*1.8);setTimeout(()=>{drag=null;start();},0);}
-addEventListener('pointerup',release);addEventListener('pointercancel',release);
-let wheel=0,wheelTime=0;$('studio').addEventListener('wheel',e=>{if(!e.shiftKey&&Math.abs(e.deltaX)<Math.abs(e.deltaY))return;e.preventDefault();wheel+=e.deltaX||e.deltaY;if(Math.abs(wheel)>60&&performance.now()-wheelTime>260){target+=Math.sign(wheel);wheel=0;wheelTime=performance.now();start();}},{passive:false});
-const SAVED_KEY='mj-fitting-saved-outfits-v1';
-let saved=[];
-function savedStatus(text){$('saved-status').textContent=text;}
-function updateSaveButton(){
-  const item=demos[Math.max(0,current)],button=$('save-demo'),active=saved.includes(item);
-  button.setAttribute('aria-pressed',String(active));button.textContent=active?'已收藏':'收藏這套';
+// animate：只對這些 slot 做短動畫
+function paint(animate = []) {
+  const want = new Set(animate);
+  for (const { id, markup } of renderLayers(look)) {
+    if (cache[id] === markup) continue;
+    const old = cache[id], g = layers[id];
+    cache[id] = markup;
+    if (!markup && old && want.has(id) && !reduced()) fadeOut(g, old);
+    g.innerHTML = markup;
+    if (markup && want.has(id)) reveal(g);
+  }
+  const order = layerOrder(look).map(id => layers[id]);
+  const now = [...svgEl.querySelectorAll(':scope > g[data-layer]')];
+  if (order.some((g, i) => g !== now[i])) for (const g of order) svgEl.append(g);
+  svgEl.setAttribute('aria-label', describeLook(look));
 }
-function persistSaved(){
-  try{localStorage.setItem(SAVED_KEY,JSON.stringify(saved.map(item=>item.id)));return true;}
-  catch{savedStatus('瀏覽器儲存空間不足，收藏沒有存下來。');return false;}
+
+// ---------- 變更入口 ----------
+function apply(next, { animate = [], message } = {}) {
+  look = next;
+  paint(animate);
+  renderAll();
+  if (message) say(message);
 }
-try{
-  const raw=JSON.parse(localStorage.getItem(SAVED_KEY)||'[]');
-  saved=(Array.isArray(raw)?raw:[]).filter(id=>typeof id==='string').map(id=>demos.find(d=>d.id===id)).filter(Boolean).filter((item,index,list)=>list.indexOf(item)===index);
-}catch{savedStatus('收藏無法讀取，已開啟空白清單。');}
-function renderSaved(){
-  $('saved-count').textContent=`${saved.length} 套`;
-  const list=$('saved-list');
-  list.replaceChildren(...saved.map(item=>{
-    const article=node('article');
-    const image=node('div',undefined,'garment demo-crop');crop(image,item);image.setAttribute('role','img');image.setAttribute('aria-label',item.title);
-    const view=node('button','查看');view.type='button';view.setAttribute('aria-label',`查看示範：${item.title}`);view.onclick=()=>goToDemo(item);
-    const remove=node('button','移除');remove.type='button';remove.setAttribute('aria-label',`移除收藏：${item.title}`);remove.onclick=()=>toggleSaved(item);
-    article.append(image,node('p',item.title),view,remove);return article;
+const diffSlots = (a, b) => SLOTS.map(s => s.id).filter(id => JSON.stringify(a.slots[id]) !== JSON.stringify(b.slots[id]));
+
+// 腰帶畫在上衣之下：沒紮進時會被蓋住，提醒使用者
+const beltHint = l => (l.slots.belt && !l.tuck && (l.slots.inner || l.slots.mid) ? '（上衣沒紮進，腰帶被蓋住；按「上衣 不紮進」切成紮進就看得到）' : '');
+function chooseItem(slot, itemId) {
+  const next = wearItem(look, slot, itemId);
+  apply(next, { animate: [slot], message: `已換上${entryName(slot, next.slots[slot])}${slot === 'belt' ? beltHint(next) : ''}` });
+}
+function chooseNone(slot) {
+  if (!look.slots[slot]) return;
+  const name = entryName(slot, look.slots[slot]);
+  apply(takeOff(look, slot), { animate: [slot], message: `已脫下${name}` });
+}
+function chooseColor(slot, colorId) {
+  const next = setColor(look, slot, colorId);
+  apply(next, { animate: [slot], message: `已換上${entryName(slot, next.slots[slot])}${slot === 'belt' ? beltHint(next) : ''}` });
+}
+function replaceLook(next, message) {
+  apply(next, { animate: diffSlots(look, next).concat(look.tuck !== next.tuck ? ['inner', 'mid'] : [], look.open !== next.open ? ['outer'] : []), message });
+}
+
+// ---------- 衣櫃 UI ----------
+const tabsEl = $('slot-tabs');
+function renderTabs() {
+  tabsEl.replaceChildren(...SLOTS.map(s => {
+    const b = node('button', undefined, 'slot-tab');
+    b.type = 'button'; b.id = `tab-${s.id}`; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(s.id === tab));
+    b.setAttribute('aria-controls', 'slot-panel'); b.tabIndex = s.id === tab ? 0 : -1; b.dataset.slot = s.id; b.dataset.has = look.slots[s.id] ? '1' : '0';
+    b.append(node('span', s.label), node('i'));
+    b.setAttribute('aria-label', look.slots[s.id] ? `${s.label}（已穿：${entryName(s.id, look.slots[s.id])}）` : s.label);
+    return b;
   }));
-  if(!saved.length)list.append(node('p','還沒有收藏。\n回到上方示範，看到喜歡的一套就按「收藏這套」。','board-empty'));
-  updateSaveButton();
 }
-function goToDemo(item){
-  const index=demos.indexOf(item);if(index<0)return;
-  const half=Math.floor(outfitCount/2);
-  target+=wrap(index-Math.round(target)+half,outfitCount)-half;start();
-  document.querySelector('.fitting-scene').scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+tabsEl.addEventListener('click', e => { const b = e.target.closest('.slot-tab'); if (b) selectTab(b.dataset.slot); });
+tabsEl.addEventListener('keydown', e => {
+  const ids = SLOTS.map(s => s.id), i = ids.indexOf(tab);
+  const to = { ArrowRight: (i + 1) % ids.length, ArrowLeft: (i + ids.length - 1) % ids.length, Home: 0, End: ids.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault(); selectTab(ids[to], true);
+});
+function selectTab(slot, focus = true) {
+  tab = slot; renderAll();
+  if (focus) $(`tab-${slot}`)?.focus();
+  $('slot-panel').setAttribute('aria-labelledby', `tab-${slot}`);
 }
-function toggleSaved(item){
-  const previousSaved=[...saved],had=saved.includes(item);
-  saved=had?saved.filter(d=>d!==item):[...saved,item];
-  if(!persistSaved()){saved=previousSaved;renderSaved();return;}
-  renderSaved();savedStatus(had?`已移除「${item.title}」的收藏。`:`已收藏「${item.title}」。`);
+
+function renderGrid() {
+  const grid = $('style-grid'), entry = look.slots[tab];
+  const active = document.activeElement?.closest?.('#style-grid') ? document.activeElement.dataset.item : null;
+  const none = node('button', undefined, 'style-btn');
+  none.type = 'button'; none.dataset.item = ''; none.setAttribute('aria-pressed', String(!entry)); none.setAttribute('aria-label', `${slotLabel(tab)}：不穿`);
+  const nt = node('span', '∅', 'thumb none'); none.append(nt, node('span', '不穿', 'name'));
+  none.onclick = () => chooseNone(tab);
+  const cells = CATALOG[tab].map(item => {
+    const b = node('button', undefined, 'style-btn');
+    b.type = 'button'; b.dataset.item = item.id; b.setAttribute('aria-pressed', String(entry?.item === item.id)); b.setAttribute('aria-label', `${slotLabel(tab)}：${item.name}`);
+    const th = node('span', undefined, 'thumb');
+    const color = entry && item.colors.find(c => c.id === entry.color) ? entry.color : item.colors[0].id;
+    th.innerHTML = thumbnail(tab, item.id, color, { open: look.open });
+    b.append(th, node('span', item.name, 'name'));
+    b.onclick = () => chooseItem(tab, item.id);
+    return b;
+  });
+  grid.replaceChildren(none, ...cells);
+  if (active !== null) [...grid.children].find(c => c.dataset.item === active)?.focus();
 }
-$('save-demo').onclick=()=>toggleSaved(demos[Math.max(0,current)]);
-show(0);start();renderSaved();
+function renderSwatches() {
+  const box = $('swatches'), entry = look.slots[tab], item = entry && findItem(tab, entry.item);
+  if (!item) { box.replaceChildren(node('p', '先選一個款式，再挑顏色。')); return; }
+  box.replaceChildren(...item.colors.map(c => {
+    const b = node('button', undefined, 'swatch'); b.type = 'button';
+    b.setAttribute('aria-label', `顏色：${c.name}`); b.setAttribute('aria-pressed', String(c.id === entry.color)); b.dataset.color = c.id;
+    const i = node('i'); i.style.setProperty('--c', c.alt ? `linear-gradient(135deg,${c.hex} 52%,${c.alt} 52%)` : c.hex);
+    i.style.background = c.alt ? `linear-gradient(135deg,${c.hex} 52%,${c.alt} 52%)` : c.hex;
+    b.append(i);
+    b.onclick = () => chooseColor(tab, c.id);
+    return b;
+  }));
+  const act = document.activeElement?.dataset?.color;
+  if (act) [...box.children].find(c => c.dataset.color === act)?.focus();
+}
+function renderWorn() {
+  const list = $('worn-list'), items = wornLayers(look);
+  if (!items.length) { list.replaceChildren(node('li', '目前沒有穿任何衣物。到右邊衣櫃挑一件，或點「隨機搭配」。', 'worn-empty')); return; }
+  list.replaceChildren(...items.map(w => {
+    const li = node('li');
+    const jump = node('button', undefined, 'worn-jump'); jump.type = 'button';
+    jump.append(node('small', w.label), node('strong', w.name));
+    jump.setAttribute('aria-label', `${w.label}：${w.name}，前往這個部位的選擇`);
+    jump.onclick = () => selectTab(w.slot);
+    const x = node('button', '×', 'worn-x'); x.type = 'button'; x.setAttribute('aria-label', `脫下${w.name}`);
+    x.onclick = () => { chooseNone(w.slot); $(`tab-${w.slot}`)?.focus(); };
+    li.append(jump, x); return li;
+  }));
+}
+function renderToggles() {
+  const t = $('tuck-toggle'), o = $('open-toggle');
+  t.setAttribute('aria-checked', String(look.tuck)); t.textContent = look.tuck ? '上衣 已紮進' : '上衣 不紮進';
+  o.setAttribute('aria-checked', String(look.open)); o.textContent = look.open ? '外套 敞開' : '外套 扣上';
+}
+function renderSaveButton() {
+  const on = saved.some(l => lookKey(l) === lookKey(look)), b = $('save-look');
+  b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '已收藏' : '收藏這套';
+}
+function renderAll() { renderTabs(); renderGrid(); renderSwatches(); renderWorn(); renderToggles(); renderSaveButton(); }
+
+$('tuck-toggle').onclick = () => replaceLook(withToggle(look, 'tuck', !look.tuck), look.tuck ? '上衣已拉出來，不紮進褲子' : '上衣已紮進褲子');
+$('open-toggle').onclick = () => replaceLook(withToggle(look, 'open', !look.open), look.open ? '外套已扣上' : '外套已敞開');
+$('random-look').onclick = () => { const next = randomLook(); replaceLook(next, `已隨機搭配：${lookName(next)}`); };
+$('undress').onclick = () => { if (isEmptyLook(look)) return say('已經沒有穿任何衣物'); replaceLook(emptyLook(), '已全部脫下'); };
+$('preset-row').replaceChildren(...PRESETS.map(p => {
+  const b = node('button', p.name, 'chip'); b.type = 'button';
+  b.onclick = () => replaceLook(cloneLook(p.look), `已套用靈感穿搭：${p.name}`);
+  return b;
+}));
+
+// ---------- 收藏（整套 slot 組合 + 開合／紮進）----------
+const KEY = 'mj-fitting-looks-v2', OLD_KEY = 'mj-fitting-saved-outfits-v1', MAX_SAVED = 60;
+const dedupe = list => { const seen = new Set(); return list.filter(l => { const k = lookKey(l); if (seen.has(k)) return false; seen.add(k); return true; }); };
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 2, looks: saved })); return true; }
+  catch { savedSay('瀏覽器儲存空間不足，收藏沒有存下來。'); return false; }
+}
+function loadSaved() {
+  let raw;
+  try { raw = localStorage.getItem(KEY); } catch { savedSay('收藏無法讀取，已開啟空白清單。'); return []; }
+  if (raw === null) {
+    // 舊版只存 demo-N；只遷移一次（寫入 v2 後就不再看舊 key），不刪舊 key
+    let ids = [];
+    try { ids = JSON.parse(localStorage.getItem(OLD_KEY) || '[]'); } catch { /* 舊資料壞掉就當空 */ }
+    const migrated = migrateV1(ids);
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 2, looks: migrated })); } catch { /* 寫不進去下次再試 */ }
+    return migrated;
+  }
+  try {
+    const data = JSON.parse(raw), arr = Array.isArray(data) ? data : data?.looks;
+    return dedupe((Array.isArray(arr) ? arr : []).map(sanitizeLook).filter(l => l && !isEmptyLook(l))).slice(0, MAX_SAVED);
+  } catch { savedSay('收藏資料格式不正確，已開啟空白清單。'); return []; }
+}
+function renderSaved() {
+  $('saved-count').textContent = `${saved.length} 套`;
+  const list = $('saved-list');
+  list.replaceChildren(...saved.map(l => {
+    const name = lookName(l), art = node('article');
+    const th = node('div', undefined, 'thumb'); th.innerHTML = renderLook(l, { hidden: true, viewBox: '110 20 380 880' });
+    const row = node('div', undefined, 'row');
+    const wear = node('button', '穿上'); wear.type = 'button'; wear.setAttribute('aria-label', `穿上收藏的搭配：${name}`);
+    wear.onclick = () => { replaceLook(cloneLook(l), `已穿上收藏的搭配：${name}`); $('studio').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); };
+    const rm = node('button', '移除'); rm.type = 'button'; rm.setAttribute('aria-label', `移除收藏：${name}`);
+    rm.onclick = () => removeSaved(l);
+    row.append(wear, rm); art.append(th, node('p', name), row); return art;
+  }));
+  if (!saved.length) list.append(node('p', '還沒有收藏。\n在上方搭好一套，按「收藏這套」。', 'board-empty'));
+  renderSaveButton();
+}
+function removeSaved(l) {
+  const prev = saved; saved = saved.filter(x => lookKey(x) !== lookKey(l));
+  if (!persist()) { saved = prev; return renderSaved(); }
+  renderSaved(); savedSay(`已移除「${lookName(l)}」的收藏。`);
+}
+$('save-look').onclick = () => {
+  const key = lookKey(look), had = saved.some(l => lookKey(l) === key);
+  if (!had && isEmptyLook(look)) return savedSay('還沒穿任何東西，先搭一套再收藏。');
+  if (!had && saved.length >= MAX_SAVED) return savedSay(`最多收藏 ${MAX_SAVED} 套，請先移除一些。`);
+  const prev = saved;
+  saved = had ? saved.filter(l => lookKey(l) !== key) : [...saved, cloneLook(look)];
+  if (!persist()) { saved = prev; return renderSaved(); }
+  renderSaved(); savedSay(had ? `已移除「${lookName(look)}」的收藏。` : `已收藏「${lookName(look)}」。`);
+};
+
+// 顯示款式數與組合數（動態計算）
+function fmtBig(big) {
+  const n = Number(big);
+  if (n < 1e8) return n.toLocaleString('zh-TW');
+  const e = Math.floor(Math.log10(n)), sup = String(e).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+  return `${(n / 10 ** e).toFixed(1)} × 10${sup}`;
+}
+$('fit-count').textContent = `${countStyles()} 款・${countColors()} 種配色・約 ${fmtBig(countCombos())} 種搭配`;
+
+saved = loadSaved();
+renderAll(); renderSaved();
+$('slot-panel').setAttribute('aria-labelledby', `tab-${tab}`);
