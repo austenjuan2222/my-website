@@ -363,53 +363,47 @@ uniform sampler2D uCoast;     // 到陸地的距離（0..6000 m 正規化）
 uniform vec4 uCoastBounds;
 varying vec3 vWorld;
 varying vec2 vUv;
-// 每個波長只在「一個像素遠小於波長」時才加入，否則會與取樣頻率混疊成閃爍的亮點。
-float resolve(float lambda, float fp) { return smoothstep(1.5, 5.0, lambda / fp); }
-// 太陽閃光只用「遠大於像素」的大浪定法線，其餘細浪的坡度變異改算成高光寬度，
-// 這樣高光隨相機移動是平滑的，不會逐幀隨機亮滅。
-float resolveGlint(float lambda, float fp) { return smoothstep(8.0, 24.0, lambda / fp); }
+// 海面斜率場：7 個倍頻的等向雜訊（波長 160 m → 2.5 m），每個倍頻旋轉方向並依色散速度漂移。
+// 每個倍頻只在波長遠大於像素時才算入法線；沒解析的斜率變異不丟掉，而是累加成粗糙度（Toksvig 式），
+// 所以遠處高光是變寬變柔而不是混疊閃爍，近處仍有穩定移動的細閃光。
+// 回傳外觀法線斜率（較寬鬆）；gg 為太陽閃光法線斜率（較嚴格）。
+vec2 oceanSlope(vec2 xz, float fp, out vec2 gg, out float lost) {
+  vec2 gr = vec2(0.0);
+  gg = vec2(0.0);
+  lost = 0.0;
+  float lam = 160.0;
+  mat2 R = mat2(0.8, 0.6, -0.6, 0.8);
+  vec2 dir = vec2(0.8, 0.6);
+  vec2 p = xz;
+  for (int i = 0; i < 7; i++) {
+    vec2 q = (p + dir * uTime * 0.75 * sqrt(lam)) / (lam * 0.5);
+    float e = 0.25;
+    vec2 g = vec2(vnoise(q + vec2(e, 0.0)) - vnoise(q - vec2(e, 0.0)),
+                  vnoise(q + vec2(0.0, e)) - vnoise(q - vec2(0.0, e))) / (2.0 * e);
+    g *= 0.05;                                    // 每倍頻斜率均方根約 0.035（平坦斜率譜）
+    float w = smoothstep(2.0, 6.0, lam / fp);
+    float wg = smoothstep(3.5, 10.0, lam / fp);
+    gr += g * w;
+    gg += g * wg;
+    lost += (1.0 - wg) * 0.0017;                  // 該倍頻的期望斜率變異（Beckmann m²）
+    p = R * p + 17.3;
+    dir = R * dir;
+    lam *= 0.5;
+  }
+  return gr;
+}
 void main() {
   vec3 rd0 = vWorld - cameraPosition;
   float dist = length(rd0);
   vec3 rd = rd0 / dist;
-  // 每像素覆蓋的水面公尺數（含斜視拉長）
   vec2 dx = dFdx(vWorld.xz), dy = dFdy(vWorld.xz);
-  float fp = max(max(length(dx), length(dy)), 0.05);
-  vec2 gr = vec2(0.0), gg = vec2(0.0);
-  float lost = 0.0;           // 閃光法線沒解析的坡度變異 → 高光寬度
-  // 大浪：5 個方向波
-  {
-    float a = 1.0, f = 1.0 / 38.0;
-    vec2 dir = vec2(0.8, 0.6);
-    for (int i = 0; i < 5; i++) {
-      float w = resolve(6.2831853 / f, fp), wg = resolveGlint(6.2831853 / f, fp);
-      float ph = dot(dir, vWorld.xz) * f + uTime * (1.3 + float(i) * 0.35);
-      float s = a * f * 0.25;
-      gr += dir * cos(ph) * s * w;
-      gg += dir * cos(ph) * s * wg;
-      lost += (1.0 - wg) * s * s * 0.5;
-      dir = mat2(0.6, -0.8, 0.8, 0.6) * dir;
-      f *= 1.9; a *= 0.55;
-    }
-  }
-  // 中浪與細紋
-  {
-    vec2 p1 = vWorld.xz / 9.0 + vec2(uTime * 0.35, uTime * 0.2);
-    vec2 p2 = vWorld.xz / 3.7 - vec2(uTime * 0.25, -uTime * 0.4);
-    float e = 0.35;
-    float w1 = resolve(9.0, fp), w2 = resolve(3.7, fp), wg1 = resolveGlint(9.0, fp), wg2 = resolveGlint(3.7, fp);
-    vec2 g1 = vec2(fbm(p1 + vec2(e, 0.0), 3) - fbm(p1 - vec2(e, 0.0), 3), fbm(p1 + vec2(0.0, e), 3) - fbm(p1 - vec2(0.0, e), 3)) * 0.22;
-    vec2 g2 = vec2(vnoise(p2 + vec2(e, 0.0)) - vnoise(p2 - vec2(e, 0.0)), vnoise(p2 + vec2(0.0, e)) - vnoise(p2 - vec2(0.0, e))) * 0.08;
-    gr += g1 * w1 + g2 * w2;
-    gg += g1 * wg1 + g2 * wg2;
-    // 用期望值而非取樣值，否則粗糙度本身會逐像素跳動（取樣值 dot(g1,g1)≈0.007、dot(g2,g2)≈0.001）
-    lost += (1.0 - wg1) * 0.007 + (1.0 - wg2) * 0.001;
-  }
+  float fp = max(max(length(dx), length(dy)), 0.05);   // 每像素覆蓋的水面公尺數
+  vec2 gg; float lost;
+  vec2 gr = oceanSlope(vWorld.xz, fp, gg, lost);
   float farFlat = 1.0 - smoothstep(8000.0, 30000.0, dist);   // 極遠處是平的，只剩天空倒影
   gr *= farFlat; gg *= farFlat;
   vec3 ng = normalize(vec3(-gg.x, 1.0, -gg.y));
-  // 像素大於細浪時，倒影用的法線也往平滑法線靠，否則太陽附近的天空亮度會逐像素跳動
-  vec3 n = normalize(mix(vec3(-gr.x, 1.0, -gr.y), vec3(-gg.x, 1.0, -gg.y), smoothstep(0.4, 1.6, fp)));
+  vec3 n = normalize(vec3(-gr.x, 1.0, -gr.y));
   vec3 r = reflect(rd, n);
   r.y = abs(r.y);
   float cosV = max(dot(n, -rd), 0.0);
@@ -431,9 +425,9 @@ void main() {
   // 太陽高光：被濾掉的細浪使高光變寬變暗（能量守恆），遠處不再一閃一閃
   vec3 hv = normalize(uSunDir - rd);
   float ch = max(dot(ng, hv), 1e-3);
-  float m2 = 0.003 + lost * 0.7;                       // Beckmann 粗糙度（斜率變異）
+  float m2 = 0.002 + lost;                       // Beckmann 粗糙度（斜率變異）
   float D = exp(-(1.0 - ch * ch) / (ch * ch * m2)) / (3.14159 * m2 * ch * ch * ch * ch);
-  float spec = D * 0.03 * smoothstep(0.0, 0.08, uSunDir.y);
+  float spec = D * 0.06 * smoothstep(0.0, 0.08, uSunDir.y);
   col += uSunColor * spec * cloudShadow(vWorld);
   col = aerial(col, cameraPosition, vWorld);
   col = mist(col, cameraPosition, rd, dist);
