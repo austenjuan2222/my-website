@@ -6,6 +6,7 @@ import {
   emptyLook, wearItem, setColor, takeOff,
   renderLayers, layerOrder, lookKey, sanitizeLook, migrateV1,
   randomLook, countCombos, countStyles, thumbnail,
+  encodeLook, decodeLook, lookFromHash, pushHistory, popHistory, UNDO_LIMIT, withToggle,
 } from '../lab/fitting-wardrobe.js';
 
 // ---- 共用 helper ---------------------------------------------------------
@@ -225,4 +226,68 @@ test('tuck without bottoms draws the untucked top', () => {
   assert.equal(inner({ ...tee, tuck: true }), inner({ ...tee, tuck: false }));
   const withPants = wearItem(tee, 'bottoms', 'chino', 'beige');
   assert.notEqual(inner({ ...withPants, tuck: true }), inner({ ...withPants, tuck: false }));
+});
+
+// ---- 11. 分享連結 ---------------------------------------------------------
+test('encodeLook/decodeLook round-trips every preset and random looks', () => {
+  const rng = lcg(7);
+  const looks = [...PRESETS.map(p => p.look), ...Array.from({ length: 60 }, () => randomLook(rng))];
+  for (const l of looks) {
+    const text = encodeLook(l);
+    assert.match(text, /^[a-z0-9.,-]+$/);
+    assert.equal(JSON.stringify(decodeLook(text)), JSON.stringify(sanitizeLook(l)));
+  }
+  const closed = withToggle(withToggle(base, 'open', false), 'tuck', true);
+  assert.equal(encodeLook(closed), 'bottoms-chino-beige,inner-tee-white,outer-denim-indigo,shoes-sneaker-white.black,tuck,shut');
+  assert.deepEqual(decodeLook(encodeLook(closed)).tuck, true);
+  assert.equal(decodeLook(encodeLook(closed)).open, false);
+});
+
+test('decodeLook rejects or sanitizes bad input without throwing', () => {
+  for (const bad of [null, undefined, 5, {}, '', ',', 'x', 'tuck', 'shut,tuck', 'inner-nope-white', 'inner-tee-nope', '__proto__-a-b', 'a'.repeat(5000)]) {
+    assert.equal(decodeLook(bad), null, String(bad).slice(0, 20));
+  }
+  const l = decodeLook('inner-tee-white,inner-hoodie-gray,bogus-a-b,outer-denim-nope,x-y');
+  assert.equal(l.slots.inner.item, 'tee');
+  assert.equal(l.slots.outer, null);
+  assert.equal(l.tuck, false);
+  assert.equal(l.open, true);
+});
+
+test('lookFromHash reads #look= and ignores broken hashes', () => {
+  assert.equal(lookFromHash('#look=inner-tee-white').slots.inner.item, 'tee');
+  assert.equal(lookFromHash('#a=1&look=inner-tee-white,shut').open, false);
+  for (const h of ['', '#', '#saved', '#look=', '#look=zzz', undefined, null]) assert.equal(lookFromHash(h), null);
+});
+
+// ---- 12. 復原 -------------------------------------------------------------
+test('history keeps at least 20 steps, undoes in order, skips no-ops', () => {
+  assert.ok(UNDO_LIMIT >= 20);
+  let past = [], cur = emptyLook();
+  const ids = CATALOG.inner.map(i => i.id);
+  const states = [cur];
+  for (let i = 0; i < 25; i++) {
+    const next = wearItem(cur, 'inner', ids[i % ids.length], undefined);
+    const nextColored = i % 2 ? setColor(next, 'inner', next.slots.inner.color) : next;
+    const before = past.length;
+    past = pushHistory(past, cur, nextColored);
+    if (JSON.stringify(cur) === JSON.stringify(nextColored)) assert.equal(past.length, before);
+    cur = nextColored; states.push(cur);
+  }
+  const snap = JSON.stringify(past);
+  const first = popHistory(past);
+  assert.equal(JSON.stringify(past), snap, 'popHistory 不可修改原陣列');
+  assert.equal(JSON.stringify(first.look), JSON.stringify(past.at(-1)));
+  assert.ok(past.length >= 20);
+  assert.equal(popHistory([]), null);
+});
+
+test('history is capped at the limit and drops the oldest', () => {
+  let past = [], cur = emptyLook();
+  const colors = CATALOG.inner[0].colors;
+  for (let i = 0; i < 80; i++) {
+    const next = i % 2 ? takeOff(cur, 'inner') : wearItem(cur, 'inner', CATALOG.inner[0].id, colors[i % colors.length].id);
+    past = pushHistory(past, cur, next); cur = next;
+  }
+  assert.equal(past.length, UNDO_LIMIT);
 });

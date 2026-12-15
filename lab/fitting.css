@@ -6,7 +6,7 @@
 .rail{position:absolute;left:max(18px,1.8vw);top:43%;z-index:60;display:flex;flex-direction:column;padding:8px;gap:10px;border-radius:999px}.rail a{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;text-decoration:none;font-size:16px}
 
 /* 試衣間：左「目前穿著」、中人台、右衣櫃 */
-.studio{position:absolute;z-index:20;inset:92px 24px 20px 88px;display:grid;grid-template-columns:250px minmax(0,1fr) 410px;grid-template-areas:"worn model wardrobe";gap:20px;min-height:0}
+.studio{position:absolute;z-index:20;inset:92px 24px 20px calc(max(18px,1.8vw) + 78px);display:grid;grid-template-columns:250px minmax(0,1fr) 410px;grid-template-areas:"worn model wardrobe";gap:20px;min-height:0}
 .model-col{grid-area:model;display:flex;flex-direction:column;align-items:center;min-height:0;position:relative}
 .model{position:relative;flex:1 1 0;min-height:0;aspect-ratio:2/3;max-width:100%;pointer-events:none}.figure{position:absolute;inset:0}.figure svg{width:100%;height:100%;display:block;overflow:visible}
 .scan{position:absolute;top:0;left:-14%;right:-14%;height:2px;background:linear-gradient(90deg,transparent,#fff 18%,#fff 82%,transparent);box-shadow:0 0 18px 4px #ffffffbf,0 0 60px 10px #bee1ff73;opacity:0}
