@@ -15,6 +15,8 @@ uniform float uFogDensity;   // 海平面消光係數（1/m）
 uniform float uMist;          // 雲霧量 0..1
 uniform float uCloud;         // 高空雲量 0..1
 uniform int uMistSteps;
+uniform int uOceanOct;        // 海面倍頻數（手機減量）
+uniform float uLite;          // 1 = 手機：略過最細的程序細節
 uniform float uCinematic;     // 手動飛行的暖光與遠景層次
 
 const float PI = 3.141592653589793;
@@ -314,12 +316,14 @@ void main() {
     float w1 = smoothstep(2.5, 7.0, 24.0 / fp), w2 = smoothstep(2.5, 7.0, 8.0 / fp);
     vec2 q1 = vWorld.xz / 24.0, q2 = vWorld.xz / 8.0;
     float a1 = vnoise(q1), a2 = vnoise(q2);
-    alb *= 1.0 + ((a1 - 0.5) * w1 * 0.7 + (a2 - 0.5) * w2 * 0.8) * mix(0.35, 0.9, green) * nearK;
-    // 同一組雜訊傾斜法線，讓斜坡有林冠／岩面的起伏受光
-    float e = 0.3;
-    vec2 gd = vec2(vnoise(q1 + vec2(e, 0.0)) - a1, vnoise(q1 + vec2(0.0, e)) - a1) * w1 * 0.5
-            + vec2(vnoise(q2 + vec2(e, 0.0)) - a2, vnoise(q2 + vec2(0.0, e)) - a2) * w2 * 0.7;
-    n = normalize(n + vec3(-gd.x, 0.0, -gd.y) * nearK * 0.6);
+    alb *= 1.0 + ((a1 - 0.5) * w1 * 0.7 + (a2 - 0.5) * w2 * 0.8 * (1.0 - uLite)) * mix(0.35, 0.9, green) * nearK;
+    if (uLite < 0.5) {
+      // 同一組雜訊傾斜法線，讓斜坡有林冠／岩面的起伏受光
+      float e = 0.3;
+      vec2 gd = vec2(vnoise(q1 + vec2(e, 0.0)) - a1, vnoise(q1 + vec2(0.0, e)) - a1) * w1 * 0.5
+              + vec2(vnoise(q2 + vec2(e, 0.0)) - a2, vnoise(q2 + vec2(0.0, e)) - a2) * w2 * 0.7;
+      n = normalize(n + vec3(-gd.x, 0.0, -gd.y) * nearK * 0.6);
+    }
   }
   // 海岸：潮濕深色沙、白浪線（只在海拔 1–4.5 m 的窄帶）
   float shore = 1.0 - smoothstep(1.0, 4.5, vWorld.y);
@@ -376,6 +380,7 @@ vec2 oceanSlope(vec2 xz, float fp, out vec2 gg, out float lost) {
   vec2 dir = vec2(0.8, 0.6);
   vec2 p = xz;
   for (int i = 0; i < 7; i++) {
+    if (i >= uOceanOct) { lost += 0.0017; continue; }   // 略過的倍頻當成粗糙度
     vec2 q = (p + dir * uTime * 0.75 * sqrt(lam)) / (lam * 0.5);
     float e = 0.25;
     vec2 g = vec2(vnoise(q + vec2(e, 0.0)) - vnoise(q - vec2(e, 0.0)),
@@ -419,8 +424,10 @@ void main() {
   vec3 rg = reflect(rd, ng);
   rg.y = abs(rg.y);
   vec3 refl = skyRadiance(normalize(rg + vec3(0.0, 0.02, 0.0)));
-  vec4 cl = cloudLayer(vWorld, r, 4);
-  refl = mix(refl, cl.rgb, cl.a);
+  if (uLite < 0.5) {   // 手機省略雲倒影
+    vec4 cl = cloudLayer(vWorld, r, 4);
+    refl = mix(refl, cl.rgb, cl.a);
+  }
   vec3 col = mix(body, refl, fres * 0.9);
   // 太陽高光：被濾掉的細浪使高光變寬變暗（能量守恆），遠處不再一閃一閃
   vec3 hv = normalize(uSunDir - rd);

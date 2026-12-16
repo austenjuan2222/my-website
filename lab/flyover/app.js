@@ -295,13 +295,16 @@ export async function start() {
   const canvas = $('scene');
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: LOG_DEPTH });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: LOG_DEPTH && !(MOBILE && world) });
     if (!renderer.capabilities.isWebGL2) throw new Error('需要 WebGL2');
   } catch (e) {
     status.textContent = '這台裝置的瀏覽器不支援 WebGL2，無法顯示 3D 地形。';
     status.classList.add('error');
     return;
   }
+  // 手機的全臺航線不用對數深度（會關掉 early-z，行動 GPU 吃不消）：改用隨離地高度放大的近裁面，
+  // 加上海面 polygonOffset 讓地形在深度相近時永遠贏過海面。
+  const useLog = renderer.capabilities.logarithmicDepthBuffer;
   renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const EXPOSURE = 0.55;
@@ -355,6 +358,7 @@ export async function start() {
     uSunColor: { value: new THREE.Vector3() }, uAmbient: { value: new THREE.Vector3() },
     uTime: { value: 0 }, uFogDensity: { value: 1 / 30000 }, uMist: { value: 0.5 }, uCloud: { value: 0.4 },
     uMistSteps: { value: MOBILE ? 6 : 10 },
+    uOceanOct: { value: MOBILE ? 4 : 7 }, uLite: { value: MOBILE ? 1 : 0 },
     uCinematic: { value: 0 },
   };
 
@@ -425,6 +429,7 @@ export async function start() {
     vertexShader: S.terrainVert, fragmentShader: S.waterFrag,
   }));
   water.position.y = 1.0;
+  if (!useLog) { water.material.polygonOffset = true; water.material.polygonOffsetFactor = 2; water.material.polygonOffsetUnits = 8; }
   scene.add(water);
 
   // ---------- 時間與天氣 ----------
@@ -587,6 +592,10 @@ export async function start() {
       if (updateTiles) prefetch = posAt(s + 3 * speed * state.speed / path.len);
     }
     camera.quaternion.setFromEuler(tmpE);
+    if (!useLog && world) {
+      const near = THREE.MathUtils.clamp(0.08 * (camera.position.y - heightAt(camera.position.x, camera.position.z)), 8, 400);
+      if (Math.abs(near - camera.near) > camera.near * 0.1) { camera.near = near; camera.updateProjectionMatrix(); }
+    }
     sky.position.copy(camera.position);
     if (updateTiles) updateTiles(camera, prefetch, now, dt);
     renderer.render(scene, camera);
