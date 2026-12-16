@@ -162,8 +162,11 @@ def seg(n, c):
     head_ok = (yy >= yc) | ((yy >= 200) & (dx <= 78) & ~skd & (lum > 140))
     if n == 'm3':
         head_ok |= (yy >= 192) & (dx > 78)
-    body = (A & ~hull) | (A & hull & skd)
+    body = (A & ~hull) | (A & hull & sk)  # inside the trouser hull only true skin (hands) stays; blended edge pixels are cloth-coloured rims
     body &= head_ok
+    # dark shadow pixels hugging the hands (below the cuffs) are rims of the cut-out, not clothing
+    body &= ~(ndi.binary_dilation(sk, iterations=9) & ~sk & (lum < 90) & (yy > (860 if n == 'l2' else 805)) & (dx < (200 if n == 'l2' else 140)))
+    body = ndi.binary_opening(ndi.binary_erosion(body, border_value=1), iterations=2)  # shave the 1px dark rim and thin wall crumbs
     body = drop_small(body, 400)
     return dict(rgb=rgb, A=A, skin=sk, skind=skd, pants=pants, hull=hull, body=body, yy=yy, xx=xx, dx=dx, lum=lum, yc=yc)
 
@@ -198,18 +201,52 @@ def opening(n, s):
 def outer_layer(n, s):
     op = opening(n, s)
     jacket = s['body'] & ~ndi.binary_dilation(op, iterations=1)
+    rgb, yy, dx = s['rgb'].copy(), s['yy'], s['dx']
     # beige chino remnants below the hem pass the skin test but are far less saturated than hands
     if n == 'l0':
-        hsv = cv2.cvtColor(s['rgb'], cv2.COLOR_RGB2HSV)
-        chino = s['skind'] & (s['yy'] > 650) & (hsv[..., 1] < 85) & (hsv[..., 0] >= 13)
-        jacket &= ~(ndi.binary_dilation(chino, iterations=6) & (s['yy'] > 650) & (hsv[..., 1] < 120) & (hsv[..., 0] >= 11))
+        hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+        lum_ = s['lum']
+        chino = s['skind'] & (yy > 650) & (hsv[..., 1] < 85) & (hsv[..., 0] >= 13)
+        jacket &= ~((lum_ > 105) & (hsv[..., 1] < 80) & (yy > 800) & (dx > 95) & ~s['skind'])
+        jacket &= ~(ndi.binary_dilation(chino, iterations=6) & (yy > 650) & (hsv[..., 1] < 120) & (hsv[..., 0] >= 11))
+    if n != 'l2':  # the inner tee's hem peeks out under the jacket in the photo; it belongs to the inner layer
+        hsv_ = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+        jacket &= ~((s['lum'] > 170) & (hsv_[..., 1] < 70) & (yy > 680) & (dx < 135))
     jacket = drop_small(jacket, 600)
-    # silhouette (jacket + opening, hands cut off) clips the inner layer worn under it
-    nohand = jacket & ~(s['skind'] & (s['yy'] > 600))
-    sil = ndi.binary_closing(nohand | op, structure=np.ones((9, 9)))
-    sil = ndi.binary_fill_holes(sil) & ~(s['skind'] & (s['yy'] > 600) & ~op)
-    sil = ndi.binary_erosion(sil, iterations=3)
-    return put(s['rgb'], soft(jacket)), sil
+    # straight hem: cloth bottom per torso column -> median; trim below it, stretch shorter columns down to it
+    cloth = jacket & ~s['skind']
+    cols = [c for c in range(CX - 100, CX + 101) if (cloth[:, c] & (yy[:, 0] > 600)).any()]
+    bottoms = {c: int(np.where(cloth[:, c] & (yy[:, 0] > 600))[0].max()) for c in cols}
+    hem = int(np.median(list(bottoms.values())))
+    if n == 'l0':
+        cut = hem - 9  # the real hem is frayed and carries chino-coloured pixels; cut it a few rows higher
+        for c in range(CX - 122, CX + 123):
+            b = bottoms.get(c)
+            if b is None:
+                continue
+            jacket[cut + 1:, c] &= s['skind'][cut + 1:, c]
+            if b < cut and b >= cut - 40:
+                rgb[b + 1:cut + 1, c] = rgb[b - 2, c]
+                jacket[b + 1:cut + 1, c] = True
+        hem = cut
+        slit = ndi.binary_closing(jacket, structure=np.ones((7, 7))) & ~jacket & s['A']
+        near = ndi.distance_transform_edt(~jacket, return_distances=False, return_indices=True)
+        rgb = np.where(slit[..., None], rgb[near[0], near[1]], rgb)
+        jacket |= slit
+    jacket = drop_small(jacket, 600)
+    # silhouette (jacket + opening, hands cut off) clips the inner layer worn under it; ends at the hem
+    nohand = jacket & ~(s['skind'] & (yy > 600))
+    sil = ndi.binary_closing(nohand | op, structure=np.ones((3, 3))) & ~(s['skind'] & (yy > 600) & ~op)
+    holes, nh = ndi.label(ndi.binary_fill_holes(sil) & ~sil)  # small pin-holes only; arm/torso slits must stay open
+    for i in range(1, nh + 1):
+        if (holes == i).sum() < 120:
+            sil |= holes == i
+    sil = ndi.binary_erosion(sil, iterations=6)
+    ys = yy[:, 0]
+    fin = jacket & ~s['skind']
+    hems = [int(ys[np.where(fin[:, c] & (ys <= 840))[0].max()]) for c in range(CX - 90, CX + 91) if fin[(ys >= 740) & (ys <= 780), c].any()]
+    sil[ys > int(np.percentile(hems, 15)) - 1] = False
+    return put(rgb, soft(jacket)), sil
 
 
 def leg_edges(pants, skind, yy, y0=800):
@@ -223,34 +260,58 @@ def leg_edges(pants, skind, yy, y0=800):
         xl.append(l); xr.append(rr); ok.append(free)
     ok = np.array(ok)
     t = yy[rows, 0].astype(float)
-    cl = np.polyfit(t[ok], np.array(xl)[ok], 1)
-    cr = np.polyfit(t[ok], np.array(xr)[ok], 1)
+    xl, xr = np.array(xl), np.array(xr)
+
+    def fit(sel):
+        return np.polyfit(t[sel], xl[sel], 1), np.polyfit(t[sel], xr[sel], 1)
+    cl, cr = fit(ok)
+    # hands beside the legs make the edge fit wander; below the hands the legs are plain, so refit there with a near-vertical slope
+    if ok.sum() < 40 or max(abs(cl[0]), abs(cr[0])) > 0.25:
+        low = t >= 930
+        cl, cr = fit(low)
+        cl[0], cr[0] = np.clip(cl[0], -.12, .12), np.clip(cr[0], -.12, .12)
+        cl[1] = xl[low].mean() - cl[0] * t[low].mean()
+        cr[1] = xr[low].mean() - cr[0] * t[low].mean()
     Y = yy[:, 0].astype(float)
     return np.polyval(cl, Y)[:, None] - 1, np.polyval(cr, Y)[:, None] + 1
 
 
 def bottoms_layer(s, y0=800):
-    pants = s['pants']
-    xl, xr = leg_edges(pants, s['skind'], s['yy'], y0)
-    xx = s['xx']
-    # everything between the fitted leg edges that is not trouser cloth (hands, jacket hem) is repainted from the cloth around it
-    region = s['A'] & (xx >= xl) & (xx <= xr) & (s['yy'] >= 800)
-    m = pants | region
-    m = ndi.binary_closing(m, structure=np.ones((5, 5)))
-    rgb = s['rgb'].copy()
+    """clean trouser shape: fitted straight leg edges + crotch gap; hands/hem holes are repainted from the mirrored leg"""
+    pants, yy, xx, rgb = s['pants'], s['yy'], s['xx'], s['rgb'].copy()
+    H = pants.shape[0]
+    xl, xr = leg_edges(pants, s['skind'], yy, y0)
+    prow = np.where(pants.sum(1) > 60)[0]
+    top, bot = int(prow.min()), int(prow.max())
+    geo = (xx >= xl) & (xx <= xr)
+    geo[:top] = False
+    geo[bot + 1:] = False
+    # crotch: the inner leg edges are clean near the hem, so extend them upward as straight lines until they meet
+    rows = np.arange(bot - 80, bot - 4)
+    gl = np.array([np.where(pants[r, :CX])[0].max() for r in rows], float)
+    gr = np.array([CX + np.where(pants[r, CX:])[0].min() for r in rows], float)
+    (bl, al), (br_, ar) = np.polyfit(rows, gl, 1), np.polyfit(rows, gr, 1)
+    apex = int(np.ceil((ar - al) / (bl - br_))) if bl != br_ else bot
+    gw = np.array([(CX + np.where(pants[r, CX:])[0].min() - np.where(pants[r, :CX])[0].max()) if pants[r, :CX].any() and pants[r, CX:].any() else 0 for r in range(H)])
+    apex = next((r for r in range(top + 90, bot - 20) if (gw[r:r + 20] >= 6).all()), apex)
+    apex = min(max(apex, top + 40), bot)
+    gap = np.zeros_like(geo)
+    for r in range(apex, bot + 1):
+        gap[r, int(bl * r + al) + 1:int(br_ * r + ar)] = True
+    geo &= ~gap
+    pants = pants & ~gap
+    m = geo.copy()
     hole = m & ~pants
-    if hole.any():  # nearest cloth pixel, softened
-        idx = ndi.distance_transform_edt(~pants, return_distances=False, return_indices=True)
-        fill = rgb[idx[0], idx[1]]
-        fill = cv2.GaussianBlur(fill, (0, 0), 3)
-        rgb = np.where(hole[..., None], fill, rgb)
-    # extend the waist upward (mirrored) so a shorter shirt hem never exposes a gap
-    rows = np.where(m.sum(1) > 100)[0]
-    y0 = int(rows.min())
-    span = np.where(m[y0 + 8])[0]
-    lo, hi = span.min(), span.max() + 1
-    for y in range(y0 - 1, y0 - 61, -1):
-        src = y0 + 8 + (y0 - y)
+    rr = np.arange(H)[:, None]
+    xm = np.clip(2 * CX - xx, 0, CW - 1)
+    near = ndi.distance_transform_edt(~pants, return_distances=False, return_indices=True)
+    fill = np.where(pants[rr, xm][..., None], rgb[rr, xm], rgb[near[0], near[1]])
+    fill = cv2.GaussianBlur(fill, (0, 0), 2)
+    rgb = np.where(hole[..., None], fill, rgb)
+    # extend the waist upward (mirrored rows) so a shorter shirt hem never exposes a gap
+    for y in range(top - 1, top - 31, -1):  # short: a longer stub pokes out beside narrow jackets
+        src = top + 8 + (top - y)
+        lo, hi = int(xl[src, 0]) + 8, int(xr[src, 0]) + 1 - 8
         rgb[y, lo:hi] = rgb[src, lo:hi]
         m[y, lo:hi] = m[src, lo:hi]
     return put(rgb, soft(m)), m

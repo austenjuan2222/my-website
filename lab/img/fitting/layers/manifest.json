@@ -27,7 +27,7 @@
    "file": "inner-tee-white.webp",
    "tint": true,
    "lref": 0.954,
-   "bytes": 17400
+   "bytes": 17876
   },
   {
    "id": "inner-sweat-white",
@@ -36,7 +36,7 @@
    "file": "inner-sweat-white.webp",
    "tint": true,
    "lref": 0.963,
-   "bytes": 14556
+   "bytes": 15226
   },
   {
    "id": "inner-linen-white",
@@ -45,7 +45,7 @@
    "file": "inner-linen-white.webp",
    "tint": true,
    "lref": 0.955,
-   "bytes": 17474
+   "bytes": 18252
   },
   {
    "id": "inner-hoodie-gray",
@@ -54,7 +54,7 @@
    "file": "inner-hoodie-gray.webp",
    "tint": true,
    "lref": 0.757,
-   "bytes": 24362
+   "bytes": 24912
   },
   {
    "id": "inner-ringer-tee",
@@ -62,7 +62,7 @@
    "name": "黑邊滾領 Tee",
    "file": "inner-ringer-tee.webp",
    "tint": false,
-   "bytes": 17790
+   "bytes": 18502
   },
   {
    "id": "inner-tee-navy",
@@ -70,7 +70,7 @@
    "name": "海軍藍 Tee",
    "file": "inner-tee-navy.webp",
    "tint": false,
-   "bytes": 21722
+   "bytes": 20740
   },
   {
    "id": "inner-knit-green",
@@ -78,7 +78,7 @@
    "name": "森林綠針織上衣",
    "file": "inner-knit-green.webp",
    "tint": false,
-   "bytes": 21320
+   "bytes": 22042
   },
   {
    "id": "inner-sweat-beige",
@@ -86,7 +86,7 @@
    "name": "米色大學 Tee",
    "file": "inner-sweat-beige.webp",
    "tint": false,
-   "bytes": 23644
+   "bytes": 23782
   },
   {
    "id": "inner-rugby-wine",
@@ -94,7 +94,7 @@
    "name": "酒紅條紋橄欖球衫",
    "file": "inner-rugby-wine.webp",
    "tint": false,
-   "bytes": 18652
+   "bytes": 18926
   },
   {
    "id": "outer-denim",
@@ -103,7 +103,7 @@
    "file": "outer-denim.webp",
    "tint": false,
    "mask": "outer-denim-sil.webp",
-   "bytes": 42022
+   "bytes": 41610
   },
   {
    "id": "outer-field-khaki",
@@ -112,7 +112,7 @@
    "file": "outer-field-khaki.webp",
    "tint": false,
    "mask": "outer-field-khaki-sil.webp",
-   "bytes": 56252
+   "bytes": 44630
   },
   {
    "id": "outer-overshirt-olive",
@@ -121,7 +121,7 @@
    "file": "outer-overshirt-olive.webp",
    "tint": false,
    "mask": "outer-overshirt-olive-sil.webp",
-   "bytes": 33870
+   "bytes": 32096
   },
   {
    "id": "outer-blazer-black",
@@ -130,7 +130,7 @@
    "file": "outer-blazer-black.webp",
    "tint": false,
    "mask": "outer-blazer-black-sil.webp",
-   "bytes": 25890
+   "bytes": 24782
   },
   {
    "id": "bottoms-trousers-gray",
@@ -138,8 +138,8 @@
    "name": "灰色西褲",
    "file": "bottoms-trousers-gray.webp",
    "tint": true,
-   "lref": 0.298,
-   "bytes": 7262
+   "lref": 0.302,
+   "bytes": 6332
   },
   {
    "id": "bottoms-cargo-cream",
@@ -147,7 +147,7 @@
    "name": "米白工裝褲",
    "file": "bottoms-cargo-cream.webp",
    "tint": false,
-   "bytes": 6888
+   "bytes": 6546
   },
   {
    "id": "bottoms-jeans-light",
@@ -155,7 +155,7 @@
    "name": "淺藍寬牛仔褲",
    "file": "bottoms-jeans-light.webp",
    "tint": false,
-   "bytes": 12032
+   "bytes": 11264
   },
   {
    "id": "bottoms-pleated-charcoal",
@@ -163,7 +163,7 @@
    "name": "炭灰打褶褲",
    "file": "bottoms-pleated-charcoal.webp",
    "tint": false,
-   "bytes": 6260
+   "bytes": 5928
   },
   {
    "id": "bottoms-chino-beige",
@@ -171,7 +171,7 @@
    "name": "米色直筒褲",
    "file": "bottoms-chino-beige.webp",
    "tint": false,
-   "bytes": 5868
+   "bytes": 4482
   },
   {
    "id": "bottoms-pleated-cream",
@@ -179,7 +179,7 @@
    "name": "奶油色打褶褲",
    "file": "bottoms-pleated-cream.webp",
    "tint": false,
-   "bytes": 6322
+   "bytes": 5312
   },
   {
    "id": "acc-cap",

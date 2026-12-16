@@ -22,7 +22,7 @@ const TROUSERS = [C('charcoal', '深灰', '#4a4a4a'), C('gray', '中灰', '#7b7e
   C('navy', '海軍藍', '#1f2d4d'), C('khaki', '卡其', '#a89468'), C('olive', '橄欖綠', '#5a6038', false), C('stone', '石灰白', '#d8d2c4')];
 
 // layer = LAYERS 的 key；tint = 該款可上色
-const I = (id, layer, name, colors = STD, tint = false) => ({ id, layer, name, colors, tint });
+const I = (id, layer, name, colors = STD, tint = false, contrast = 1) => ({ id, layer, name, colors, tint, contrast });
 export const INNER = [
   I('tee', 'inner-tee-white', '基本 Tee', TEE, true),
   I('sweat', 'inner-sweat-white', '寬版大學 Tee', SWEAT, true),
@@ -41,7 +41,7 @@ export const OUTER = [
   I('blazer', 'outer-blazer-black', '黑色西裝外套'),
 ];
 export const BOTTOMS = [
-  I('trousers', 'bottoms-trousers-gray', '西裝褲', TROUSERS, true),
+  I('trousers', 'bottoms-trousers-gray', '西裝褲', TROUSERS, true, 0.4),
   I('cargo', 'bottoms-cargo-cream', '米白工裝褲'),
   I('jeans', 'bottoms-jeans-light', '淺藍寬牛仔褲'),
   I('pleat', 'bottoms-pleated-charcoal', '炭灰打褶褲'),
@@ -121,7 +121,7 @@ export function layerStack(look) {
     const color = findColor(item, e.color);
     out.push({
       slot, layer: item.layer,
-      tint: item.tint && color !== item.colors[0] ? { hex: color.hex, lref: LAYERS[item.layer].lref } : null,
+      tint: item.tint && color !== item.colors[0] ? { hex: color.hex, lref: LAYERS[item.layer].lref, contrast: item.contrast } : null,
       mask: slot === 'inner' && outer ? LAYERS[outer.layer].mask : null,
     });
   }

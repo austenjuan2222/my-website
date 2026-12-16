@@ -53,7 +53,7 @@ export const LAYERS = {
  },
  "bottoms-trousers-gray": {
   "file": "bottoms-trousers-gray.webp",
-  "lref": 0.298
+  "lref": 0.302
  },
  "bottoms-cargo-cream": {
   "file": "bottoms-cargo-cream.webp"

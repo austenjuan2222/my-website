@@ -23,11 +23,11 @@ function savedSay(text) { $('saved-status').textContent = text; }
 
 // ---------- 圖層圖片（需要上色的款式在 canvas 算一次後快取）----------
 const urlCache = new Map();
-async function tintedUrl(url, { hex, lref }) {
+async function tintedUrl(url, { hex, lref, contrast }) {
   const img = new Image(); img.src = url; await img.decode();
   const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
   const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
-  const d = ctx.getImageData(0, 0, c.width, c.height); tintPixels(d.data, hex, lref); ctx.putImageData(d, 0, 0);
+  const d = ctx.getImageData(0, 0, c.width, c.height); tintPixels(d.data, hex, lref, contrast); ctx.putImageData(d, 0, 0);
   const blob = await new Promise(r => c.toBlob(r, 'image/png'));
   return URL.createObjectURL(blob);
 }
@@ -112,7 +112,7 @@ function cropStyle(slot, layerSrcUrl) {
 }
 function fillThumb(th, slot, item, colorId) {
   const color = item.colors.find(c => c.id === colorId) ?? item.colors[0];
-  const tint = item.tint && color !== item.colors[0] ? { hex: color.hex, lref: LAYERS[item.layer].lref } : null;
+  const tint = item.tint && color !== item.colors[0] ? { hex: color.hex, lref: LAYERS[item.layer].lref, contrast: item.contrast } : null;
   th.classList.add('crop'); th.style.cssText = cropStyle(slot, layerUrl(item.layer));
   if (tint) layerSrc(item.layer, tint).then(u => { th.style.cssText = cropStyle(slot, u); });
 }
