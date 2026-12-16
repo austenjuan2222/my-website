@@ -1,0 +1,201 @@
+{
+ "canvas": {
+  "w": 480,
+  "h": 1076
+ },
+ "order": [
+  "bottoms",
+  "base",
+  "inner",
+  "outer",
+  "bag",
+  "cap"
+ ],
+ "items": [
+  {
+   "id": "base",
+   "slot": "base",
+   "name": "頭與頸",
+   "file": "base.webp",
+   "tint": false,
+   "bytes": 6658
+  },
+  {
+   "id": "inner-tee-white",
+   "slot": "inner",
+   "name": "白色基本 Tee",
+   "file": "inner-tee-white.webp",
+   "tint": true,
+   "lref": 0.954,
+   "bytes": 17876
+  },
+  {
+   "id": "inner-sweat-white",
+   "slot": "inner",
+   "name": "寬版白色大學 Tee",
+   "file": "inner-sweat-white.webp",
+   "tint": true,
+   "lref": 0.963,
+   "bytes": 15226
+  },
+  {
+   "id": "inner-linen-white",
+   "slot": "inner",
+   "name": "亞麻白襯衫",
+   "file": "inner-linen-white.webp",
+   "tint": true,
+   "lref": 0.955,
+   "bytes": 18252
+  },
+  {
+   "id": "inner-hoodie-gray",
+   "slot": "inner",
+   "name": "灰色連帽上衣",
+   "file": "inner-hoodie-gray.webp",
+   "tint": true,
+   "lref": 0.757,
+   "bytes": 24912
+  },
+  {
+   "id": "inner-ringer-tee",
+   "slot": "inner",
+   "name": "黑邊滾領 Tee",
+   "file": "inner-ringer-tee.webp",
+   "tint": false,
+   "bytes": 18502
+  },
+  {
+   "id": "inner-tee-navy",
+   "slot": "inner",
+   "name": "海軍藍 Tee",
+   "file": "inner-tee-navy.webp",
+   "tint": false,
+   "bytes": 20740
+  },
+  {
+   "id": "inner-knit-green",
+   "slot": "inner",
+   "name": "森林綠針織上衣",
+   "file": "inner-knit-green.webp",
+   "tint": false,
+   "bytes": 22042
+  },
+  {
+   "id": "inner-sweat-beige",
+   "slot": "inner",
+   "name": "米色大學 Tee",
+   "file": "inner-sweat-beige.webp",
+   "tint": false,
+   "bytes": 23782
+  },
+  {
+   "id": "inner-rugby-wine",
+   "slot": "inner",
+   "name": "酒紅條紋橄欖球衫",
+   "file": "inner-rugby-wine.webp",
+   "tint": false,
+   "bytes": 18926
+  },
+  {
+   "id": "outer-denim",
+   "slot": "outer",
+   "name": "靛藍牛仔外套",
+   "file": "outer-denim.webp",
+   "tint": false,
+   "mask": "outer-denim-sil.webp",
+   "bytes": 41610
+  },
+  {
+   "id": "outer-field-khaki",
+   "slot": "outer",
+   "name": "卡其工裝外套",
+   "file": "outer-field-khaki.webp",
+   "tint": false,
+   "mask": "outer-field-khaki-sil.webp",
+   "bytes": 44630
+  },
+  {
+   "id": "outer-overshirt-olive",
+   "slot": "outer",
+   "name": "橄欖綠襯衫外套",
+   "file": "outer-overshirt-olive.webp",
+   "tint": false,
+   "mask": "outer-overshirt-olive-sil.webp",
+   "bytes": 32096
+  },
+  {
+   "id": "outer-blazer-black",
+   "slot": "outer",
+   "name": "黑色西裝外套",
+   "file": "outer-blazer-black.webp",
+   "tint": false,
+   "mask": "outer-blazer-black-sil.webp",
+   "bytes": 24782
+  },
+  {
+   "id": "bottoms-trousers-gray",
+   "slot": "bottoms",
+   "name": "灰色西褲",
+   "file": "bottoms-trousers-gray.webp",
+   "tint": true,
+   "lref": 0.302,
+   "bytes": 6332
+  },
+  {
+   "id": "bottoms-cargo-cream",
+   "slot": "bottoms",
+   "name": "米白工裝褲",
+   "file": "bottoms-cargo-cream.webp",
+   "tint": false,
+   "bytes": 6546
+  },
+  {
+   "id": "bottoms-jeans-light",
+   "slot": "bottoms",
+   "name": "淺藍寬牛仔褲",
+   "file": "bottoms-jeans-light.webp",
+   "tint": false,
+   "bytes": 11264
+  },
+  {
+   "id": "bottoms-pleated-charcoal",
+   "slot": "bottoms",
+   "name": "炭灰打褶褲",
+   "file": "bottoms-pleated-charcoal.webp",
+   "tint": false,
+   "bytes": 5928
+  },
+  {
+   "id": "bottoms-chino-beige",
+   "slot": "bottoms",
+   "name": "米色直筒褲",
+   "file": "bottoms-chino-beige.webp",
+   "tint": false,
+   "bytes": 4482
+  },
+  {
+   "id": "bottoms-pleated-cream",
+   "slot": "bottoms",
+   "name": "奶油色打褶褲",
+   "file": "bottoms-pleated-cream.webp",
+   "tint": false,
+   "bytes": 5312
+  },
+  {
+   "id": "acc-cap",
+   "slot": "cap",
+   "name": "橄欖綠棒球帽",
+   "file": "acc-cap.webp",
+   "tint": false,
+   "bytes": 3190
+  },
+  {
+   "id": "acc-bag",
+   "slot": "bag",
+   "name": "黑色斜背包",
+   "file": "acc-bag.webp",
+   "tint": false,
+   "bytes": 7580
+  }
+ ]
+}

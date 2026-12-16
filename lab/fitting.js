@@ -1,9 +1,10 @@
 import {
-  SLOTS, CATALOG, PRESETS, emptyLook, cloneLook, wearItem, setColor, takeOff, withToggle, entryName, lookName, lookKey,
-  layerOrder, renderLayers, renderLook, thumbnail, describeLook, sanitizeLook, isEmptyLook, migrateV1, randomLook,
-  countStyles, countColors, countCombos, wornLayers, findItem,
+  SLOTS, SLOT_IDS, CATALOG, PRESETS, CANVAS, LAYERS, basicLook, cloneLook, wearItem, setColor, takeOff, entryName, lookName, lookKey,
+  layerStack, layerUrl, maskUrl, describeLook, sanitizeLook, migrateV1, randomLook,
+  countStyles, countColors, countCombos, wornLayers, findItem, slotMeta,
   encodeLook, lookFromHash, pushHistory, popHistory,
-} from './fitting-wardrobe.js?v=20261215b';
+} from './fitting-wardrobe.js?v=20261216a';
+import { tintPixels } from './fitting-tint.js?v=20261216a';
 
 const $ = id => document.getElementById(id);
 const node = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
@@ -11,7 +12,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const slotLabel = id => SLOTS.find(s => s.id === id).label;
 
 let look = lookFromHash(location.hash) ?? cloneLook(PRESETS[5].look); // 分享連結壞掉就當沒有
-let tab = 'outer';
+let tab = 'inner';
 let saved = [];
 let flip = false;
 let past = [];
@@ -20,45 +21,64 @@ let past = [];
 function say(text) { flip = !flip; $('fit-status').textContent = text + (flip ? '' : '​'); }
 function savedSay(text) { $('saved-status').textContent = text; }
 
-// ---------- 人台：每個部位一個獨立 <g>，換某層只改那一層 ----------
-const stage = $('mannequin');
-stage.innerHTML = renderLook(look);
-const svgEl = stage.querySelector('svg');
-const layers = {}, cache = {};
-for (const g of svgEl.querySelectorAll('g[data-layer]')) layers[g.dataset.layer] = g;
-for (const l of renderLayers(look)) cache[l.id] = l.markup;
+// ---------- 圖層圖片（需要上色的款式在 canvas 算一次後快取）----------
+const urlCache = new Map();
+async function tintedUrl(url, { hex, lref, contrast }) {
+  const img = new Image(); img.src = url; await img.decode();
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+  const d = ctx.getImageData(0, 0, c.width, c.height); tintPixels(d.data, hex, lref, contrast); ctx.putImageData(d, 0, 0);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  return URL.createObjectURL(blob);
+}
+// 取不到像素（例如 file:// 開啟）就退回原色圖，不讓整個畫面壞掉
+function layerSrc(layer, tint) {
+  const url = layerUrl(layer);
+  if (!tint) return Promise.resolve(url);
+  const k = url + tint.hex;
+  if (!urlCache.has(k)) urlCache.set(k, tintedUrl(url, tint).catch(() => url));
+  return urlCache.get(k);
+}
+const maskCss = file => (file ? `url("${maskUrl(file)}")` : '');
+function applyMask(img, file) {
+  const v = maskCss(file);
+  img.style.webkitMaskImage = v; img.style.maskImage = v;
+  img.style.webkitMaskSize = img.style.maskSize = '100% 100%';
+}
 
-function reveal(g) {
-  if (reduced()) return;
-  g.animate([{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  const scan = document.querySelector('.scan');
-  let box; try { box = g.getBBox(); } catch { return; }
-  if (!box.height) return;
-  const y0 = box.y / 9, y1 = (box.y + box.height) / 9;
-  scan.animate([{ top: y0 + '%', opacity: 0 }, { top: y0 + '%', opacity: 1, offset: .12 }, { top: y1 + '%', opacity: 1, offset: .88 }, { top: y1 + '%', opacity: 0 }], { duration: 640, easing: 'cubic-bezier(.65,0,.35,1)' });
+// ---------- 模特兒：每個部位一張獨立圖層，換某層只換那一張 ----------
+const stage = $('mannequin');
+const Z = { bottoms: 1, base: 2, inner: 3, outer: 4, bag: 5, cap: 6 };
+const els = {}; // slot -> { key, el }
+function makeImg(slot) {
+  const img = new Image(); img.alt = ''; img.decoding = 'async'; img.draggable = false;
+  img.className = 'layer'; img.dataset.layer = slot; img.style.zIndex = Z[slot]; img.width = CANVAS.w; img.height = CANVAS.h;
+  return img;
 }
-function fadeOut(g, oldMarkup) {
-  const ghost = g.cloneNode(false);
-  ghost.removeAttribute('data-layer'); ghost.innerHTML = oldMarkup;
-  g.after(ghost);
-  const done = () => ghost.remove();
-  ghost.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished.then(done, done);
+async function setLayer(slot, spec, animate) {
+  const cur = els[slot], key = spec ? spec.layer + (spec.tint?.hex ?? '') : '';
+  if (cur && cur.key === key) { cur.mask = spec.mask; if (cur.el) applyMask(cur.el, spec.mask); return; }
+  const ticket = Symbol(); const old = cur;
+  els[slot] = spec ? { key, ticket, el: null, mask: spec.mask } : undefined;
+  if (old?.el && !spec && animate && !reduced()) fadeOut(old.el); else if (old?.el) old.el.remove();
+  if (!spec) return;
+  const src = await layerSrc(spec.layer, spec.tint);
+  if (els[slot]?.ticket !== ticket) return; // 期間又換了
+  const img = makeImg(slot); img.src = src; applyMask(img, els[slot].mask);
+  try { await img.decode(); } catch { /* 解碼失敗仍放上去 */ }
+  if (els[slot]?.ticket !== ticket) return;
+  if (old?.el && spec) old.el.remove();
+  els[slot].el = img; stage.append(img);
+  if (animate && !reduced()) img.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
-// animate：只對這些 slot 做短動畫
+function fadeOut(el) {
+  const done = () => el.remove();
+  el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).finished.then(done, done);
+}
 function paint(animate = []) {
-  const want = new Set(animate);
-  for (const { id, markup } of renderLayers(look)) {
-    if (cache[id] === markup) continue;
-    const old = cache[id], g = layers[id];
-    cache[id] = markup;
-    if (!markup && old && want.has(id) && !reduced()) fadeOut(g, old);
-    g.innerHTML = markup;
-    if (markup && want.has(id)) reveal(g);
-  }
-  const order = layerOrder(look).map(id => layers[id]);
-  const now = [...svgEl.querySelectorAll(':scope > g[data-layer]')];
-  if (order.some((g, i) => g !== now[i])) for (const g of order) svgEl.append(g);
-  svgEl.setAttribute('aria-label', describeLook(look));
+  const want = new Set(animate), stack = layerStack(look), by = Object.fromEntries(stack.map(l => [l.slot, l]));
+  for (const slot of ['bottoms', 'base', 'inner', 'outer', 'bag', 'cap']) setLayer(slot, by[slot] ?? null, want.has(slot));
+  stage.setAttribute('role', 'img'); stage.setAttribute('aria-label', describeLook(look));
 }
 
 // ---------- 變更入口 ----------
@@ -69,13 +89,10 @@ function apply(next, { animate = [], message, record = true } = {}) {
   renderAll();
   if (message) say(message);
 }
-const diffSlots = (a, b) => SLOTS.map(s => s.id).filter(id => JSON.stringify(a.slots[id]) !== JSON.stringify(b.slots[id]));
-
-// 腰帶畫在上衣之下：沒紮進時會被蓋住，提醒使用者
-const beltHint = l => (l.slots.belt && !l.tuck && (l.slots.inner || l.slots.mid) ? '（上衣沒紮進，腰帶被蓋住；按「上衣 不紮進」切成紮進就看得到）' : '');
+const diffSlots = (a, b) => SLOT_IDS.filter(id => JSON.stringify(a.slots[id]) !== JSON.stringify(b.slots[id]));
 function chooseItem(slot, itemId) {
   const next = wearItem(look, slot, itemId);
-  apply(next, { animate: [slot], message: `已換上${entryName(slot, next.slots[slot])}${slot === 'belt' ? beltHint(next) : ''}` });
+  apply(next, { animate: [slot], message: `已換上${entryName(slot, next.slots[slot])}` });
 }
 function chooseNone(slot) {
   if (!look.slots[slot]) return;
@@ -84,10 +101,31 @@ function chooseNone(slot) {
 }
 function chooseColor(slot, colorId) {
   const next = setColor(look, slot, colorId);
-  apply(next, { animate: [slot], message: `已換上${entryName(slot, next.slots[slot])}${slot === 'belt' ? beltHint(next) : ''}` });
+  apply(next, { animate: [slot], message: `已換上${entryName(slot, next.slots[slot])}` });
 }
-function replaceLook(next, message) {
-  apply(next, { animate: diffSlots(look, next).concat(look.tuck !== next.tuck ? ['inner', 'mid'] : [], look.open !== next.open ? ['outer'] : []), message });
+function replaceLook(next, message) { apply(next, { animate: diffSlots(look, next), message }); }
+
+// ---------- 縮圖：用同一張圖層裁切顯示，不另外做圖 ----------
+function cropStyle(slot, layerSrcUrl) {
+  const [x, y, w, h] = slotMeta(slot).crop, W = CANVAS.w, H = CANVAS.h;
+  return `background-image:url("${layerSrcUrl}");background-size:${(W / w) * 100}% ${(H / h) * 100}%;background-position:${w >= W ? 0 : (x / (W - w)) * 100}% ${h >= H ? 0 : (y / (H - h)) * 100}%`;
+}
+function fillThumb(th, slot, item, colorId) {
+  const color = item.colors.find(c => c.id === colorId) ?? item.colors[0];
+  const tint = item.tint && color !== item.colors[0] ? { hex: color.hex, lref: LAYERS[item.layer].lref, contrast: item.contrast } : null;
+  th.classList.add('crop'); th.style.cssText = cropStyle(slot, layerUrl(item.layer));
+  if (tint) layerSrc(item.layer, tint).then(u => { th.style.cssText = cropStyle(slot, u); });
+}
+// 收藏板的小模特：疊同樣的圖層
+function miniFigure(l) {
+  const fig = node('div', undefined, 'mini'); fig.setAttribute('aria-hidden', 'true');
+  const stack = layerStack(l);
+  for (const spec of stack) {
+    const img = makeImg(spec.slot); applyMask(img, spec.mask); img.loading = 'lazy';
+    layerSrc(spec.layer, spec.tint).then(u => { img.src = u; });
+    fig.append(img);
+  }
+  return fig;
 }
 
 // ---------- 衣櫃 UI ----------
@@ -122,12 +160,13 @@ function renderGrid() {
   none.type = 'button'; none.dataset.item = ''; none.setAttribute('aria-pressed', String(!entry)); none.setAttribute('aria-label', `${slotLabel(tab)}：不穿`);
   const nt = node('span', '∅', 'thumb none'); none.append(nt, node('span', '不穿', 'name'));
   none.onclick = () => chooseNone(tab);
+  none.hidden = !!slotMeta(tab).required; // 內層、下身一定要穿
   const cells = CATALOG[tab].map(item => {
     const b = node('button', undefined, 'style-btn');
     b.type = 'button'; b.dataset.item = item.id; b.setAttribute('aria-pressed', String(entry?.item === item.id)); b.setAttribute('aria-label', `${slotLabel(tab)}：${item.name}`);
     const th = node('span', undefined, 'thumb');
     const color = entry && item.colors.find(c => c.id === entry.color) ? entry.color : item.colors[0].id;
-    th.innerHTML = thumbnail(tab, item.id, color, { open: look.open });
+    fillThumb(th, tab, item, color);
     b.append(th, node('span', item.name, 'name'));
     b.onclick = () => chooseItem(tab, item.id);
     return b;
@@ -164,23 +203,18 @@ function renderWorn() {
     li.append(jump, x); return li;
   }));
 }
-function renderToggles() {
-  const t = $('tuck-toggle'), o = $('open-toggle');
-  t.setAttribute('aria-checked', String(look.tuck)); t.textContent = look.tuck ? '上衣 已紮進' : '上衣 不紮進';
-  o.setAttribute('aria-checked', String(look.open)); o.textContent = look.open ? '外套 敞開' : '外套 扣上';
-}
 function renderSaveButton() {
   const on = saved.some(l => lookKey(l) === lookKey(look)), b = $('save-look');
   b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '已收藏' : '收藏這套';
 }
 function renderUndo() { $('undo').disabled = !past.length; }
-function renderAll() { renderUndo(); renderTabs(); renderGrid(); renderSwatches(); renderWorn(); renderToggles(); renderSaveButton(); }
+function renderAll() { renderUndo(); renderTabs(); renderGrid(); renderSwatches(); renderWorn(); renderSaveButton(); }
 
 function undo() {
   const h = popHistory(past);
   if (!h) return say('沒有更早的步驟了');
   const from = look; past = h.past;
-  apply(h.look, { animate: diffSlots(from, h.look).concat(from.tuck !== h.look.tuck ? ['inner', 'mid'] : [], from.open !== h.look.open ? ['outer'] : []), message: '已回到上一步', record: false });
+  apply(h.look, { animate: diffSlots(from, h.look), message: '已回到上一步', record: false });
 }
 $('undo').onclick = undo;
 addEventListener('keydown', e => {
@@ -189,7 +223,6 @@ addEventListener('keydown', e => {
   e.preventDefault(); undo();
 });
 $('share-look').onclick = async () => {
-  if (isEmptyLook(look)) return say('還沒穿任何東西，先搭一套再分享');
   const url = `${location.origin}${location.pathname}${location.search}#look=${encodeLook(look)}`;
   if (navigator.share) {
     try { await navigator.share({ title: `穿搭試驗室：${lookName(look)}`, url }); return say('已開啟分享'); }
@@ -198,17 +231,18 @@ $('share-look').onclick = async () => {
   try { await navigator.clipboard.writeText(url); say('已複製這套穿搭的連結，貼給朋友就能看到'); }
   catch { say(`無法自動複製，請手動複製網址列的連結`); }
 };
-$('tuck-toggle').onclick = () => replaceLook(withToggle(look, 'tuck', !look.tuck), look.tuck ? '上衣已拉出來，不紮進褲子' : '上衣已紮進褲子');
-$('open-toggle').onclick = () => replaceLook(withToggle(look, 'open', !look.open), look.open ? '外套已扣上' : '外套已敞開');
 $('random-look').onclick = () => { const next = randomLook(); replaceLook(next, `已隨機搭配：${lookName(next)}`); };
-$('undress').onclick = () => { if (isEmptyLook(look)) return say('已經沒有穿任何衣物'); replaceLook(emptyLook(), '已全部脫下'); };
+$('undress').onclick = () => {
+  if (lookKey(look) === lookKey(basicLook())) return say('已經是基本款');
+  replaceLook(basicLook(), '已回到基本款（白 Tee 與深灰西裝褲）');
+};
 $('preset-row').replaceChildren(...PRESETS.map(p => {
   const b = node('button', p.name, 'chip'); b.type = 'button';
   b.onclick = () => replaceLook(cloneLook(p.look), `已套用靈感穿搭：${p.name}`);
   return b;
 }));
 
-// ---------- 收藏（整套 slot 組合 + 開合／紮進）----------
+// ---------- 收藏（整套 slot 組合）----------
 const KEY = 'mj-fitting-looks-v2', OLD_KEY = 'mj-fitting-saved-outfits-v1', MAX_SAVED = 60;
 const dedupe = list => { const seen = new Set(); return list.filter(l => { const k = lookKey(l); if (seen.has(k)) return false; seen.add(k); return true; }); };
 function persist() {
@@ -228,7 +262,7 @@ function loadSaved() {
   }
   try {
     const data = JSON.parse(raw), arr = Array.isArray(data) ? data : data?.looks;
-    return dedupe((Array.isArray(arr) ? arr : []).map(sanitizeLook).filter(l => l && !isEmptyLook(l))).slice(0, MAX_SAVED);
+    return dedupe((Array.isArray(arr) ? arr : []).map(sanitizeLook).filter(Boolean)).slice(0, MAX_SAVED);
   } catch { savedSay('收藏資料格式不正確，已開啟空白清單。'); return []; }
 }
 function renderSaved() {
@@ -236,7 +270,7 @@ function renderSaved() {
   const list = $('saved-list');
   list.replaceChildren(...saved.map(l => {
     const name = lookName(l), art = node('article');
-    const th = node('div', undefined, 'thumb'); th.innerHTML = renderLook(l, { hidden: true, viewBox: '110 20 380 880' });
+    const th = node('div', undefined, 'thumb'); th.append(miniFigure(l));
     const row = node('div', undefined, 'row');
     const wear = node('button', '穿上'); wear.type = 'button'; wear.setAttribute('aria-label', `穿上收藏的搭配：${name}`);
     wear.onclick = () => { replaceLook(cloneLook(l), `已穿上收藏的搭配：${name}`); $('studio').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); };
@@ -254,7 +288,6 @@ function removeSaved(l) {
 }
 $('save-look').onclick = () => {
   const key = lookKey(look), had = saved.some(l => lookKey(l) === key);
-  if (!had && isEmptyLook(look)) return savedSay('還沒穿任何東西，先搭一套再收藏。');
   if (!had && saved.length >= MAX_SAVED) return savedSay(`最多收藏 ${MAX_SAVED} 套，請先移除一些。`);
   const prev = saved;
   saved = had ? saved.filter(l => lookKey(l) !== key) : [...saved, cloneLook(look)];
@@ -274,3 +307,4 @@ $('fit-count').textContent = `${countStyles()} 款・${countColors()} 種配色�
 saved = loadSaved();
 renderAll(); renderSaved();
 $('slot-panel').setAttribute('aria-labelledby', `tab-${tab}`);
+paint();

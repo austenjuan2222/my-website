@@ -21,3 +21,14 @@
 - 照片素材：穿搭頁不再載入 `lab/img/fitting` 的人物與衣物 sprite（只用 `room.webp` 當房間背景），原檔保留；`lab/manual-fit.js` 仍使用 `mannequin.svg`，`lab/manual-fit-core.js` 註解提到 `model.webp` 的裁切，不可刪除。
 - 視覺語言沿用 MotionSites：明亮房間、半透明 FIT 字樣、玻璃卡片。
 - 測試：`node --test scripts/fitting.test.mjs`。
+
+## 2026-12-16 真人照片分層
+
+- 使用者要求：SVG 人台與衣服不好看，要還原原本那位人物的臉，衣服用真實衣服，且各層仍要獨立疊穿。
+- 做法：用 `scripts/build-fitting-layers.py` 把 `lab/img/fitting` 的 14 張模特兒照片（model、model-extra、model-wardrobe、model-lookbook）依臉部位置縮放對齊到同一張 480x1076 畫布，切成透明 WebP 圖層：頭頸（共用，取自第一位模特兒）、9 款內層、4 款外套（附輪廓遮罩）、6 款下身、帽子、包包，共 22 張、約 0.4 MB，並產生 `manifest.json` 與 `lab/fitting-layers.js`。
+- 疊層順序：下身、頭頸、內層、外套、包包、帽子。有外套時，內層用外套輪廓遮罩裁切，擋掉露在外面的袖子與手。
+- 換色：白／灰色系款式（基本 Tee、大學 Tee、亞麻襯衫、連帽上衣、西裝褲）在瀏覽器用 canvas 保留明暗上色（`lab/fitting-tint.js`），其餘款式是照片原色。
+- 移除：SVG 衣物與人台、紮進／敞開開關、鞋子、中層、頸部、眼鏡、手腕、腰帶；內層與下身改為必穿。
+- 分享連結與收藏沿用 `#look=slot-item-color`、`mj-fitting-looks-v2`；舊款式 id 找不到時丟棄並補基本款，v1 的 demo-N 仍可遷移。
+- 已知限制：原始照片的手臂、手與衣襬位置各不相同，切圖後手邊與袖口仍有些許殘邊；下身只到大腿；西裝褲換色時壓縮明暗對比以避免雜訊，因此皺褶較平。
+- 測試：`node --test scripts/fitting.test.mjs scripts/manual-fit.test.mjs`。

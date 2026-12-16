@@ -24,7 +24,7 @@
 
 ## 穿搭試驗室
 
-- [穿搭試驗室](https://austenjuan2222.github.io/my-website/fitting.html)：分層疊穿試衣間，內搭、中層、外套、下身、鞋子、帽子、眼鏡、頸部、包包、手腕、腰帶各自更換，互不影響；可切換紮進褲子、外套敞開／扣上，提供 14 套靈感預設、隨機穿搭與本地收藏。資料與邏輯在 `lab/fitting-wardrobe.js`，測試：`node --test scripts/fitting.test.mjs`。沿用 MotionSites Virtual Fitting 官方 prompt；來源與調整見 `docs/fitting-design-source.md`。目前不提供 WEAR 圖庫、任意衣服試穿或 AI 去背。
+- [穿搭試驗室](https://austenjuan2222.github.io/my-website/fitting.html)：用同一位模特兒的真人照片分層疊穿，內層、外套、下身、帽子、包包各自更換，換外套不會改變底下的上衣；內層與下身必穿，部分白／灰款可換色；提供 14 套靈感預設、隨機穿搭、分享連結與本地收藏。圖層由 `scripts/build-fitting-layers.py` 從 `lab/img/fitting/*.webp` 切出（輸出在 `lab/img/fitting/layers/`），資料與邏輯在 `lab/fitting-wardrobe.js`，測試：`node --test scripts/fitting.test.mjs`。沿用 MotionSites Virtual Fitting 官方 prompt；來源與調整見 `docs/fitting-design-source.md`。照片切圖仍有邊緣與衣襬瑕疵，並非任意衣服的即時合成。
 
 聚餐助手整合附近餐廳抽選、偏好協商與分帳，主要檔案另包含 `lab/dining-nearby.js`、`lab/dining-bill.js`、`lab/dining.css`。`lunch.html`、`split.html` 僅保留舊網址轉址。分帳純邏輯測試：`node scripts/split.test.mjs`。
 

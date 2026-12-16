@@ -1,7 +1,7 @@
 // 首頁作品實驗室的 10 件作品（順序即卡片順序；前三件：AIoT、fitting、fighter）
 export const works = [
   { id: 'aiot', code: 'AIOT LAB', title: '國道車速預報 · AIoT 畢業專題', desc: '用國道 VD 真實車速資料做車速預測：每個偵測器只在本地訓練（聯邦學習），加上差分隱私與 IoT 安全機制，原始資料不出端。', href: 'about.html#aiot', img: 'lab/img/poster-aiot.jpg' },
-  { id: 'fitting', code: 'FITTING LAB', title: '穿搭試驗室', desc: '分層疊穿試衣間：內搭、外套、褲子與配件各自換，收藏喜歡的造型。', href: 'fitting.html', img: 'lab/img/poster-fitting.jpg' },
+  { id: 'fitting', code: 'FITTING LAB', title: '穿搭試驗室', desc: '真人照片分層試衣間：內搭、外套、褲子、帽子與包包各自換，收藏喜歡的造型。', href: 'fitting.html', img: 'lab/img/poster-fitting.jpg' },
   { id: 'fighter', code: 'CYBR FGHT', title: '極限街頭對決', desc: '瀏覽器格鬥小遊戲：鍵盤或觸控出招，打完上排行榜。', href: 'game.html', img: 'lab/img/game.jpg' },
   { id: 'rps', code: 'RPS LIVE', title: '線上猜拳對決', desc: '兩支手機輸入同一個 4 位數房號就能即時猜拳，用 Firebase Realtime Database 同步出拳。', href: 'rps.html', img: 'lab/img/rps.jpg' },
   { id: 'weather', code: 'WTHR TPE', title: '台北天氣預報', desc: '台北即時天氣與未來 7 天預報，資料來自 Open-Meteo，也能改用你的位置。', href: 'weather.html', img: 'lab/img/weather.jpg' },
