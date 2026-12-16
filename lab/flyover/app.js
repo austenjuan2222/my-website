@@ -593,7 +593,10 @@ export async function start() {
     }
     camera.quaternion.setFromEuler(tmpE);
     if (!useLog && world) {
-      const near = THREE.MathUtils.clamp(0.08 * (camera.position.y - heightAt(camera.position.x, camera.position.z)), 8, 400);
+      // 取正下方與周圍 120／400 m 兩圈的最高地形，貼著岩壁飛時 near 不會切進山壁；上限 150 m 小於取樣半徑。
+      let ground = heightAt(camera.position.x, camera.position.z);
+      for (const r of [120, 400]) for (let k = 0; k < 8; k++) ground = Math.max(ground, heightAt(camera.position.x + r * Math.cos(k * Math.PI / 4), camera.position.z + r * Math.sin(k * Math.PI / 4)));
+      const near = THREE.MathUtils.clamp(0.08 * (camera.position.y - ground), 8, 150);
       if (Math.abs(near - camera.near) > camera.near * 0.1) { camera.near = near; camera.updateProjectionMatrix(); }
     }
     sky.position.copy(camera.position);
