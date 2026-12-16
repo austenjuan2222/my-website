@@ -15,9 +15,21 @@ uniform float uFogDensity;   // 海平面消光係數（1/m）
 uniform float uMist;          // 雲霧量 0..1
 uniform float uCloud;         // 高空雲量 0..1
 uniform int uMistSteps;
+uniform int uOceanOct;        // 海面倍頻數（手機減量）
+uniform float uLite;          // 1 = 手機：略過最細的程序細節
 uniform float uCinematic;     // 手動飛行的暖光與遠景層次
 
 const float PI = 3.141592653589793;
+
+// 對數深度：近 8 m、遠 40 萬 m 的 24 位元深度在遠處只剩數十公尺精度，
+// 海岸平原（1–5 m）與海面（1 m）會互相閃爍。三方內建材質自動處理，自訂 shader 要自己寫。
+#ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+uniform float logDepthBufFC;
+varying float vFragDepth;
+#define WRITE_LOG_DEPTH gl_FragDepth = log2(vFragDepth) * logDepthBufFC * 0.5;
+#else
+#define WRITE_LOG_DEPTH
+#endif
 
 float rayleighPhase(float c) { return 0.05968310365946075 * (1.0 + c * c); }
 float hgPhase(float c, float g) {
@@ -90,6 +102,22 @@ float cloudShadow(vec3 wp) {
   float t = (CLOUD_Y - wp.y) / max(uSunDir.y, 0.05);
   vec2 q = wp.xz + uSunDir.xz * t;
   return 1.0 - 0.7 * cloudDensity(q, 4);
+}
+
+
+// 高空雲層：回傳 rgb 與覆蓋度。天空與海面倒影共用，倒影才會有雲。
+vec4 cloudLayer(vec3 ro, vec3 rd, int oct) {
+  if (rd.y <= 0.0 || uCloud < 0.01) return vec4(0.0);
+  float t = (CLOUD_Y - ro.y) / rd.y;
+  if (t <= 0.0) return vec4(0.0);
+  vec2 xz = ro.xz + rd.xz * t;
+  float cosT = dot(rd, uSunDir);
+  float den = cloudDensity(xz, oct);
+  float thick = cloudDensity(xz + uSunDir.xz * 400.0, 4);
+  vec3 lit = uSunColor * (0.75 - 0.45 * thick) * (0.6 + 0.6 * hgPhase(cosT, 0.6) * 12.0) + uAmbient * 1.6;
+  if (uCinematic > 0.5) lit += sunHalo(rd) * (1.0 - thick) * 0.55;
+  float fade = exp(-t / 60000.0) * smoothstep(0.03, 0.14, rd.y);
+  return vec4(lit, den * fade * 0.92);
 }
 
 // ---- 大氣透視：指數高度霧（解析積分）----
@@ -181,18 +209,8 @@ void main() {
   col += uSunColor * 6.0 * smoothstep(0.99996, 0.99999, cosT);
   if (uCinematic > 0.5) col += sunHalo(rd);
   // 高空雲
-  if (rd.y > 0.0 && uCloud > 0.01) {
-    float t = (CLOUD_Y - cameraPosition.y) / rd.y;
-    if (t > 0.0) {
-      vec2 xz = cameraPosition.xz + rd.xz * t;
-      float den = cloudDensity(xz, 5);
-      float thick = cloudDensity(xz + uSunDir.xz * 400.0, 4);
-      vec3 lit = uSunColor * (0.75 - 0.45 * thick) * (0.6 + 0.6 * hgPhase(cosT, 0.6) * 12.0) + uAmbient * 1.6;
-      if (uCinematic > 0.5) lit += sunHalo(rd) * (1.0 - thick) * 0.55;
-      float fade = exp(-t / 60000.0) * smoothstep(0.03, 0.14, rd.y);
-      col = mix(col, lit, den * fade * 0.92);
-    }
-  }
+  vec4 cl = cloudLayer(cameraPosition, rd, 5);
+  col = mix(col, cl.rgb, cl.a);
   col = mist(col, cameraPosition, rd, 40000.0);
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -206,6 +224,9 @@ uniform float uFade;
 #endif
 varying vec3 vWorld;
 varying vec2 vUv;
+#ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+varying float vFragDepth;
+#endif
 void main() {
   vUv = uv;
   vec3 p = position;
@@ -215,6 +236,9 @@ void main() {
   vec4 wp = modelMatrix * vec4(p, 1.0);
   vWorld = wp.xyz;
   gl_Position = projectionMatrix * viewMatrix * wp;
+  #ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+  vFragDepth = 1.0 + gl_Position.w;
+  #endif
 }`;
 
 export const terrainFrag = /* glsl */`
@@ -251,6 +275,10 @@ vec3 blendOrtho(vec3 base, sampler2D detail, vec4 bounds, float feather) {
   return mix(base, texture2D(detail, vec2(uv.x, 1.0 - uv.y)).rgb, alpha);
 }
 void main() {
+  // 每像素覆蓋的地面公尺數；要在任何 discard 之前取導數
+  // 斜視時像素在地面上是長條；取面積平均的邊長，細紋才不會在斜視下全被濾掉
+  vec2 fdx = dFdx(vWorld.xz), fdy = dFdy(vWorld.xz);
+  float fp = max(sqrt(abs(fdx.x * fdy.y - fdx.y * fdy.x)), 0.05);
   if (uIsOuter > 0.5 && vWorld.x > uHole.x && vWorld.x < uHole.y && vWorld.z > uHole.z && vWorld.z < uHole.w) discard;
   // The sea plane is at 1 m. Do not let submerged terrain compete with it
   // in the depth buffer: at long distances 0 m and 1 m can quantize alike.
@@ -280,6 +308,33 @@ void main() {
   alb = max(mix(vec3(l), alb, 0.92), 0.0);
   alb *= vec3(1.03, 1.0, 0.94);   // 正射影像偏青，往自然的橄欖綠修
 
+  // ---- 程序細節：影像只有 28 m/像素，近處補上不超過像素解析度的細紋 ----
+  // 每個波長只在「一個像素遠小於波長」時才加入，所以不會混疊閃爍。
+  float nearK = 1.0 - smoothstep(5000.0, 14000.0, length(vWorld - cameraPosition));
+  if (nearK > 0.0) {
+    float green = clamp((alb.g - alb.r) * 5.0, 0.0, 1.0);
+    float w1 = smoothstep(2.5, 7.0, 24.0 / fp), w2 = smoothstep(2.5, 7.0, 8.0 / fp);
+    vec2 q1 = vWorld.xz / 24.0, q2 = vWorld.xz / 8.0;
+    float a1 = vnoise(q1), a2 = vnoise(q2);
+    alb *= 1.0 + ((a1 - 0.5) * w1 * 0.7 + (a2 - 0.5) * w2 * 0.8 * (1.0 - uLite)) * mix(0.35, 0.9, green) * nearK;
+    if (uLite < 0.5) {
+      // 同一組雜訊傾斜法線，讓斜坡有林冠／岩面的起伏受光
+      float e = 0.3;
+      vec2 gd = vec2(vnoise(q1 + vec2(e, 0.0)) - a1, vnoise(q1 + vec2(0.0, e)) - a1) * w1 * 0.5
+              + vec2(vnoise(q2 + vec2(e, 0.0)) - a2, vnoise(q2 + vec2(0.0, e)) - a2) * w2 * 0.7;
+      n = normalize(n + vec3(-gd.x, 0.0, -gd.y) * nearK * 0.6);
+    }
+  }
+  // 海岸：潮濕深色沙、白浪線（只在海拔 1–4.5 m 的窄帶）
+  float shore = 1.0 - smoothstep(1.0, 4.5, vWorld.y);
+  if (shore > 0.0) {
+    float surge = fbm(vWorld.xz / 7.0 + vec2(uTime * 0.25, -uTime * 0.15), 2);
+    float line = smoothstep(0.5, 0.8, surge + (1.0 - smoothstep(1.0, 2.0, vWorld.y)) * 0.55);
+    float res = smoothstep(1.5, 5.0, 7.0 / fp);
+    alb *= mix(1.0, 0.72, shore);
+    alb = mix(alb, vec3(0.92, 0.95, 0.96), line * shore * res * 0.75);
+  }
+
   float sh = 1.0, ao = 1.0;
   if (uIsOuter < 0.5) {
     sh = texture2D(uShadow, g).r;
@@ -301,49 +356,90 @@ void main() {
   float dist = length(rd);
   col = mist(col, cameraPosition, rd / dist, dist);
   gl_FragColor = vec4(col, 1.0);
+  WRITE_LOG_DEPTH
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 
 export const waterFrag = /* glsl */`
 ${common}
+uniform sampler2D uCoast;     // 到陸地的距離（0..6000 m 正規化）
+uniform vec4 uCoastBounds;
 varying vec3 vWorld;
 varying vec2 vUv;
-vec2 waveGrad(vec2 p) {
-  vec2 g = vec2(0.0);
-  float a = 1.0, f = 1.0 / 38.0;
+// 海面斜率場：7 個倍頻的等向雜訊（波長 160 m → 2.5 m），每個倍頻旋轉方向並依色散速度漂移。
+// 每個倍頻只在波長遠大於像素時才算入法線；沒解析的斜率變異不丟掉，而是累加成粗糙度（Toksvig 式），
+// 所以遠處高光是變寬變柔而不是混疊閃爍，近處仍有穩定移動的細閃光。
+// 回傳外觀法線斜率（較寬鬆）；gg 為太陽閃光法線斜率（較嚴格）。
+vec2 oceanSlope(vec2 xz, float fp, out vec2 gg, out float lost) {
+  vec2 gr = vec2(0.0);
+  gg = vec2(0.0);
+  lost = 0.0;
+  float lam = 160.0;
+  mat2 R = mat2(0.8, 0.6, -0.6, 0.8);
   vec2 dir = vec2(0.8, 0.6);
-  for (int i = 0; i < 5; i++) {
-    float ph = dot(dir, p) * f + uTime * (1.3 + float(i) * 0.35);
-    g += dir * cos(ph) * a * f;
-    dir = mat2(0.6, -0.8, 0.8, 0.6) * dir;
-    f *= 1.9; a *= 0.55;
+  vec2 p = xz;
+  for (int i = 0; i < 7; i++) {
+    if (i >= uOceanOct) { lost += 0.0017; continue; }   // 略過的倍頻當成粗糙度
+    vec2 q = (p + dir * uTime * 0.75 * sqrt(lam)) / (lam * 0.5);
+    float e = 0.25;
+    vec2 g = vec2(vnoise(q + vec2(e, 0.0)) - vnoise(q - vec2(e, 0.0)),
+                  vnoise(q + vec2(0.0, e)) - vnoise(q - vec2(0.0, e))) / (2.0 * e);
+    g *= 0.05;                                    // 每倍頻斜率均方根約 0.035（平坦斜率譜）
+    float w = smoothstep(2.0, 6.0, lam / fp);
+    float wg = smoothstep(3.5, 10.0, lam / fp);
+    gr += g * w;
+    gg += g * wg;
+    lost += (1.0 - wg) * 0.0017;                  // 該倍頻的期望斜率變異（Beckmann m²）
+    p = R * p + 17.3;
+    dir = R * dir;
+    lam *= 0.5;
   }
-  return g;
+  return gr;
 }
 void main() {
   vec3 rd0 = vWorld - cameraPosition;
   float dist = length(rd0);
   vec3 rd = rd0 / dist;
-  float k = 1.0 / (1.0 + dist / 1800.0);   // 遠處降低波浪強度避免閃爍
-  vec2 p1 = vWorld.xz / 9.0 + vec2(uTime * 0.35, uTime * 0.2);
-  vec2 p2 = vWorld.xz / 3.7 - vec2(uTime * 0.25, -uTime * 0.4);
-  float e = 0.35;
-  vec2 gr = vec2(fbm(p1 + vec2(e, 0.0), 3) - fbm(p1 - vec2(e, 0.0), 3), fbm(p1 + vec2(0.0, e), 3) - fbm(p1 - vec2(0.0, e), 3)) * 0.22
-          + vec2(vnoise(p2 + vec2(e, 0.0)) - vnoise(p2 - vec2(e, 0.0)), vnoise(p2 + vec2(0.0, e)) - vnoise(p2 - vec2(0.0, e))) * 0.08
-          + waveGrad(vWorld.xz) * 0.25;
-  gr *= k * (1.0 - smoothstep(2500.0, 12000.0, dist));
+  vec2 dx = dFdx(vWorld.xz), dy = dFdy(vWorld.xz);
+  float fp = max(max(length(dx), length(dy)), 0.05);   // 每像素覆蓋的水面公尺數
+  vec2 gg; float lost;
+  vec2 gr = oceanSlope(vWorld.xz, fp, gg, lost);
+  float farFlat = 1.0 - smoothstep(8000.0, 30000.0, dist);   // 極遠處是平的，只剩天空倒影
+  gr *= farFlat; gg *= farFlat;
+  vec3 ng = normalize(vec3(-gg.x, 1.0, -gg.y));
   vec3 n = normalize(vec3(-gr.x, 1.0, -gr.y));
   vec3 r = reflect(rd, n);
   r.y = abs(r.y);
-  float fres = 0.02 + 0.98 * pow(1.0 - max(dot(n, -rd), 0.0), 5.0);
-  vec3 deep = vec3(0.006, 0.028, 0.045) * (uAmbient * 1.4 + uSunColor * max(uSunDir.y, 0.0) * 0.35);
-  vec3 col = mix(deep, skyRadiance(normalize(r + vec3(0.0, 0.02, 0.0))), fres * 0.9);
-  float spec = pow(max(dot(r, uSunDir), 0.0), 900.0) * 30.0 + pow(max(dot(r, uSunDir), 0.0), 60.0) * 0.25;
+  float cosV = max(dot(n, -rd), 0.0);
+  float fres = 0.02 + 0.98 * pow(1.0 - cosV, 5.0);
+  // 近岸淺水：由陸地距離場得到青綠色淺灘，外海深藍
+  vec2 cuv = (vWorld.xz - uCoastBounds.xz) / (uCoastBounds.yw - uCoastBounds.xz);
+  float coast = (cuv.x < 0.0 || cuv.x > 1.0 || cuv.y < 0.0 || cuv.y > 1.0) ? 1.0 : texture2D(uCoast, cuv).r;
+  float shelf = exp(-coast * 6000.0 / 2200.0);
+  vec3 lightK = uAmbient * 1.4 + uSunColor * max(uSunDir.y, 0.0) * 0.35;
+  vec3 deep = vec3(0.006, 0.028, 0.045) * lightK;
+  vec3 shallow = vec3(0.030, 0.150, 0.150) * lightK;
+  vec3 body = mix(deep, shallow, shelf * 0.85);
+  vec3 rg = reflect(rd, ng);
+  rg.y = abs(rg.y);
+  vec3 refl = skyRadiance(normalize(rg + vec3(0.0, 0.02, 0.0)));
+  if (uLite < 0.5) {   // 手機省略雲倒影
+    vec4 cl = cloudLayer(vWorld, r, 4);
+    refl = mix(refl, cl.rgb, cl.a);
+  }
+  vec3 col = mix(body, refl, fres * 0.9);
+  // 太陽高光：被濾掉的細浪使高光變寬變暗（能量守恆），遠處不再一閃一閃
+  vec3 hv = normalize(uSunDir - rd);
+  float ch = max(dot(ng, hv), 1e-3);
+  float m2 = 0.002 + lost;                       // Beckmann 粗糙度（斜率變異）
+  float D = exp(-(1.0 - ch * ch) / (ch * ch * m2)) / (3.14159 * m2 * ch * ch * ch * ch);
+  float spec = D * 0.06 * smoothstep(0.0, 0.08, uSunDir.y);
   col += uSunColor * spec * cloudShadow(vWorld);
   col = aerial(col, cameraPosition, vWorld);
   col = mist(col, cameraPosition, rd, dist);
   gl_FragColor = vec4(col, 1.0);
+  WRITE_LOG_DEPTH
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;

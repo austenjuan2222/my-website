@@ -49,7 +49,7 @@ export function streamTerrain({ index, inner, scene, material, gridGeometry, nor
     tiles.push({ entry, mesh, coarse, box, tries: 0, retry: 0, touched: 0 });
   }
   const active = new Set();
-  const limit = mobile ? 4 : 8;
+  const limit = mobile ? 5 : 16;
   let loading = 0, nextCheck = 0;
   let queue = [];
   const frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
@@ -150,7 +150,7 @@ export function streamTerrain({ index, inner, scene, material, gridGeometry, nor
     for (const t of tiles) if (t.controller && !queue.includes(t)) t.controller.abort();
     const pending = queue.filter(t => !active.has(t) && t.tries < 2);
     for (const t of pending) {
-      if (loading >= 2) break;
+      if (loading >= (mobile ? 2 : 3)) break;
       if (!t.controller && now >= t.retry) load(t);
     }
     const state = document.body.dataset;
