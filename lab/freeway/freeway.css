@@ -43,7 +43,14 @@ button:active,.home:active{transform:scale(.97)}
 #twin-panel-details h2{margin:12px 0 6px}
 #panel.collapsed #twin-panel-details,
 #panel.road-selected>:not(#road-selection){display:none}
-#road-selection .twin-summary{margin-bottom:0}
+#road-selection .twin-summary{margin-bottom:3px}
+.road-directions h2::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#6de3fe}
+#road-heading-1::before{background:#ffd281}
+.road-weather-summary{display:flex;justify-content:space-between;align-items:baseline;gap:9px;margin-top:7px;padding-top:7px;
+  border-top:1px solid var(--line-strong)}
+.road-weather-summary>div{text-align:right}
+#road-weather{font-size:14px;font-weight:650}
+#road-sim-note{margin-top:5px}
 #road-selection .road-meta{color:var(--muted);font-size:11px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
 .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
 .row span:first-child{color:var(--muted)}

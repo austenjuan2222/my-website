@@ -1,4 +1,4 @@
-﻿import { mapDistanceKm } from './app.js?v=20261217-road-lookup';
+﻿import { mapDistanceKm } from './app.js?v=20261218-road-directions';
 import { attachFreeFlight } from './free-flight.js?v=20261217-coast';
 import { installTaiwan3D } from './taiwan-3d.js?v=20261217-color';
 import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261217-blender';
