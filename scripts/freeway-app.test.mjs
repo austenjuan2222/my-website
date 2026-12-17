@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp, speedColor, summarize, fmtDataTime, compass, mapDistanceKm } from '../lab/freeway/app.js';
+import { createApp, speedColor, summarize, fmtDataTime, compass, mapDistanceKm, nearestRoadPoint } from '../lab/freeway/app.js';
 
 test('speedColor thresholds', () => {
   assert.equal(speedColor(80), '#5df0a8');
@@ -29,6 +29,15 @@ test('fmtDataTime / compass / distance', () => {
   assert.equal(compass(240), '西南');
   assert.equal(compass(359), '北');
   assert.ok(Math.abs(mapDistanceKm([121, 25], [121, 26]) - 111) < 1);
+});
+
+test('road hit uses the nearest line, including its actual pick coordinates', () => {
+  const near = { path: [[2, 0], [2, 0], [10, 0]] };
+  const far = { path: [[0, 8], [10, 8]] };
+  const project = ([x, y]) => ({ x: x * 2, y: y * 2 });
+  assert.deepEqual(nearestRoadPoint({ x: 9, y: 3 }, [far, near], project), { section: near, point: [4.5, 0] });
+  assert.deepEqual(nearestRoadPoint({ x: -4, y: 0 }, [near], project), { section: near, point: [2, 0] });
+  assert.equal(nearestRoadPoint({ x: 9, y: 3 }, [], project), null);
 });
 
 test('weather refresh uses current center and ignores older responses', async () => {
