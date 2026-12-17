@@ -1,5 +1,6 @@
 ﻿import { attachFreeFlight } from './free-flight.js?v=20261217-twin';
 import { installTaiwan3D } from './taiwan-3d.js?v=20261217-twin';
+import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261217-blender';
 
 const TAIWAN = [[118.1, 21.86], [122.07, 26.42]];
 const CLIFF = [121.6904, 24.2145];
@@ -12,9 +13,10 @@ const PLACES = new Map([
   ['嘉義縣', [120.2912, 23.4589]], ['臺南市', [120.2026, 22.9966]], ['高雄市', [120.3088, 22.6273]],
   ['屏東縣', [120.4880, 22.6734]], ['宜蘭縣', [121.7533, 24.7560]], ['花蓮縣', [121.6060, 23.9910]],
   ['臺東縣', [121.1502, 22.7554]], ['澎湖縣', [119.5667, 23.5655]], ['金門縣', [118.3215, 24.4318]],
-  ['連江縣', [119.9495, 26.1588]], ['清水斷崖', CLIFF], ['臺北 101', [121.5645, 25.0340]],
+  ['連江縣', [119.9495, 26.1588]], ['清水斷崖', CLIFF],
   ['太魯閣', [121.6110, 24.1580]], ['玉山', [120.9573, 23.4700]], ['小琉球', [120.3734, 22.3423]],
   ['綠島', [121.4834, 22.6695]], ['蘭嶼', [121.5480, 22.0480]],
+  ...LANDMARKS.map(({ name, center }) => [name, center]),
 ]);
 
 const normalize = (text) => text.trim().replaceAll('台', '臺').replace(/\s+/g, '').toLowerCase();
@@ -23,6 +25,8 @@ export function locatePlace(text) {
   const key = normalize(text);
   if (!key) return null;
   if (key === '馬祖') return ['連江縣', PLACES.get('連江縣')];
+  if (key === '101') return ['臺北 101', PLACES.get('臺北 101')];
+  if (key === '85' || key === '85大樓') return ['高雄 85 大樓', PLACES.get('高雄 85 大樓')];
   return [...PLACES].find(([name]) => normalize(name) === key)
     ?? [...PLACES].find(([name]) => normalize(name).startsWith(key)) ?? null;
 }
@@ -42,6 +46,11 @@ export function installTwinUI(app) {
   const params = new URLSearchParams(location.search);
   const satelliteButton = $('twin-satellite');
   let satellite = params.get('place') === 'cliff';
+  let detailed = false;
+  let landmarks = [];
+  const refreshDetailLabel = () => {
+    modelStatus.textContent = landmarks[0]?.name ?? (detailed ? '3D 建物圖層' : '放大看 3D 建物');
+  };
 
   for (const name of PLACES.keys()) $('twin-places').append(new Option(name));
   if (narrow.matches) {
@@ -69,9 +78,10 @@ export function installTwinUI(app) {
 
   const view3D = installTaiwan3D(map, {
     reducedMotion, isFlying: () => flight.active,
-    onDetail: (detail) => { modelStatus.textContent = detail ? '3D 建物圖層' : '放大看 3D 建物'; },
+    onDetail: (detail) => { detailed = detail; refreshDetailLabel(); },
     onTerrain: () => app.setTerrainView(Boolean(map.getTerrain())),
   });
+  installBlenderLandmarks(map, (shown) => { landmarks = shown; refreshDetailLabel(); });
   map.on('twin:locate', () => flight.stop());
 
   function refreshSatellite() {
@@ -108,9 +118,11 @@ export function installTwinUI(app) {
     });
   }
 
-  function goTo(center, zoom = 16) {
+  function goTo(center, zoom = 16, landmark) {
     flight.stop();
-    map.easeTo({ center, zoom, pitch: zoom >= 14 ? 60 : 36,
+    const framing = landmark ? { pitch: 55, bearing: landmark.id === 'taipei-101' ? 18 : 8,
+      offset: [0, landmark.id === 'taipei-101' ? 88 : 59] } : { pitch: zoom >= 14 ? 60 : 36 };
+    map.easeTo({ center, zoom, ...framing,
       duration: reducedMotion ? 0 : 950 });
   }
 
@@ -130,7 +142,8 @@ export function installTwinUI(app) {
       return;
     }
     input.value = place[0];
-    goTo(place[1], place[0] === '清水斷崖' ? 15 : 16);
+    const landmark = LANDMARKS.find(({ name }) => name === place[0]);
+    goTo(place[1], place[0] === '清水斷崖' ? 15 : landmark ? 15.8 : 16, landmark);
   });
   input.addEventListener('input', () => input.setCustomValidity(''));
 
@@ -148,6 +161,12 @@ export function installTwinUI(app) {
   map.on('moveend', showCliffReference);
 
   map.once('load', () => {
+    const landmark = LANDMARKS.find(({ id }) => id === params.get('landmark'));
+    if (landmark) {
+      input.value = landmark.name;
+      goTo(landmark.center, 15.8, landmark);
+      return;
+    }
     const cliff = params.get('place') === 'cliff';
     const lon = Number(params.get('lon'));
     const lat = Number(params.get('lat'));

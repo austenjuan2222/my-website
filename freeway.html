@@ -27,6 +27,7 @@
 <link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet"/>
 <link href="lab/freeway/freeway.css?v=20261217-twin" rel="stylesheet"/>
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script type="importmap">{"imports":{"three":"./lab/lib/three/three.module.min.js"}}</script>
 </head>
 <body data-tool="freeway">
 <a class="sr-only" href="#panel">跳至路況面板</a>
@@ -95,13 +96,13 @@
   <div class="row"><span>今日日落</span><span id="sunset">—</span></div>
 
   <button id="tilt" type="button">切換傾斜視角</button>
-  <p class="note">車輛位置為路段車速驅動的模擬。建物依地圖資料擠出，部分高度為估算。<br/>路況及天氣：高速公路局、Open-Meteo。</p>
+  <p class="note">車輛位置為路段車速驅動的模擬。臺北 101 和高雄 85 大樓採 Blender 外觀模型。其他建物依地圖輪廓與高度資料生成，部分高度為估算。<br/>路況及天氣：高速公路局、Open-Meteo。</p>
 </aside>
 
 <script>window.FREEWAY_LIVE_ENDPOINT = 'https://freeway-live.austenjuan4.workers.dev';</script>
 <script type="module">
   import { createApp } from './lab/freeway/app.js?v=20261217-twin';
-  import { installTwinUI } from './lab/freeway/twin-ui.js?v=20261217-twin';
+  import { installTwinUI } from './lab/freeway/twin-ui.js?v=20261217-blender';
   window.__freeway = createApp({ mapEl: 'map', overlayCanvas: document.getElementById('overlay-canvas') });
   installTwinUI(window.__freeway);
 </script>
