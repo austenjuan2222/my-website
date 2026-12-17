@@ -5,7 +5,7 @@ import { buildNetwork } from './sim-core.js';
 import { sunPosition, sunsetTime, glowIndex, weatherFactor } from './sky-core.js';
 
 export const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
-export const STYLE_URL_DAY = 'https://tiles.openfreemap.org/styles/positron';
+export const STYLE_URL_DAY = 'https://tiles.openfreemap.org/styles/bright';
 
 /** 依太陽高度決定地圖要用白天（亮色）或夜晚（暗色）底圖；民用曙暮光 −4° 為界。 */
 export function mapModeFor(sunAltitudeDeg) {

@@ -1,5 +1,5 @@
 ﻿import { attachFreeFlight } from './free-flight.js?v=20261217-twin';
-import { installTaiwan3D } from './taiwan-3d.js?v=20261217-twin';
+import { installTaiwan3D } from './taiwan-3d.js?v=20261217-color';
 import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261217-blender';
 
 const TAIWAN = [[118.1, 21.86], [122.07, 26.42]];
