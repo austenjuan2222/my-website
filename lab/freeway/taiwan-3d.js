@@ -14,6 +14,13 @@ const terrainSource = {
 
 const height = ['max', 3, ['to-number', ['coalesce', ['get', 'render_height'], 6], 6]];
 const base = ['max', 0, ['min', height, ['to-number', ['get', 'render_min_height'], 0]]];
+// Stable facade colors for footprints that have no mapped color.
+const facade = ['%', ['to-number', ['id'], 0], 5];
+const facadeColor = ['interpolate', ['linear'], height,
+  6, ['to-color', ['match', facade, 0, '#cfb290', 1, '#e1c6a4', 2, '#c3866e', 3, '#b8bfaf', '#9cb6bd']],
+  45, ['to-color', ['match', facade, 0, '#c6ad93', 1, '#d3c5b2', 2, '#b88e83', 3, '#a9b3b0', '#86a4b3']],
+  160, ['to-color', ['match', facade, 0, '#80a7b7', 1, '#a3b9c5', 2, '#7299a7', 3, '#879cb2', '#8ab4b1']],
+];
 const buildingLayer = {
   id: BUILDING_ID,
   type: 'fill-extrusion',
@@ -22,7 +29,7 @@ const buildingLayer = {
   minzoom: BUILDING_ZOOM,
   filter: ['!', ['has', 'hide_3d']],
   paint: {
-    'fill-extrusion-color': ['interpolate', ['linear'], height, 6, '#8d9a96', 65, '#92a6b0', 180, '#aabdc4'],
+    'fill-extrusion-color': ['to-color', ['get', 'colour'], facadeColor],
     'fill-extrusion-height': height,
     'fill-extrusion-base': base,
     'fill-extrusion-opacity': 1,
@@ -89,6 +96,16 @@ export function installTaiwan3D(map, {
   function installLayers() {
     if (disposed || !map.getSource('openmaptiles')) return;
     if (!map.getLayer(BUILDING_ID)) {
+      // OpenFreeMap Dark uses landuse_park; Bright uses park and landcover-grass-park.
+      if (map.getLayer('landuse_park')) {
+        if (map.getLayer('background')) map.setPaintProperty('background', 'background-color', '#182822');
+        map.setPaintProperty('landuse_park', 'fill-color', '#234031');
+        if (map.getLayer('landcover_wood')) {
+          map.setPaintProperty('landcover_wood', 'fill-pattern', null);
+          map.setPaintProperty('landcover_wood', 'fill-color', '#294736');
+        }
+        if (map.getLayer('water')) map.setPaintProperty('water', 'fill-color', '#172e43');
+      }
       const labels = map.getStyle().layers.find((layer) => layer.type === 'symbol');
       map.addLayer(buildingLayer, labels?.id);
     }
