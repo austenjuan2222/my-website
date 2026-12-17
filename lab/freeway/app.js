@@ -2,6 +2,8 @@
 // 純函式（speedColor / summarize / fmtDataTime / fmtClock）可在 node 測試；DOM 與 maplibre 只在 createApp 內使用。
 import { speedFor } from './data-core.js';
 import { buildNetwork } from './sim-core.js';
+import { createRoadDirectionIndex } from './road-directions.js?v=20261218-road-directions';
+import { createRoadVehicles } from './road-vehicles.js?v=20261218-road-directions';
 import { sunPosition, sunsetTime, glowIndex, weatherFactor } from './sky-core.js';
 
 export const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
@@ -131,7 +133,12 @@ export function createApp({ mapEl, overlayCanvas }) {
 
   const mapLoaded = new Promise((res) => map.once('load', res));
   let roadSelection = null;
-  const selectedRoadFilter = () => ['==', ['get', 'id'], roadSelection?.section.id ?? ''];
+  let roadDirections = new Map();
+  let trafficSegments = new Map();
+  const vehicles = createRoadVehicles(map, reduced);
+  const selectedRoadFilter = () => ['in', ['get', 'id'], ['literal',
+    roadSelection?.directions.map(({ section }) => section?.id).filter(Boolean) ?? [],
+  ]];
 
   function geojson() {
     return {
@@ -206,21 +213,35 @@ export function createApp({ mapEl, overlayCanvas }) {
 
   function renderRoadTraffic() {
     if (!roadSelection) return;
-    const { section } = roadSelection;
-    const observed = app.live?.s?.[section.id]?.[0];
-    const measured = Number.isFinite(observed) && observed > 0;
-    $('road-speed').textContent = measured ? `${Math.round(observed)} km/h` : '無車速資料';
+    const animated = [];
+    let hasMeasurement = false;
+    for (let i = 0; i < 2; i++) {
+      const row = roadSelection.directions[i];
+      $(`road-direction-${i}`).hidden = !row;
+      if (!row) continue;
+      $(`road-heading-${i}`).textContent = DIRECTIONS[row.direction] || '路段車速';
+      const observed = row.section && app.live?.s?.[row.section.id]?.[0];
+      const measured = Number.isFinite(observed) && observed > 0;
+      $(`road-speed-${i}`).textContent = measured ? `${Math.round(observed)} km/h` : '無車速資料';
+      if (!measured) continue;
+      hasMeasurement = true;
+      const segment = trafficSegments.get(row.section.id);
+      if (segment) animated.push({ segment, speed: observed, tone: i });
+    }
     const time = app.liveKind === 'snapshot' ? `${app.live.t?.slice(0, 10) || ''} ` : '';
     const kind = app.liveKind === 'snapshot' ? '快照' : app.liveFailed ? '上次即時資料' : '即時';
-    $('road-traffic-time').textContent = measured ? `${time}${fmtDataTime(app.live.t)}（${kind}）` : '';
+    $('road-traffic-time').textContent = hasMeasurement ? `${time}${fmtDataTime(app.live.t)}（${kind}）` : '';
+    $('road-sim-note').hidden = !animated.length;
+    vehicles.setRoads(animated);
   }
 
   function selectRoad(section, point) {
     const [lng, lat] = point;
-    const selection = { section, point };
+    const directions = roadDirections.get(section.id) ?? [{ direction: section.dir, section }];
+    const selection = { point, directions };
     roadSelection = selection;
-    $('road-title').textContent = section.name || section.road;
-    $('road-location').textContent = [DIRECTIONS[section.dir], `${lat.toFixed(3)}°N · ${lng.toFixed(3)}°E`].filter(Boolean).join(' · ');
+    $('road-title').textContent = (section.name || section.road).replace('到', ' ↔ ');
+    $('road-location').textContent = `${lat.toFixed(3)}°N · ${lng.toFixed(3)}°E`;
     $('road-weather').textContent = '載入中…';
     $('road-visibility').textContent = '';
     $('panel').classList.add('road-selected');
@@ -244,6 +265,7 @@ export function createApp({ mapEl, overlayCanvas }) {
   function clearRoad() {
     if (!roadSelection) return;
     roadSelection = null;
+    vehicles.setRoads([]);
     $('road-selection').hidden = true;
     $('panel').classList.remove('road-selected');
     if (map.getLayer(ROAD_HIGHLIGHT)) map.setFilter(ROAD_HIGHLIGHT, selectedRoadFilter());
@@ -256,8 +278,14 @@ export function createApp({ mapEl, overlayCanvas }) {
     const hits = map.queryRenderedFeatures([[x - radius, y - radius], [x + radius, y + radius]], { layers: ['freeway-line'] });
     const candidates = new Set(hits.map(({ properties }) => app.secById.get(properties.id)).filter(Boolean));
     const nearest = nearestRoadPoint(point, candidates, (lngLat) => map.project(lngLat));
-    if (nearest) selectRoad(nearest.section, nearest.point);
-    else clearRoad();
+    if (!nearest) {
+      clearRoad();
+      return;
+    }
+    selectRoad(nearest.section, nearest.point);
+    if (map.getZoom() < 13.25) {
+      map.easeTo({ center: nearest.point, zoom: 13.25, duration: reduced ? 0 : 500 });
+    }
   }
 
   function flyTo(section) {
@@ -272,6 +300,8 @@ export function createApp({ mapEl, overlayCanvas }) {
     app.sections = (j.sections || []).filter((s) => s.path && s.path.length >= 2);
     app.net = buildNetwork(app.sections);
     app.secById = new Map(app.sections.map((s) => [s.id, s]));
+    roadDirections = createRoadDirectionIndex(app.sections);
+    trafficSegments = new Map(app.net.segs.map(segment => [segment.id, segment]));
   }
 
   async function loadLive() {
@@ -350,6 +380,7 @@ export function createApp({ mapEl, overlayCanvas }) {
     }
     app.weather = w;
     renderWeather();
+    if (!$('terrain-stars').hidden) map.triggerRepaint?.();
   }
 
   function getWeather() {
@@ -483,7 +514,10 @@ export function createApp({ mapEl, overlayCanvas }) {
       refreshTimer = setTimeout(tick, app.liveKind === 'live' && !app.liveFailed ? 60000 : 15000);
     };
     refreshTimer = setTimeout(tick, app.liveKind === 'live' ? 60000 : 15000);
-    map.on?.('style.load', () => ensureLayer());
+    map.on?.('style.load', () => {
+      ensureLayer();
+      vehicles.restore();
+    });
     // 分頁在背景時瀏覽器會延後計時器；切回來時立刻更新一次
     document.addEventListener?.('visibilitychange', onVisible);
     const detail = { map, net: app.net, getTargetSpeeds, getWeather };
@@ -493,6 +527,7 @@ export function createApp({ mapEl, overlayCanvas }) {
   })();
 
   app.ready = ready;
+  app.getWeather = getWeather;
   app.setTerrainView = (active) => {
     if (app.terrainView === active) return;
     app.terrainView = active;

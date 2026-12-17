@@ -15,7 +15,8 @@ button:active,.home:active{transform:scale(.97)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .home{transition:transform .16s ease-out,border-color .16s ease-out}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#map,#sky-canvas,#overlay-canvas{position:fixed;inset:0;width:100%;height:100%}
+#map,#terrain-stars,#sky-canvas,#overlay-canvas{position:fixed;inset:0;width:100%;height:100%}
+#terrain-stars{pointer-events:none;background:linear-gradient(#101e35,#344b61 44%,#344b61)}
 #sky-canvas,#overlay-canvas{pointer-events:none}
 #sky-canvas{z-index:1}
 #overlay-canvas{z-index:2}
@@ -43,7 +44,14 @@ button:active,.home:active{transform:scale(.97)}
 #twin-panel-details h2{margin:12px 0 6px}
 #panel.collapsed #twin-panel-details,
 #panel.road-selected>:not(#road-selection){display:none}
-#road-selection .twin-summary{margin-bottom:0}
+#road-selection .twin-summary{margin-bottom:3px}
+.road-directions h2::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#6de3fe}
+#road-heading-1::before{background:#ffd281}
+.road-weather-summary{display:flex;justify-content:space-between;align-items:baseline;gap:9px;margin-top:7px;padding-top:7px;
+  border-top:1px solid var(--line-strong)}
+.road-weather-summary>div{text-align:right}
+#road-weather{font-size:14px;font-weight:650}
+#road-sim-note{margin-top:5px}
 #road-selection .road-meta{color:var(--muted);font-size:11px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
 .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
 .row span:first-child{color:var(--muted)}
@@ -96,7 +104,8 @@ body:not(.twin-tools-open) .maplibregl-ctrl-top-right{display:none}
 .twin-flight-buttons button{min-height:44px;padding:5px 8px;border:1px solid var(--line-strong);border-radius:999px;background:#25324e;color:var(--ink);
   font-size:12px;font-weight:650;white-space:nowrap;touch-action:none;user-select:none}
 .twin-flight-buttons button:active,.twin-flight-buttons button.holding{background:var(--accent);color:#092019}
-.twin-terrain :is(#overlay-canvas,#sky-canvas,.fallback-sky){visibility:hidden}
+.twin-terrain :is(#overlay-canvas,#sky-canvas,.fallback-sky),
+body:has(#terrain-stars:not([hidden])) :is(#sky-canvas,.fallback-sky){visibility:hidden}
 #twin-cliff-film{position:fixed;inset:0;margin:auto;width:min(640px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;
   border:1px solid var(--line-strong);border-radius:16px;background:#101923;color:var(--ink);padding:16px}
 #twin-cliff-film::backdrop{background:rgba(3,9,14,.72)}
