@@ -19,6 +19,7 @@ uniform int uOceanOct;        // 海面倍頻數（手機減量）
 uniform float uLite;          // 1 = 手機：略過最細的程序細節
 uniform float uCinematic;     // 手動飛行的暖光與遠景層次
 uniform float uCliffPreview;  // 清水斷崖航線
+uniform float uCliffPhotoLight; // 清水斷崖實拍照的晴朗上午色調
 
 const float PI = 3.141592653589793;
 
@@ -39,6 +40,9 @@ float hgPhase(float c, float g) {
 }
 
 vec3 skyRadiance(vec3 dir) {
+  if (uCliffPhotoLight > 0.5) {
+    return mix(vec3(0.58, 0.92, 1.65), vec3(0.11, 0.41, 1.26), smoothstep(0.0, 0.31, dir.y));
+  }
   vec3 up = vec3(0.0, 1.0, 0.0);
   float zenithAngle = acos(max(0.0, dot(up, dir)));
   float inv = 1.0 / (cos(zenithAngle) + 0.15 * pow(93.885 - ((zenithAngle * 180.0) / PI), -1.253));
@@ -355,7 +359,8 @@ void main() {
     n = normalize(n - (1.2 + rockBand * 1.4) * nearby * grad / max(1.0, length(grad)));
     vec3 stone = (vec3(l) * 0.77 + vec3(0.031, 0.036, 0.042))
       * (0.82 + 0.33 * smoothstep(0.30, 0.63, rock.x) + 0.36 * rock.y);
-    alb = mix(alb, stone, 0.89 * rockBand) * (1.0 + nearby * (0.74 * (rock.x - 0.47) + 0.16 * (rock.y - 0.5)));
+    float exposed = 1.0 - smoothstep(0.01, 0.08, alb.g - alb.r);
+    alb = mix(alb, stone, 0.58 * exposed * rockBand) * (1.0 + nearby * (0.54 * (rock.x - 0.47) + 0.16 * (rock.y - 0.5)));
   }
   nearK *= 1.0 - nearby;
   if (nearK > 0.0) {
@@ -396,6 +401,7 @@ void main() {
     amb *= mix(vec3(1.0), vec3(0.87, 0.94, 1.06), warm);
   }
   vec3 col = alb * (direct + amb) * uLightNorm;
+  if (uCliffPhotoLight > 0.5) col *= vec3(0.46, 0.52, 0.46);
 
   // 海面以下交給海面材質
   col = aerial(col, cameraPosition, vWorld);
@@ -491,6 +497,7 @@ void main() {
     refl = mix(refl, cl.rgb, cl.a * (1.0 - localSea));
   }
   vec3 col = mix(body, refl, fres * 0.9);
+  if (uCliffPhotoLight > 0.5) col = mix(vec3(0.001, 0.108, 0.288), refl, fres * 0.18);
   // 太陽高光：被濾掉的細浪使高光變寬變暗（能量守恆），遠處不再一閃一閃
   vec3 hv = normalize(uSunDir - rd);
   float ch = max(dot(ng, hv), 1e-3);
@@ -504,7 +511,8 @@ void main() {
       vec2 p = vWorld.xz;
       float chop = fbm(p / vec2(17.0, 10.0) + vec2(uTime * 0.14, 0.0), uLite > 0.5 ? 2 : 4);
       float shoal = (1.0 - smoothstep(28.0, 470.0, shore)) * (0.67 + 0.57 * chop);
-      col = mix(col, col * vec3(0.52, 1.42, 1.33) + vec3(0.001, 0.085, 0.066), localSea * shoal * 0.83);
+      vec3 shallowTint = mix(vec3(0.001, 0.085, 0.066), vec3(0.001, 0.043, 0.025), uCliffPhotoLight);
+      col = mix(col, col * vec3(0.52, 1.42, 1.33) + shallowTint, localSea * shoal * 0.83);
       if (shore < 78.0) {
         float froth = fbm(p * 0.31 - vec2(0.18, 0.11) * uTime, uLite > 0.5 ? 2 : 3);
         float front = 0.5 + 0.5 * cos(shore * 0.23 + uTime * 1.6 + chop * 7.0);

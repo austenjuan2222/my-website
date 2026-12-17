@@ -31,6 +31,16 @@ button{font:inherit;color:inherit;cursor:pointer}
   font-size:12px;font-weight:600;white-space:nowrap;backdrop-filter:blur(12px);min-height:40px;touch-action:none}
 .flight-options button[aria-pressed=true]{background:#f0dac0;color:#231e18;border-color:#f0dac0}
 .flight-options button:focus-visible,#flight-controls button:focus-visible,#scene:focus-visible{outline:2px solid #f0dac0;outline-offset:2px}
+#cliff-film{position:fixed;inset:0;margin:auto;width:min(640px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;
+  border:1px solid var(--line);border-radius:16px;background:#101923;color:var(--ink);padding:16px}
+#cliff-film::backdrop{background:rgba(3,9,14,.72)}
+#cliff-film h2{font-size:16px;margin-bottom:12px}
+#cliff-film video{display:block;width:100%;max-height:55dvh;aspect-ratio:832/560;background:#080d12;border-radius:8px}
+#cliff-film p{font-size:12px;line-height:1.6;margin-top:10px;color:var(--muted)}
+#cliff-film a{text-decoration:underline}
+#cliff-film form{display:flex;justify-content:flex-end;margin-top:12px}
+#cliff-film button{padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:#263848;font-size:13px;min-height:44px}
+#cliff-film button:focus-visible{outline:2px solid #f0dac0;outline-offset:2px}
 .flight-traffic-legend{position:fixed;top:calc(64px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));z-index:4;display:none;
   max-width:calc(100vw - 32px);padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(10,14,20,.78);font-size:11px}
 body:has(#flight-traffic[aria-pressed=true]) .flight-traffic-legend{display:block}

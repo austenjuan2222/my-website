@@ -1,7 +1,7 @@
 // 飛越真實台灣。地形與影像由站內載入，啟用國道路況時才請求即時路況。
 import * as THREE from 'three';
 import { sunPosition } from '../freeway/sky-core.js';
-import * as S from './shaders.js?v=20261217-cliff';
+import * as S from './shaders.js?v=20261217-cliff-photo';
 import { beginFlight, FLIGHT_KEYS, flightConfig, stepFlight } from './manual-flight.js?v=20261215a';
 
 import { readPilot, streamTerrain } from './stream.js?v=20261216-realism';
@@ -64,8 +64,8 @@ const WORLD_ROUTES = {
 };
 
 const TIMES = { dawn: [6, 35], morning: [9, 30], dusk: [16, 35] };
-const CLIFF_START = { lon: 121.6842, lat: 24.2025, altitude: 490, heading: 27, fov: 51 };
-const CLIFF_DAWN = '2026-12-17T07:34:00+08:00';
+const CLIFF_START = { lon: 121.6904, lat: 24.2145, altitude: 112, heading: 57, fov: 28, pitch: 2, viewLeft: 9 };
+const CLIFF_PHOTO_TIME = '2021-08-14T09:45:29+08:00';
 const WEATHER = {
   clear: { turbidity: 3.0, rayleigh: 2.2, mie: 0.004, fog: 1 / 60000, mist: 0.0, cloud: 0.25 },
   haze: { turbidity: 5.5, rayleigh: 2.0, mie: 0.006, fog: 1 / 26000, mist: 0.55, cloud: 0.45 },
@@ -299,7 +299,7 @@ export async function start() {
   });
   if (cliff) {
     document.title = '飛越真實台灣・清水斷崖 | Meng-Jie';
-    document.querySelector('.title p').textContent = '清水斷崖・晨光自由飛行';
+    document.querySelector('.title p').textContent = '清水斷崖・自由飛行';
     $('scene').setAttribute('aria-label', '清水斷崖 3D 飛行畫面，可拖曳環顧');
   } else if (world) {
     document.title = `飛越真實台灣・${WORLD_ROUTES[routeKey].name} | Meng-Jie`;
@@ -379,6 +379,7 @@ export async function start() {
     uOceanOct: { value: MOBILE ? 4 : 7 }, uLite: { value: MOBILE ? 1 : 0 },
     uCinematic: { value: 0 },
     uCliffPreview: { value: 0 },
+    uCliffPhotoLight: { value: 0 },
   };
 
   // 天空
@@ -457,10 +458,10 @@ export async function start() {
   scene.add(water);
 
   // ---------- 時間與天氣 ----------
-  const state = { timeKey: cliff ? 'dawn' : 'auto', weather: 'haze', speed: 1 };
+  const state = { timeKey: cliff ? 'morning' : 'auto', weather: cliff ? 'clear' : 'haze', speed: 1 };
   if (cliff) {
-    for (const chip of document.querySelectorAll('[data-time]')) {
-      chip.setAttribute('aria-pressed', String(chip.dataset.time === state.timeKey));
+    for (const chip of document.querySelectorAll('[data-time], [data-weather]')) {
+      chip.setAttribute('aria-pressed', String(chip.dataset.time === state.timeKey || chip.dataset.weather === state.weather));
     }
   }
   const twDate = (hh, mm) => {
@@ -470,7 +471,7 @@ export async function start() {
   };
   const fmt = (d) => new Date(d.getTime() + 8 * 3600e3).toISOString().slice(11, 16);
   function resolveTime() {
-    if (cliff && state.timeKey === 'dawn') return new Date(CLIFF_DAWN);
+    if (cliff && state.timeKey === 'morning') return new Date(CLIFF_PHOTO_TIME);
     if (state.timeKey === 'now') return new Date();
     if (state.timeKey === 'auto') {
       const now = new Date();
@@ -483,8 +484,9 @@ export async function start() {
     const sp = sunPosition(date, LAT0, LON0);
     const alt = sp.altitudeDeg * Math.PI / 180, az = sp.azimuthDeg * Math.PI / 180;
     const dir = new THREE.Vector3(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt));
-    const base = WEATHER[state.weather];
-    const w = cliff && state.weather === 'haze' ? { ...base, fog: 1 / 18500, mist: 0.29, cloud: 0.43 } : base;
+    const photoLight = cliff && state.timeKey === 'morning' && state.weather === 'clear';
+    const w = photoLight ? { turbidity: 3.2, rayleigh: 2.1, mie: 0.003, fog: 1 / 38000, mist: 0, cloud: 0.45 } : WEATHER[state.weather];
+    shared.uCliffPhotoLight.value = Number(photoLight);
     const a = atmosphere(dir, w);
     shared.uSunDir.value.copy(dir);
     shared.uBetaR.value.copy(a.betaR); shared.uBetaM.value.copy(a.betaM);
@@ -505,6 +507,7 @@ export async function start() {
   const look = { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, dragging: false, lastInput: -1e9 };
   const controls = $('flight-controls');
   const modeButton = $('flight-mode');
+  const clip = $('cliff-film');
   const headingField = $('flight-heading');
   const speedField = $('flight-speed');
   const manualConfig = flightConfig(outer, world);
@@ -579,7 +582,7 @@ export async function start() {
   }
 
   function frame(now) {
-    if ((pilot || freeFlight) && document.hidden) {
+    if (clip.open || ((pilot || freeFlight) && document.hidden)) {
       last = now;
       requestAnimationFrame(frame);
       return;
@@ -605,7 +608,9 @@ export async function start() {
       }
       const p = freeFlight;
       camera.position.set(p.x, p.y, p.z);
-      tmpE.set(p.pitch - 0.15 + look.pitch, -p.heading + look.yaw, p.bank);
+      const pitch = cliff ? THREE.MathUtils.degToRad(CLIFF_START.pitch) : -0.15;
+      const viewLeft = cliff ? THREE.MathUtils.degToRad(CLIFF_START.viewLeft) : 0;
+      tmpE.set(p.pitch + pitch + look.pitch, -p.heading + viewLeft + look.yaw, p.bank);
       const distance = p.speed * 3;
       prefetch = manualAhead.set(p.x + Math.sin(p.heading) * distance, p.y, p.z - Math.cos(p.heading) * distance);
     } else {
@@ -685,6 +690,19 @@ export async function start() {
   };
   bindChips('time', 'timeKey', applySky);
   bindChips('weather', 'weather', applySky);
+  if (cliff) {
+    const clipButton = $('cliff-film-open');
+    const video = clip.querySelector('video');
+    clipButton.hidden = false;
+    clipButton.addEventListener('click', () => {
+      releaseControls();
+      if (!video.getAttribute('src')) video.src = video.dataset.src;
+      clip.showModal();
+      video.currentTime = 0;
+      void video.play().catch(() => {});
+    });
+    clip.addEventListener('close', () => video.pause());
+  }
   $('pause').addEventListener('click', () => { paused = !paused; $('pause').textContent = paused ? '繼續飛行' : '暫停'; });
   $('fast').addEventListener('click', () => { state.speed = state.speed === 1 ? 4 : 1; $('fast').setAttribute('aria-pressed', String(state.speed > 1)); });
   modeButton?.addEventListener('click', () => setManual(!freeFlight));
@@ -709,7 +727,7 @@ export async function start() {
   addEventListener('blur', releaseControls);
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseControls(); });
   document.addEventListener('keydown', (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (clip.open || e.altKey || e.ctrlKey || e.metaKey) return;
     const target = e.target instanceof Element ? e.target : null;
     const editing = target?.isContentEditable || target?.closest('input,select,textarea');
     if (freeFlight && Object.hasOwn(FLIGHT_KEYS, e.code) && !editing) {
