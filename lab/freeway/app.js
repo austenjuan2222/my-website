@@ -123,7 +123,7 @@ export function createApp({ mapEl, overlayCanvas }) {
       id: 'freeway-line', type: 'line', source: 'freeway',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 9, 4, 13, 7],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.5, 9, 4.5, 13, 7],
         'line-color': ['step', ['get', 'speed'], lineColors(app.mapMode)[0], 40, lineColors(app.mapMode)[1], 80, lineColors(app.mapMode)[2]],
         'line-opacity': app.terrainView ? 0.92 : app.lineOpacity,
       },
@@ -198,6 +198,19 @@ export function createApp({ mapEl, overlayCanvas }) {
     } catch { app.live = null; app.liveKind = ''; }
   }
 
+  function weatherLabel(code) {
+    if (code === 0 || code === 1) return '晴朗';
+    if (code === 2) return '多雲';
+    if (code === 3) return '陰天';
+    if (code === 45 || code === 48) return '有霧';
+    if (code >= 51 && code <= 57) return '毛毛雨';
+    if (code >= 61 && code <= 67) return '下雨';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '下雪';
+    if (code >= 80 && code <= 82) return '陣雨';
+    if (code >= 95 && code <= 99) return '雷雨';
+    return '';
+  }
+
   // ---- 天氣 ----
   let wxCenter = null, wxRequest = 0;
   async function loadWeather(force) {
@@ -208,18 +221,28 @@ export function createApp({ mapEl, overlayCanvas }) {
     const request = ++wxRequest;
     const lat = c.lat.toFixed(3), lon = c.lng.toFixed(3);
     const w = defaultWeather();
-    try {
-      const f = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=precipitation,visibility,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code&timezone=Asia%2FTaipei`, 8000);
-      const cur = f.current || {};
-      w.precip = cur.precipitation ?? 0; w.visibility = cur.visibility ?? 24000;
-      w.cloudLow = cur.cloud_cover_low ?? 0; w.cloudMid = cur.cloud_cover_mid ?? 0; w.cloudHigh = cur.cloud_cover_high ?? 0;
-      w.ok = true;
-    } catch { /* 保留預設 */ }
-    try {
-      const a = await fetchJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5&timezone=Asia%2FTaipei`, 8000);
-      w.pm25 = a.current?.pm2_5 ?? 0;
-    } catch { /* 保留預設 */ }
+    $('wx-summary').textContent = '更新中…';
+    const [forecast, air] = await Promise.allSettled([
+      fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,visibility,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code&timezone=Asia%2FTaipei`, 8000),
+      fetchJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5&timezone=Asia%2FTaipei`, 8000),
+    ]);
     if (request !== wxRequest) return;
+    const cur = forecast.status === 'fulfilled' ? forecast.value.current : null;
+    if (cur && [cur.temperature_2m, cur.weather_code, cur.precipitation, cur.visibility].some(Number.isFinite)) {
+      w.temperature = cur.temperature_2m;
+      w.code = cur.weather_code;
+      w.precip = cur.precipitation ?? 0;
+      w.visibility = cur.visibility ?? 24000;
+      w.cloudLow = cur.cloud_cover_low ?? 0;
+      w.cloudMid = cur.cloud_cover_mid ?? 0;
+      w.cloudHigh = cur.cloud_cover_high ?? 0;
+      w.ok = true;
+    }
+    const pm = air.status === 'fulfilled' ? air.value.current?.pm2_5 : null;
+    if (Number.isFinite(pm)) {
+      w.pm25 = pm;
+      w.airOk = true;
+    }
     app.weather = w;
     renderWeather();
   }
@@ -236,9 +259,12 @@ export function createApp({ mapEl, overlayCanvas }) {
 
   function renderWeather() {
     const w = app.weather, c = map.getCenter();
+    const temperature = Number.isFinite(w.temperature) ? `${Math.round(w.temperature)}°C` : '';
+    const summary = [weatherLabel(w.code), temperature].filter(Boolean).join(' ');
+    $('wx-summary').textContent = w.ok ? summary || `降雨 ${w.precip} mm/h` : '暫無天氣資料';
     $('w-precip').textContent = w.ok ? `${w.precip} mm/h` : '—';
     $('w-vis').textContent = w.ok ? `${(w.visibility / 1000).toFixed(1)} km` : '—';
-    $('w-pm25').textContent = w.ok || w.pm25 ? `${Math.round(w.pm25)} µg/m³` : '—';
+    $('w-pm25').textContent = w.airOk ? `${Math.round(w.pm25)} µg/m³` : '—';
     $('wx-status').textContent = w.ok ? '' : '天氣資料暫時取不到';
     const g = glowIndex(w);
     const now = new Date();
@@ -304,7 +330,7 @@ export function createApp({ mapEl, overlayCanvas }) {
   });
   $('toggle').addEventListener('click', () => {
     const p = $('panel'); const c = p.classList.toggle('collapsed');
-    $('toggle').textContent = c ? '展開' : '收合';
+    $('toggle').textContent = c ? '詳細' : '收合';
     $('toggle').setAttribute('aria-expanded', String(!c));
   });
 

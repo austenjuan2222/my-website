@@ -60,11 +60,12 @@ test('weather refresh uses current center and ignores older responses', async ()
     map.center = { lng: 122, lat: 24 };
     timer.fn();
     assert.match(pending[1].url, /latitude=24\.000&longitude=122\.000/);
-    pending[1].resolve({ ok: true, json: async () => ({ current: { precipitation: 2 } }) });
+    pending[1].resolve({ ok: true, json: async () => ({ current: { precipitation: 2, temperature_2m: 18.4, weather_code: 61 } }) });
     await new Promise(resolve => setTimeout(resolve, 0));
     pending[0].resolve({ ok: true, json: async () => ({ current: { precipitation: 1 } }) });
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(app.weather.precip, 2);
+    assert.equal(elements.get('wx-summary').textContent, '下雨 18°C');
     app.stop();
     assert.equal(timer.cleared, true);
   } finally {
