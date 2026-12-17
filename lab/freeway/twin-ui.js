@@ -1,4 +1,4 @@
-﻿import { mapDistanceKm } from './app.js?v=20261217-traffic-view';
+﻿import { mapDistanceKm } from './app.js?v=20261217-road-lookup';
 import { attachFreeFlight } from './free-flight.js?v=20261217-coast';
 import { installTaiwan3D } from './taiwan-3d.js?v=20261217-color';
 import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261217-blender';
@@ -204,8 +204,7 @@ export function installTwinUI(app) {
   });
 
   function overview(bounds = TAIWAN) {
-    cliffTakeoff = false;
-    flight.stop();
+    map.fire('twin:locate');
     const top = Math.ceil(toolbar.getBoundingClientRect().bottom) + 10;
     map.fitBounds(bounds, {
       pitch: 0, bearing: 0, maxZoom: 8, duration: reducedMotion ? 0 : 650,
@@ -216,7 +215,7 @@ export function installTwinUI(app) {
   }
 
   function goToCliff() {
-    flight.stop();
+    map.fire('twin:locate');
     satellite = true;
     satelliteButton.setAttribute('aria-pressed', 'true');
     refreshSatellite();
@@ -227,8 +226,7 @@ export function installTwinUI(app) {
   }
 
   function goTo(center, zoom = 16, landmark) {
-    cliffTakeoff = false;
-    flight.stop();
+    map.fire('twin:locate');
     const framing = landmark ? { pitch: 55, bearing: landmark.id === 'taipei-101' ? 18 : 8,
       offset: [0, landmark.id === 'taipei-101' ? 88 : 59] } : { pitch: zoom >= 14 ? 60 : 36 };
     map.easeTo({ center, zoom, ...framing,

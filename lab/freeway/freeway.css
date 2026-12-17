@@ -30,9 +30,10 @@ button:active,.home:active{transform:scale(.97)}
   padding:13px 15px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line-strong);backdrop-filter:blur(14px)}
 #panel h2{font-size:12px;color:var(--muted);font-weight:600}
 .twin-location{display:flex;justify-content:space-between;gap:10px;align-items:center}
-#map-location{font-size:16px;font-weight:650;line-height:1.4}
-#map-coordinates{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-#toggle{min-height:40px;padding:5px 11px;border:1px solid var(--line-strong);border-radius:999px;
+#map-location,#panel #road-title{font-size:16px;font-weight:650;line-height:1.4}
+#panel #road-title{color:var(--ink);overflow-wrap:anywhere}
+#map-coordinates,#road-location{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#toggle,#road-close{min-height:40px;padding:5px 11px;border:1px solid var(--line-strong);border-radius:999px;
   background:transparent;font-size:12px;flex:none}
 .twin-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0 6px}
 .twin-summary p{font-size:16px;font-weight:650;line-height:1.4;font-variant-numeric:tabular-nums}
@@ -40,7 +41,10 @@ button:active,.home:active{transform:scale(.97)}
 #data-time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 #twin-panel-details{border-top:1px solid var(--line-strong);margin-top:10px;padding-top:4px}
 #twin-panel-details h2{margin:12px 0 6px}
-#panel.collapsed #twin-panel-details{display:none}
+#panel.collapsed #twin-panel-details,
+#panel.road-selected>:not(#road-selection){display:none}
+#road-selection .twin-summary{margin-bottom:0}
+#road-selection .road-meta{color:var(--muted);font-size:11px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
 .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
 .row span:first-child{color:var(--muted)}
 .row span:last-child{font-variant-numeric:tabular-nums;text-align:right}
@@ -80,7 +84,7 @@ button:active,.home:active{transform:scale(.97)}
 #twin-detail{color:var(--muted);font-size:12px}
 .twin-center-mark{position:fixed;z-index:3;top:50%;left:50%;width:13px;height:13px;transform:translate(-50%,-50%);
   border:2px solid #f3f6ff;border-radius:50%;background:#13283a;box-shadow:0 0 0 1px #13283a;pointer-events:none}
-.twin-flying .twin-center-mark{display:none}
+.twin-flying .twin-center-mark,body:has(#panel.road-selected) .twin-center-mark{display:none}
 .maplibregl-ctrl-top-right{top:calc(var(--twin-toolbar-bottom,54px) + 1px);right:min(300px,calc(100vw - 62px))}
 body:not(.twin-tools-open) .maplibregl-ctrl-top-right{display:none}
 #twin-flight-controls{position:fixed;z-index:5;left:50%;bottom:24px;transform:translateX(-50%);

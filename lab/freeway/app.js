@@ -25,6 +25,9 @@ export function failReason(err) {
   return '連線被擋或網路中斷';
 }
 const TAIWAN = { center: [120.95, 23.75], zoom: 6.6 };
+const ROAD_HIGHLIGHT = 'freeway-selected';
+const ROAD_WIDTH = ['interpolate', ['linear'], ['zoom'], 5, 2.5, 9, 4.5, 13, 7];
+const DIRECTIONS = { N: '北向', S: '南向', E: '東向', W: '西向' };
 
 /** 速度（km/h）→ 顏色：≥80 綠、40–80 黃、<40 紅。 */
 export function speedColor(kmh) {
@@ -74,6 +77,28 @@ export function liveUrl(ep, nowMs = Date.now()) {
   return `${String(ep).replace(/\/$/, '')}/live?t=${Math.floor(nowMs / 30000)}`;
 }
 
+export function nearestRoadPoint(point, sections, project) {
+  let nearest = null;
+  let best = Infinity;
+  for (const section of sections) {
+    let a = project(section.path[0]);
+    for (let i = 1; i < section.path.length; i++) {
+      const b = project(section.path[i]);
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const length2 = dx * dx + dy * dy;
+      const t = length2 ? Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / length2)) : 0;
+      const distance = (point.x - a.x - t * dx) ** 2 + (point.y - a.y - t * dy) ** 2;
+      if (distance < best) {
+        best = distance;
+        const start = section.path[i - 1], end = section.path[i];
+        nearest = { section, point: start.map((value, axis) => value + t * (end[axis] - value)) };
+      }
+      a = b;
+    }
+  }
+  return nearest;
+}
+
 async function fetchJson(url, timeoutMs, noStore = false) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
@@ -105,6 +130,8 @@ export function createApp({ mapEl, overlayCanvas }) {
   app.map = map;
 
   const mapLoaded = new Promise((res) => map.once('load', res));
+  let roadSelection = null;
+  const selectedRoadFilter = () => ['==', ['get', 'id'], roadSelection?.section.id ?? ''];
 
   function geojson() {
     return {
@@ -120,10 +147,18 @@ export function createApp({ mapEl, overlayCanvas }) {
     if (map.getSource('freeway')) { map.getSource('freeway').setData(geojson()); return; }
     map.addSource('freeway', { type: 'geojson', data: geojson() });
     map.addLayer({
+      id: ROAD_HIGHLIGHT, type: 'line', source: 'freeway', filter: selectedRoadFilter(),
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-width': ['interpolate', ['linear'], ['zoom'], 5, 7, 9, 9, 13, 12],
+        'line-color': app.mapMode === 'day' ? '#10244c' : '#eef4ff',
+      },
+    });
+    map.addLayer({
       id: 'freeway-line', type: 'line', source: 'freeway',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.5, 9, 4.5, 13, 7],
+        'line-width': ROAD_WIDTH,
         'line-color': ['step', ['get', 'speed'], lineColors(app.mapMode)[0], 40, lineColors(app.mapMode)[1], 80, lineColors(app.mapMode)[2]],
         'line-opacity': app.terrainView ? 0.92 : app.lineOpacity,
       },
@@ -157,10 +192,72 @@ export function createApp({ mapEl, overlayCanvas }) {
       const n = document.createElement('span'); n.textContent = t.name;
       const sp = document.createElement('span'); sp.className = 'sp'; sp.textContent = `${t.speed} km/h`;
       b.append(n, sp);
-      b.addEventListener('click', () => flyTo(t.section));
+      b.addEventListener('click', () => {
+        flyTo(t.section);
+        const middle = t.section.path[Math.floor(t.section.path.length / 2)];
+        selectRoad(t.section, middle);
+        $('road-title').focus();
+      });
       li.append(b); ul.append(li);
     }
     if (map.isStyleLoaded() || map.getSource('freeway')) ensureLayer();
+    renderRoadTraffic();
+  }
+
+  function renderRoadTraffic() {
+    if (!roadSelection) return;
+    const { section } = roadSelection;
+    const observed = app.live?.s?.[section.id]?.[0];
+    const measured = Number.isFinite(observed) && observed > 0;
+    $('road-speed').textContent = measured ? `${Math.round(observed)} km/h` : '無車速資料';
+    const time = app.liveKind === 'snapshot' ? `${app.live.t?.slice(0, 10) || ''} ` : '';
+    const kind = app.liveKind === 'snapshot' ? '快照' : app.liveFailed ? '上次即時資料' : '即時';
+    $('road-traffic-time').textContent = measured ? `${time}${fmtDataTime(app.live.t)}（${kind}）` : '';
+  }
+
+  function selectRoad(section, point) {
+    const [lng, lat] = point;
+    const selection = { section, point };
+    roadSelection = selection;
+    $('road-title').textContent = section.name || section.road;
+    $('road-location').textContent = [DIRECTIONS[section.dir], `${lat.toFixed(3)}°N · ${lng.toFixed(3)}°E`].filter(Boolean).join(' · ');
+    $('road-weather').textContent = '載入中…';
+    $('road-visibility').textContent = '';
+    $('panel').classList.add('road-selected');
+    $('road-selection').hidden = false;
+    if (map.getLayer(ROAD_HIGHLIGHT)) map.setFilter(ROAD_HIGHLIGHT, selectedRoadFilter());
+    renderRoadTraffic();
+    refreshRoadWeather(selection);
+  }
+
+  async function refreshRoadWeather(selection) {
+    const result = await forecastAt(selection.point, 'temperature_2m,weather_code,visibility').catch(() => null);
+    if (roadSelection !== selection) return;
+    const current = result?.current;
+    const summary = current ? weatherSummary(current.weather_code, current.temperature_2m) : '';
+    $('road-weather').textContent = summary || '暫無天氣資料';
+    const visibility = Number.isFinite(current?.visibility) ? `能見度 ${(current.visibility / 1000).toFixed(1)} km` : '';
+    const time = current?.time ? fmtDataTime(current.time) : '';
+    $('road-visibility').textContent = [visibility, time].filter(Boolean).join(' · ');
+  }
+
+  function clearRoad() {
+    if (!roadSelection) return;
+    roadSelection = null;
+    $('road-selection').hidden = true;
+    $('panel').classList.remove('road-selected');
+    if (map.getLayer(ROAD_HIGHLIGHT)) map.setFilter(ROAD_HIGHLIGHT, selectedRoadFilter());
+  }
+
+  function onRoadClick({ point, originalEvent }) {
+    if (!map.getLayer('freeway-line')) return;
+    const radius = originalEvent?.pointerType === 'touch' || innerWidth <= 640 ? 15 : 9;
+    const { x, y } = point;
+    const hits = map.queryRenderedFeatures([[x - radius, y - radius], [x + radius, y + radius]], { layers: ['freeway-line'] });
+    const candidates = new Set(hits.map(({ properties }) => app.secById.get(properties.id)).filter(Boolean));
+    const nearest = nearestRoadPoint(point, candidates, (lngLat) => map.project(lngLat));
+    if (nearest) selectRoad(nearest.section, nearest.point);
+    else clearRoad();
   }
 
   function flyTo(section) {
@@ -211,6 +308,14 @@ export function createApp({ mapEl, overlayCanvas }) {
     return '';
   }
 
+  function weatherSummary(code, temperature) {
+    return [weatherLabel(code), Number.isFinite(temperature) ? `${Math.round(temperature)}°C` : ''].filter(Boolean).join(' ');
+  }
+
+  function forecastAt([lng, lat], fields) {
+    return fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&current=${fields}&timezone=Asia%2FTaipei`, 8000);
+  }
+
   // ---- 天氣 ----
   let wxCenter = null, wxRequest = 0;
   async function loadWeather(force) {
@@ -223,7 +328,7 @@ export function createApp({ mapEl, overlayCanvas }) {
     const w = defaultWeather();
     $('wx-summary').textContent = '更新中…';
     const [forecast, air] = await Promise.allSettled([
-      fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,visibility,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code&timezone=Asia%2FTaipei`, 8000),
+      forecastAt(here, 'temperature_2m,precipitation,visibility,cloud_cover_low,cloud_cover_mid,cloud_cover_high,weather_code'),
       fetchJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5&timezone=Asia%2FTaipei`, 8000),
     ]);
     if (request !== wxRequest) return;
@@ -259,8 +364,7 @@ export function createApp({ mapEl, overlayCanvas }) {
 
   function renderWeather() {
     const w = app.weather, c = map.getCenter();
-    const temperature = Number.isFinite(w.temperature) ? `${Math.round(w.temperature)}°C` : '';
-    const summary = [weatherLabel(w.code), temperature].filter(Boolean).join(' ');
+    const summary = weatherSummary(w.code, w.temperature);
     $('wx-summary').textContent = w.ok ? summary || `降雨 ${w.precip} mm/h` : '暫無天氣資料';
     $('w-precip').textContent = w.ok ? `${w.precip} mm/h` : '—';
     $('w-vis').textContent = w.ok ? `${(w.visibility / 1000).toFixed(1)} km` : '—';
@@ -334,6 +438,22 @@ export function createApp({ mapEl, overlayCanvas }) {
     $('toggle').setAttribute('aria-expanded', String(!c));
   });
 
+  function closeRoadAndFocusMap() {
+    clearRoad();
+    map.getCanvas().focus();
+  }
+
+  $('road-close').addEventListener('click', closeRoadAndFocusMap);
+  $('road-selection').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeRoadAndFocusMap();
+  });
+  map.on('click', onRoadClick);
+  map.on('twin:locate', clearRoad);
+  if (typeof map.getCanvas === 'function') {
+    map.on('mouseenter', 'freeway-line', () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'freeway-line', () => { map.getCanvas().style.cursor = ''; });
+  }
+
   let refreshTimer = null, weatherTimer = null;
   // 白天／夜晚自動切換底圖（換底圖後 style.load 會把路段圖層加回來）
   function syncMapMode() {
@@ -353,7 +473,10 @@ export function createApp({ mapEl, overlayCanvas }) {
     renderWeather();
     loadWeather(true);
     map.on('moveend', () => loadWeather(false));
-    weatherTimer = setInterval(() => loadWeather(true), 10 * 60 * 1000);
+    weatherTimer = setInterval(() => {
+      loadWeather(true);
+      if (roadSelection) refreshRoadWeather(roadSelection);
+    }, 10 * 60 * 1000);
     // 每分鐘更新；還沒拿到即時資料時改成 15 秒重試一次
     const tick = async () => {
       await loadLive(); renderTraffic(); syncMapMode();
@@ -377,6 +500,6 @@ export function createApp({ mapEl, overlayCanvas }) {
     if (map.getLayer('freeway-line')) map.setPaintProperty('freeway-line', 'line-opacity', active ? 0.92 : app.lineOpacity);
     $('sim-stats').textContent = '路況線';
   };
-  app.stop = () => { clearTimeout(refreshTimer); clearInterval(weatherTimer); document.removeEventListener?.('visibilitychange', onVisible); wxRequest++; };
+  app.stop = () => { clearTimeout(refreshTimer); clearInterval(weatherTimer); document.removeEventListener?.('visibilitychange', onVisible); clearRoad(); wxRequest++; };
   return app;
 }
