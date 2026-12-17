@@ -32,7 +32,8 @@
   <option value="mountains">中央山脈</option><option value="south">南臺灣</option>
   <option value="east">花東海岸</option><option value="penghu">澎湖群島</option>
   <option value="kinmen">金門</option><option value="matsu">馬祖列島</option>
-  <option value="islands">綠島・蘭嶼</option><option value="stream">太魯閣 → 清水斷崖</option>
+  <option value="islands">綠島・蘭嶼</option><option value="cliff">清水斷崖</option>
+  <option value="stream">太魯閣 → 清水斷崖</option>
   <option value="demo">太魯閣環線</option>
 </select></label>
   <button type="button" id="flight-mode" aria-pressed="false" aria-controls="flight-controls">自由飛行</button>
@@ -97,7 +98,7 @@
 <div id="status" role="status">載入真實地形與影像…</div>
 
 <script type="module">
-  import { start } from './lab/flyover/app.js?v=20261216-realism';
+  import { start } from './lab/flyover/app.js?v=20261217-cliff';
   start().catch((e) => {
     const s = document.getElementById('status');
     s.textContent = '載入失敗：' + e.message;

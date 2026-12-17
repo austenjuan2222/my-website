@@ -18,6 +18,7 @@ uniform int uMistSteps;
 uniform int uOceanOct;        // 海面倍頻數（手機減量）
 uniform float uLite;          // 1 = 手機：略過最細的程序細節
 uniform float uCinematic;     // 手動飛行的暖光與遠景層次
+uniform float uCliffPreview;  // 清水斷崖航線
 
 const float PI = 3.141592653589793;
 
@@ -274,11 +275,45 @@ vec3 blendOrtho(vec3 base, sampler2D detail, vec4 bounds, float feather) {
   vec2 uv = offset / size;
   return mix(base, texture2D(detail, vec2(uv.x, 1.0 - uv.y)).rgb, alpha);
 }
+
+// 將紋路固定在斷崖的側面，避免陡坡上只看得到拉長的正射影像。
+// 回傳亮度顆粒、裂隙及用來計算受光法線的相對起伏，不改變高程。
+vec3 cliffRock(vec3 p, float fp) {
+  vec2 q = vec2(dot(p.xz, vec2(0.73, -0.67)), p.y + dot(p.xz, vec2(0.19, 0.13)));
+  vec2 uv = q * vec2(0.023, 0.015);
+  float beds, joints, grain;
+  if (uLite > 0.5) {
+    // 手機減少倍頻，保留大塊岩層的輪廓。
+    uv += vnoise(uv * 0.67) - 0.5;
+    beds = abs(fbm(uv * vec2(1.1, 3.3), 2) - 0.40);
+    joints = abs(fbm(uv * vec2(4.5, 1.35), 2) - 0.37);
+    grain = vnoise(q * 0.28);
+  } else {
+    uv += 1.75 * (vec2(fbm(uv * 0.67, 4), fbm(uv * 0.75 + 7.5, 4)) - 0.5);
+    beds = abs(fbm(uv * vec2(1.1, 3.3), 5) - 0.52);
+    joints = abs(fbm(uv * vec2(4.5, 1.35), 5) - 0.48);
+    grain = fbm(q * 0.68, 4);
+  }
+  grain = mix(grain, 0.47, smoothstep(0.75, 3.5, fp));
+  float fracture = smoothstep(0.008, 0.086, min(beds, joints));
+  return vec3(grain, fracture, joints * 0.82 + beds * 0.48 + fracture * 0.14 + grain * 0.09);
+}
+
 void main() {
   // 每像素覆蓋的地面公尺數；要在任何 discard 之前取導數
   // 斜視時像素在地面上是長條；取面積平均的邊長，細紋才不會在斜視下全被濾掉
-  vec2 fdx = dFdx(vWorld.xz), fdy = dFdy(vWorld.xz);
+  vec3 dx = dFdx(vWorld), dy = dFdy(vWorld);
+  vec2 fdx = dx.xz, fdy = dy.xz;
   float fp = max(sqrt(abs(fdx.x * fdy.y - fdx.y * fdy.x)), 0.05);
+  float nearby = 0.0;
+  vec3 rock = vec3(0.0);
+  vec2 slope = vec2(0.0);
+  if (uCliffPreview > 0.5 && uIsOuter < 0.5) {
+    nearby = 1.0 - smoothstep(1400.0, 5500.0, distance(vWorld, cameraPosition));
+    if (nearby > 0.0) rock = cliffRock(vWorld, fp);
+    // 僅在整次繪製共用的 uniform 條件內取導數，避開逐像素分支及 discard。
+    slope = vec2(dFdx(rock.z), dFdy(rock.z));
+  }
   if (uIsOuter > 0.5 && vWorld.x > uHole.x && vWorld.x < uHole.y && vWorld.z > uHole.z && vWorld.z < uHole.w) discard;
   // The sea plane is at 1 m. Do not let submerged terrain compete with it
   // in the depth buffer: at long distances 0 m and 1 m can quantize alike.
@@ -311,6 +346,18 @@ void main() {
   // ---- 程序細節：影像只有 28 m/像素，近處補上不超過像素解析度的細紋 ----
   // 每個波長只在「一個像素遠小於波長」時才加入，所以不會混疊閃爍。
   float nearK = 1.0 - smoothstep(5000.0, 14000.0, length(vWorld - cameraPosition));
+  if (nearby > 0.0) {
+    float cliff = 1.0 - smoothstep(0.48, 0.88, n.y);
+    float rockBand = max(cliff, 0.82 * (1.0 - smoothstep(45.0, 185.0, vWorld.y))) * nearby;
+    vec3 r1 = cross(dy, n), r2 = cross(n, dx);
+    float det = dot(dx, r1);
+    vec3 grad = sign(det) * (slope.x * r1 + slope.y * r2) / max(abs(det), 0.0001);
+    n = normalize(n - (1.2 + rockBand * 1.4) * nearby * grad / max(1.0, length(grad)));
+    vec3 stone = (vec3(l) * 0.77 + vec3(0.031, 0.036, 0.042))
+      * (0.82 + 0.33 * smoothstep(0.30, 0.63, rock.x) + 0.36 * rock.y);
+    alb = mix(alb, stone, 0.89 * rockBand) * (1.0 + nearby * (0.74 * (rock.x - 0.47) + 0.16 * (rock.y - 0.5)));
+  }
+  nearK *= 1.0 - nearby;
   if (nearK > 0.0) {
     float green = clamp((alb.g - alb.r) * 5.0, 0.0, 1.0);
     float w1 = smoothstep(2.5, 7.0, 24.0 / fp), w2 = smoothstep(2.5, 7.0, 8.0 / fp);
@@ -365,6 +412,9 @@ export const waterFrag = /* glsl */`
 ${common}
 uniform sampler2D uCoast;     // 到陸地的距離（0..6000 m 正規化）
 uniform vec4 uCoastBounds;
+uniform sampler2D uShore;     // 清水斷崖局部的高解析岸距
+uniform vec4 uShoreBounds;
+uniform float uShoreRange;
 varying vec3 vWorld;
 varying vec2 vUv;
 // 海面斜率場：7 個倍頻的等向雜訊（波長 160 m → 2.5 m），每個倍頻旋轉方向並依色散速度漂移。
@@ -405,6 +455,17 @@ void main() {
   float fp = max(max(length(dx), length(dy)), 0.05);   // 每像素覆蓋的水面公尺數
   vec2 gg; float lost;
   vec2 gr = oceanSlope(vWorld.xz, fp, gg, lost);
+  vec2 shoreUv = vec2(0.0);
+  float localSea = 0.0;
+  if (uCliffPreview > 0.5 && uShoreRange > 0.0) {
+    shoreUv = (vWorld.xz - uShoreBounds.xz) / (uShoreBounds.yw - uShoreBounds.xz);
+    vec2 edge = min(shoreUv, 1.0 - shoreUv);
+    // 圖幅邊緣和遠景都漸變回原有海面。
+    localSea = smoothstep(0.0, 0.04, min(edge.x, edge.y)) * (1.0 - smoothstep(5500.0, 7200.0, dist));
+    float calm = mix(1.0, 0.68, localSea);
+    gr *= calm;
+    gg *= calm;
+  }
   float farFlat = 1.0 - smoothstep(8000.0, 30000.0, dist);   // 極遠處是平的，只剩天空倒影
   gr *= farFlat; gg *= farFlat;
   vec3 ng = normalize(vec3(-gg.x, 1.0, -gg.y));
@@ -421,12 +482,13 @@ void main() {
   vec3 deep = vec3(0.006, 0.028, 0.045) * lightK;
   vec3 shallow = vec3(0.030, 0.150, 0.150) * lightK;
   vec3 body = mix(deep, shallow, shelf * 0.85);
+  body = mix(body, vec3(0.004, 0.051, 0.093) * lightK, localSea);
   vec3 rg = reflect(rd, ng);
   rg.y = abs(rg.y);
   vec3 refl = skyRadiance(normalize(rg + vec3(0.0, 0.02, 0.0)));
   if (uLite < 0.5) {   // 手機省略雲倒影
     vec4 cl = cloudLayer(vWorld, r, 4);
-    refl = mix(refl, cl.rgb, cl.a);
+    refl = mix(refl, cl.rgb, cl.a * (1.0 - localSea));
   }
   vec3 col = mix(body, refl, fres * 0.9);
   // 太陽高光：被濾掉的細浪使高光變寬變暗（能量守恆），遠處不再一閃一閃
@@ -436,6 +498,22 @@ void main() {
   float D = exp(-(1.0 - ch * ch) / (ch * ch * m2)) / (3.14159 * m2 * ch * ch * ch * ch);
   float spec = D * 0.06 * smoothstep(0.0, 0.08, uSunDir.y);
   col += uSunColor * spec * cloudShadow(vWorld);
+  if (localSea > 0.0) {
+    float shore = textureLod(uShore, shoreUv, 0.0).r * uShoreRange;
+    if (shore < 470.0) {
+      vec2 p = vWorld.xz;
+      float chop = fbm(p / vec2(17.0, 10.0) + vec2(uTime * 0.14, 0.0), uLite > 0.5 ? 2 : 4);
+      float shoal = (1.0 - smoothstep(28.0, 470.0, shore)) * (0.67 + 0.57 * chop);
+      col = mix(col, col * vec3(0.52, 1.42, 1.33) + vec3(0.001, 0.085, 0.066), localSea * shoal * 0.83);
+      if (shore < 78.0) {
+        float froth = fbm(p * 0.31 - vec2(0.18, 0.11) * uTime, uLite > 0.5 ? 2 : 3);
+        float front = 0.5 + 0.5 * cos(shore * 0.23 + uTime * 1.6 + chop * 7.0);
+        float foam = (1.0 - smoothstep(5.0, 78.0, shore))
+          * smoothstep(0.65, 1.15, front * 0.60 + froth * 0.54 + chop * 0.38);
+        col = mix(col, vec3(0.90, 0.94, 0.97), localSea * foam * 0.94);
+      }
+    }
+  }
   col = aerial(col, cameraPosition, vWorld);
   col = mist(col, cameraPosition, rd, dist);
   gl_FragColor = vec4(col, 1.0);

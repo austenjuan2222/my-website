@@ -1,7 +1,7 @@
 // 飛越真實台灣。地形與影像由站內載入，啟用國道路況時才請求即時路況。
 import * as THREE from 'three';
 import { sunPosition } from '../freeway/sky-core.js';
-import * as S from './shaders.js?v=20261216-realism';
+import * as S from './shaders.js?v=20261217-cliff';
 import { beginFlight, FLIGHT_KEYS, flightConfig, stepFlight } from './manual-flight.js?v=20261215a';
 
 import { readPilot, streamTerrain } from './stream.js?v=20261216-realism';
@@ -64,6 +64,8 @@ const WORLD_ROUTES = {
 };
 
 const TIMES = { dawn: [6, 35], morning: [9, 30], dusk: [16, 35] };
+const CLIFF_START = { lon: 121.6842, lat: 24.2025, altitude: 490, heading: 27, fov: 51 };
+const CLIFF_DAWN = '2026-12-17T07:34:00+08:00';
 const WEATHER = {
   clear: { turbidity: 3.0, rayleigh: 2.2, mie: 0.004, fog: 1 / 60000, mist: 0.0, cloud: 0.25 },
   haze: { turbidity: 5.5, rayleigh: 2.0, mie: 0.006, fog: 1 / 26000, mist: 0.55, cloud: 0.45 },
@@ -148,11 +150,11 @@ function normalTexture(g) {
 }
 
 // 到陸地（高於 2 m）的距離場，兩趟倒角距離轉換；海面據此染出近岸淺灘。
-function coastDistance(g) {
+function coastDistance(g, range = 6000, landThreshold = 2) {
   const { w, h, data } = g;
   const dx = (g.x1 - g.x0) / (w - 1), dz = Math.abs(g.z1 - g.z0) / (h - 1), dd = Math.hypot(dx, dz);
-  const MAX = 6000, d = new Float32Array(w * h);
-  for (let i = 0; i < d.length; i++) d[i] = data[i] > 2 ? 0 : MAX;
+  const d = new Float32Array(w * h);
+  for (let i = 0; i < d.length; i++) d[i] = data[i] > landThreshold ? 0 : range;
   const relax = (i, j, c) => { if (j >= 0 && d[j] + c < d[i]) d[i] = d[j] + c; };
   for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
     const i = r * w + c;
@@ -165,11 +167,21 @@ function coastDistance(g) {
     if (r < h - 1) { relax(i, i + w, dz); if (c < w - 1) relax(i, i + w + 1, dd); if (c) relax(i, i + w - 1, dd); }
   }
   const out = new Uint8Array(w * h);
-  for (let i = 0; i < out.length; i++) out[i] = Math.round(Math.min(d[i], MAX) / MAX * 255);
+  for (let i = 0; i < out.length; i++) out[i] = Math.round(Math.min(d[i], range) / range * 255);
   const t = new THREE.DataTexture(out, w, h, THREE.RedFormat);
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   return t;
+}
+
+function cliffCoast(sampleHeight) {
+  const x0 = toX(121.627), x1 = toX(121.743), z0 = toZ(24.28), z1 = toZ(24.132);
+  const w = 384, h = 384, range = 720;
+  const data = new Float32Array(w * h);
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+    data[r * w + c] = sampleHeight(x0 + (x1 - x0) * c / (w - 1), z0 + (z1 - z0) * r / (h - 1)) ?? 0;
+  }
+  return { texture: coastDistance({ w, h, x0, x1, z0, z1, data }, range, 1), bounds: new THREE.Vector4(x0, x1, z0, z1), range };
 }
 
 function heightTexture(g) {
@@ -274,9 +286,10 @@ export async function start() {
   new ResizeObserver(measureBar).observe(bar);
   measureBar();
   const routeKey = q.get('route') || 'taiwan';
+  const cliff = routeKey === 'cliff';
   const world = Object.hasOwn(WORLD_ROUTES, routeKey);
-  const pilot = world || routeKey === 'stream';
-  $('route').value = world || ['stream','demo'].includes(routeKey) ? routeKey : 'demo';
+  const pilot = world || cliff || routeKey === 'stream';
+  $('route').value = pilot || routeKey === 'demo' ? routeKey : 'demo';
   $('route').addEventListener('change', e => {
     const next = new URL(location.href);
     next.search = new URLSearchParams({ route: e.target.value }).toString();
@@ -284,7 +297,11 @@ export async function start() {
     if ($('flight-traffic')?.getAttribute('aria-pressed') === 'true') next.searchParams.set('traffic', '1');
     location.assign(next.href);
   });
-  if (world) {
+  if (cliff) {
+    document.title = '飛越真實台灣・清水斷崖 | Meng-Jie';
+    document.querySelector('.title p').textContent = '清水斷崖・晨光自由飛行';
+    $('scene').setAttribute('aria-label', '清水斷崖 3D 飛行畫面，可拖曳環顧');
+  } else if (world) {
     document.title = `飛越真實台灣・${WORLD_ROUTES[routeKey].name} | Meng-Jie`;
     document.querySelector('.title p').textContent = WORLD_ROUTES[routeKey].name + '　衛星實景巡航';
     $('scene').setAttribute('aria-label', WORLD_ROUTES[routeKey].name + ' 3D 飛行畫面，可拖曳環顧');
@@ -349,7 +366,8 @@ export async function start() {
   const heightAt = (x, z) => sampleHeight(x, z) ?? 0;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(MOBILE ? 62 : 55, innerWidth / innerHeight, 8, world ? 400000 : 160000);
+  const defaultFov = MOBILE ? 62 : 55;
+  const camera = new THREE.PerspectiveCamera(defaultFov, innerWidth / innerHeight, 8, world ? 400000 : 160000);
 
   const shared = {
     uSunDir: { value: new THREE.Vector3(0, 1, 0) },
@@ -360,6 +378,7 @@ export async function start() {
     uMistSteps: { value: MOBILE ? 6 : 10 },
     uOceanOct: { value: MOBILE ? 4 : 7 }, uLite: { value: MOBILE ? 1 : 0 },
     uCinematic: { value: 0 },
+    uCliffPreview: { value: 0 },
   };
 
   // 天空
@@ -424,8 +443,13 @@ export async function start() {
 
   // 海
   const seaSize = world ? 1200000 : 320000;
+  const shore = cliff ? cliffCoast(sampleHeight) : null;
   const water = new THREE.Mesh(new THREE.PlaneGeometry(seaSize, seaSize).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-    uniforms: { ...shared, uCoast: { value: coastDistance(outer) }, uCoastBounds: { value: new THREE.Vector4(outer.x0, outer.x1, outer.z0, outer.z1) } },
+    uniforms: {
+      ...shared, uCoast: { value: coastDistance(outer) }, uCoastBounds: { value: new THREE.Vector4(outer.x0, outer.x1, outer.z0, outer.z1) },
+      uShore: { value: shore?.texture ?? null }, uShoreBounds: { value: shore?.bounds ?? new THREE.Vector4() },
+      uShoreRange: { value: shore?.range ?? 0 },
+    },
     vertexShader: S.terrainVert, fragmentShader: S.waterFrag,
   }));
   water.position.y = 1.0;
@@ -433,7 +457,12 @@ export async function start() {
   scene.add(water);
 
   // ---------- 時間與天氣 ----------
-  const state = { timeKey: 'auto', weather: 'haze', speed: 1 };
+  const state = { timeKey: cliff ? 'dawn' : 'auto', weather: 'haze', speed: 1 };
+  if (cliff) {
+    for (const chip of document.querySelectorAll('[data-time]')) {
+      chip.setAttribute('aria-pressed', String(chip.dataset.time === state.timeKey));
+    }
+  }
   const twDate = (hh, mm) => {
     const now = new Date();
     const tw = new Date(now.getTime() + 8 * 3600e3);
@@ -441,6 +470,7 @@ export async function start() {
   };
   const fmt = (d) => new Date(d.getTime() + 8 * 3600e3).toISOString().slice(11, 16);
   function resolveTime() {
+    if (cliff && state.timeKey === 'dawn') return new Date(CLIFF_DAWN);
     if (state.timeKey === 'now') return new Date();
     if (state.timeKey === 'auto') {
       const now = new Date();
@@ -453,7 +483,8 @@ export async function start() {
     const sp = sunPosition(date, LAT0, LON0);
     const alt = sp.altitudeDeg * Math.PI / 180, az = sp.azimuthDeg * Math.PI / 180;
     const dir = new THREE.Vector3(Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt));
-    const w = WEATHER[state.weather];
+    const base = WEATHER[state.weather];
+    const w = cliff && state.weather === 'haze' ? { ...base, fog: 1 / 18500, mist: 0.29, cloud: 0.43 } : base;
     const a = atmosphere(dir, w);
     shared.uSunDir.value.copy(dir);
     shared.uBetaR.value.copy(a.betaR); shared.uBetaM.value.copy(a.betaM);
@@ -505,7 +536,10 @@ export async function start() {
         ? Math.atan2(ahead.x - start.x, start.z - ahead.z)
         : Math.atan2(viewDirection.x, -viewDirection.z);
       let position = start;
-      if (launch && q.has('lon') && q.has('lat')) {
+      if (launch && cliff) {
+        position = { x: toX(CLIFF_START.lon), y: CLIFF_START.altitude, z: toZ(CLIFF_START.lat) };
+        heading = THREE.MathUtils.degToRad(CLIFF_START.heading);
+      } else if (launch && q.has('lon') && q.has('lat')) {
         const x = toX(Number(q.get('lon'))), z = toZ(Number(q.get('lat')));
         if (x >= manualConfig.x0 && x <= manualConfig.x1 && z >= manualConfig.z0 && z <= manualConfig.z1) {
           position = { x, z, y: Math.max(850, heightAt(x, z) + (world ? 850 : 260)) };
@@ -516,6 +550,14 @@ export async function start() {
       freeFlight = beginFlight(position, heading, manualConfig, heightAt);
       Object.assign(look, { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, dragging: false });
     } else {
+      if (cliff && freeFlight) {
+        // 回巡航時沿同一段海岸接回航線，避免跳到太魯閣另一端。
+        let nearest = Infinity;
+        path.P.forEach((point, index) => {
+          const distance = (point.x - freeFlight.x) ** 2 + (point.z - freeFlight.z) ** 2;
+          if (distance < nearest) { nearest = distance; s = index / path.N; }
+        });
+      }
       freeFlight = null;
       lastHeading = null;
       roll = 0;
@@ -529,8 +571,11 @@ export async function start() {
     if (headingField) headingField.hidden = !on;
     if (speedField) speedField.hidden = !on;
     $('fast').disabled = on;
+    camera.fov = on && cliff && !MOBILE ? CLIFF_START.fov : defaultFov;
+    camera.updateProjectionMatrix();
     document.body.classList.toggle('manual-flight', on);
     shared.uCinematic.value = Number(on);
+    shared.uCliffPreview.value = Number(cliff && on);
   }
 
   function frame(now) {
@@ -734,7 +779,7 @@ export async function start() {
     if (!q.has(parameter)) continue;
     [...document.querySelectorAll(`[data-${group}]`)].find(button => button.dataset[group] === q.get(parameter))?.click();
   }
-  if (q.get('flight') === 'manual') setManual(true, true);
+  if (cliff || q.get('flight') === 'manual') setManual(true, true);
   status.textContent = '';
   document.body.classList.add('ready');
   requestAnimationFrame((t) => { last = t; frame(t); });
