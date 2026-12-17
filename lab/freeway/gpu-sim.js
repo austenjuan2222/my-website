@@ -223,7 +223,7 @@ function makeBuffer(device, data, usage) {
   return buf;
 }
 
-export async function startGpuSim({ device, canvas, map, net, getTargetSpeeds, getWeather }) {
+export async function startGpuSim({ device, canvas, map, net, getTargetSpeeds, getWeather, isActive = () => true }) {
   if (!device || !canvas || !map || !net || !net.segs.length) return null;
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const timeScale = reduced ? 0.5 : 1;
@@ -442,6 +442,7 @@ export async function startGpuSim({ device, canvas, map, net, getTargetSpeeds, g
     raf = requestAnimationFrame(frame);
     let dt = (now - lastT) / 1000;
     lastT = now;
+    if (!isActive()) { winStart = now; winFrames = 0; return; }
     if (dt > 3) { winStart = now; winFrames = 0; dt = 0.016; } // 分頁被切走後回來（慢機器的長幀不算）
     fit();
     if (now - lastTarget > 1000) { lastTarget = now; uploadTargets(); }

@@ -9,5 +9,5 @@ export const works = [
   { id: 'table', code: 'COMMON TABLE', title: '聚餐助手', desc: '找餐廳、協調偏好、計算分帳。把每個人的預算、腳程與不吃的料理放上桌，找出共同店家，再把估算帶進分帳。', href: 'table.html', img: 'lab/img/poster-table.jpg' },
   { id: 'leaderboard', code: 'RANK BOARD', title: '格鬥遊戲排行榜', desc: '極限街頭對決的前 10 名即時排行榜，唯讀顯示，連不上時會提示重試。', href: 'leaderboard.html', img: 'lab/img/poster-leaderboard.jpg' },
   { id: 'journey', code: 'LEARN LOG', title: '學習歷程時間軸', desc: '第 02 到 12 週的課堂作品時間軸，附發表模式，一張一張講。', href: 'journey.html', img: 'lab/img/poster-journey.jpg' },
-  { id: 'freeway', code: 'FRWY TWIN', title: '國道即時數位孿生', desc: '全台國道上萬台車依高公局每分鐘真實車速在 GPU 上即時模擬，疊上即時天空、雨霧霾與晚霞指數。', href: 'freeway.html', img: 'lab/img/poster-freeway.jpg' },
+  { id: 'freeway', code: 'FRWY TWIN', title: '飛越真實台灣・國道數位孿生', desc: '在同一張地圖自由飛行、查看即時國道路況，放大探索立體地形與建物。', href: 'freeway.html', img: 'lab/img/poster-freeway.jpg' },
 ];

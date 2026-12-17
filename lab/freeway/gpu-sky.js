@@ -291,7 +291,7 @@ struct RV { @builtin(position) pos: vec4f, @location(0) a: f32 };
 }
 `;
 
-export async function startGpuSky({ device, canvas, map, getWeather }) {
+export async function startGpuSky({ device, canvas, map, getWeather, isActive = () => true }) {
   const params = new URLSearchParams(location.search);
   const forced = FORCED[params.get('weather')] || null;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -407,6 +407,7 @@ export async function startGpuSky({ device, canvas, map, getWeather }) {
     if (!running) return;
     requestAnimationFrame(frame);
     const dt = Math.min((now - last) / 1000, 0.1); last = now;
+    if (!isActive()) return;
     resize();
     const w = { ...getWeather(), ...(forced || {}) };
     const center = map.getCenter();

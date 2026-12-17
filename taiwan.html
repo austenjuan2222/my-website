@@ -16,6 +16,34 @@
 <link href="https://austenjuan2222.github.io/my-website/taiwan.html" rel="canonical"/>
 <link href="favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="lab/flyover/flyover.css?v=20261217-cliff-photo" rel="stylesheet"/>
+<script>
+  {
+    const query = new URLSearchParams(location.search);
+    const oldRoute = query.get('route');
+    const cliff = oldRoute === 'cliff';
+    // Preserve deterministic 3D captures and older links with explicit view settings.
+    if (!['t', 'time', 'w', 'depth', 'depth-check'].some(key => query.has(key))) {
+      const twin = new URL('freeway.html', location.href);
+      if (cliff) twin.searchParams.set('place', 'cliff');
+      if (cliff || query.get('flight') === 'manual') twin.searchParams.set('view', 'flight');
+      const locations = {
+        north: [121.55, 25.03, 10], mountains: [121.28, 24.14, 9], south: [120.31, 22.63, 10],
+        east: [121.30, 23.35, 9], penghu: [119.56, 23.57, 10], kinmen: [118.32, 24.43, 11],
+        matsu: [119.95, 26.16, 10], islands: [121.55, 22.36, 10], stream: [121.68, 24.21, 12], demo: [121.58, 24.17, 12],
+      };
+      if (Object.hasOwn(locations, oldRoute)) {
+        const [lon, lat, zoom] = locations[oldRoute];
+        twin.searchParams.set('lon', lon);
+        twin.searchParams.set('lat', lat);
+        twin.searchParams.set('zoom', zoom);
+      }
+      for (const key of ['lon', 'lat', 'heading']) {
+        if (query.has(key)) twin.searchParams.set(key, query.get(key));
+      }
+      location.replace(twin.href);
+    }
+  }
+</script>
 <script type="importmap">{"imports":{"three":"./lab/lib/three/three.module.min.js"}}</script>
 </head>
 <body>

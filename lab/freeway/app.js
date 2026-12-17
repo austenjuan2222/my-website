@@ -96,6 +96,7 @@ export function createApp({ mapEl, overlayCanvas }) {
   const sunNow = () => { const c = TAIWAN.center; return sunPosition(new Date(), c[1], c[0]).altitudeDeg; };
   app.mapMode = mapModeFor(sunNow());
   app.lineOpacity = 0.92;
+  app.terrainView = false;
   const map = new maplibregl.Map({
     container: mapEl, style: app.mapMode === 'day' ? STYLE_URL_DAY : STYLE_URL, center: TAIWAN.center,
     zoom: innerWidth < 640 ? 6 : TAIWAN.zoom, maxPitch: 85, attributionControl: { compact: true },
@@ -124,7 +125,7 @@ export function createApp({ mapEl, overlayCanvas }) {
       paint: {
         'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2, 9, 4, 13, 7],
         'line-color': ['step', ['get', 'speed'], lineColors(app.mapMode)[0], 40, lineColors(app.mapMode)[1], 80, lineColors(app.mapMode)[2]],
-        'line-opacity': app.lineOpacity,
+        'line-opacity': app.terrainView ? 0.92 : app.lineOpacity,
       },
     });
   }
@@ -132,7 +133,8 @@ export function createApp({ mapEl, overlayCanvas }) {
   function renderTraffic() {
     const sum = summarize(app.sections, app.live);
     const kind = app.liveKind === 'live' ? '即時' : '快照';
-    $('data-time').textContent = app.live ? `${fmtDataTime(app.live.t)}（${kind}）` : '無資料';
+    const snapshotDate = app.liveKind === 'snapshot' && app.live?.t ? `${app.live.t.slice(0, 10)} ` : '';
+    $('data-time').textContent = app.live ? `${snapshotDate}${fmtDataTime(app.live.t)}（${kind}）` : '無資料';
     const chk = $('data-check');
     if (chk) {
       chk.textContent = app.liveKind !== 'live' ? `即時路況暫時連不上（${app.liveError || '未設定'}），顯示快照資料，15 秒後重試`
@@ -162,6 +164,7 @@ export function createApp({ mapEl, overlayCanvas }) {
   }
 
   function flyTo(section) {
+    map.fire('twin:locate');
     const b = new maplibregl.LngLatBounds();
     for (const p of section.path) b.extend(p);
     map.fitBounds(b, { padding: 120, maxZoom: 13, duration: reduced ? 0 : 1200 });
@@ -275,28 +278,34 @@ export function createApp({ mapEl, overlayCanvas }) {
     const device = await detectGpu();
     if (!device) return false;
     let sim, sky;
-    try { sim = await import('./gpu-sim.js'); } catch { /* 尚未提供，維持 2D */ }
-    try { sky = await import('./gpu-sky.js'); } catch { /* 同上 */ }
+    try { sim = await import('./gpu-sim.js?v=20261217-twin'); } catch { /* 尚未提供，維持路況線 */ }
+    try { sky = await import('./gpu-sky.js?v=20261217-twin'); } catch { /* 同上 */ }
     let started = false;
     try {
       if (sky?.startGpuSky) {
-        await sky.startGpuSky({ device, canvas: $('sky-canvas'), map, getWeather });
+        await sky.startGpuSky({ device, canvas: $('sky-canvas'), map, getWeather, isActive: () => !app.terrainView });
         document.querySelector('.fallback-sky')?.classList.add('hidden');
         started = true;
       }
       if (sim?.startGpuSim) {
-        await sim.startGpuSim({ device, canvas: overlayCanvas, map, net: detail.net, getTargetSpeeds, getWeather });
+        await sim.startGpuSim({ device, canvas: overlayCanvas, map, net: detail.net, getTargetSpeeds, getWeather,
+          isActive: () => !app.terrainView });
         started = true;
+        app.lineOpacity = 0.3;
       }
     } catch (e) { console.warn('GPU 模組啟動失敗，維持 2D', e); started = false; }
-    if (started) { app.lineOpacity = 0.3; map.setPaintProperty('freeway-line', 'line-opacity', 0.3); }
+    if (map.getLayer('freeway-line')) map.setPaintProperty('freeway-line', 'line-opacity', app.terrainView ? 0.92 : app.lineOpacity);
     return started;
   }
 
-  $('tilt').addEventListener('click', () => map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 78, duration: reduced ? 0 : 900 }));
+  $('tilt').addEventListener('click', () => {
+    map.fire('twin:locate');
+    map.easeTo({ pitch: map.getPitch() > 20 ? 0 : 78, duration: reduced ? 0 : 900 });
+  });
   $('toggle').addEventListener('click', () => {
     const p = $('panel'); const c = p.classList.toggle('collapsed');
     $('toggle').textContent = c ? '展開' : '收合';
+    $('toggle').setAttribute('aria-expanded', String(!c));
   });
 
   let refreshTimer = null, weatherTimer = null;
@@ -305,7 +314,7 @@ export function createApp({ mapEl, overlayCanvas }) {
     const mode = mapModeFor(sunNow());
     if (mode === app.mapMode || !map.setStyle) return;
     app.mapMode = mode;
-    map.setStyle(mode === 'day' ? STYLE_URL_DAY : STYLE_URL);
+    map.setStyle(mode === 'day' ? STYLE_URL_DAY : STYLE_URL, { diff: false });
   }
   const onVisible = async () => { if (!document.hidden) { await loadLive(); renderTraffic(); } };
   const ready = (async () => {
@@ -333,6 +342,13 @@ export function createApp({ mapEl, overlayCanvas }) {
   })();
 
   app.ready = ready;
+  app.setTerrainView = (active) => {
+    if (app.terrainView === active) return;
+    app.terrainView = active;
+    document.body.classList.toggle('twin-terrain', active);
+    if (map.getLayer('freeway-line')) map.setPaintProperty('freeway-line', 'line-opacity', active ? 0.92 : app.lineOpacity);
+    $('sim-stats').textContent = '路況線';
+  };
   app.stop = () => { clearTimeout(refreshTimer); clearInterval(weatherTimer); document.removeEventListener?.('visibilitychange', onVisible); wxRequest++; };
   return app;
 }
