@@ -1,8 +1,10 @@
-﻿import { attachFreeFlight } from './free-flight.js?v=20261217-coast';
+﻿import { mapDistanceKm } from './app.js?v=20261217-traffic-view';
+import { attachFreeFlight } from './free-flight.js?v=20261217-coast';
 import { installTaiwan3D } from './taiwan-3d.js?v=20261217-color';
 import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261217-blender';
 
 const TAIWAN = [[118.1, 21.86], [122.07, 26.42]];
+const MAIN_ISLAND = [[120.02, 21.86], [122.06, 25.33]];
 const CLIFF = [121.6904, 24.2145];
 const CLIFF_TAKEOFF = { center: [121.6975, 24.2048], heading: 6, altitude: 465, pitch: 79 };
 const SATELLITE_ID = 'twin-satellite-imagery';
@@ -43,6 +45,22 @@ export function installTwinUI(app) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const toolbar = document.querySelector('.twin-toolbar');
   const panel = $('panel');
+  const flightControls = $('twin-flight-controls');
+  const tools = $('twin-tools');
+  const toolsSummary = tools.querySelector('summary');
+  const exitFlight = $('twin-exit-flight');
+  const closeTools = () => { tools.open = false; };
+  tools.addEventListener('toggle', () => {
+    document.body.classList.toggle('twin-tools-open', tools.open);
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (tools.open && !tools.contains(event.target) && !event.target.closest('.maplibregl-ctrl-top-right')) closeTools();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !tools.open || $('twin-cliff-film').open) return;
+    closeTools();
+    toolsSummary.focus();
+  });
   const narrow = matchMedia('(max-width: 640px)');
   const input = $('twin-place');
   const modelStatus = $('twin-detail');
@@ -65,25 +83,25 @@ export function installTwinUI(app) {
   };
 
   for (const name of PLACES.keys()) $('twin-places').append(new Option(name));
-  if (narrow.matches) {
-    panel.classList.add('collapsed');
-    $('toggle').textContent = '展開';
-    $('toggle').setAttribute('aria-expanded', 'false');
-  }
   const layout = new ResizeObserver(() => {
     document.documentElement.style.setProperty('--twin-toolbar-bottom', `${Math.ceil(toolbar.getBoundingClientRect().bottom)}px`);
+    document.documentElement.style.setProperty('--twin-flight-height', `${Math.ceil(flightControls.getBoundingClientRect().height)}px`);
     document.documentElement.style.setProperty('--twin-panel-height', `${Math.ceil(panel.getBoundingClientRect().height)}px`);
   });
   layout.observe(toolbar);
   layout.observe(panel);
+  layout.observe(flightControls);
 
   const flight = attachFreeFlight({
-    map, button: $('twin-fly'), controls: $('twin-flight-controls'), status: $('twin-flight-status'),
+    map, button: $('twin-fly'), controls: flightControls, status: $('twin-flight-status'),
     allowStart: () => !clip.open && Boolean(map.getStyle()?.layers?.length),
     startOptions: () => cliffTakeoff ? cliffFlight : undefined,
   });
   const flyingState = new MutationObserver(() => {
     document.body.classList.toggle('twin-flying', flight.active);
+    exitFlight.hidden = !flight.active;
+    if (tools.contains(document.activeElement)) toolsSummary.focus();
+    closeTools();
     if (flight.active) {
       cliffTakeoff = false;
       restorePanel = !panel.classList.contains('collapsed');
@@ -94,6 +112,7 @@ export function installTwinUI(app) {
     view3D.refresh();
     refreshAerialFlight();
   });
+  exitFlight.addEventListener('click', () => { flight.stop(); toolsSummary.focus(); });
   flyingState.observe($('twin-fly'), { attributes: true, attributeFilter: ['aria-pressed'] });
 
   const view3D = installTaiwan3D(map, {
@@ -184,15 +203,15 @@ export function installTwinUI(app) {
     refreshSatellite();
   });
 
-  function overview() {
+  function overview(bounds = TAIWAN) {
     cliffTakeoff = false;
     flight.stop();
     const top = Math.ceil(toolbar.getBoundingClientRect().bottom) + 10;
-    map.fitBounds(TAIWAN, {
+    map.fitBounds(bounds, {
       pitch: 0, bearing: 0, maxZoom: 8, duration: reducedMotion ? 0 : 650,
       padding: narrow.matches
-        ? { top, left: 14, right: 42, bottom: Math.ceil(panel.getBoundingClientRect().height) + 12 }
-        : { top, left: Math.min(360, Math.floor(innerWidth * 0.32)), right: 72, bottom: 30 },
+        ? { top, left: 14, right: 14, bottom: Math.ceil(panel.getBoundingClientRect().height) + 12 }
+        : { top, left: 90, right: 90, bottom: 30 },
     });
   }
 
@@ -225,7 +244,29 @@ export function installTwinUI(app) {
     refreshDetailLabel();
   }
 
-  $('twin-overview').addEventListener('click', overview);
+  function updateMapLocation() {
+    const { lng, lat } = map.getCenter().wrap();
+    const coords = [lng, lat];
+    let label = '地圖中心';
+    if (map.getZoom() >= 10) {
+      let closest = 5;
+      for (const [name, point] of PLACES) {
+        const km = mapDistanceKm(coords, point);
+        if (km >= closest) continue;
+        closest = km;
+        label = `${name}附近`;
+      }
+    }
+    const formatted = `${Math.abs(lat).toFixed(3)}°${lat < 0 ? 'S' : 'N'} · ${Math.abs(lng).toFixed(3)}°${lng < 0 ? 'W' : 'E'}`;
+    if ($('map-location').textContent !== label) $('map-location').textContent = label;
+    if ($('map-coordinates').textContent !== formatted) $('map-coordinates').textContent = formatted;
+  }
+
+  $('twin-overview').addEventListener('click', () => {
+    toolsSummary.focus();
+    closeTools();
+    overview();
+  });
   $('twin-search').addEventListener('submit', (event) => {
     event.preventDefault();
     const place = locatePlace(input.value);
@@ -235,6 +276,8 @@ export function installTwinUI(app) {
       return;
     }
     input.value = place[0];
+    toolsSummary.focus();
+    closeTools();
     if (place[0] === '清水斷崖') {
       goToCliff();
       return;
@@ -248,14 +291,19 @@ export function installTwinUI(app) {
     flight.pause(true);
     if (!video.getAttribute('src')) video.src = video.dataset.src;
     clip.showModal();
+    closeTools();
     video.currentTime = 0;
     void video.play().catch(() => {});
   });
   clip.addEventListener('close', () => {
     video.pause();
     flight.pause(false);
+    toolsSummary.focus();
   });
   map.on('moveend', showCliffReference);
+  map.on('moveend', updateMapLocation);
+  updateMapLocation();
+  $('tilt').addEventListener('click', () => { toolsSummary.focus(); closeTools(); });
 
   map.once('load', () => {
     const landmark = LANDMARKS.find(({ id }) => id === params.get('landmark'));
@@ -294,7 +342,7 @@ export function installTwinUI(app) {
         map.once('idle', () => flight.start({ center, heading }));
       }
     } else {
-      overview();
+      overview(MAIN_ISLAND);
     }
   });
 
