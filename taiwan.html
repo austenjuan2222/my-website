@@ -15,7 +15,7 @@
 <meta content="summary_large_image" name="twitter:card"/>
 <link href="https://austenjuan2222.github.io/my-website/taiwan.html" rel="canonical"/>
 <link href="favicon.svg" rel="icon" type="image/svg+xml"/>
-<link href="lab/flyover/flyover.css?v=20261215-flight-v1" rel="stylesheet"/>
+<link href="lab/flyover/flyover.css?v=20261217-cliff-photo" rel="stylesheet"/>
 <script type="importmap">{"imports":{"three":"./lab/lib/three/three.module.min.js"}}</script>
 </head>
 <body>
@@ -38,7 +38,14 @@
 </select></label>
   <button type="button" id="flight-mode" aria-pressed="false" aria-controls="flight-controls">自由飛行</button>
   <button type="button" id="flight-traffic" aria-pressed="false" aria-controls="flight-traffic-legend">國道路況</button>
+  <button type="button" id="cliff-film-open" aria-haspopup="dialog" aria-controls="cliff-film" hidden>實拍參考</button>
 </div>
+<dialog id="cliff-film" aria-labelledby="cliff-film-title">
+  <h2 id="cliff-film-title">清水斷崖・1.8 秒參考短片</h2>
+  <video controls playsinline muted preload="none" data-src="lab/flyover/qingshui-photo-reference.mp4" aria-label="清水斷崖實拍照生成短片"></video>
+  <p>以 Huaiwun 的 <a href="https://commons.wikimedia.org/wiki/File:Taroko_National_Park_Qingshui_Cliff_(Huaiwun).jpg">清水斷崖實拍照</a>生成。原照及影片改作採 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant">CC BY-SA 4.0</a>。</p>
+  <form method="dialog"><button type="submit" autofocus>回到飛行</button></form>
+</dialog>
 <div class="title"><h1>飛越真實台灣</h1><p>太魯閣・清水斷崖　示範</p></div>
 
 <div class="flight-traffic-legend" id="flight-traffic-legend">
@@ -98,7 +105,7 @@
 <div id="status" role="status">載入真實地形與影像…</div>
 
 <script type="module">
-  import { start } from './lab/flyover/app.js?v=20261217-cliff';
+  import { start } from './lab/flyover/app.js?v=20261217-cliff-photo';
   start().catch((e) => {
     const s = document.getElementById('status');
     s.textContent = '載入失敗：' + e.message;
