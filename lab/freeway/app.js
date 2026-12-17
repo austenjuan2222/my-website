@@ -314,6 +314,8 @@ export function createApp({ mapEl, overlayCanvas }) {
     const mode = mapModeFor(sunNow());
     if (mode === app.mapMode || !map.setStyle) return;
     app.mapMode = mode;
+    // Release the active DEM before MapLibre tears down its style and projection.
+    if (map.getTerrain()) map.setTerrain(null);
     map.setStyle(mode === 'day' ? STYLE_URL_DAY : STYLE_URL, { diff: false });
   }
   const onVisible = async () => { if (!document.hidden) { await loadLive(); renderTraffic(); } };
