@@ -25,7 +25,7 @@
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"飛越真實台灣・國道數位孿生","url":"https://austenjuan2222.github.io/my-website/freeway.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"zh-Hant","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"author":{"@type":"Person","name":"Meng-Jie"}}</script>
 <link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet"/>
-<link href="lab/freeway/freeway.css?v=20261217-twin" rel="stylesheet"/>
+<link href="lab/freeway/freeway.css?v=20261217-coast" rel="stylesheet"/>
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <script type="importmap">{"imports":{"three":"./lab/lib/three/three.module.min.js"}}</script>
 </head>
@@ -102,7 +102,7 @@
 <script>window.FREEWAY_LIVE_ENDPOINT = 'https://freeway-live.austenjuan4.workers.dev';</script>
 <script type="module">
   import { createApp } from './lab/freeway/app.js?v=20261217-color';
-  import { installTwinUI } from './lab/freeway/twin-ui.js?v=20261217-color';
+  import { installTwinUI } from './lab/freeway/twin-ui.js?v=20261217-coast';
   window.__freeway = createApp({ mapEl: 'map', overlayCanvas: document.getElementById('overlay-canvas') });
   installTwinUI(window.__freeway);
 </script>

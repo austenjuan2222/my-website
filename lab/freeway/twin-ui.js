@@ -1,10 +1,16 @@
-﻿import { attachFreeFlight } from './free-flight.js?v=20261217-twin';
+﻿import { attachFreeFlight } from './free-flight.js?v=20261217-coast';
 import { installTaiwan3D } from './taiwan-3d.js?v=20261217-color';
 import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261217-blender';
 
 const TAIWAN = [[118.1, 21.86], [122.07, 26.42]];
 const CLIFF = [121.6904, 24.2145];
+const CLIFF_TAKEOFF = { center: [121.6975, 24.2048], heading: 6, altitude: 465, pitch: 79 };
 const SATELLITE_ID = 'twin-satellite-imagery';
+const AERIAL_ID = 'twin-aerial-imagery';
+const AERIAL_SKY = {
+  day: { 'sky-color': '#85b4cc', 'horizon-color': '#d4e6e9', 'fog-color': '#c4d2d8' },
+  night: { 'sky-color': '#101e35', 'horizon-color': '#344b61', 'fog-color': '#465d70' },
+};
 const PLACES = new Map([
   ['臺北市', [121.5654, 25.0330]], ['新北市', [121.4591, 25.0122]], ['基隆市', [121.7460, 25.1282]],
   ['桃園市', [121.3010, 24.9937]], ['新竹市', [120.9686, 24.8066]], ['新竹縣', [121.0118, 24.8278]],
@@ -45,11 +51,17 @@ export function installTwinUI(app) {
   const video = clip.querySelector('video');
   const params = new URLSearchParams(location.search);
   const satelliteButton = $('twin-satellite');
+  const cliffFlight = narrow.matches
+    ? { ...CLIFF_TAKEOFF, center: [121.7018, 24.2050], heading: 14 }
+    : CLIFF_TAKEOFF;
   let satellite = params.get('place') === 'cliff';
+  let cliffTakeoff = false;
+  let restorePanel = false;
   let detailed = false;
+  let nearCliff = false;
   let landmarks = [];
   const refreshDetailLabel = () => {
-    modelStatus.textContent = landmarks[0]?.name ?? (detailed ? '3D 建物圖層' : '放大看 3D 建物');
+    modelStatus.textContent = landmarks[0]?.name ?? (nearCliff ? '清水斷崖' : detailed ? '3D 建物圖層' : '放大看 3D 建物');
   };
 
   for (const name of PLACES.keys()) $('twin-places').append(new Option(name));
@@ -68,11 +80,19 @@ export function installTwinUI(app) {
   const flight = attachFreeFlight({
     map, button: $('twin-fly'), controls: $('twin-flight-controls'), status: $('twin-flight-status'),
     allowStart: () => !clip.open && Boolean(map.getStyle()?.layers?.length),
+    startOptions: () => cliffTakeoff ? cliffFlight : undefined,
   });
   const flyingState = new MutationObserver(() => {
     document.body.classList.toggle('twin-flying', flight.active);
-    if (flight.active && narrow.matches && !panel.classList.contains('collapsed')) $('toggle').click();
+    if (flight.active) {
+      cliffTakeoff = false;
+      restorePanel = !panel.classList.contains('collapsed');
+      if (restorePanel) $('toggle').click();
+    } else if (restorePanel && panel.classList.contains('collapsed')) {
+      $('toggle').click();
+    }
     view3D.refresh();
+    refreshAerialFlight();
   });
   flyingState.observe($('twin-fly'), { attributes: true, attributeFilter: ['aria-pressed'] });
 
@@ -82,22 +102,75 @@ export function installTwinUI(app) {
     onTerrain: () => app.setTerrainView(Boolean(map.getTerrain())),
   });
   installBlenderLandmarks(map, (shown) => { landmarks = shown; refreshDetailLabel(); });
-  map.on('twin:locate', () => flight.stop());
+  map.on('twin:locate', () => {
+    cliffTakeoff = false;
+    flight.stop();
+  });
+  map.on('movestart', (event) => { if (event.originalEvent) cliffTakeoff = false; });
+
+  // Leave the live traffic overlay visible when simplifying the aerial view.
+  const hiddenDuringFlight = new Set();
+  let skyBeforeFlight;
+  function refreshAerialFlight() {
+    if (!map.getSource('openmaptiles')) return;
+    const aerialFlight = flight.active && Boolean(map.getLayer(SATELLITE_ID));
+    if (aerialFlight) {
+      if (skyBeforeFlight === undefined) skyBeforeFlight = map.getSky() ?? null;
+      for (const layer of map.getStyle().layers) {
+        const sourceLayer = layer['source-layer'];
+        const baseOverlay = layer.source === 'openmaptiles' && (
+          (layer.type === 'line' && ['transportation', 'waterway'].includes(sourceLayer))
+          || (layer.type === 'symbol' && ['poi', 'transportation_name', 'transportation'].includes(sourceLayer))
+        );
+        if (!baseOverlay || layer.layout?.visibility === 'none') continue;
+        hiddenDuringFlight.add(layer.id);
+        map.setLayoutProperty(layer.id, 'visibility', 'none');
+      }
+      map.setSky({
+        ...AERIAL_SKY[app.mapMode],
+        'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.9, 'atmosphere-blend': 0,
+      });
+    } else {
+      for (const id of hiddenDuringFlight) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', null);
+      }
+      hiddenDuringFlight.clear();
+      if (skyBeforeFlight !== undefined) map.setSky(skyBeforeFlight ?? undefined);
+      skyBeforeFlight = undefined;
+    }
+  }
 
   function refreshSatellite() {
     if (!map.getSource('openmaptiles')) return;
     if (!satellite) {
-      if (map.getLayer(SATELLITE_ID)) map.removeLayer(SATELLITE_ID);
-      if (map.getSource(SATELLITE_ID)) map.removeSource(SATELLITE_ID);
+      for (const id of [AERIAL_ID, SATELLITE_ID]) {
+        if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource(id)) map.removeSource(id);
+      }
+      refreshAerialFlight();
       return;
     }
     if (!map.getSource(SATELLITE_ID)) map.addSource(SATELLITE_ID, {
       type: 'raster', tiles: ['https://tiles.mapterhorn.com/imagery/{z}/{x}/{y}.webp'], tileSize: 512, maxzoom: 12,
       attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>',
     });
-    if (map.getLayer(SATELLITE_ID)) return;
-    const firstOverlay = map.getStyle().layers.find(layer => layer.type === 'line' || layer.id === 'building' || layer.id === 'twin-buildings');
-    map.addLayer({ id: SATELLITE_ID, type: 'raster', source: SATELLITE_ID }, firstOverlay?.id);
+    if (!map.getSource(AERIAL_ID)) map.addSource(AERIAL_ID, {
+      type: 'raster',
+      tiles: ['https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/EPSG:3857/{z}/{y}/{x}'],
+      tileSize: 256, minzoom: 12, maxzoom: 17, bounds: TAIWAN.flat(),
+      attribution: '<a href="https://maps.nlsc.gov.tw/">© 內政部國土測繪中心</a>',
+    });
+    // Drape imagery above land and water fills, while keeping buildings and roads visible.
+    const before = ['water_name', 'building', 'twin-buildings', 'freeway-line'].find(id => map.getLayer(id));
+    if (!map.getLayer(SATELLITE_ID)) map.addLayer({
+      id: SATELLITE_ID, type: 'raster', source: SATELLITE_ID,
+      paint: { 'raster-brightness-min': ['interpolate', ['linear'], ['zoom'], 12, 0, 15, 0.10] },
+    }, before);
+    if (!map.getLayer(AERIAL_ID)) map.addLayer({
+      id: AERIAL_ID, type: 'raster', source: AERIAL_ID, minzoom: 13,
+      paint: { 'raster-opacity': 0.92 },
+    }, before);
+    refreshAerialFlight();
   }
   satelliteButton.setAttribute('aria-pressed', String(satellite));
   satelliteButton.addEventListener('click', () => {
@@ -105,9 +178,14 @@ export function installTwinUI(app) {
     satelliteButton.setAttribute('aria-pressed', String(satellite));
     refreshSatellite();
   });
-  map.on('style.load', refreshSatellite);
+  map.on('style.load', () => {
+    hiddenDuringFlight.clear();
+    skyBeforeFlight = undefined;
+    refreshSatellite();
+  });
 
   function overview() {
+    cliffTakeoff = false;
     flight.stop();
     const top = Math.ceil(toolbar.getBoundingClientRect().bottom) + 10;
     map.fitBounds(TAIWAN, {
@@ -118,7 +196,19 @@ export function installTwinUI(app) {
     });
   }
 
+  function goToCliff() {
+    flight.stop();
+    satellite = true;
+    satelliteButton.setAttribute('aria-pressed', 'true');
+    refreshSatellite();
+    input.value = '清水斷崖';
+    cliffTakeoff = true;
+    map.easeTo({ center: [121.688, 24.2145], zoom: 14.45, pitch: 63, bearing: 24, duration: reducedMotion ? 0 : 950 });
+    clipButton.hidden = false;
+  }
+
   function goTo(center, zoom = 16, landmark) {
+    cliffTakeoff = false;
     flight.stop();
     const framing = landmark ? { pitch: 55, bearing: landmark.id === 'taipei-101' ? 18 : 8,
       offset: [0, landmark.id === 'taipei-101' ? 88 : 59] } : { pitch: zoom >= 14 ? 60 : 36 };
@@ -129,7 +219,10 @@ export function installTwinUI(app) {
   function showCliffReference() {
     const center = map.getCenter();
     const near = map.getZoom() >= 12 && Math.hypot(center.lng - CLIFF[0], center.lat - CLIFF[1]) < 0.075;
+    if (near === nearCliff) return;
+    nearCliff = near;
     clipButton.hidden = !near;
+    refreshDetailLabel();
   }
 
   $('twin-overview').addEventListener('click', overview);
@@ -142,8 +235,12 @@ export function installTwinUI(app) {
       return;
     }
     input.value = place[0];
+    if (place[0] === '清水斷崖') {
+      goToCliff();
+      return;
+    }
     const landmark = LANDMARKS.find(({ name }) => name === place[0]);
-    goTo(place[1], place[0] === '清水斷崖' ? 15 : landmark ? 15.8 : 16, landmark);
+    goTo(place[1], landmark ? 15.8 : 16, landmark);
   });
   input.addEventListener('input', () => input.setCustomValidity(''));
 
@@ -167,22 +264,34 @@ export function installTwinUI(app) {
       goTo(landmark.center, 15.8, landmark);
       return;
     }
-    const cliff = params.get('place') === 'cliff';
+    if (params.get('place') === 'cliff') {
+      goToCliff();
+      if (params.get('view') === 'flight') {
+        // Slow or missing imagery must not delay the takeoff indefinitely.
+        const launch = () => {
+          clearTimeout(timer);
+          map.off('idle', launch);
+          if (cliffTakeoff) flight.start(cliffFlight);
+        };
+        const timer = setTimeout(launch, 2500);
+        map.on('idle', launch);
+      }
+      return;
+    }
     const lon = Number(params.get('lon'));
     const lat = Number(params.get('lat'));
     const hasCenter = Number.isFinite(lon) && lon >= 118.1 && lon <= 122.15 && Number.isFinite(lat) && lat >= 21.8 && lat <= 26.5;
-    if (cliff || hasCenter) {
-      const center = cliff ? CLIFF : [lon, lat];
+    if (hasCenter) {
+      const center = [lon, lat];
       const rawHeading = Number(params.get('heading'));
-      const heading = cliff ? 48 : Number.isFinite(rawHeading) ? rawHeading : 0;
+      const heading = Number.isFinite(rawHeading) ? rawHeading : 0;
       const requestedZoom = Number(params.get('zoom'));
-      const zoom = !cliff && requestedZoom >= 6 && requestedZoom <= 18 ? requestedZoom : 15;
+      const zoom = requestedZoom >= 6 && requestedZoom <= 18 ? requestedZoom : 15;
       map.jumpTo({ center, zoom, pitch: zoom >= 14 ? 60 : 36, bearing: heading });
-      if (cliff) { input.value = '清水斷崖'; clipButton.hidden = false; }
       if (params.get('view') === 'flight') {
         // Let the underlying DEM settle before launching from a deep link; the
         // ordinary keyboard/button entry remains available immediately.
-        map.once('idle', () => flight.start({ center, heading, ...(cliff ? { altitude: 112 } : {}) }));
+        map.once('idle', () => flight.start({ center, heading }));
       }
     } else {
       overview();
