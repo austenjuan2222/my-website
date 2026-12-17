@@ -15,7 +15,7 @@ const bounds = { x0: xFor(118.02), x1: xFor(122.35), z0: zFor(26.52), z1: zFor(2
 const config = { ...flightConfig(bounds, true), cruise: 65, clearance: 110 };
 
 /** Run free flight on the same camera that draws the terrain, streets, and traffic. */
-export function attachFreeFlight({ map, button, controls, status, allowStart = () => true }) {
+export function attachFreeFlight({ map, button, controls, status, allowStart = () => true, startOptions = () => undefined }) {
   const events = new AbortController();
   const options = { signal: events.signal };
   const heldKeys = new Set();
@@ -68,7 +68,10 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
     lastFrame = now;
     heldActions.clear();
     for (const key of heldKeys) heldActions.add(FLIGHT_KEYS[key]);
-    for (const control of heldPointers.values()) heldActions.add(control.dataset.flight);
+    for (const pointer of heldPointers.values()) {
+      heldActions.add(pointer.control.dataset.flight);
+      pointer.sampled = true;
+    }
     stepFlight(flight, heldActions, Math.min(0.1, elapsed / 1000), config, sampleHeight);
     applyCamera();
     if (now - lastHud >= 250) {
@@ -114,29 +117,36 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
     if (!event.taiwanFreeFlight) stop();
   }
 
+  function tapControl(action) {
+    stepFlight(flight, new Set([action]), 0.12, config, sampleHeight);
+    applyCamera();
+    showStatus();
+  }
+
   function releasePointer(event) {
-    const control = heldPointers.get(event.pointerId);
+    const pointer = heldPointers.get(event.pointerId);
+    if (!pointer) return;
     heldPointers.delete(event.pointerId);
-    if (control && ![...heldPointers.values()].includes(control)) control.classList.remove('holding');
+    const { control, sampled } = pointer;
+    if (![...heldPointers.values()].some(pointer => pointer.control === control)) control.classList.remove('holding');
+    if (!sampled && event.type === 'pointerup' && flight && !paused) tapControl(control.dataset.flight);
   }
 
   button.setAttribute('aria-pressed', 'false');
   controls.hidden = true;
-  button.addEventListener('click', () => flight ? stop() : start(), options);
+  button.addEventListener('click', () => flight ? stop() : start(startOptions()), options);
   controls.addEventListener('pointerdown', (event) => {
     const control = event.target.closest('[data-flight]');
-    if (!flight || event.button !== 0 || !actions.has(control?.dataset.flight)) return;
-    heldPointers.set(event.pointerId, control);
+    if (!flight || paused || event.button !== 0 || !actions.has(control?.dataset.flight)) return;
+    heldPointers.set(event.pointerId, { control, sampled: false });
     control.setPointerCapture(event.pointerId);
     control.classList.add('holding');
   }, options);
   for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture']) controls.addEventListener(kind, releasePointer, options);
   controls.addEventListener('click', (event) => {
     const action = event.target.closest('[data-flight]')?.dataset.flight;
-    if (!flight || event.detail !== 0 || !actions.has(action)) return;
-    stepFlight(flight, new Set([action]), 0.12, config, sampleHeight);
-    applyCamera();
-    showStatus();
+    if (!flight || paused || event.detail !== 0 || !actions.has(action)) return;
+    tapControl(action);
   }, options);
   // MapLibre 的鍵盤手勢在 canvas 上處理，飛行時先攔截方向鍵。
   document.addEventListener('keydown', (event) => {
