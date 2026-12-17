@@ -1,4 +1,4 @@
-﻿import { mapDistanceKm } from './app.js?v=20261218-road-directions';
+﻿import { mapDistanceKm } from './app.js?v=20261218-night-sky';
 import { attachFreeFlight } from './free-flight.js?v=20261217-coast';
 import { installTaiwan3D } from './taiwan-3d.js?v=20261217-color';
 import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261217-blender';
@@ -46,6 +46,11 @@ export function installTwinUI(app) {
   const toolbar = document.querySelector('.twin-toolbar');
   const panel = $('panel');
   const flightControls = $('twin-flight-controls');
+  const starsCanvas = $('terrain-stars');
+  let drawStars;
+  let starsImport;
+  let sceneSkyKey = '';
+  let skyBeforeScene;
   const tools = $('twin-tools');
   const toolsSummary = tools.querySelector('summary');
   const exitFlight = $('twin-exit-flight');
@@ -118,7 +123,10 @@ export function installTwinUI(app) {
   const view3D = installTaiwan3D(map, {
     reducedMotion, isFlying: () => flight.active,
     onDetail: (detail) => { detailed = detail; refreshDetailLabel(); },
-    onTerrain: () => app.setTerrainView(Boolean(map.getTerrain())),
+    onTerrain: () => {
+      app.setTerrainView(Boolean(map.getTerrain()));
+      refreshSceneSky();
+    },
   });
   installBlenderLandmarks(map, (shown) => { landmarks = shown; refreshDetailLabel(); });
   map.on('twin:locate', () => {
@@ -129,12 +137,50 @@ export function installTwinUI(app) {
 
   // Leave the live traffic overlay visible when simplifying the aerial view.
   const hiddenDuringFlight = new Set();
-  let skyBeforeFlight;
+
+  function refreshSceneSky() {
+    if (!map.getSource('openmaptiles')) return;
+    const starView = app.mapMode === 'night' && map.getPitch() >= 66 && Boolean(map.getTerrain() || flight.active);
+    const aerial = flight.active && Boolean(map.getLayer(SATELLITE_ID));
+    const key = starView ? 'stars' : aerial ? app.mapMode : '';
+    if (key === sceneSkyKey) return;
+    sceneSkyKey = key;
+
+    if (key) {
+      if (skyBeforeScene === undefined) skyBeforeScene = map.getSky() ?? null;
+      // Let the canvas show through the atmosphere while the map still covers the terrain.
+      const palette = starView
+        ? { ...AERIAL_SKY.night, 'sky-color': 'transparent', 'horizon-color': 'transparent' }
+        : AERIAL_SKY[key];
+      map.setSky({
+        ...palette,
+        'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.9, 'atmosphere-blend': 0,
+      });
+    } else if (skyBeforeScene !== undefined) {
+      map.setSky(skyBeforeScene ?? undefined);
+      skyBeforeScene = undefined;
+    }
+
+    starsCanvas.hidden = !starView;
+    if (starView) {
+      if (drawStars) drawStars();
+      else starsImport ??= import('./terrain-stars.js?v=20261218-night-sky')
+        .then(({ createTerrainStars }) => {
+          drawStars = createTerrainStars(map, starsCanvas, app.getWeather);
+          if (!starsCanvas.hidden) drawStars();
+        })
+        .catch(() => { starsImport = undefined; });
+    }
+  }
+
+  map.on('pitch', refreshSceneSky);
+  map.on('moveend', refreshSceneSky);
+  map.on('render', () => { if (!starsCanvas.hidden) drawStars?.(); });
+
   function refreshAerialFlight() {
     if (!map.getSource('openmaptiles')) return;
     const aerialFlight = flight.active && Boolean(map.getLayer(SATELLITE_ID));
     if (aerialFlight) {
-      if (skyBeforeFlight === undefined) skyBeforeFlight = map.getSky() ?? null;
       for (const layer of map.getStyle().layers) {
         const sourceLayer = layer['source-layer'];
         const baseOverlay = layer.source === 'openmaptiles' && (
@@ -145,18 +191,13 @@ export function installTwinUI(app) {
         hiddenDuringFlight.add(layer.id);
         map.setLayoutProperty(layer.id, 'visibility', 'none');
       }
-      map.setSky({
-        ...AERIAL_SKY[app.mapMode],
-        'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.9, 'atmosphere-blend': 0,
-      });
     } else {
       for (const id of hiddenDuringFlight) {
         if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', null);
       }
       hiddenDuringFlight.clear();
-      if (skyBeforeFlight !== undefined) map.setSky(skyBeforeFlight ?? undefined);
-      skyBeforeFlight = undefined;
     }
+    refreshSceneSky();
   }
 
   function refreshSatellite() {
@@ -199,7 +240,9 @@ export function installTwinUI(app) {
   });
   map.on('style.load', () => {
     hiddenDuringFlight.clear();
-    skyBeforeFlight = undefined;
+    sceneSkyKey = '';
+    skyBeforeScene = undefined;
+    starsCanvas.hidden = true;
     refreshSatellite();
   });
 

@@ -380,6 +380,7 @@ export function createApp({ mapEl, overlayCanvas }) {
     }
     app.weather = w;
     renderWeather();
+    if (!$('terrain-stars').hidden) map.triggerRepaint?.();
   }
 
   function getWeather() {
@@ -526,6 +527,7 @@ export function createApp({ mapEl, overlayCanvas }) {
   })();
 
   app.ready = ready;
+  app.getWeather = getWeather;
   app.setTerrainView = (active) => {
     if (app.terrainView === active) return;
     app.terrainView = active;
