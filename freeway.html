@@ -2,10 +2,10 @@
 <html lang="zh-Hant"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
-<title>國道數位孿生 | Meng-Jie</title>
-<meta content="以高公局每分鐘真實路段車速驅動的全台國道車流，疊上即時天氣、物理天空與晚霞指數。無 WebGPU 時自動降為 2D 路況圖。" name="description"/>
-<meta content="國道數位孿生 | Meng-Jie" property="og:title"/>
-<meta content="以高公局每分鐘真實路段車速驅動的全台國道車流，疊上即時天氣、物理天空與晚霞指數。" property="og:description"/>
+<title>飛越真實台灣・國道數位孿生 | Meng-Jie</title>
+<meta content="在同一張地圖自由飛行、查看全臺國道路況，放大探索立體地形與建物。" name="description"/>
+<meta content="飛越真實台灣・國道數位孿生 | Meng-Jie" property="og:title"/>
+<meta content="在同一張地圖自由飛行、查看全臺國道路況，放大探索立體地形與建物。" property="og:description"/>
 <meta content="https://austenjuan2222.github.io/my-website/og-freeway.jpg" property="og:image"/>
 <meta content="image/jpeg" property="og:image:type"/>
 <meta content="1200" property="og:image:width"/>
@@ -23,32 +23,63 @@
   gtag('js', new Date());
   gtag('config', 'G-ZSVL2PNT60');
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"國道數位孿生","url":"https://austenjuan2222.github.io/my-website/freeway.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"zh-Hant","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"author":{"@type":"Person","name":"Meng-Jie"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"飛越真實台灣・國道數位孿生","url":"https://austenjuan2222.github.io/my-website/freeway.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"zh-Hant","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"author":{"@type":"Person","name":"Meng-Jie"}}</script>
 <link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet"/>
-<link href="lab/freeway/freeway.css?v=20261214u" rel="stylesheet"/>
+<link href="lab/freeway/freeway.css?v=20261217-twin" rel="stylesheet"/>
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 </head>
 <body data-tool="freeway">
 <a class="sr-only" href="#panel">跳至路況面板</a>
-<div id="map" aria-label="全台國道路況地圖"></div>
+<div id="map" aria-label="全臺 3D 地圖與國道路況"></div>
 <div class="fallback-sky" aria-hidden="true"></div>
 <canvas id="sky-canvas" aria-hidden="true"></canvas>
 <canvas id="overlay-canvas" aria-hidden="true"></canvas>
-<a class="home" href="index.html"><b>←</b> 首頁</a>
+<nav class="twin-toolbar" aria-label="地圖控制">
+  <a class="twin-action" href="index.html">← 首頁</a>
+  <button class="twin-action" id="twin-overview" type="button">全臺</button>
+  <button class="twin-action" id="twin-fly" type="button" aria-pressed="false" aria-controls="twin-flight-controls">自由飛行</button>
+  <button class="twin-action" id="twin-satellite" type="button" aria-pressed="false">衛星</button>
+  <form id="twin-search" role="search">
+    <label class="sr-only" for="twin-place">縣市或地標</label>
+    <input id="twin-place" list="twin-places" placeholder="找縣市或地標" autocomplete="off" required/>
+    <datalist id="twin-places"></datalist>
+    <button class="twin-action" type="submit">前往</button>
+  </form>
+  <button class="twin-action" id="twin-cliff-ref" aria-haspopup="dialog" aria-controls="twin-cliff-film" type="button" hidden>實拍參考</button>
+  <span id="twin-detail" role="status">放大看 3D 建物</span>
+</nav>
+
+<section id="twin-flight-controls" aria-label="自由飛行控制" hidden>
+  <output id="twin-flight-status"></output>
+  <p class="twin-flight-keys">方向鍵轉向和升降・Q / E 調整速度</p>
+  <div class="twin-flight-buttons">
+    <button type="button" data-flight="left">↶ 左轉</button>
+    <button type="button" data-flight="right">↷ 右轉</button>
+    <button type="button" data-flight="climb">↑ 爬升</button>
+    <button type="button" data-flight="descend">↓ 下降</button>
+    <button type="button" data-flight="slower">− 減速</button>
+    <button type="button" data-flight="faster">＋ 加速</button>
+  </div>
+</section>
+
+<dialog id="twin-cliff-film" aria-labelledby="twin-cliff-title">
+  <h2 id="twin-cliff-title">清水斷崖・實拍參考</h2>
+  <video controls playsinline muted preload="none" data-src="lab/flyover/qingshui-photo-reference.mp4" aria-label="清水斷崖實拍照生成短片"></video>
+  <p>以 Huaiwun 的 <a href="https://commons.wikimedia.org/wiki/File:Taroko_National_Park_Qingshui_Cliff_(Huaiwun).jpg">清水斷崖實拍照</a>生成。原照及影片改作採 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant">CC BY-SA 4.0</a>。</p>
+  <form method="dialog"><button class="twin-action" type="submit" autofocus>回到地圖</button></form>
+</dialog>
 
 <aside id="panel" aria-label="路況與天氣">
-  <button id="toggle" type="button">收合</button>
-  <h1>國道數位孿生</h1>
-  <p class="lead">高公局每分鐘的真實路段車速，加上即時天氣。</p>
+  <button id="toggle" type="button" aria-expanded="true">收合</button>
+  <h1>飛越真實台灣<span>國道數位孿生</span></h1>
 
   <h2>路況</h2>
   <div class="row"><span>資料時間</span><span id="data-time">載入中…</span></div>
   <p class="note" id="data-check" aria-live="polite"></p>
   <div class="row"><span>全網平均車速</span><span id="avg-speed">—</span></div>
   <div class="row"><span>壅塞路段（&lt;40）</span><span id="cong-count">—</span></div>
-  <div class="row"><span>車輛數／FPS</span><span id="sim-stats">2D 模式</span></div>
+  <div class="row"><span>車流顯示</span><span id="sim-stats">路況線</span></div>
   <div class="legend"><span><i style="background:#5df0a8"></i>≥80</span><span><i style="background:#ffd36b"></i>40–80</span><span><i style="background:#ff7a90"></i>&lt;40 km/h</span></div>
-  <div class="row"><a href="taiwan.html?flight=manual&amp;traffic=1&amp;lon=121.37&amp;lat=24.99&amp;heading=245">飛越臺灣看路況 →</a></div>
   <h2>最慢路段 TOP 5</h2>
   <ul id="top-list"></ul>
 
@@ -64,12 +95,14 @@
   <div class="row"><span>今日日落</span><span id="sunset">—</span></div>
 
   <button id="tilt" type="button">切換傾斜視角</button>
-  <p class="note">車輛為依路段平均車速模擬，非真實車輛位置。<br/>資料來源：交通部高速公路局「交通資料庫」、Open-Meteo。</p>
+  <p class="note">車輛位置為路段車速驅動的模擬。建物依地圖資料擠出，部分高度為估算。<br/>路況及天氣：高速公路局、Open-Meteo。</p>
 </aside>
 
 <script>window.FREEWAY_LIVE_ENDPOINT = 'https://freeway-live.austenjuan4.workers.dev';</script>
 <script type="module">
-  import { createApp } from './lab/freeway/app.js';
+  import { createApp } from './lab/freeway/app.js?v=20261217-twin';
+  import { installTwinUI } from './lab/freeway/twin-ui.js?v=20261217-twin';
   window.__freeway = createApp({ mapEl: 'map', overlayCanvas: document.getElementById('overlay-canvas') });
+  installTwinUI(window.__freeway);
 </script>
 </body></html>
