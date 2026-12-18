@@ -22,6 +22,10 @@
 - [影像帶版](https://austenjuan2222.github.io/my-website/designs/ribbon.html)：捲動讓影像帶沿 3D 軌道前進、收成作品牆（`lab/video-ribbon.js`）。
 - [球形版](https://austenjuan2222.github.io/my-website/designs/sphere.html)：21 面作品卡的自轉球，拖曳/點選查看（`lab/sphere-gallery.js`）。兩版共用海報動態預覽（`lab/img/motion-previews/`，非功能錄影）與 WebGL 失敗時的真實列表保底。
 
+## 截圖工作台
+
+- [截圖工作台](https://austenjuan2222.github.io/my-website/shot.html)：貼上／拖放／選檔放入截圖，加背景、內距、圓角、陰影、瀏覽器外框與輸出比例（含 1200×630 分享縮圖）；標註有箭頭、方框、螢光筆、文字、編號步驟、馬賽克與裁切，可復原重做；輸出 PNG 下載、複製、分享，多張可用同一套樣式批次下載。額外功能：一張橫式＋一張直式會自動切成「桌機＋手機」雙機身同框。全部在瀏覽器處理、不上傳。邏輯在 `lab/shot-core.js`，畫面在 `lab/shot.js`，測試：`node --test scripts/shot.test.mjs`。
+
 ## 穿搭試驗室
 
 - [穿搭試驗室](https://austenjuan2222.github.io/my-website/fitting.html)：用同一位模特兒的真人照片分層疊穿，內層、外套、下身、帽子、包包各自更換，換外套不會改變底下的上衣；內層與下身必穿，部分白／灰款可換色；提供 14 套靈感預設、隨機穿搭、分享連結與本地收藏。圖層由 `scripts/build-fitting-layers.py` 從 `lab/img/fitting/*.webp` 切出（輸出在 `lab/img/fitting/layers/`），資料與邏輯在 `lab/fitting-wardrobe.js`，測試：`node --test scripts/fitting.test.mjs`。沿用 MotionSites Virtual Fitting 官方 prompt；來源與調整見 `docs/fitting-design-source.md`。照片切圖仍有邊緣與衣襬瑕疵，並非任意衣服的即時合成。
