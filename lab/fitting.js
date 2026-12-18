@@ -55,25 +55,27 @@ function makeImg(slot) {
   img.className = 'layer'; img.dataset.layer = slot; img.style.zIndex = Z[slot]; img.width = CANVAS.w; img.height = CANVAS.h;
   return img;
 }
+// 舊圖層留到新圖層解碼好才拿掉，換衣服不會閃一下；完成時清掉這個部位所有舊圖（快速連點也不殘留）
+const slotImgs = slot => [...stage.querySelectorAll(`.layer[data-layer="${slot}"]:not([data-leaving])`)];
 async function setLayer(slot, spec, animate) {
   const cur = els[slot], key = spec ? spec.layer + (spec.tint?.hex ?? '') : '';
   if (cur && cur.key === key) { cur.mask = spec.mask; if (cur.el) applyMask(cur.el, spec.mask); return; }
-  const ticket = Symbol(); const old = cur;
+  const ticket = Symbol();
   els[slot] = spec ? { key, ticket, el: null, mask: spec.mask } : undefined;
-  if (old?.el && !spec && animate && !reduced()) fadeOut(old.el); else if (old?.el) old.el.remove();
-  if (!spec) return;
+  if (!spec) { for (const el of slotImgs(slot)) (animate && !reduced() ? fadeOut(el) : el.remove()); return; }
   const src = await layerSrc(spec.layer, spec.tint);
   if (els[slot]?.ticket !== ticket) return; // 期間又換了
   const img = makeImg(slot); img.src = src; applyMask(img, els[slot].mask);
   try { await img.decode(); } catch { /* 解碼失敗仍放上去 */ }
   if (els[slot]?.ticket !== ticket) return;
-  if (old?.el && spec) old.el.remove();
+  for (const el of slotImgs(slot)) el.remove();
   els[slot].el = img; stage.append(img);
-  if (animate && !reduced()) img.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  if (animate && !reduced()) img.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
 }
 function fadeOut(el) {
+  el.dataset.leaving = '1';
   const done = () => el.remove();
-  el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).finished.then(done, done);
+  el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }).finished.then(done, done);
 }
 function paint(animate = []) {
   const want = new Set(animate), stack = layerStack(look), by = Object.fromEntries(stack.map(l => [l.slot, l]));
@@ -176,7 +178,8 @@ function renderGrid() {
 }
 function renderSwatches() {
   const box = $('swatches'), entry = look.slots[tab], item = entry && findItem(tab, entry.item);
-  if (!item) { box.replaceChildren(node('p', '先選一個款式，再挑顏色。')); return; }
+  if (!item) { box.replaceChildren(node('p', slotMeta(tab).required ? '先選一個款式，再挑顏色。' : '先選一個款式；這個部位也可以不穿。')); return; }
+  if (item.colors.length < 2) { box.replaceChildren(node('p', '這款只有原色，不提供換色。')); return; }
   box.replaceChildren(...item.colors.map(c => {
     const b = node('button', undefined, 'swatch'); b.type = 'button';
     b.setAttribute('aria-label', `顏色：${c.name}`); b.setAttribute('aria-pressed', String(c.id === entry.color)); b.dataset.color = c.id;
