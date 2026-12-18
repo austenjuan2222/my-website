@@ -23,9 +23,51 @@ export function fitRect(srcW, srcH, boxW, boxH) {
 export const chromeHeight = (w) => Math.round(Math.max(28, Math.min(64, w * 0.035)));
 export const bezelSize = (w) => Math.round(Math.max(8, w * 0.045));
 
+export function gridCols(n, cols) {
+  if (cols !== 'auto' && cols != null) return Math.max(1, Math.min(n, Math.round(+cols) || 1));
+  if (n <= 3) return n;
+  if (n === 4) return 2;
+  if (n <= 9) return 3;
+  return 4;
+}
+
+// 拼圖：每列等高、左右對齊；最後一列不放大、置中
+function arrangeGrid(images, frame, cols) {
+  const items = images.map((im, index) => {
+    const browser = frame === 'browser' || (frame === 'auto' && im.kind === 'desktop');
+    const bz = frame === 'auto' && im.kind === 'phone' ? bezelSize(im.w) : 0;
+    const ch = browser && !bz ? chromeHeight(im.w) : 0;
+    const ow = im.w + bz * 2, oh = im.h + ch + bz * 2;
+    return { im, index, bz, ch, ow, oh, aspect: ow / oh };
+  });
+  const n = items.length, c = gridCols(n, cols);
+  const widths = items.map((i) => i.ow).sort((a, b) => a - b);
+  const Wt = Math.min(7000, Math.max(1200, widths[Math.floor(widths.length / 2)] * c));
+  const gap = Wt * 0.025;
+  const slots = [];
+  let y = 0, prevH = Infinity;
+  for (let r = 0; r * c < n; r++) {
+    const row = items.slice(r * c, r * c + c);
+    let hr = (Wt - gap * (row.length - 1)) / row.reduce((a, i) => a + i.aspect, 0);
+    if (r > 0 && hr > prevH) hr = prevH;
+    const rowW = row.reduce((a, i) => a + i.aspect * hr, 0) + gap * (row.length - 1);
+    let x = (Wt - rowW) / 2;
+    for (const it of row) {
+      const k = hr / it.oh, w = it.ow * k;
+      const slot = { x: x + it.bz * k, y: y + it.bz * k, w: it.im.w * k, h: it.im.h * k, kind: it.im.kind, index: it.index, chrome: it.ch * k };
+      if (it.bz) slot.bezel = it.bz * k;
+      slots.push(slot);
+      x += w + gap;
+    }
+    y += hr + gap; prevH = hr;
+  }
+  return { W: Wt, H: y - gap, slots };
+}
+
 // 把內容（數個方塊）擺好，回傳內容框尺寸與相對位置
-function arrangeContent(images, mode, frame) {
+function arrangeContent(images, mode, frame, cols) {
   const framed = frame !== 'none';
+  if (mode === 'grid') return arrangeGrid(images, frame, cols);
   if (mode === 'duo') {
     const di = images.findIndex((i) => i.kind === 'desktop');
     const pi = images.findIndex((i) => i.kind === 'phone');
@@ -64,8 +106,8 @@ function single(img, index, browser, deviceAware) {
   return { W: img.w, H: img.h + chrome, slots: [{ x: 0, y: 0, w: img.w, h: img.h, kind: img.kind, index, chrome }] };
 }
 
-export function computeLayout({ images, mode = 'single', ratio = 'auto', padding = 64, frame = 'none', caption = '' }) {
-  const c = arrangeContent(images, mode, frame);
+export function computeLayout({ images, mode = 'single', ratio = 'auto', padding = 64, frame = 'none', caption = '', cols = 'auto' }) {
+  const c = arrangeContent(images, mode, frame, cols);
   const capH = caption ? Math.round(Math.max(44, c.W * 0.07)) : 0;
   // 先算自動尺寸
   let W = c.W + padding * 2, H = c.H + padding * 2 + capH;
@@ -91,7 +133,7 @@ export function computeLayout({ images, mode = 'single', ratio = 'auto', padding
     if (sl.bezel) out.bezel = round(sl.bezel * s);
     return out;
   });
-  const out = { width: Math.round(fw), height: Math.round(fh), slots, scale: s };
+  const out = { width: Math.round(fw), height: Math.round(fh), slots, scale: s, mode };
   if (capH) { out.captionY = round(oy + ch + cap / 2); out.captionSize = round(cap * 0.46); }
   return out;
 }

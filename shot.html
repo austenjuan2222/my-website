@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>截圖工作台 | Meng-Jie</title><meta content="貼上截圖，加背景、外框、標註與馬賽克，一鍵把桌機＋手機放進同一張圖。全部在瀏覽器裡處理，圖片不會上傳。" name="description"/><meta content="截圖工作台 | Meng-Jie" property="og:title"/><meta content="貼上截圖，加背景、外框、標註與馬賽克，一鍵把桌機＋手機放進同一張圖。全部在瀏覽器裡處理，圖片不會上傳。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-shot.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/shot.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/experiments.css?v=20261218a" rel="stylesheet"/><link href="lab/shot.css?v=20261218a" rel="stylesheet"/>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>截圖工作台 | Meng-Jie</title><meta content="貼上截圖，加背景、外框、標註與馬賽克，一鍵把桌機＋手機放進同一張圖。全部在瀏覽器裡處理，圖片不會上傳。" name="description"/><meta content="截圖工作台 | Meng-Jie" property="og:title"/><meta content="貼上截圖，加背景、外框、標註與馬賽克，一鍵把桌機＋手機放進同一張圖。全部在瀏覽器裡處理，圖片不會上傳。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-shot.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/shot.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/experiments.css?v=20261218a" rel="stylesheet"/><link href="lab/shot.css?v=20261218b" rel="stylesheet"/>
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -77,7 +77,9 @@
       <div class="seg" id="mode" role="group" aria-label="版型">
         <button type="button" data-v="single" aria-pressed="true">單張</button>
         <button type="button" data-v="duo" aria-pressed="false">桌機＋手機</button>
+        <button type="button" data-v="grid" aria-pressed="false">拼圖</button>
       </div>
+      <p class="note mode-hint" id="mode-hint"></p>
     </div>
     <div class="field"><span class="label">背景</span>
       <div class="bgs" id="bgs" role="group" aria-label="背景"></div>
@@ -88,6 +90,7 @@
       <label class="field"><span class="range-line">陰影 <output id="shadow-v"></output></span><input id="shadow" type="range" min="0" max="100" step="5"></label>
       <label class="field"><span class="label">外框</span><select id="frame"><option value="auto">依裝置自動</option><option value="browser">瀏覽器視窗</option><option value="none">無</option></select></label>
       <label class="field"><span class="label">比例</span><select id="ratio"><option value="auto">跟著圖</option><option value="16:9">16:9 簡報</option><option value="1:1">1:1 方形</option><option value="4:5">4:5 IG 貼文</option><option value="9:16">9:16 限動</option><option value="og">分享縮圖 1200×630</option></select></label>
+      <label class="field" id="cols-field" hidden><span class="label">拼圖欄數</span><select id="cols"><option value="auto">自動</option><option value="1">1 欄（直排）</option><option value="2">2 欄</option><option value="3">3 欄</option><option value="4">4 欄</option></select></label>
       <label class="field"><span class="label">輸出倍率</span><select id="scale"><option value="1">1x</option><option value="2">2x 高清</option></select></label>
       <label class="field wide"><span class="label">說明文字（選填）</span><input id="caption" type="text" maxlength="60" placeholder="例如：修好後的手機版"></label>
     </div>
@@ -107,6 +110,7 @@
   <ol>
     <li><b>放圖</b>：Ctrl+V 貼上、拖進來，或按「選擇圖片」。手機上可以直接從相簿挑。</li>
     <li><b>桌機＋手機</b>：同時放一張橫式、一張直式，版型會自動切成雙機身，手機疊在右下角。</li>
+    <li><b>拼圖</b>：一次放多張，版型選「拼圖」，全部排成一張；每列等高、不裁切，欄數可自選（最多 12 張）。</li>
     <li><b>標註</b>：箭頭、方框、螢光筆、文字、編號步驟；馬賽克可以蓋掉帳號或電話。按選取工具能拖動、刪除。</li>
     <li><b>輸出</b>：下載或複製 PNG。放了多張單張圖時，「全部下載」會用同一套樣式逐張輸出。</li>
   </ol>
@@ -114,5 +118,5 @@
 </section>
 </main>
 <footer><span>MENG-JIE / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
-<script src="lab/shot.js?v=20261218a" type="module"></script>
+<script src="lab/shot.js?v=20261218b" type="module"></script>
 </body></html>
