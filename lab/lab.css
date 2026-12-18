@@ -108,7 +108,7 @@ body:has(.lab-detail.open){touch-action:pan-y}
   .lab-detail{align-items:start;background:var(--base)}
   .is-grid .lab-labels{display:none}
   /* 手機小字按鈕：外觀不變，用透明區塊把點擊範圍放大 */
-  .lab-nav button::before,.lab-nav a:not(.n-logo)::before,.f-sfx::before{content:"";position:absolute;inset:-10px -8px}
+  .lab-nav button::before,.lab-nav a:not(.n-logo)::before,.f-sfx::before{content:"";position:absolute;inset:-16px -10px}
 }
 @media (prefers-reduced-motion:reduce){.lab-detail{transition:none}.lab-tick{transition:none}.d-blocks{display:none}}
 
@@ -138,4 +138,5 @@ body:has(.lab-detail.open){touch-action:pan-y}
 .ln-list a:hover{text-decoration:underline}
 body.is-grid .lab-news{opacity:0;pointer-events:none}
 .lab-news{transition:opacity .45s var(--ease)}
-@media (max-width:760px){.lab-news{width:auto;right:5%;left:5%;bottom:5.4%;font-size:11px}.ln-head,.ln-list time{display:none}.ln-list li:nth-child(n+2){display:none}}
+/* 手機：課程作業的快訊和首頁主題無關，又會擠到底部版型切換，手機版不顯示 */
+@media (max-width:760px){.lab-news{display:none!important}}

@@ -5,3 +5,8 @@
 .style-switcher a[aria-current="page"]{border-color:#f4f1e9;font-weight:700}
 .style-switcher a[aria-current="page"]::before{content:"▪ "}
 .style-switcher--about{bottom:max(260px,env(safe-area-inset-bottom))}
+/* 手機 About：頁尾已有「作品實驗室／影像帶版／球形版」連結，右側浮動版型鈕在手機會疊在首屏專題卡上，所以手機不顯示；探索入口回到右下角 */
+@media (max-width:759px){
+  .style-switcher--about{display:none}
+  html body:not(.lab-page):has(.style-switcher--about)>.hub-launcher{top:auto;left:auto;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+}

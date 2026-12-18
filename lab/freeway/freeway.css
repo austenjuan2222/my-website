@@ -128,3 +128,9 @@ body:has(#terrain-stars:not([hidden])) :is(#sky-canvas,.fallback-sky){visibility
   #twin-flight-status{padding:0 2px 5px}
   .maplibregl-ctrl-bottom-right{bottom:calc(var(--twin-panel-height,135px) + var(--twin-flight-height,0px) + 5px)}
 }
+/* 地圖程式庫下載完、MapLibre 把 canvas 放進 #map 之前，給一個載入提示（#map 有子元素後自動消失） */
+.map-loading{position:fixed;left:50%;top:calc(50% + 28px);z-index:3;margin:0;transform:translateX(-50%);color:var(--muted,#9aa3b2);font:500 13px/1.4 var(--font,system-ui,sans-serif);letter-spacing:.04em;pointer-events:none;animation:map-loading-pulse 1.6s ease-in-out infinite,map-loading-out .3s 15s forwards}
+#map:not(:empty)~.map-loading{display:none}
+@keyframes map-loading-pulse{50%{opacity:.45}}
+@keyframes map-loading-out{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.map-loading{animation:map-loading-out .3s 15s forwards}}
