@@ -32,8 +32,8 @@ assert.equal(progressToPos(1, 10), 9);
 assert.equal(progressToPos(-1, 10), 0);
 assert.equal(progressToPos(2, 10), 9);
 
-assert.equal(works.length, 10);
-assert.deepEqual(works.map(w => w.id), ['aiot','fitting','fighter','rps','weather','pet','table','leaderboard','journey','freeway']);
+assert.equal(works.length, 11);
+assert.deepEqual(works.map(w => w.id), ['aiot','fitting','fighter','rps','weather','pet','table','leaderboard','journey','freeway','shot']);
 assert.ok(!works.some(w => w.id === 'designs'), '設計版本不再是作品項目');
 for (const [file, cardClasses] of [
   ['ribbon', ['mp-work-card']],

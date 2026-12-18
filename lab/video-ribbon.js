@@ -5,7 +5,7 @@
 import {
   MOTION_WORKS, PreviewPool, loadPosterCanvas, makeMirroredCanvas,
   prefersReducedMotion, isPhoneLayout, clamp, lerp, range01, smooth01,
-} from './motion-shared.js?v=20261214a';
+} from './motion-shared.js?v=20261218a';
 
 const VERSION = '20261212b';
 const stageEl = document.getElementById('ribbonStage');
