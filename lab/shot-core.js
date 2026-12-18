@@ -165,3 +165,32 @@ export function createHistory(initial, limit = 100) {
     canRedo: () => i < stack.length - 1,
   };
 }
+
+// 從截圖像素（RGBA）抓最鮮豔的主色，做成同色系漸層；灰階或空資料回傳中性深灰
+export function hslHex(h, s, l) {
+  h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+  const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+  return '#' + [f(0), f(8), f(4)].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+export function autoPalette(data) {
+  const bins = new Float64Array(36), vx = new Float64Array(36), vy = new Float64Array(36);
+  let count = 0, weight = 0;
+  for (let i = 0; i + 3 < data.length; i += 4) {
+    if (data[i + 3] < 128) continue;
+    count++;
+    const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+    if (!d || l < 0.12 || l > 0.9) continue;
+    const s = d / (1 - Math.abs(2 * l - 1));
+    if (s < 0.25) continue;
+    let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+    const bin = Math.floor(h / 10) % 36, w = s;
+    bins[bin] += w; vx[bin] += Math.cos(h * Math.PI / 180) * w; vy[bin] += Math.sin(h * Math.PI / 180) * w; weight += 1;
+  }
+  if (!count || weight / count < 0.04) return ['#3b3946', '#16151d'];
+  let best = 0; for (let i = 1; i < 36; i++) if (bins[i] > bins[best]) best = i;
+  const h = (Math.atan2(vy[best], vx[best]) * 180 / Math.PI + 360) % 360;
+  return [hslHex(h, 72, 62), hslHex(h + 35, 62, 36)];
+}

@@ -68,3 +68,10 @@ body[data-tool=shot]::before{background:radial-gradient(ellipse at 0 20%,#4a1f3c
 .thumb{width:132px}.thumb>button.pickimg{width:132px}
 .thumb .row button{white-space:nowrap;padding:4px 2px}
 .mode-hint{margin:6px 0 0;font-size:13px;line-height:1.5}
+.bgs .auto{font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 2px #0008;background:var(--c,linear-gradient(135deg,#ff5fa8,#7a5cff))}
+.zoom-reset{position:absolute;top:10px;right:10px;z-index:4;min-height:36px;padding:6px 12px;font-size:13px;background:#0f0e14e6}
+.board canvas{transform-origin:center;will-change:auto}
+.status-row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.status-row .status{flex:1;margin:8px 0}
+.status-row button{min-height:36px;padding:6px 12px;font-size:13px;flex:0 0 auto}
+@media (max-width:760px){.tools{grid-template-columns:repeat(5,1fr)}.tools button{font-size:11px;padding:6px 2px}}
