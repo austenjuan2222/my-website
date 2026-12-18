@@ -30,13 +30,13 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap"></noscript>
     <link rel="modulepreload" href="lab/lib/three/three.module.min.js">
     <link rel="modulepreload" href="lab/lib/three/three.core.min.js">
     <script type="importmap">
     { "imports": { "three": "./lab/lib/three/three.module.min.js" } }
     </script>
-    <link rel="stylesheet" href="lab/lab.css?v=20261213a">
+    <link rel="stylesheet" href="lab/lab.css?v=20261218p">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f0e14">
 <script type="application/ld+json">
@@ -265,15 +265,15 @@
     </nav>
 
     <button type="button" class="lab-cross" aria-label="往前跳幾件作品"></button>
-    <div class="lab-title" aria-hidden="true">CYBR FGHT</div>
-    <div class="lab-caption" aria-hidden="true">極限街頭對決</div>
+    <div class="lab-title" aria-hidden="true">AIOT LAB</div>
+    <div class="lab-caption" aria-hidden="true">國道車速預報 · AIoT 畢業專題</div>
     <span class="lab-hint" aria-hidden="true">左右滑看作品，點海報開啟</span>
     <div class="lab-rule" aria-hidden="true"><i class="lab-tick"></i></div>
     <p class="sr-only" aria-live="polite" id="lab-now"></p>
     <div class="lab-list sr-only" role="group" aria-label="作品清單"><button type="button" data-open="0">AIOT LAB　國道車速預報 · AIoT 畢業專題</button><button type="button" data-open="1">FITTING LAB　穿搭試驗室</button><button type="button" data-open="2">CYBR FGHT　極限街頭對決</button><button type="button" data-open="3">RPS LIVE　線上猜拳對決</button><button type="button" data-open="4">WTHR TPE　台北天氣預報</button><button type="button" data-open="5">STCK PET　火柴人小鞭</button><button type="button" data-open="6">COMMON TABLE　聚餐助手</button><button type="button" data-open="7">RANK BOARD　格鬥遊戲排行榜</button><button type="button" data-open="8">LEARN LOG　學習歷程時間軸</button><button type="button" data-open="9">FRWY TWIN　國道即時數位孿生</button></div>
 
-    <aside class="lab-news" id="news" aria-label="最新消息" hidden>
-        <p class="ln-head">最新消息</p>
+    <aside class="lab-news" id="news" aria-label="Google 快訊：法說會（課程作業）" hidden>
+        <p class="ln-head">Google 快訊・法說會（課程作業）</p>
         <ul class="ln-list"></ul>
     </aside>
 
@@ -343,7 +343,7 @@
             }
         };
         try {
-            const { initLab } = await import('./lab/lab.js?v=20261218a');
+            const { initLab } = await import('./lab/lab.js?v=20261218q');
             if (!initLab()) off();
         } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
     </script>

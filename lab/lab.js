@@ -436,6 +436,8 @@ export function initLab() {
     requestAnimationFrame(loop);
     now = t;
     const dt = Math.min(.1, (t - last) / 1000); last = t;
+    // 手機的作品詳情是不透明全螢幕，背景看不到就不重繪（省電、降溫）
+    if (mobile && !detail.hidden) return;
     const time = (t - t0) / 1000;
     frame++;
     pos = ease(pos, target, dt);
@@ -507,6 +509,7 @@ export function initLab() {
   }
   addEventListener('hashchange', openSharedWork);
   openSharedWork();
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(loop));
+  // 字型最多等 300ms：慢速網路下不讓整個 WebGL 畫面卡在等字型
+  Promise.race([document.fonts ? document.fonts.ready : null, new Promise(r => setTimeout(r, 300))]).then(() => requestAnimationFrame(loop));
   return true;
 }
