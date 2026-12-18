@@ -1,5 +1,5 @@
 // 截圖工作台：放圖、背景外框、標註、輸出。全部在本機 Canvas 處理，不上傳。
-import { classifyDevice, computeLayout, cropToSource, createHistory } from './shot-core.js?v=20261218a';
+import { classifyDevice, computeLayout, cropToSource, createHistory } from './shot-core.js?v=20261218b';
 
 const $ = (s) => document.querySelector(s);
 const cv = $('#cv'), ctx = cv.getContext('2d');
@@ -19,7 +19,7 @@ const BGS = [
 ];
 const COLORS = ['#ff3b6b', '#ffcc00', '#2fd27a', '#2f8bff', '#111111', '#ffffff'];
 const STYLE_KEY = 'shot-style-v1';
-const defaults = { mode: 'single', bg: 'rose', custom: '#ff86c8', padding: 64, radius: 14, shadow: 45, frame: 'auto', ratio: 'auto', scale: 2, caption: '', labels: true, color: '#ff3b6b', size: 1 };
+const defaults = { mode: 'single', bg: 'rose', custom: '#ff86c8', padding: 64, radius: 14, shadow: 45, frame: 'auto', ratio: 'auto', cols: 'auto', scale: 2, caption: '', labels: true, color: '#ff3b6b', size: 1 };
 let style = { ...defaults };
 try { Object.assign(style, JSON.parse(localStorage.getItem(STYLE_KEY) || '{}')); } catch { /* 壞資料就用預設 */ }
 style.caption = '';
@@ -36,7 +36,7 @@ const say = (t, err) => { statusEl.textContent = t; statusEl.classList.toggle('e
 const saveStyle = () => { const { caption, mode, ...keep } = style; try { localStorage.setItem(STYLE_KEY, JSON.stringify(keep)); } catch { /* 無痕模式 */ } };
 
 // ---------- 標註資料 ----------
-const docKey = () => (style.mode === 'duo' ? 'duo' : images[active] ? 'img' + images[active].id : 'none');
+const docKey = () => (style.mode === 'duo' || style.mode === 'grid' ? style.mode : images[active] ? 'img' + images[active].id : 'none');
 function doc() {
   const k = docKey();
   if (!annStore.has(k)) annStore.set(k, { list: [], hist: createHistory([]) });
@@ -51,6 +51,7 @@ function docImages() {
 }
 function layoutFor(key) {
   if (!images.length) return null;
+  if (key === 'grid') return computeLayout({ images: docImages(), mode: 'grid', cols: style.cols, ratio: style.ratio, padding: style.padding, frame: style.frame, caption: style.caption });
   if (key === 'duo') return computeLayout({ images: docImages(), mode: 'duo', ratio: style.ratio, padding: style.padding, frame: style.frame, caption: style.caption });
   const i = images.findIndex((im) => 'img' + im.id === key);
   const im = images[i];
@@ -105,7 +106,7 @@ function paint(c, L, list, opts = {}) {
       c.drawImage(im.src, im.crop.sx, im.crop.sy, im.crop.sw, im.crop.sh, s.x, s.y + ch, s.w, s.h);
       c.restore();
     }
-    if (style.labels && L.slots.length > 1) {
+    if (style.labels && L.mode === 'duo' && L.slots.length > 1) {
       const fs = 15 * unit * 1.4, text = s.kind === 'phone' ? '手機' : '桌機';
       c.font = `600 ${fs}px system-ui, "Noto Sans TC", sans-serif`;
       const tw = c.measureText(text).width, padx = fs * 0.7, bh = fs * 1.8;
@@ -190,7 +191,7 @@ function render() {
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   ctx.setTransform(pv, 0, 0, pv, 0, 0);
   paint(ctx, layout, doc().list, { scale: pv });
-  const out = style.scale;
+  const out = Math.min(style.scale, 8192 / Math.max(layout.width, layout.height));
   $('#size-note').textContent = `輸出尺寸 ${Math.round(layout.width * out)} × ${Math.round(layout.height * out)} px・PNG`;
 }
 
@@ -254,6 +255,7 @@ async function addFiles(files) {
 }
 function loadImg(blob) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(blob); }); }
 function addImage(src, name, url) {
+  if (images.length >= 12) { say('最多放 12 張，先移除幾張再加。', true); return; }
   const w = src.width, h = src.height;
   images.push({ id: nextId++, name, src, w, h, url, crop: { sx: 0, sy: 0, sw: w, sh: h }, kind: classifyDevice(w, h) });
   active = images.length - 1;
@@ -454,7 +456,8 @@ function syncSeg(sel, v) { document.querySelectorAll(sel + ' button').forEach((b
 
 document.querySelectorAll('#mode button').forEach((b) => b.addEventListener('click', () => {
   modeTouched = true; style.mode = b.dataset.v; selected = -1;
-  if (style.mode === 'duo' && !(images.some((i) => i.kind === 'phone') && images.some((i) => i.kind === 'desktop'))) say('雙機身需要一張桌機、一張手機；縮圖下可以切換每張圖是桌機還是手機。');
+  if (style.mode === 'duo' && !(images.some((i) => i.kind === 'phone') && images.some((i) => i.kind === 'desktop'))) say('桌機＋手機需要一張橫的電腦截圖、一張直的手機截圖；縮圖下可以切換每張是桌機還是手機。');
+  if (style.mode === 'grid' && images.length < 2) say('拼圖要放 2 張以上；用「選擇圖片」一次挑多張。');
   syncAll();
 }));
 
@@ -484,7 +487,7 @@ for (const id of ['padding', 'radius', 'shadow']) {
   el.addEventListener('input', () => { style[id] = +el.value; out.textContent = el.value; render(); });
   el.addEventListener('change', saveStyle);
 }
-for (const id of ['frame', 'ratio', 'scale']) {
+for (const id of ['frame', 'ratio', 'scale', 'cols']) {
   const el = $('#' + id); el.value = String(style[id]);
   el.addEventListener('change', () => { style[id] = id === 'scale' ? +el.value : el.value; saveStyle(); render(); });
 }
@@ -499,7 +502,7 @@ function renderTray() {
     const pick = document.createElement('button'); pick.type = 'button'; pick.className = 'pickimg';
     pick.setAttribute('aria-pressed', String(style.mode === 'single' && i === active)); pick.setAttribute('aria-label', `編輯第 ${i + 1} 張：${im.name}`);
     const img = document.createElement('img'); img.src = im.url; img.alt = ''; pick.appendChild(img);
-    pick.addEventListener('click', () => { active = i; selected = -1; if (style.mode === 'duo') { style.mode = 'single'; modeTouched = true; } syncAll(); });
+    pick.addEventListener('click', () => { active = i; selected = -1; if (style.mode !== 'single') { style.mode = 'single'; modeTouched = true; } syncAll(); });
     const row = document.createElement('div'); row.className = 'row';
     const kind = document.createElement('button'); kind.type = 'button'; kind.textContent = im.kind === 'phone' ? '手機' : '桌機';
     kind.title = '切換這張是桌機還是手機';
@@ -511,6 +514,7 @@ function renderTray() {
     x.addEventListener('click', () => {
       annStore.delete('img' + im.id); images.splice(i, 1); active = Math.min(active, images.length - 1); selected = -1;
       if (!images.some((m) => m.kind === 'phone') || !images.some((m) => m.kind === 'desktop')) annStore.delete('duo');
+      annStore.delete('grid');
       say(images.length ? `剩 ${images.length} 張。` : ''); syncAll();
     });
     row.append(kind, reset, x); wrap.append(pick, row); tray.appendChild(wrap);
@@ -524,6 +528,14 @@ function syncButtons() {
   const batch = $('#batch'); batch.hidden = !(style.mode === 'single' && images.length > 1); batch.textContent = `全部下載（${images.length} 張）`;
   document.querySelectorAll('#tools button').forEach((b) => (b.disabled = !has));
 }
-function syncAll() { syncSeg('#mode', style.mode); renderTray(); render(); syncButtons(); }
+const MODE_HINT = {
+  single: '一次編輯一張。放多張時點下面的縮圖切換，「全部下載」會用同一套樣式逐張輸出。',
+  duo: '同一個網站的電腦畫面＋手機畫面放進同一張：需要一張橫的、一張直的截圖，手機會疊在電腦右下角。',
+  grid: '把放進來的所有截圖排成一張（最多 12 張），每列等高、不裁切。欄數可以自己選。',
+};
+function syncAll() {
+  syncSeg('#mode', style.mode); $('#mode-hint').textContent = MODE_HINT[style.mode]; $('#cols-field').hidden = style.mode !== 'grid';
+  renderTray(); render(); syncButtons();
+}
 
 syncSwatches(); syncSeg('#sizes', String(style.size)); syncBg(); setTool('select'); syncAll();

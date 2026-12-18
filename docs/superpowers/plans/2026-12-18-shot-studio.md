@@ -44,3 +44,9 @@
 ### Task 3: 上架整合
 **Files:** Modify `lab/works.js`、`index.html`、`about.html`、`designs/ribbon.html`、`designs/sphere.html`、`sitemap.xml`、`sw.js`、`README.md`；Create `scripts/posters/shot.html`、`lab/img/poster-shot.jpg`、`og-shot.jpg`
 - [ ] 依 work-posters 規則加作品卡（洋紅強色）→ 跑全部測試 → commit
+
+### Task 4: 拼圖版型
+**Files:** Modify `lab/shot-core.js`、`scripts/shot.test.mjs`、`shot.html`、`lab/shot.js`、`lab/shot.css`
+**Produces:** `computeLayout({mode:'grid', cols:'auto'|1..4, ...})`，回傳 `mode` 欄位；`gridCols(n, cols)`。
+- [ ] 測試：3 張同列等高；4 張自動 2×2；最後一列不比上一列高且置中；全部格子在畫布內不重疊；超大限制 MAX_EDGE。
+- [ ] 實作 → 通過 → 頁面加「拼圖」按鈕、欄數選單、模式說明 → Playwright 桌機／手機 → commit

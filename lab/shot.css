@@ -67,3 +67,4 @@ body[data-tool=shot]::before{background:radial-gradient(ellipse at 0 20%,#4a1f3c
 .field>.seg{align-self:flex-start}
 .thumb{width:132px}.thumb>button.pickimg{width:132px}
 .thumb .row button{white-space:nowrap;padding:4px 2px}
+.mode-hint{margin:6px 0 0;font-size:13px;line-height:1.5}

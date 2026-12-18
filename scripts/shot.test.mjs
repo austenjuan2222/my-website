@@ -83,3 +83,44 @@ test('createHistory：復原與重做', () => {
   assert.equal(h.canUndo(), false);
   assert.deepEqual(h.current(), []);
 });
+
+import { gridCols } from '../lab/shot-core.js';
+const ph = (n) => Array.from({ length: n }, () => ({ w: 390, h: 844, kind: 'phone' }));
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+test('gridCols：自動欄數', () => {
+  assert.equal(gridCols(1, 'auto'), 1); assert.equal(gridCols(3, 'auto'), 3);
+  assert.equal(gridCols(4, 'auto'), 2); assert.equal(gridCols(6, 'auto'), 3);
+  assert.equal(gridCols(10, 'auto'), 4); assert.equal(gridCols(2, 4), 2);
+});
+
+test('拼圖：3 張手機同一列、等高', () => {
+  const L = computeLayout({ images: ph(3), mode: 'grid', cols: 'auto', padding: 40, frame: 'none' });
+  assert.equal(L.mode, 'grid'); assert.equal(L.slots.length, 3);
+  const ys = new Set(L.slots.map((s) => s.y)), hs = new Set(L.slots.map((s) => s.h));
+  assert.equal(ys.size, 1); assert.equal(hs.size, 1);
+  assert.deepEqual(L.slots.map((s) => s.index), [0, 1, 2]);
+});
+
+test('拼圖：4 張自動 2×2，在畫布內不重疊', () => {
+  const imgs = [{ w: 1440, h: 900, kind: 'desktop' }, ...ph(2), { w: 800, h: 600, kind: 'desktop' }];
+  const L = computeLayout({ images: imgs, mode: 'grid', cols: 'auto', padding: 40, frame: 'auto' });
+  assert.equal(new Set(L.slots.map((s) => s.y)).size >= 2, true);
+  for (const s of L.slots) {
+    const b = s.bezel || 0;
+    assert.ok(s.x - b >= 0 && s.y - b >= 0 && s.x + s.w + b <= L.width + 0.5 && s.y + (s.chrome || 0) + s.h + b <= L.height + 0.5);
+  }
+  for (let i = 0; i < L.slots.length; i++) for (let j = i + 1; j < L.slots.length; j++) assert.ok(!overlap(L.slots[i], L.slots[j]), `${i}/${j}`);
+});
+
+test('拼圖：最後一列不比上一列高，且置中', () => {
+  const L = computeLayout({ images: ph(4), mode: 'grid', cols: 3, padding: 40, frame: 'none' });
+  const [a, , , d] = L.slots;
+  assert.ok(d.h <= a.h + 0.01);
+  assert.ok(Math.abs(d.x + d.w / 2 - L.width / 2) < 1);
+});
+
+test('拼圖：超大限制 MAX_EDGE', () => {
+  const L = computeLayout({ images: Array.from({ length: 12 }, () => ({ w: 3000, h: 9000, kind: 'phone' })), mode: 'grid', cols: 'auto', padding: 80, frame: 'auto' });
+  assert.ok(Math.max(L.width, L.height) <= MAX_EDGE);
+});
