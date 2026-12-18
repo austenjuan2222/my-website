@@ -1,11 +1,13 @@
 // 截圖工作台：放圖、背景外框、標註、輸出。全部在本機 Canvas 處理，不上傳。
-import { classifyDevice, computeLayout, cropToSource, createHistory } from './shot-core.js?v=20261218b';
+import { classifyDevice, computeLayout, cropToSource, createHistory, autoPalette } from './shot-core.js?v=20261218c';
+import { saveSession, loadSession, clearSession } from './shot-store.js?v=20261218c';
 
 const $ = (s) => document.querySelector(s);
 const cv = $('#cv'), ctx = cv.getContext('2d');
 const board = $('#board'), drop = $('#drop'), statusEl = $('#status'), tray = $('#tray'), textInput = $('#text-input');
 
 const BGS = [
+  { id: 'auto', c: null },
   { id: 'rose', c: ['#ff5fa8', '#7a5cff'] },
   { id: 'sea', c: ['#1f9bff', '#16d6b8'] },
   { id: 'dusk', c: ['#ffa15c', '#ff4f6d'] },
@@ -25,7 +27,7 @@ try { Object.assign(style, JSON.parse(localStorage.getItem(STYLE_KEY) || '{}'));
 style.caption = '';
 style.mode = 'single';
 
-let images = []; // {id,name,src(bitmap),w,h,crop,kind,url}
+let images = []; // {id,name,src(bitmap),w,h,crop,kind,url,blob}
 let active = -1;
 let tool = 'select';
 let modeTouched = false;
@@ -61,16 +63,29 @@ function layoutFor(key) {
 }
 
 // ---------- 繪製 ----------
-const bgDef = () => BGS.find((b) => b.id === style.bg) || { id: 'custom', c: [style.custom] };
+const autoCache = new Map();
+function autoColors() {
+  const im = images[style.mode === 'single' && active >= 0 ? active : 0];
+  if (!im) return ['#ff5fa8', '#7a5cff'];
+  const k = im.id + ':' + im.crop.sx + ':' + im.crop.sy + ':' + im.crop.sw;
+  if (!autoCache.has(k)) {
+    const t = document.createElement('canvas'); t.width = t.height = 48;
+    const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(im.src, im.crop.sx, im.crop.sy, im.crop.sw, im.crop.sh, 0, 0, 48, 48);
+    autoCache.set(k, autoPalette(x.getImageData(0, 0, 48, 48).data));
+  }
+  return autoCache.get(k);
+}
+const bgDef = () => (style.bg === 'auto' ? { id: 'auto', c: autoColors() } : BGS.find((b) => b.id === style.bg) || { id: 'custom', c: [style.custom] });
 function luminance(hex) {
   const n = parseInt(hex.slice(1), 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 }
 const bgIsLight = () => { const c = bgDef().c; return c.length ? luminance(c[0]) > 0.6 : false; };
 
-function rr(c, x, y, w, h, r) {
+function rr(c, x, y, w, h, r) { c.beginPath(); rrPath(c, x, y, w, h, r); }
+function rrPath(c, x, y, w, h, r) {
   r = Math.max(0, Math.min(r, w / 2, h / 2));
-  c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : (c.moveTo(x + r, y), c.arcTo(x + w, y, x + w, y + h, r), c.arcTo(x + w, y + h, x, y + h, r), c.arcTo(x, y + h, x, y, r), c.arcTo(x, y, x + w, y, r), c.closePath());
+  c.roundRect ? c.roundRect(x, y, w, h, r) : (c.moveTo(x + r, y), c.arcTo(x + w, y, x + w, y + h, r), c.arcTo(x + w, y + h, x, y + h, r), c.arcTo(x, y + h, x, y, r), c.arcTo(x, y, x + w, y, r), c.closePath());
 }
 
 function paint(c, L, list, opts = {}) {
@@ -123,9 +138,18 @@ function paint(c, L, list, opts = {}) {
     c.fillText(style.caption, W / 2, L.captionY, W - 40);
     c.textAlign = 'start';
   }
+  const preview = !opts.clean && drag && drag.preview ? drag.preview : null;
+  const all = preview ? [...list, preview] : list;
+  const base = all.some((a) => a.type === 'mag') ? copyCanvas(c.canvas) : null;
+  const spots = all.filter((a) => a.type === 'spot');
+  if (spots.length) {
+    c.save(); c.beginPath(); c.rect(0, 0, W, H);
+    for (const s of spots) { const b = norm(s); rrPath(c, b.x, b.y, b.w, b.h, 10 * unit); }
+    c.fillStyle = 'rgba(8,8,12,.58)'; c.fill('evenodd'); c.restore();
+  }
   let step = 0;
-  list.forEach((a, i) => { if (a.type === 'step') a.n = ++step; drawAnn(c, a, unit, opts.scale || 1); if (!opts.clean && i === selected) drawSel(c, a, unit); });
-  if (!opts.clean && drag && drag.preview) { drawAnn(c, drag.preview, unit, opts.scale || 1); }
+  list.forEach((a, i) => { if (a.type === 'step') a.n = ++step; drawAnn(c, a, unit, base); if (!opts.clean && i === selected) drawSel(c, a, unit); });
+  if (preview) drawAnn(c, preview, unit, base);
 }
 
 function bounds(a) {
@@ -136,7 +160,8 @@ function bounds(a) {
 }
 const norm = (a) => ({ x: a.w < 0 ? a.x + a.w : a.x, y: a.h < 0 ? a.y + a.h : a.y, w: Math.abs(a.w), h: Math.abs(a.h) });
 
-function drawAnn(c, a, unit, outScale) {
+function copyCanvas(src) { const t = document.createElement('canvas'); t.width = src.width; t.height = src.height; t.getContext('2d').drawImage(src, 0, 0); return t; }
+function drawAnn(c, a, unit, base) {
   const lw = 5 * unit * (a.size || 1);
   c.save();
   c.lineCap = 'round'; c.lineJoin = 'round';
@@ -164,6 +189,15 @@ function drawAnn(c, a, unit, outScale) {
     c.lineWidth = a.r * 0.12; c.strokeStyle = '#fff'; c.stroke();
     c.fillStyle = luminance(a.color) > 0.6 ? '#111' : '#fff'; c.font = `700 ${a.r * 1.1}px system-ui, sans-serif`;
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(a.n || 1), a.x, a.y + a.r * 0.04);
+  } else if (a.type === 'mag') {
+    const b = norm(a), r = Math.min(b.w, b.h) / 2; if (r < 4 || !base) { c.restore(); return; }
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, k = c.getTransform().a, ring = Math.max(3, 4 * unit);
+    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 24 * unit; c.shadowOffsetY = 8 * unit;
+    c.beginPath(); c.arc(cx, cy, r + ring, 0, 7); c.fillStyle = '#fff'; c.fill(); c.shadowColor = 'transparent';
+    c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip();
+    c.drawImage(base, (cx - r / 2) * k, (cy - r / 2) * k, r * k, r * k, cx - r, cy - r, r * 2, r * 2); c.restore();
+  } else if (a.type === 'spot') {
+    // 暗幕已在 paint 統一畫好
   } else if (a.type === 'blur') {
     const b = norm(a); if (b.w < 2 || b.h < 2) { c.restore(); return; }
     const m = c.getTransform(); const k = m.a; // 畫布真實像素倍率
@@ -192,6 +226,7 @@ function render() {
   ctx.setTransform(pv, 0, 0, pv, 0, 0);
   paint(ctx, layout, doc().list, { scale: pv });
   const out = Math.min(style.scale, 8192 / Math.max(layout.width, layout.height));
+  persistSoon();
   $('#size-note').textContent = `輸出尺寸 ${Math.round(layout.width * out)} × ${Math.round(layout.height * out)} px・PNG`;
 }
 
@@ -249,15 +284,15 @@ async function addFiles(files) {
   for (const f of list) {
     try {
       const src = await (window.createImageBitmap ? createImageBitmap(f) : loadImg(f));
-      addImage(src, f.name || '貼上的圖片', URL.createObjectURL(f));
+      addImage(src, f.name || '貼上的圖片', URL.createObjectURL(f), f);
     } catch { say(`「${f.name}」讀不出來，換一張試試。`, true); }
   }
 }
 function loadImg(blob) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(blob); }); }
-function addImage(src, name, url) {
+function addImage(src, name, url, blob) {
   if (images.length >= 12) { say('最多放 12 張，先移除幾張再加。', true); return; }
   const w = src.width, h = src.height;
-  images.push({ id: nextId++, name, src, w, h, url, crop: { sx: 0, sy: 0, sw: w, sh: h }, kind: classifyDevice(w, h) });
+  images.push({ id: nextId++, name, src, w, h, url, blob, crop: { sx: 0, sy: 0, sw: w, sh: h }, kind: classifyDevice(w, h) });
   active = images.length - 1;
   const kinds = new Set(images.map((i) => i.kind));
   if (!modeTouched && kinds.has('phone') && kinds.has('desktop') && style.mode !== 'duo') { style.mode = 'duo'; say('偵測到桌機＋手機各一張，已切成雙機身。'); }
@@ -284,7 +319,7 @@ capBtn.addEventListener('click', async () => {
     await new Promise((r) => setTimeout(r, 250));
     const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
     const blob = await toBlob(c);
-    addImage(await createImageBitmap(c), '擷取畫面', URL.createObjectURL(blob));
+    addImage(await createImageBitmap(c), '擷取畫面', URL.createObjectURL(blob), blob);
   } catch (e) { if (e.name !== 'NotAllowedError') say('擷取畫面失敗，改用截圖後貼上。', true); }
   finally { stream?.getTracks().forEach((t) => t.stop()); }
 });
@@ -292,6 +327,8 @@ capBtn.addEventListener('click', async () => {
 $('#demo').addEventListener('click', () => {
   const desk = demoShot(1440, 900, false), phone = demoShot(390, 844, true);
   addImage(desk, '範例・桌機', desk.toDataURL()); addImage(phone, '範例・手機', phone.toDataURL());
+  const [di, pi] = [images[images.length - 2], images[images.length - 1]];
+  toBlob(desk).then((b) => { di.blob = b; persistSoon(); }); toBlob(phone).then((b) => { pi.blob = b; persistSoon(); });
   doc().list = [
     { type: 'arrow', x1: layout.width * 0.2, y1: layout.height * 0.82, x2: layout.width * 0.36, y2: layout.height * 0.56, color: '#ffcc00', size: 1 },
     { type: 'step', x: layout.width * 0.16, y: layout.height * 0.86, r: Math.max(layout.width, layout.height) / 1000 * 22, color: '#ff3b6b', size: 1 },
@@ -418,7 +455,7 @@ function redo() { const d = doc(); if (!d.hist.canRedo()) return; setList(d.hist
 function delSel() { if (selected < 0) return; doc().list.splice(selected, 1); selected = -1; commit(); render(); }
 $('#undo').addEventListener('click', undo); $('#redo').addEventListener('click', redo); $('#del').addEventListener('click', delSel);
 
-const KEYS = { v: 'select', a: 'arrow', r: 'rect', h: 'hl', t: 'text', n: 'step', b: 'blur', c: 'crop' };
+const KEYS = { v: 'select', a: 'arrow', r: 'rect', h: 'hl', t: 'text', n: 'step', b: 'blur', c: 'crop', s: 'spot', m: 'mag' };
 document.addEventListener('keydown', (e) => {
   if (e.target.closest?.('input,textarea,select')) return;
   const mod = e.ctrlKey || e.metaKey;
@@ -466,6 +503,7 @@ BGS.forEach((bg) => {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.v = bg.id;
   b.setAttribute('aria-label', bg.id === 'clear' ? '透明背景' : '背景 ' + bg.id);
   if (bg.id === 'clear') b.className = 'clear';
+  else if (bg.id === 'auto') { b.className = 'auto'; b.textContent = '自動'; b.setAttribute('aria-label', '自動配色：從截圖抓主色'); }
   else b.style.setProperty('--c', bg.c.length === 2 ? `linear-gradient(135deg,${bg.c[0]},${bg.c[1]})` : bg.c[0]);
   b.addEventListener('click', () => { style.bg = bg.id; saveStyle(); syncBg(); render(); });
   bgsEl.appendChild(b);
@@ -479,6 +517,7 @@ function syncBg() {
   bgsEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === style.bg)));
   customLab.classList.toggle('on', style.bg === 'custom'); customInput.value = style.custom;
   if (style.bg === 'custom') customLab.style.background = style.custom; else customLab.style.background = '';
+  const [a1, a2] = autoColors(); bgsEl.querySelector('.auto')?.style.setProperty('--c', `linear-gradient(135deg,${a1},${a2})`);
 }
 
 for (const id of ['padding', 'radius', 'shadow']) {
@@ -525,6 +564,7 @@ function syncButtons() {
   const has = images.length > 0, d = has ? doc() : null;
   $('#undo').disabled = !d?.hist.canUndo(); $('#redo').disabled = !d?.hist.canRedo(); $('#del').disabled = selected < 0;
   for (const id of ['download', 'copy', 'share']) $('#' + id).disabled = !has;
+  $('#clear-all').hidden = !has;
   const batch = $('#batch'); batch.hidden = !(style.mode === 'single' && images.length > 1); batch.textContent = `全部下載（${images.length} 張）`;
   document.querySelectorAll('#tools button').forEach((b) => (b.disabled = !has));
 }
@@ -534,8 +574,96 @@ const MODE_HINT = {
   grid: '把放進來的所有截圖排成一張（最多 12 張），每列等高、不裁切。欄數可以自己選。',
 };
 function syncAll() {
+  syncBg();
   syncSeg('#mode', style.mode); $('#mode-hint').textContent = MODE_HINT[style.mode]; $('#cols-field').hidden = style.mode !== 'grid';
   renderTray(); render(); syncButtons();
 }
 
-syncSwatches(); syncSeg('#sizes', String(style.size)); syncBg(); setTool('select'); syncAll();
+// ---------- 記住上次 ----------
+let persistTimer = 0, restoring = true;
+function persistSoon() {
+  if (restoring) return;
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    if (!images.length) { clearSession().catch(() => {}); return; }
+    const state = {
+      v: 1, mode: style.mode, active, modeTouched, nextId, caption: style.caption,
+      images: images.filter((im) => im.blob).map(({ id, name, blob, crop, kind }) => ({ id, name, blob, crop, kind })),
+      notes: [...annStore].map(([k, d]) => [k, d.list]),
+    };
+    saveSession(state).catch(() => {});
+  }, 600);
+}
+async function restore() {
+  try {
+    const s = await loadSession();
+    if (!s || s.v !== 1 || !s.images?.length) return;
+    for (const it of s.images) {
+      try {
+        const src = await createImageBitmap(it.blob);
+        images.push({ id: it.id, name: it.name, src, w: src.width, h: src.height, url: URL.createObjectURL(it.blob), blob: it.blob, crop: it.crop, kind: it.kind });
+      } catch { /* 單張壞掉就略過 */ }
+    }
+    if (!images.length) return;
+    for (const [k, list] of s.notes || []) annStore.set(k, { list, hist: createHistory(list) });
+    nextId = Math.max(s.nextId || 1, ...images.map((i) => i.id + 1));
+    active = Math.min(Math.max(0, s.active ?? 0), images.length - 1);
+    style.mode = s.mode || 'single'; modeTouched = !!s.modeTouched; style.caption = s.caption || ''; $('#caption').value = style.caption;
+    say(`已接回上次的 ${images.length} 張圖。想重新開始，按「清空全部」。`);
+  } catch { /* 無痕模式或不支援就跳過 */ }
+}
+const clearBtn = $('#clear-all');
+let clearArmed = 0;
+clearBtn.addEventListener('click', () => {
+  if (!clearArmed) { clearBtn.textContent = '再按一次確認清空'; clearArmed = setTimeout(() => { clearArmed = 0; clearBtn.textContent = '清空全部'; }, 3000); return; }
+  clearTimeout(clearArmed); clearArmed = 0; clearBtn.textContent = '清空全部';
+  images = []; annStore.clear(); active = -1; selected = -1; modeTouched = false; style.mode = 'single';
+  clearSession().catch(() => {}); resetView(); say('已清空。'); syncAll();
+});
+
+// ---------- 縮放（手機雙指、桌機 Ctrl＋滾輪） ----------
+const view = { s: 1, x: 0, y: 0 }, touches = new Map();
+let pinch = null;
+const zoomReset = $('#zoom-reset');
+function applyView() {
+  cv.style.transform = view.s === 1 && !view.x && !view.y ? '' : `translate(${view.x}px,${view.y}px) scale(${view.s})`;
+  zoomReset.hidden = view.s === 1 && !view.x && !view.y;
+}
+function resetView() { view.s = 1; view.x = view.y = 0; applyView(); }
+zoomReset.addEventListener('click', resetView);
+const mid = () => { const [a, b] = [...touches.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+cv.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'touch') return;
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (touches.size === 2) {
+    drag = null; render();
+    const m = mid(); pinch = { ...m, s0: view.s, x0: view.x, y0: view.y };
+    e.stopImmediatePropagation();
+  }
+}, true);
+cv.addEventListener('pointermove', (e) => {
+  if (!touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!pinch || touches.size < 2) return;
+  const m = mid();
+  view.s = Math.min(5, Math.max(1, pinch.s0 * (m.d / Math.max(1, pinch.d))));
+  view.x = pinch.x0 + (m.x - pinch.x); view.y = pinch.y0 + (m.y - pinch.y);
+  if (view.s === 1 && pinch.s0 === 1) { view.x = view.y = 0; }
+  applyView(); e.stopImmediatePropagation();
+}, true);
+const lift = (e) => {
+  if (!touches.delete(e.pointerId)) return;
+  if (pinch) { if (touches.size < 2) pinch = null; e.stopImmediatePropagation(); }
+};
+cv.addEventListener('pointerup', lift, true); cv.addEventListener('pointercancel', lift, true);
+board.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey || cv.hidden) return;
+  e.preventDefault();
+  view.s = Math.min(5, Math.max(1, view.s * Math.exp(-e.deltaY * 0.01)));
+  if (view.s === 1) view.x = view.y = 0;
+  applyView();
+}, { passive: false });
+
+syncSwatches(); syncSeg('#sizes', String(style.size)); setTool('select');
+restore().finally(() => { restoring = false; syncAll(); persistSoon(); });
+syncAll();

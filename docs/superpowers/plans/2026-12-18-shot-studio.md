@@ -50,3 +50,9 @@
 **Produces:** `computeLayout({mode:'grid', cols:'auto'|1..4, ...})`，回傳 `mode` 欄位；`gridCols(n, cols)`。
 - [ ] 測試：3 張同列等高；4 張自動 2×2；最後一列不比上一列高且置中；全部格子在畫布內不重疊；超大限制 MAX_EDGE。
 - [ ] 實作 → 通過 → 頁面加「拼圖」按鈕、欄數選單、模式說明 → Playwright 桌機／手機 → commit
+
+### Task 5: 第二波優化
+**Files:** Modify `lab/shot-core.js`、`scripts/shot.test.mjs`、`shot.html`、`lab/shot.js`、`lab/shot.css`；Create `lab/shot-store.js`（IndexedDB 存取）
+**Produces:** `autoPalette(data: Uint8ClampedArray) -> [hex, hex]`；標註型別 `spot`、`mag`；`saveSession(state)`、`loadSession()`、`clearSession()`。
+- [ ] 測試 autoPalette：鮮紅為主的圖回傳紅色系；全灰圖回傳中性色；空資料不丟錯。
+- [ ] 實作聚光燈、放大鏡、自動配色、記住上次、雙指縮放 → Playwright 桌機／手機（含重新整理後接回）→ commit

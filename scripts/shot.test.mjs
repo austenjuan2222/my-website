@@ -124,3 +124,22 @@ test('拼圖：超大限制 MAX_EDGE', () => {
   const L = computeLayout({ images: Array.from({ length: 12 }, () => ({ w: 3000, h: 9000, kind: 'phone' })), mode: 'grid', cols: 'auto', padding: 80, frame: 'auto' });
   assert.ok(Math.max(L.width, L.height) <= MAX_EDGE);
 });
+
+import { autoPalette } from '../lab/shot-core.js';
+const fill = (n, rgb) => { const d = new Uint8ClampedArray(n * 4); for (let i = 0; i < n; i++) d.set([...rgb, 255], i * 4); return d; };
+const hue = (hex) => { const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+
+test('autoPalette：鮮紅為主回傳紅色系', () => {
+  const d = new Uint8ClampedArray([...fill(70, [20, 20, 24]), ...fill(30, [230, 30, 40])]);
+  const [a, b] = autoPalette(d);
+  assert.match(a, /^#[0-9a-f]{6}$/); assert.match(b, /^#[0-9a-f]{6}$/);
+  const h = hue(a); assert.ok(h >= 330 || h <= 20, `hue ${h}`);
+});
+test('autoPalette：灰階回傳中性色', () => {
+  const [a, b] = autoPalette(fill(100, [128, 128, 128]));
+  assert.ok(hue(a) === -1 || Math.abs(parseInt(a.slice(1, 3), 16) - parseInt(a.slice(5, 7), 16)) < 30);
+  assert.match(b, /^#[0-9a-f]{6}$/);
+});
+test('autoPalette：空資料不丟錯', () => {
+  assert.equal(autoPalette(new Uint8ClampedArray(0)).length, 2);
+});
