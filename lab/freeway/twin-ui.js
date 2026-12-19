@@ -1,7 +1,7 @@
 ﻿import { mapDistanceKm } from './app.js?v=20261219-visual-repair';
 import { attachFreeFlight } from './free-flight.js?v=20261217-coast';
 import { installTaiwan3D } from './taiwan-3d.js?v=20261219-visual-repair';
-import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261217-blender';
+import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261219-visual-repair';
 
 const TAIWAN = [[118.1, 21.86], [122.07, 26.42]];
 const MAIN_ISLAND = [[120.02, 21.86], [122.06, 25.33]];
