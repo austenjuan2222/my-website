@@ -1,7 +1,7 @@
-﻿import { mapDistanceKm } from './app.js?v=20261218-night-sky';
+﻿import { mapDistanceKm } from './app.js?v=20261219-visual-repair';
 import { attachFreeFlight } from './free-flight.js?v=20261217-coast';
-import { installTaiwan3D } from './taiwan-3d.js?v=20261217-color';
-import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261217-blender';
+import { installTaiwan3D } from './taiwan-3d.js?v=20261219-visual-repair';
+import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261219-visual-repair';
 
 const TAIWAN = [[118.1, 21.86], [122.07, 26.42]];
 const MAIN_ISLAND = [[120.02, 21.86], [122.06, 25.33]];
@@ -47,6 +47,9 @@ export function installTwinUI(app) {
   const panel = $('panel');
   const flightControls = $('twin-flight-controls');
   const starsCanvas = $('terrain-stars');
+  const watchStars = $('twin-watch-stars');
+  const nightStatus = $('twin-night-status');
+  let skyPreview = null;
   let drawStars;
   let starsImport;
   let sceneSkyKey = '';
@@ -132,6 +135,7 @@ export function installTwinUI(app) {
   map.on('twin:locate', () => {
     cliffTakeoff = false;
     flight.stop();
+    stopSkyPreview();
   });
   map.on('movestart', (event) => { if (event.originalEvent) cliffTakeoff = false; });
 
@@ -140,7 +144,8 @@ export function installTwinUI(app) {
 
   function refreshSceneSky() {
     if (!map.getSource('openmaptiles')) return;
-    const starView = app.mapMode === 'night' && map.getPitch() >= 66 && Boolean(map.getTerrain() || flight.active);
+    const starView = map.getPitch() >= 66 &&
+      (Boolean(skyPreview) || (app.mapMode === 'night' && Boolean(map.getTerrain() || flight.active)));
     const aerial = flight.active && Boolean(map.getLayer(SATELLITE_ID));
     const key = starView ? 'stars' : aerial ? app.mapMode : '';
     if (key === sceneSkyKey) return;
@@ -166,13 +171,58 @@ export function installTwinUI(app) {
       if (drawStars) drawStars();
       else starsImport ??= import('./terrain-stars.js?v=20261218-night-sky')
         .then(({ createTerrainStars }) => {
-          drawStars = createTerrainStars(map, starsCanvas, app.getWeather);
+          drawStars = createTerrainStars(map, starsCanvas, () => {
+            const weather = app.getWeather();
+            if (!skyPreview) return weather;
+            return { date: skyPreview.date, sun: { altitudeDeg: -30 }, visibility: 30000 };
+          });
           if (!starsCanvas.hidden) drawStars();
         })
         .catch(() => { starsImport = undefined; });
     }
   }
 
+  function stopSkyPreview() {
+    if (!skyPreview) return null;
+    const { camera } = skyPreview;
+    skyPreview = null;
+    watchStars.setAttribute('aria-pressed', 'false');
+    nightStatus.hidden = true;
+    document.body.classList.remove('twin-night-preview');
+    refreshSceneSky();
+    drawStars?.();
+    return camera;
+  }
+
+  function toggleSkyPreview() {
+    toolsSummary.focus();
+    closeTools();
+    const previous = stopSkyPreview();
+    if (previous) {
+      map.easeTo({ ...previous, duration: reducedMotion ? 0 : 420 });
+      return;
+    }
+    if (!map.getSource('openmaptiles')) return;
+
+    flight.stop();
+    const center = map.getCenter();
+    const camera = { center, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), roll: map.getRoll() };
+    const date = new Date();
+    date.setUTCHours(14, 0, 0, 0); // 22:00 in Taiwan.
+    skyPreview = { camera, date };
+    watchStars.setAttribute('aria-pressed', 'true');
+    nightStatus.hidden = false;
+    document.body.classList.add('twin-night-preview');
+
+    const position = camera.zoom < 9 ? [121.703, 24.21] : [center.lng, center.lat];
+    const elevation = map.queryTerrainElevation(position) ?? 0;
+    const horizon = map.calculateCameraOptionsFromCameraLngLatAltRotation(position, elevation + 1550, 39, 85, 0);
+    map.easeTo({ ...horizon, duration: reducedMotion ? 0 : 500 });
+    refreshSceneSky();
+    drawStars?.();
+  }
+
+  watchStars.addEventListener('click', toggleSkyPreview);
   map.on('pitch', refreshSceneSky);
   map.on('moveend', refreshSceneSky);
   map.on('render', () => { if (!starsCanvas.hidden) drawStars?.(); });

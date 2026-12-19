@@ -120,7 +120,9 @@ export function installBlenderLandmarks(map, onChange = () => {}) {
     } else layer = undefined;
     const shown = layer?.drawable ? available : [];
     const ids = shown.flatMap(landmark => landmark.parts);
-    map.setFilter(BUILDINGS, ids.length ? ['all', SOLID_BUILDINGS, ['!', ['in', ['id'], ['literal', ids]]]] : SOLID_BUILDINGS);
+    const buildingsFilter = ids.length ? ['all', SOLID_BUILDINGS, ['!', ['in', ['id'], ['literal', ids]]]] : SOLID_BUILDINGS;
+    map.setFilter(BUILDINGS, buildingsFilter);
+    if (map.getLayer('twin-building-roofs')) map.setFilter('twin-building-roofs', buildingsFilter);
     activeKey = nextKey;
     buildingLayer = currentBuildings;
     onChange(shown);

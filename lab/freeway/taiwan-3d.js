@@ -1,4 +1,7 @@
+import { FACADE_ZOOM, installFacadeDetail } from './building-facades.js?v=20261219-facades';
+
 const BUILDING_ID = 'twin-buildings';
+const ROOF_ID = 'twin-building-roofs';
 const BUILDING_ZOOM = 14;
 const TERRAIN_ID = 'twin-terrain';
 const TERRAIN_ZOOM = 9;
@@ -36,6 +39,23 @@ const buildingLayer = {
   },
 };
 
+// Separate the roof material from the repeating wall pattern. The shallow cap
+// stays within centimeter-scale height precision of the supplied city geometry.
+const roofLayer = {
+  ...buildingLayer,
+  id: ROOF_ID,
+  minzoom: FACADE_ZOOM,
+  paint: {
+    'fill-extrusion-base': height,
+    'fill-extrusion-height': ['+', height, 0.06],
+    'fill-extrusion-color': ['to-color', ['get', 'roof_colour'],
+      ['step', height, ['to-color', ['match', facade, 0, '#b5a895', 2, '#9d8477', 3, '#a6a9a3', '#aba99f']],
+        22, '#92999a', 52, '#839098']],
+    'fill-extrusion-opacity': 1,
+    'fill-extrusion-vertical-gradient': false,
+  },
+};
+
 // Building heights are OpenMapTiles render values (including estimates).
 // Terrain exaggeration stays at 1 so the flight controller can sample true elevations.
 export function installTaiwan3D(map, {
@@ -45,6 +65,7 @@ export function installTaiwan3D(map, {
   let source, loaded = false, errors = 0, terrainFailed = false;
   let firstTileTimer, styleFrame;
   let wasDetailed = false;
+  let refreshFacades;
   let disposed = false;
 
   function reportTerrain(state) {
@@ -108,6 +129,8 @@ export function installTaiwan3D(map, {
       }
       const labels = map.getStyle().layers.find((layer) => layer.type === 'symbol');
       map.addLayer(buildingLayer, labels?.id);
+      map.addLayer(roofLayer, labels?.id);
+      refreshFacades = installFacadeDetail(map, BUILDING_ID, height, facade);
     }
     const currentSource = map.getSource(TERRAIN_ID);
     if (currentSource !== source) {
@@ -123,6 +146,7 @@ export function installTaiwan3D(map, {
   function refresh() {
     if (disposed || !map.getLayer(BUILDING_ID)) return;
     refreshTerrain();
+    refreshFacades?.();
     const detailed = map.getZoom() >= BUILDING_ZOOM;
     if (detailed !== detail) {
       detail = detailed;
@@ -175,6 +199,7 @@ export function installTaiwan3D(map, {
       clearTimeout(firstTileTimer);
       if (styleFrame !== undefined) cancelAnimationFrame(styleFrame);
       setFlat();
+      if (map.getLayer(ROOF_ID)) map.removeLayer(ROOF_ID);
       if (map.getLayer(BUILDING_ID)) map.removeLayer(BUILDING_ID);
       if (map.getSource(TERRAIN_ID)) map.removeSource(TERRAIN_ID);
     },
