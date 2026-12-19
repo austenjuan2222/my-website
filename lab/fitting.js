@@ -3,8 +3,8 @@ import {
   layerStack, layerUrl, maskUrl, describeLook, sanitizeLook, migrateV1, randomLook,
   countStyles, countColors, countCombos, wornLayers, findItem, slotMeta,
   encodeLook, lookFromHash, pushHistory, popHistory,
-} from './fitting-wardrobe.js?v=20261216a';
-import { tintPixels } from './fitting-tint.js?v=20261216a';
+} from './fitting-wardrobe.js?v=20261219a';
+import { tintPixels } from './fitting-tint.js?v=20261219a';
 
 const $ = id => document.getElementById(id);
 const node = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
