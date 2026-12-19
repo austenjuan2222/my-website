@@ -127,8 +127,9 @@ export function layerStack(look) {
   }
   return out;
 }
-export const layerUrl = layer => LAYER_DIR + LAYERS[layer].file;
-export const maskUrl = file => LAYER_DIR + file;
+const ASSET_V = '20261219a'; // 圖層檔更新時改這裡，避開舊快取
+export const layerUrl = layer => `${LAYER_DIR}${LAYERS[layer].file}?v=${ASSET_V}`;
+export const maskUrl = file => `${LAYER_DIR}${file}?v=${ASSET_V}`;
 export function describeLook(look) {
   const names = SLOT_IDS.filter(s => look.slots[s]).map(s => entryName(s, look.slots[s]));
   return `模特兒目前穿著：${names.join('、')}`;
