@@ -25,7 +25,7 @@
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"飛越真實台灣・國道數位孿生","url":"https://austenjuan2222.github.io/my-website/freeway.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"zh-Hant","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"author":{"@type":"Person","name":"Meng-Jie"}}</script>
 <link href="lab/lib/maplibre/maplibre-gl-5.6.0.css" rel="stylesheet"/>
-<link href="lab/freeway/freeway.css?v=20261218-perf" rel="stylesheet"/>
+<link href="lab/freeway/freeway.css?v=20261219-visual-repair" rel="stylesheet"/>
 <link rel="preload" href="lab/lib/maplibre/maplibre-gl-5.6.0.js" as="script"/>
 <script defer src="lab/lib/maplibre/maplibre-gl-5.6.0.js"></script>
 <script type="importmap">{"imports":{"three":"./lab/lib/three/three.module.min.js"}}</script>
@@ -39,7 +39,8 @@
 <canvas id="sky-canvas" aria-hidden="true"></canvas>
 <canvas id="overlay-canvas" aria-hidden="true"></canvas>
 <header class="twin-toolbar">
-  <h1>飛越真實台灣</h1>
+  <h1><a class="twin-home" href="index.html" aria-label="返回首頁">← 首頁</a><span class="sr-only">飛越真實台灣</span></h1>
+  <span class="twin-night-status" id="twin-night-status" hidden>晴夜預覽</span>
   <button class="twin-action" id="twin-exit-flight" type="button" hidden>結束飛行</button>
   <details id="twin-tools">
     <summary class="twin-action">地圖工具</summary>
@@ -56,7 +57,7 @@
         <button class="twin-action" id="twin-satellite" type="button" aria-pressed="false">衛星／航照</button>
         <button class="twin-action" id="tilt" type="button">切換傾斜視角</button>
         <button class="twin-action" id="twin-cliff-ref" aria-haspopup="dialog" aria-controls="twin-cliff-film" type="button" hidden>實拍參考</button>
-        <a class="twin-action" href="index.html">回網站首頁</a>
+        <button class="twin-action" id="twin-watch-stars" type="button" aria-pressed="false">星空預覽</button>
       </div>
       <span id="twin-detail" role="status">放大看 3D 建物</span>
     </nav>
@@ -161,8 +162,8 @@
 
 <script>window.FREEWAY_LIVE_ENDPOINT = 'https://freeway-live.austenjuan4.workers.dev';</script>
 <script type="module">
-  import { createApp } from './lab/freeway/app.js?v=20261218-night-sky';
-  import { installTwinUI } from './lab/freeway/twin-ui.js?v=20261218-night-sky';
+  import { createApp } from './lab/freeway/app.js?v=20261219-visual-repair';
+  import { installTwinUI } from './lab/freeway/twin-ui.js?v=20261219-visual-repair';
   window.__freeway = createApp({ mapEl: 'map', overlayCanvas: document.getElementById('overlay-canvas') });
   installTwinUI(window.__freeway);
 </script>
