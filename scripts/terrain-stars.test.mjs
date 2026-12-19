@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { equatorialToHorizontal, precessJ2000 } from '../lab/freeway/astronomy.js';
+import { STAR_CATALOG } from '../lab/freeway/star-catalog.js';
 import { createStarProjection, createTerrainStars } from '../lab/freeway/terrain-stars.js';
 
 const closeTo = (point, expected) => {
@@ -48,4 +50,22 @@ test('draws catalog stars at night, skips unchanged frames, and clears overcast 
   weather.sun.altitudeDeg = 10;
   draw();
   assert.equal(drawn, starCount);
+});
+
+test('catalog star azimuths and geometric altitudes match the USNO at Qingshui Cliff', () => {
+  const date = new Date('2026-12-19T14:00:00Z');
+  // USNO Celestial Navigation data at 24.210 N, 121.703 E, 14:00 UTC.
+  const references = [
+    [32349, 32.264817, 131.117878], // Sirius
+    [11767, 24.813791, 359.850394], // Polaris
+    [49669, 2.527776, 78.158215], // Regulus
+  ];
+  for (const [id, altitude, azimuth] of references) {
+    const [, ra, dec] = STAR_CATALOG.find(star => star[0] === id);
+    const epoch = precessJ2000(ra, dec, date);
+    const local = equatorialToHorizontal(epoch.raDeg, epoch.decDeg, date, 24.210, 121.703);
+    const difference = ((local.azimuthDeg - azimuth + 540) % 360) - 180;
+    assert.ok(Math.abs(difference) < 0.02);
+    assert.ok(Math.abs(local.geometricAltitudeDeg - altitude) < 0.02);
+  }
 });

@@ -371,6 +371,8 @@ export function createApp({ mapEl, overlayCanvas }) {
       w.cloudLow = cur.cloud_cover_low ?? 0;
       w.cloudMid = cur.cloud_cover_mid ?? 0;
       w.cloudHigh = cur.cloud_cover_high ?? 0;
+      w.skyReady = [cur.cloud_cover_low, cur.cloud_cover_mid, cur.cloud_cover_high, cur.visibility, cur.precipitation]
+        .every(Number.isFinite);
       w.ok = true;
     }
     const pm = air.status === 'fulfilled' ? air.value.current?.pm2_5 : null;
@@ -389,6 +391,7 @@ export function createApp({ mapEl, overlayCanvas }) {
     const date = new Date();
     return {
       precip: w.precip, visibility: w.visibility, cloudLow: w.cloudLow, cloudMid: w.cloudMid, cloudHigh: w.cloudHigh,
+      skyReady: w.skyReady === true,
       pm25: w.pm25, date, sun: sunPosition(date, c.lat, c.lng),
     };
   }

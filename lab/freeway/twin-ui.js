@@ -1,4 +1,6 @@
-﻿import { mapDistanceKm } from './app.js?v=20261219-visual-repair';
+﻿import { compass, fmtClock, mapDistanceKm } from './app.js?v=20261219-true-sky';
+import { sunPosition } from './sky-core.js';
+import { readSkyForecast, skyObservation } from './sky-forecast.js?v=20261219-true-sky';
 import { attachFreeFlight } from './free-flight.js?v=20261217-coast';
 import { installTaiwan3D } from './taiwan-3d.js?v=20261219-visual-repair';
 import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261219-visual-repair';
@@ -49,6 +51,9 @@ export function installTwinUI(app) {
   const starsCanvas = $('terrain-stars');
   const watchStars = $('twin-watch-stars');
   const nightStatus = $('twin-night-status');
+  const nightObservation = $('twin-star-observation');
+  const nightWeather = $('twin-star-weather');
+  const nightHeading = $('twin-star-heading');
   let skyPreview = null;
   let drawStars;
   let starsImport;
@@ -169,12 +174,14 @@ export function installTwinUI(app) {
     starsCanvas.hidden = !starView;
     if (starView) {
       if (drawStars) drawStars();
-      else starsImport ??= import('./terrain-stars.js?v=20261218-night-sky')
+      else starsImport ??= import('./terrain-stars.js?v=20261219-true-sky')
         .then(({ createTerrainStars }) => {
           drawStars = createTerrainStars(map, starsCanvas, () => {
-            const weather = app.getWeather();
-            if (!skyPreview) return weather;
-            return { date: skyPreview.date, sun: { altitudeDeg: -30 }, visibility: 30000 };
+            if (!skyPreview) return app.getWeather();
+            const { observation, observer, weather } = skyPreview;
+            const date = observation.forecast ? observation.date : new Date();
+            const sun = observation.forecast ? observation.sun : sunPosition(date, observer.lat, observer.lng);
+            return { ...weather, date, sun, observer, skyReady: Boolean(weather) };
           });
           if (!starsCanvas.hidden) drawStars();
         })
@@ -184,7 +191,9 @@ export function installTwinUI(app) {
 
   function stopSkyPreview() {
     if (!skyPreview) return null;
-    const { camera } = skyPreview;
+    const { camera, controller, refreshTimer } = skyPreview;
+    clearTimeout(refreshTimer);
+    controller.abort();
     skyPreview = null;
     watchStars.setAttribute('aria-pressed', 'false');
     nightStatus.hidden = true;
@@ -194,8 +203,38 @@ export function installTwinUI(app) {
     return camera;
   }
 
+  function updateStarHeading() {
+    if (!skyPreview) return;
+    const bearing = (Math.round(map.getBearing()) + 360) % 360;
+    const heading = `朝${compass(bearing)} ${bearing}° · ${skyPreview.location}`;
+    if (nightHeading.textContent !== heading) nightHeading.textContent = heading;
+  }
+
+  async function loadPreviewWeather(preview) {
+    try {
+      const { forecast, date } = preview.observation;
+      nightObservation.textContent = forecast ? `今晚 ${fmtClock(date)} · 天氣預報` : `現在 ${fmtClock(date)} · 目前天氣`;
+      const weather = await readSkyForecast(preview.position, preview.observation, preview.controller.signal);
+      if (skyPreview !== preview) return;
+      preview.weather = weather;
+      const clouds = Math.round(Math.max(weather.cloudLow, weather.cloudMid, weather.cloudHigh));
+      const conditions = weather.precip >= 5 || weather.cloudLow >= 98 || weather.visibility <= 500
+        ? '雲霧或降水遮住星光'
+        : weather.precip > 0 || clouds >= 50 || weather.visibility < 8000 ? '星光較暗' : '天氣有利觀星';
+      nightWeather.textContent = `各層雲量最高 ${clouds}% · ${conditions}`;
+    } catch {
+      if (skyPreview !== preview) return;
+      preview.weather = null;
+      nightWeather.textContent = '天氣資料暫時取不到';
+    }
+    drawStars?.();
+    preview.refreshTimer = setTimeout(() => {
+      preview.observation = skyObservation(preview.position);
+      loadPreviewWeather(preview);
+    }, 10 * 60_000);
+  }
+
   function toggleSkyPreview() {
-    toolsSummary.focus();
     closeTools();
     const previous = stopSkyPreview();
     if (previous) {
@@ -207,23 +246,31 @@ export function installTwinUI(app) {
     flight.stop();
     const center = map.getCenter();
     const camera = { center, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), roll: map.getRoll() };
-    const date = new Date();
-    date.setUTCHours(14, 0, 0, 0); // 22:00 in Taiwan.
-    skyPreview = { camera, date };
+    const offshore = camera.zoom < 9;
+    const position = offshore ? [121.703, 24.21] : [center.lng, center.lat];
+    const [lng, lat] = position;
+    const observation = skyObservation(position, new Date());
+    skyPreview = {
+      camera, position, observation, observer: { lng, lat }, controller: new AbortController(),
+      location: offshore ? '清水斷崖外海' : `${lat.toFixed(2)}°N ${lng.toFixed(2)}°E`,
+    };
+    nightWeather.textContent = '正在查詢觀測點天氣';
     watchStars.setAttribute('aria-pressed', 'true');
     nightStatus.hidden = false;
     document.body.classList.add('twin-night-preview');
 
-    const position = camera.zoom < 9 ? [121.703, 24.21] : [center.lng, center.lat];
     const elevation = map.queryTerrainElevation(position) ?? 0;
     const horizon = map.calculateCameraOptionsFromCameraLngLatAltRotation(position, elevation + 1550, 39, 85, 0);
     map.easeTo({ ...horizon, duration: reducedMotion ? 0 : 500 });
     refreshSceneSky();
     drawStars?.();
+    updateStarHeading();
+    loadPreviewWeather(skyPreview);
   }
 
   watchStars.addEventListener('click', toggleSkyPreview);
   map.on('pitch', refreshSceneSky);
+  map.on('rotate', updateStarHeading);
   map.on('moveend', refreshSceneSky);
   map.on('render', () => { if (!starsCanvas.hidden) drawStars?.(); });
 

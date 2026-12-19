@@ -33,6 +33,7 @@ export function createStarProjection(width, height, { pitch = 0, bearing = 0, ro
 }
 
 function visibility(weather) {
+  if (weather.skyReady === false) return 0;
   const { cloudLow = 0, cloudMid = 0, cloudHigh = 0, precip = 0, visibility: range = 24000 } = weather;
   const percent = (n) => clamp(n / 100, 0, 1);
   const cloud = (1 - percent(cloudLow)) * (1 - 0.85 * percent(cloudMid)) * (1 - 0.6 * percent(cloudHigh));
@@ -93,7 +94,7 @@ export function createTerrainStars(map, canvas, getWeather) {
       fov: map.getVerticalFieldOfView?.() ?? DEFAULT_FOV, padding: map.getPadding?.() ?? {},
     };
     if (alpha > 0.015) {
-      const { lat, lng } = map.getCenter();
+      const { lat, lng } = weather.observer ?? map.getCenter();
       const supplied = weather.date instanceof Date ? weather.date.getTime() : NaN;
       updateDirections(Number.isFinite(supplied) ? weather.date : new Date(), lat, lng);
     }
