@@ -1,4 +1,5 @@
 import { beginFlight, flightConfig, FLIGHT_KEYS, stepFlight } from '../flyover/manual-flight.js?v=20261215a';
+import { compass } from './app.js?v=20261219-true-sky';
 
 const ORIGIN_LON = 121;
 const ORIGIN_LAT = 24;
@@ -22,6 +23,7 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
   const heldPointers = new Map();
   const heldActions = new Set();
   let flight = null;
+  let launch = null;
   let frameId = 0;
   let lastFrame = null;
   let lastHud = -Infinity;
@@ -50,9 +52,10 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
   }
 
   function showStatus() {
-    const heading = String(wrap(Math.round(toDegrees(flight.heading)))).padStart(3, '0');
+    const bearing = wrap(Math.round(toDegrees(flight.heading)));
+    const heading = String(bearing).padStart(3, '0');
     const boundary = flight.blocked ? ' · 已到圖資邊界，請轉向' : '';
-    status.textContent = `海拔 ${Math.round(flight.y).toLocaleString('zh-TW')} m · ${Math.round(flight.speed * 3.6)} km/h · 航向 ${heading}°${boundary}`;
+    status.textContent = `航向 ${compass(bearing)} ${heading}° · 海拔 ${Math.round(flight.y).toLocaleString('zh-TW')} m · ${Math.round(flight.speed * 3.6)} km/h${boundary}`;
   }
 
   function step(now) {
@@ -90,7 +93,8 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
     const bearing = Number.isFinite(heading) ? heading : map.getBearing();
     const startAltitude = Number.isFinite(altitude) ? altitude : sampleHeight(x, z) + (map.getZoom() >= 15 ? 290 : 420);
     viewPitch = Number.isFinite(pitch) ? pitch : 68;
-    flight = beginFlight({ x, y: startAltitude, z }, wrap(Number.isFinite(bearing) ? bearing : 0) * Math.PI / 180, config, sampleHeight);
+    launch = { position: { x, y: startAltitude, z }, heading: wrap(Number.isFinite(bearing) ? bearing : 0) * Math.PI / 180 };
+    flight = beginFlight(launch.position, launch.heading, config, sampleHeight);
     blurred = false;
     lastFrame = null;
     lastHud = -Infinity;
@@ -105,11 +109,21 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
   function stop() {
     if (!flight) return;
     flight = null;
+    launch = null;
     cancelAnimationFrame(frameId);
     clearControls();
     button.setAttribute('aria-pressed', 'false');
     controls.hidden = true;
     status.textContent = '';
+  }
+
+  function reset() {
+    if (!flight || paused) return;
+    clearControls();
+    lastFrame = null;
+    flight = beginFlight(launch.position, launch.heading, config, sampleHeight);
+    applyCamera();
+    showStatus();
   }
 
   function onMapMove(event) {
@@ -163,7 +177,7 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
   map.on('movestart', onMapMove);
 
   return {
-    start, stop,
+    start, stop, reset,
     pause(value) { paused = value; clearControls(); lastFrame = null; },
     get active() { return flight !== null; },
     destroy() { stop(); events.abort(); map.off('movestart', onMapMove); },

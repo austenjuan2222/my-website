@@ -106,7 +106,9 @@ body:not(.twin-tools-open) .maplibregl-ctrl-top-right{display:none}
   width:max-content;max-width:calc(100vw - 24px);padding:9px 10px;border:1px solid var(--line-strong);border-radius:14px;
   background:var(--panel);backdrop-filter:blur(14px)}
 #twin-flight-status{display:block;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
-.twin-flight-keys{margin:4px 0 7px;font-size:11px;color:var(--muted)}
+.twin-flight-summary{display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;margin-bottom:5px}
+.twin-flight-keys{display:flex;gap:5px 14px;flex-wrap:wrap;margin:6px 0 10px;font-size:14px;color:var(--ink)}
+.twin-flight-keys kbd{display:inline-block;min-width:1.35em;margin-left:3px;padding:1px 3px;border:1px solid var(--line-strong);border-radius:4px;text-align:center}
 .twin-flight-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 .twin-flight-buttons button{min-height:44px;padding:5px 8px;border:1px solid var(--line-strong);border-radius:999px;background:#25324e;color:var(--ink);
   font-size:12px;font-weight:650;white-space:nowrap;touch-action:none;user-select:none}
@@ -131,7 +133,7 @@ body:has(#terrain-stars:not([hidden])) :is(#sky-canvas,.fallback-sky){visibility
   .maplibregl-ctrl-top-right{top:auto;right:4px;bottom:calc(var(--twin-panel-height,135px) + var(--twin-flight-height,0px) + 12px)}
   #twin-flight-controls{left:10px;right:10px;width:auto;transform:none;max-width:none;bottom:calc(var(--twin-panel-height,135px) + 8px)}
   .twin-flight-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .twin-flight-keys{display:none}
+  @media (hover:none) and (pointer:coarse){.twin-flight-keys{display:none}}
   #twin-flight-status{padding:0 2px 5px}
   .maplibregl-ctrl-bottom-right{bottom:calc(var(--twin-panel-height,135px) + var(--twin-flight-height,0px) + 5px)}
 }
