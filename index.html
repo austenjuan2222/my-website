@@ -31,12 +31,22 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap"></noscript>
-    <link rel="modulepreload" href="lab/lib/three/three.module.min.js">
-    <link rel="modulepreload" href="lab/lib/three/three.core.min.js">
+    <script>
+        const galleryRequested = new URLSearchParams(location.search).get('view') === 'gallery';
+        if (galleryRequested) document.documentElement.classList.add('lab-gallery');
+        if (galleryRequested || matchMedia('(min-width:760px)').matches) {
+            for (const href of ['lab/lib/three/three.module.min.js', 'lab/lib/three/three.core.min.js']) {
+                const link = document.createElement('link');
+                link.rel = 'modulepreload';
+                link.href = href;
+                document.head.append(link);
+            }
+        }
+    </script>
     <script type="importmap">
     { "imports": { "three": "./lab/lib/three/three.module.min.js" } }
     </script>
-    <link rel="stylesheet" href="lab/lab.css?v=20261218p">
+    <link rel="stylesheet" href="lab/lab.css?v=20261220-home">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f0e14">
 <script type="application/ld+json">
@@ -311,13 +321,28 @@
         <button class="d-close" type="button">CLOSE</button>
     </div>
 
-    <!-- 保底：瀏覽器不支援 WebGL -->
-    <main class="lab-fallback" id="works">
-        <p class="fb-kick">MENG-JIE / EXPERIMENTS HUB</p>
-        <h2>阮孟杰的作品實驗室</h2>
-        <p><a href="#works">全部作品</a> · <a href="about.html">ABOUT →</a></p>
+    <!-- 手機首屏及無 WebGL 時的作品入口 -->
+    <main class="lab-fallback">
+        <p class="fb-kick">阮孟杰</p>
+        <h2>AIoT 與互動網頁作品集</h2>
+        <div class="fb-featured" aria-label="代表作品">
+            <a id="work-aiot" class="fb-feature" href="about.html#aiot">
+                <img src="lab/img/poster-aiot.jpg" alt="" width="544" height="800" decoding="async">
+                <div class="fb-feature-info"><b>國道車速預報</b><p>AIoT 畢業專題，用歷史資料預測車速。</p><span>查看畢業專題 <span aria-hidden="true">↗</span></span></div>
+            </a>
+            <a id="work-freeway" class="fb-feature" href="freeway.html">
+                <img src="lab/img/poster-freeway.jpg" alt="" width="544" height="800" decoding="async">
+                <div class="fb-feature-info"><b>飛越真實台灣</b><p>在 3D 地圖查看即時路況、自由飛行與觀星。</p><span>開啟即時地圖 <span aria-hidden="true">↗</span></span></div>
+            </a>
+        </div>
+        <nav class="fb-actions" aria-label="作品集導覽">
+            <a href="#works">全部作品 ↓</a>
+            <a class="fb-gallery" href="?view=gallery">3D 海報牆</a>
+            <a href="about.html">關於我</a>
+        </nav>
+        <section id="works" aria-labelledby="all-works-title">
+        <h3 id="all-works-title">全部作品</h3>
         <div class="fb-grid">
-            <a id="work-aiot" href="about.html#aiot"><img src="lab/img/poster-aiot.jpg" alt="國道車速預報 · AIoT 畢業專題 畫面" loading="lazy"><span>AIOT LAB</span><b>國道車速預報 · AIoT 畢業專題</b></a>
             <a id="work-fitting" href="fitting.html"><img src="lab/img/poster-fitting.jpg" alt="穿搭試驗室 畫面" loading="lazy"><span>FITTING LAB</span><b>穿搭試驗室</b></a>
             <a id="work-fighter" href="game.html"><img src="lab/img/game.jpg" alt="極限街頭對決 畫面" loading="lazy"><span>CYBR FGHT</span><b>極限街頭對決</b></a>
             <a id="work-rps" href="rps.html"><img src="lab/img/rps.jpg" alt="線上猜拳對決 畫面" loading="lazy"><span>RPS LIVE</span><b>線上猜拳對決</b></a>
@@ -326,9 +351,13 @@
             <a id="work-table" href="table.html"><img src="lab/img/poster-table.jpg" alt="聚餐助手 海報" loading="lazy"><span>COMMON TABLE</span><b>聚餐助手</b></a>
             <a id="work-leaderboard" href="leaderboard.html"><img src="lab/img/poster-leaderboard.jpg" alt="格鬥遊戲排行榜 海報" loading="lazy"><span>RANK BOARD</span><b>格鬥遊戲排行榜</b></a>
             <a id="work-journey" href="journey.html"><img src="lab/img/poster-journey.jpg" alt="學習歷程時間軸 海報" loading="lazy"><span>LEARN LOG</span><b>學習歷程時間軸</b></a>
-            <a id="work-freeway" href="freeway.html"><img src="lab/img/poster-freeway.jpg" alt="飛越真實台灣・國道數位孿生 海報" loading="lazy"><span>FRWY TWIN</span><b>飛越真實台灣・國道數位孿生</b></a>
             <a id="work-shot" href="shot.html"><img src="lab/img/poster-shot.jpg" alt="截圖工作台 海報" loading="lazy"><span>SHOT STUDIO</span><b>截圖工作台</b></a>
         </div>
+        </section>
+        <nav class="fb-actions fb-styles" aria-label="其他網站風格">
+            <a href="designs/ribbon.html?v=20261212b">影像帶</a>
+            <a href="designs/sphere.html?v=20261212b">球形</a>
+        </nav>
     </main>
 
     <script type="module" src="lab/site-upgrade.js?v=20261214a"></script>
@@ -337,15 +366,19 @@
         const off = () => {
             document.documentElement.classList.add('lab-off');
             const card = document.getElementById(location.hash.slice(1));
-            if (card?.matches('.fb-grid a')) {
+            if (card?.matches('.lab-fallback a[id]')) {
                 card.scrollIntoView({ block: 'center' });
                 card.focus({ preventScroll: true });
             }
         };
-        try {
-            const { initLab } = await import('./lab/lab.js?v=20261218q');
-            if (!initLab()) off();
-        } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
+        if (matchMedia('(max-width:759px)').matches && !document.documentElement.classList.contains('lab-gallery')) {
+            off();
+        } else {
+            try {
+                const { initLab } = await import('./lab/lab.js?v=20261218q');
+                if (!initLab()) off();
+            } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
+        }
     </script>
 </body>
 </html>

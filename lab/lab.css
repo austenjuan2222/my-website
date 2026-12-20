@@ -140,3 +140,35 @@ body.is-grid .lab-news{opacity:0;pointer-events:none}
 .lab-news{transition:opacity .45s var(--ease)}
 /* 手機：課程作業的快訊和首頁主題無關，又會擠到底部版型切換，手機版不顯示 */
 @media (max-width:760px){.lab-news{display:none!important}}
+
+
+.fb-featured{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.fb-feature{min-width:0;overflow:hidden;border:1px solid #74797173;border-radius:12px;background:var(--base)}
+.fb-feature img{width:100%;height:auto;aspect-ratio:1.2;object-fit:cover;display:block;background:#202c2c}
+.fb-feature-info{padding:12px}
+.fb-feature-info b{display:block;font-size:clamp(15px,3.9vw,20px);line-height:1.35}
+.fb-feature-info p{margin-top:6px;font-size:13px;line-height:1.5}
+.fb-feature-info>span{display:block;margin-top:9px;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.fb-actions{display:flex;flex-wrap:wrap;gap:5px 15px;margin-top:11px}
+.fb-actions a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.lab-fallback #works{margin-top:30px;scroll-margin-top:16px}
+.lab-fallback #works h3{font-size:19px}
+.lab-fallback #works .fb-grid{margin-top:13px}
+.fb-styles{margin-top:26px}
+
+@media(max-width:759px){
+  html:not(.lab-gallery),html:not(.lab-gallery) body{
+    height:auto;overflow:auto;touch-action:auto;overscroll-behavior:auto;background:#e9ece3;color:#202e25
+  }
+  html:not(.lab-gallery) .lab-fallback{
+    --txt:#202e25;--mute:#48564b;--base:#f4f5ef;
+    display:block;max-width:530px;margin:auto;padding:28px 18px 40px
+  }
+  html:not(.lab-gallery) .lab-fallback h2{font-size:clamp(25px,6.7vw,34px);line-height:1.25;margin-top:8px}
+  html:not(.lab-gallery) .lab-fallback a:focus-visible{outline-color:#202e25}
+  html:not(.lab-gallery) body.lab-page>.hub-launcher{position:absolute;top:30px;right:18px;color:#48564b}
+  html:not(.lab-gallery) :is(.lab-canvas,.lab-labels,.lab-nav,.lab-cross,.lab-title,.lab-caption,.lab-hint,.lab-rule,.lab-list,.lab-foot,.f-pal){display:none}
+  html:not(.lab-gallery) .fb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:not(.lab-gallery) .fb-feature-info b{overflow-wrap:anywhere}
+  html.lab-gallery.lab-off .fb-gallery{display:none}
+}
