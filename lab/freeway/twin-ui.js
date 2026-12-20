@@ -1,7 +1,7 @@
 ﻿import { compass, fmtClock, mapDistanceKm } from './app.js?v=20261219-true-sky';
 import { sunPosition } from './sky-core.js';
 import { readSkyForecast, skyObservation } from './sky-forecast.js?v=20261219-true-sky';
-import { attachFreeFlight } from './free-flight.js?v=20261220-hud';
+import { attachFreeFlight } from './free-flight.js?v=20261220-camera-reset';
 import { installTaiwan3D } from './taiwan-3d.js?v=20261219-visual-repair';
 import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261219-visual-repair';
 
@@ -113,7 +113,9 @@ export function installTwinUI(app) {
     startOptions: () => {
       if (cliffTakeoff) return cliffFlight;
       const location = map.getCenter().toArray();
-      if (eastShore.some(place => mapDistanceKm(location, place) < 14)) return { heading: 285 };
+      const coast = eastShore.find(place => mapDistanceKm(location, place) < 14);
+      // Look farther toward the coast without moving the selected takeoff point.
+      if (coast) return { heading: 285, pitch: location[0] > coast[0] ? 82 : undefined };
     },
   });
   const flyingState = new MutationObserver(() => {

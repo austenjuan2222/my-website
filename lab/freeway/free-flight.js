@@ -30,6 +30,7 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
   let blurred = false;
   let paused = false;
   let viewPitch = 68;
+  let clampToGround;
 
   const sampleHeight = (x, z) => {
     const elevation = map.queryTerrainElevation?.(coordinatesOf(x, z));
@@ -42,12 +43,15 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
     for (const control of controls.querySelectorAll('.holding')) control.classList.remove('holding');
   }
 
-  function applyCamera() {
+  function flightCamera() {
     const { x, z, y, heading, bank, pitch } = flight;
-    const camera = map.calculateCameraOptionsFromCameraLngLatAltRotation(
+    return map.calculateCameraOptionsFromCameraLngLatAltRotation(
       coordinatesOf(x, z), y, wrap(toDegrees(heading)),
       clamp(viewPitch - toDegrees(pitch) * 0.35, 35, map.getMaxPitch()), toDegrees(bank) * 0.35,
     );
+  }
+
+  function applyCamera(camera = flightCamera()) {
     map.jumpTo(camera, { taiwanFreeFlight: true });
   }
 
@@ -95,12 +99,16 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
     viewPitch = Number.isFinite(pitch) ? pitch : 68;
     launch = { position: { x, y: startAltitude, z }, heading: wrap(Number.isFinite(bearing) ? bearing : 0) * Math.PI / 180 };
     flight = beginFlight(launch.position, launch.heading, config, sampleHeight);
+    // Flight owns the camera elevation; terrain tiles must not recenter it.
+    clampToGround = map.getCenterClampedToGround();
+    map.setCenterClampedToGround(false);
+    launch.camera = flightCamera();
     blurred = false;
     lastFrame = null;
     lastHud = -Infinity;
     button.setAttribute('aria-pressed', 'true');
     controls.hidden = false;
-    applyCamera();
+    applyCamera(launch.camera);
     showStatus();
     frameId = requestAnimationFrame(step);
     return true;
@@ -110,6 +118,7 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
     if (!flight) return;
     flight = null;
     launch = null;
+    map.setCenterClampedToGround(clampToGround);
     cancelAnimationFrame(frameId);
     clearControls();
     button.setAttribute('aria-pressed', 'false');
@@ -122,7 +131,7 @@ export function attachFreeFlight({ map, button, controls, status, allowStart = (
     clearControls();
     lastFrame = null;
     flight = beginFlight(launch.position, launch.heading, config, sampleHeight);
-    applyCamera();
+    applyCamera(launch.camera);
     showStatus();
   }
 
