@@ -44,6 +44,11 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--txt);outline-offset
 .lab-tick{position:absolute;left:0;top:-3px;width:1px;height:7px;background:var(--txt);transition:left .6s var(--ease)}
 .lab-cross{position:fixed;left:50%;top:76%;width:5vw;height:5vw;transform:translate(-50%,-50%);border-radius:50%;z-index:2;transition:opacity .5s}
 .is-grid .lab-title,.is-grid .lab-rule,.is-grid .lab-cross{opacity:0;pointer-events:none}
+.is-grid .lab-cross{visibility:hidden}
+.is-grid .lab-list{position:fixed;inset:0;pointer-events:none;z-index:5}
+.is-grid .lab-list button{position:absolute;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;pointer-events:auto}
+.is-grid .lab-list button span{width:100%;padding:5px 3px;background:#171822f2;font:500 clamp(12px,1.2vw,15px)/1.3 system-ui,sans-serif;text-align:center}
+.is-grid .lab-list button:focus-visible{outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 6px #202e25}
 
 .lab-toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;background:rgba(15,14,20,.86);border:1px solid rgba(231,228,238,.2);font:400 max(10px,.74vw)/1 var(--mono);letter-spacing:.04em;opacity:0;pointer-events:none;transition:opacity .3s;z-index:5}
 .lab-toast.on{opacity:1}
@@ -110,7 +115,7 @@ body:has(.lab-detail.open){touch-action:pan-y}
   /* 手機小字按鈕：外觀不變，用透明區塊把點擊範圍放大 */
   .lab-nav button::before,.lab-nav a:not(.n-logo)::before,.f-sfx::before{content:"";position:absolute;inset:-16px -10px}
 }
-@media (prefers-reduced-motion:reduce){.lab-detail{transition:none}.lab-tick{transition:none}.d-blocks{display:none}}
+@media (prefers-reduced-motion:reduce){.lab-detail,.lab-tick,.lab-title,.lab-rule,.lab-cross{transition:none}.d-blocks{display:none}}
 
 .lab-caption{position:fixed;left:29%;top:91%;color:var(--txt);font-size:clamp(13px,1vw,18px);pointer-events:none}
 .lab-hint{display:none}
@@ -144,6 +149,7 @@ body.is-grid .lab-news{opacity:0;pointer-events:none}
 
 .fb-featured{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
 .fb-feature{min-width:0;overflow:hidden;border:1px solid #74797173;border-radius:12px;background:var(--base)}
+.lab-fallback :is(.fb-feature,.fb-grid a):focus-visible{outline-width:3px}
 .fb-feature img{width:100%;height:auto;aspect-ratio:1.2;object-fit:cover;display:block;background:#202c2c}
 .fb-feature-info{padding:12px}
 .fb-feature-info b{display:block;font-size:clamp(15px,3.9vw,20px);line-height:1.35}

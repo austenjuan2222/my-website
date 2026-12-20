@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js?v=20261204a';
 import { works } from './works.js?v=20261218a';
 import { aiot } from './aiot.js';
-import { youtubeFrame, ytId } from './aiot-render.js?v=20261202e';
+import { youtubeFrame, ytId } from './aiot-render.js?v=20261220-play';
 
 const N = works.length, COPIES = 3, TOTAL = N * COPIES;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -305,10 +305,22 @@ export function initLab() {
 
   // LIST/GRID：每件作品取最靠近中間的那一份，變形成置中格線
   let now = performance.now();
+  const workList = $('.lab-list');
+  const workButtons = [...workList.querySelectorAll('[data-open]')];
+  function positionWorkButtons() {
+    if (!gridOn) return;
+    for (const button of workButtons) {
+      const { x, y, w, h } = gridRect(Number(button.dataset.open), W, H, N);
+      Object.assign(button.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    }
+  }
+  addEventListener('resize', positionWorkButtons);
   gridBtn.addEventListener('click', () => {
     gridOn = !gridOn;
     gridBtn.setAttribute('aria-pressed', String(gridOn));
     document.body.classList.toggle('is-grid', gridOn);
+    workList.classList.toggle('sr-only', !gridOn);
+    positionWorkButtons();
     if (gridOn) {
       for (let w = 0; w < N; w++) {
         let best = null;
@@ -423,7 +435,12 @@ export function initLab() {
     e.preventDefault();
     (e.shiftKey ? last : first).focus();
   });
-  document.querySelectorAll('[data-open]').forEach(b => {
+  workButtons.forEach(b => {
+    const work = works[Number(b.dataset.open)];
+    b.setAttribute('aria-label', `查看作品：${work.title}`);
+    const label = document.createElement('span');
+    label.textContent = work.title.split(/ · |・/)[0];
+    b.replaceChildren(label);
     b.addEventListener('click', () => openDetail(+b.dataset.open));
     // 鍵盤 Tab 到清單裡的作品時，輪播轉到那件，讓看得見的人也知道焦點在哪
     b.addEventListener('focus', () => { if (!gridOn) target += wrap(+b.dataset.open * PITCH - target, N * PITCH); });
@@ -440,8 +457,8 @@ export function initLab() {
     if (mobile && !detail.hidden) return;
     const time = (t - t0) / 1000;
     frame++;
-    pos = ease(pos, target, dt);
-    gridP = gridEase(gridP, gridOn ? 1 : 0, dt);
+    pos = REDUCED ? target : ease(pos, target, dt);
+    gridP = REDUCED ? Number(gridOn) : gridEase(gridP, Number(gridOn), dt);
     if (!gridOn && gridP < .001) for (const c of cards) c.primary = false;
     const spanX = TOTAL * PITCH, xs = [];
     for (const c of cards) {

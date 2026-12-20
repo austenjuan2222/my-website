@@ -1,14 +1,14 @@
 ﻿import { compass, fmtClock, mapDistanceKm } from './app.js?v=20261219-true-sky';
 import { sunPosition } from './sky-core.js';
 import { readSkyForecast, skyObservation } from './sky-forecast.js?v=20261219-true-sky';
-import { attachFreeFlight } from './free-flight.js?v=20261217-coast';
+import { attachFreeFlight } from './free-flight.js?v=20261220-hud';
 import { installTaiwan3D } from './taiwan-3d.js?v=20261219-visual-repair';
 import { installBlenderLandmarks, LANDMARKS } from './landmarks.js?v=20261219-visual-repair';
 
 const TAIWAN = [[118.1, 21.86], [122.07, 26.42]];
 const MAIN_ISLAND = [[120.02, 21.86], [122.06, 25.33]];
 const CLIFF = [121.6904, 24.2145];
-const CLIFF_TAKEOFF = { center: [121.6975, 24.2048], heading: 6, altitude: 465, pitch: 79 };
+const CLIFF_TAKEOFF = { center: [121.6975, 24.2048], heading: 330, altitude: 465, pitch: 73 };
 const SATELLITE_ID = 'twin-satellite-imagery';
 const AERIAL_ID = 'twin-aerial-imagery';
 const AERIAL_SKY = {
@@ -61,6 +61,7 @@ export function installTwinUI(app) {
   let skyBeforeScene;
   const tools = $('twin-tools');
   const toolsSummary = tools.querySelector('summary');
+  const flyButton = $('twin-fly');
   const exitFlight = $('twin-exit-flight');
   const closeTools = () => { tools.open = false; };
   tools.addEventListener('toggle', () => {
@@ -83,8 +84,9 @@ export function installTwinUI(app) {
   const params = new URLSearchParams(location.search);
   const satelliteButton = $('twin-satellite');
   const cliffFlight = narrow.matches
-    ? { ...CLIFF_TAKEOFF, center: [121.7018, 24.2050], heading: 14 }
+    ? { ...CLIFF_TAKEOFF, center: [121.7018, 24.2050] }
     : CLIFF_TAKEOFF;
+  const eastShore = [CLIFF, PLACES.get('宜蘭縣'), PLACES.get('花蓮縣'), PLACES.get('臺東縣')];
   let satellite = params.get('place') === 'cliff';
   let cliffTakeoff = false;
   let restorePanel = false;
@@ -106,9 +108,13 @@ export function installTwinUI(app) {
   layout.observe(flightControls);
 
   const flight = attachFreeFlight({
-    map, button: $('twin-fly'), controls: flightControls, status: $('twin-flight-status'),
+    map, button: flyButton, controls: flightControls, status: $('twin-flight-status'),
     allowStart: () => !clip.open && Boolean(map.getStyle()?.layers?.length),
-    startOptions: () => cliffTakeoff ? cliffFlight : undefined,
+    startOptions: () => {
+      if (cliffTakeoff) return cliffFlight;
+      const location = map.getCenter().toArray();
+      if (eastShore.some(place => mapDistanceKm(location, place) < 14)) return { heading: 285 };
+    },
   });
   const flyingState = new MutationObserver(() => {
     document.body.classList.toggle('twin-flying', flight.active);
@@ -125,8 +131,14 @@ export function installTwinUI(app) {
     view3D.refresh();
     refreshAerialFlight();
   });
-  exitFlight.addEventListener('click', () => { flight.stop(); toolsSummary.focus(); });
-  flyingState.observe($('twin-fly'), { attributes: true, attributeFilter: ['aria-pressed'] });
+  const returnToMap = () => { flight.stop(); toolsSummary.focus(); };
+  exitFlight.addEventListener('click', returnToMap);
+  $('twin-reset-flight').addEventListener('click', () => flight.reset());
+  document.addEventListener('keydown', (event) => {
+    if (!flight.active || event.defaultPrevented || event.key !== 'Escape' || clip.open) return;
+    returnToMap();
+  });
+  flyingState.observe(flyButton, { attributes: true, attributeFilter: ['aria-pressed'] });
 
   const view3D = installTaiwan3D(map, {
     reducedMotion, isFlying: () => flight.active,
@@ -444,6 +456,7 @@ export function installTwinUI(app) {
   $('tilt').addEventListener('click', () => { toolsSummary.focus(); closeTools(); });
 
   map.once('load', () => {
+    flyButton.disabled = false;
     const landmark = LANDMARKS.find(({ id }) => id === params.get('landmark'));
     if (landmark) {
       input.value = landmark.name;

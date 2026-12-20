@@ -25,7 +25,7 @@
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"飛越真實台灣・國道數位孿生","url":"https://austenjuan2222.github.io/my-website/freeway.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"zh-Hant","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},"author":{"@type":"Person","name":"Meng-Jie"}}</script>
 <link href="lab/lib/maplibre/maplibre-gl-5.6.0.css" rel="stylesheet"/>
-<link href="lab/freeway/freeway.css?v=20261219-true-sky" rel="stylesheet"/>
+<link href="lab/freeway/freeway.css?v=20261220-hud" rel="stylesheet"/>
 <style>
   @view-transition { navigation: auto; }
   @media (prefers-reduced-motion: reduce) {
@@ -46,7 +46,7 @@
 <canvas id="overlay-canvas" aria-hidden="true"></canvas>
 <header class="twin-toolbar">
   <h1><a class="twin-home" href="index.html" aria-label="返回首頁">← 首頁</a><span class="sr-only">飛越真實台灣</span></h1>
-  <button class="twin-action" id="twin-exit-flight" type="button" hidden>結束飛行</button>
+  <button class="twin-action" id="twin-exit-flight" type="button" hidden>返回地圖</button>
   <button class="twin-action" id="twin-watch-stars" type="button" aria-pressed="false" aria-controls="twin-night-status">星空預覽</button>
   <details id="twin-tools">
     <summary class="twin-action">地圖工具</summary>
@@ -59,7 +59,7 @@
       </form>
       <div class="twin-tool-actions">
         <button class="twin-action" id="twin-overview" type="button">全臺</button>
-        <button class="twin-action" id="twin-fly" type="button" aria-pressed="false" aria-controls="twin-flight-controls">自由飛行</button>
+        <button class="twin-action" id="twin-fly" type="button" aria-pressed="false" aria-controls="twin-flight-controls" disabled>自由飛行</button>
         <button class="twin-action" id="twin-satellite" type="button" aria-pressed="false">衛星／航照</button>
         <button class="twin-action" id="tilt" type="button">切換傾斜視角</button>
         <button class="twin-action" id="twin-cliff-ref" aria-haspopup="dialog" aria-controls="twin-cliff-film" type="button" hidden>實拍參考</button>
@@ -76,8 +76,8 @@
 <div class="twin-center-mark" aria-hidden="true"></div>
 
 <section id="twin-flight-controls" aria-label="自由飛行控制" hidden>
-  <output id="twin-flight-status"></output>
-  <p class="twin-flight-keys">方向鍵轉向和升降・Q / E 調整速度</p>
+  <div class="twin-flight-summary"><output id="twin-flight-status" aria-live="off"></output><button class="twin-action" id="twin-reset-flight" type="button">重回起飛點</button></div>
+  <p class="twin-flight-keys"><span>轉向 <kbd>←</kbd><kbd>→</kbd>／<kbd>A</kbd><kbd>D</kbd></span><span>升降 <kbd>↑</kbd><kbd>↓</kbd>／<kbd>W</kbd><kbd>S</kbd></span><span>減速／加速 <kbd>Q</kbd><kbd>E</kbd></span><span>返回地圖 <kbd>Esc</kbd></span></p>
   <div class="twin-flight-buttons">
     <button type="button" data-flight="left">↶ 左轉</button>
     <button type="button" data-flight="right">↷ 右轉</button>
@@ -173,7 +173,7 @@
 <script>window.FREEWAY_LIVE_ENDPOINT = 'https://freeway-live.austenjuan4.workers.dev';</script>
 <script type="module">
   import { createApp } from './lab/freeway/app.js?v=20261219-true-sky';
-  import { installTwinUI } from './lab/freeway/twin-ui.js?v=20261219-true-sky';
+  import { installTwinUI } from './lab/freeway/twin-ui.js?v=20261220-hud';
   window.__freeway = createApp({ mapEl: 'map', overlayCanvas: document.getElementById('overlay-canvas') });
   installTwinUI(window.__freeway);
 </script>

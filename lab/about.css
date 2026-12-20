@@ -22,7 +22,8 @@
 .aiot-video{padding:11px;display:flex;flex-direction:column;gap:11px}
 .aiot-vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 5px 0}
 .aiot-vhead .chip svg{fill:var(--orange);stroke:none}
-.aiot-vhead small{font:400 12px/1 var(--mono);color:var(--mute)}
+.aiot-vhead .chip,.aiot-vhead small{font-size:14px;line-height:1.5;color:var(--ink)}
+.aiot-original{align-self:flex-start;padding:5px;color:var(--orange);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .aiot-frame{position:relative;aspect-ratio:16/9}
 .aiot-frame>*{position:absolute!important;inset:0;min-height:0}
 .aiot-frame iframe,.aiot-play{display:block;width:100%;height:100%;border:0;border-radius:9px;overflow:hidden;background:var(--chip)}
@@ -40,7 +41,7 @@
 .aiot-dtext h3{font-size:clamp(22px,2.2vw,28px);font-weight:500;line-height:1.3;letter-spacing:-.015em}
 .aiot-dtext p{font-size:15.5px;line-height:1.7;color:var(--sec)}
 .aiot-legend{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
-.aiot-legend li{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:999px;background:var(--chip);font-size:12.5px;color:var(--sec)}
+.aiot-legend li{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 11px;border-radius:999px;background:var(--chip);font-size:14px;color:var(--ink)}
 .aiot-legend i{width:8px;height:8px;border-radius:2px}
 .aiot-dtext .actions{margin-top:auto}
 .aiot-url{font:400 12.5px/1 var(--mono);color:var(--mute)}

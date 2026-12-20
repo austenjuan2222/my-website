@@ -141,6 +141,12 @@ function paint(c, L, list, opts = {}) {
   const preview = !opts.clean && drag && drag.preview ? drag.preview : null;
   const all = preview ? [...list, preview] : list;
   const base = all.some((a) => a.type === 'mag') ? copyCanvas(c.canvas) : null;
+  if (base) {
+    // The lens samples a redacted copy regardless of annotation order.
+    const source = base.getContext('2d');
+    source.setTransform(c.getTransform());
+    for (const a of all) if (a.type === 'blur') drawAnn(source, a, unit, null);
+  }
   const spots = all.filter((a) => a.type === 'spot');
   if (spots.length) {
     c.save(); c.beginPath(); c.rect(0, 0, W, H);
