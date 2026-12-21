@@ -187,9 +187,9 @@ function render() {
     $('share').hidden = !navigator.share;
 }
 
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
     mode = b.dataset.mode;
-    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     $('even-form').classList.toggle('hidden', mode !== 'even');
     $('items-form').classList.toggle('hidden', mode !== 'items');
     render();
@@ -237,3 +237,51 @@ document.getElementById('people-list').addEventListener('input', (e) => { if (e.
 render();
 
 window.addEventListener('dining-bill',event=>{const {names,total}=event.detail;mode='even';document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode==='even')));$('even-form').classList.remove('hidden');$('items-form').classList.add('hidden');$('people').value=names.length;$('total').value=total;$('people-list').replaceChildren();$('dish-list').replaceChildren();names.forEach(name=>addPerson(name));addDish();render();$('total').focus();});
+
+// 2026-12-21 新版收據：日期、更新動畫、存成圖片
+(() => {
+    const date = $('receipt-date');
+    if (date) date.textContent = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' });
+    const body = $('result-body'), save = $('save-receipt');
+    if (!body || !save) return;
+    let last = '';
+    new MutationObserver(() => {
+        save.disabled = !lastText;
+        if (lastText === last) return;
+        last = lastText;
+        body.classList.remove('pop'); void body.offsetWidth; body.classList.add('pop');
+    }).observe(body, { childList: true, subtree: true });
+    save.addEventListener('click', () => {
+        if (!lastText) return;
+        const lines = lastText.split('\n').filter(l => !l.startsWith('用這個算的'));
+        const W = 720, pad = 56, lh = 46;
+        const c = document.createElement('canvas');
+        c.width = W * 2; c.height = (250 + lines.length * lh) * 2;
+        const x = c.getContext('2d'); x.scale(2, 2);
+        const H = c.height / 2;
+        x.fillStyle = '#f5efe4'; x.fillRect(0, 0, W, H);
+        x.fillStyle = '#fffdf8'; x.fillRect(28, 28, W - 56, H - 56);
+        x.fillStyle = '#1d1a16'; x.textAlign = 'center';
+        x.font = '900 30px "Noto Serif TC", serif'; x.fillText('COMMON TABLE', W / 2, 96);
+        x.font = '600 14px ui-monospace, monospace'; x.fillStyle = '#776c5e';
+        x.fillText('RECEIPT · ' + (date ? date.textContent : ''), W / 2, 124);
+        x.setLineDash([6, 6]); x.strokeStyle = '#1d1a1640'; x.lineWidth = 2;
+        x.beginPath(); x.moveTo(pad, 150); x.lineTo(W - pad, 150); x.stroke();
+        x.textAlign = 'left';
+        lines.forEach((l, i) => {
+            const y = 200 + i * lh;
+            x.fillStyle = i === 0 ? '#c63b23' : '#1d1a16';
+            x.font = (i === 0 ? '800 26px ' : '500 22px ') + 'system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif';
+            x.fillText(l, pad, y, W - pad * 2);
+        });
+        x.textAlign = 'center'; x.font = '500 13px ui-monospace, monospace'; x.fillStyle = '#776c5e';
+        x.fillText('austenjuan2222.github.io/my-website/table.html', W / 2, H - 50);
+        c.toBlob(blob => {
+            if (!blob) { $('copy-status').textContent = '無法產生圖片，請改用複製結果。'; return; }
+            const url = URL.createObjectURL(blob), a = document.createElement('a');
+            a.href = url; a.download = '聚餐分帳.png'; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            $('copy-status').textContent = '收據圖片已下載 ✅';
+        }, 'image/png');
+    });
+})();

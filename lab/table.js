@@ -6,6 +6,7 @@ const samples=()=>[
   {name:'蔬食小館（示範）',type:'蔬食、台式',cost:140,walk:7,demo:true},
   {name:'韓式烤肉（示範）',type:'烤肉、韓式',cost:350,walk:12,demo:true}
 ];
+const AVATAR=['#e0492f','#2c7a55','#d48a12','#3b6fb6','#8a4fb8','#c2407a','#2b8a8a','#6b5a45'];
 let members=[{name:'我',budget:180,walk:10,avoid:''},{name:'朋友',budget:150,walk:8,avoid:'拉麵'}],places=samples(),matches=[],selected=-1;
 function validSnapshot(data){
   return data&&data.v===1&&Array.isArray(data.members)&&data.members.length>=1&&data.members.length<=8&&Array.isArray(data.places)&&data.places.length<=12
@@ -23,11 +24,11 @@ if(location.hash.startsWith('#plan=')){
 }
 function renderMembers(){
   $('members').replaceChildren(...members.map((member,index)=>{
-    const row=el('div',undefined,'member-row');
+    const row=el('div',undefined,'member-row');const avatar=el('span',(member.name.trim()[0]||'?').toUpperCase(),'ct-avatar');avatar.setAttribute('aria-hidden','true');avatar.style.setProperty('--av',AVATAR[index%AVATAR.length]);row.append(avatar);
     const name=field('暱稱',member.name,{type:'text'}),budget=field('預算／元',member.budget),walk=field('步行／分',member.walk,{max:120}),avoid=field('不吃的料理（逗號分隔）',member.avoid,{type:'text'});avoid.input.required=false;avoid.wrapper.classList.add('avoid');
     for(const [key,control] of Object.entries({name,budget,walk,avoid})){
       control.input.setAttribute('aria-label',`第 ${index+1} 位 ${key==='name'?'暱稱':key==='budget'?'預算':key==='walk'?'步行上限':'不吃的料理'}`);
-      control.input.addEventListener('input',()=>{member[key]=control.input.type==='number'?Number(control.input.value):control.input.value;selected=-1;renderResults();});row.append(control.wrapper);
+      control.input.addEventListener('input',()=>{member[key]=control.input.type==='number'?Number(control.input.value):control.input.value;if(key==='name')avatar.textContent=(control.input.value.trim()[0]||'?').toUpperCase();selected=-1;renderResults();});row.append(control.wrapper);
     }
     const remove=el('button','移除');remove.type='button';remove.disabled=members.length===1;remove.setAttribute('aria-label',`移除第 ${index+1} 位`);remove.addEventListener('click',()=>{members.splice(index,1);selected=-1;renderMembers();renderResults();$('add-member').focus();});row.append(remove);return row;
   }));
