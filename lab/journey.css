@@ -84,3 +84,4 @@ body.presenting .step{padding:6vh 22px 16vh}
 body.presenting .wk b{font-size:25vw}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}[data-rise] .body{transform:none}.step.active .dot{transform:none}a.thumb:hover img{transform:none}.step::after{transition:none}.btn:active,#present:active,.pbtns button:active{transform:none}[data-rise]{opacity:1}}
+@media(max-width:700px){.step:not(.final) .thumb.badge{display:none}}
