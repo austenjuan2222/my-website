@@ -1,4 +1,4 @@
-// 首頁作品實驗室的 12 件作品（順序即卡片順序；前三件：AIoT、fitting、fighter）
+// 首頁作品實驗室的 13 件作品（順序即卡片順序；前三件：AIoT、fitting、fighter）
 export const works = [
   { id: 'aiot', code: 'AIOT LAB', title: '國道車速預報 · AIoT 畢業專題', desc: '用國道 VD 真實車速資料做車速預測：每個偵測器只在本地訓練（聯邦學習），加上差分隱私與 IoT 安全機制，原始資料不出端。', href: 'about.html#aiot', img: 'lab/img/poster-aiot.jpg' },
   { id: 'fitting', code: 'FITTING LAB', title: '穿搭試驗室', desc: '真人照片分層試衣間：內搭、外套、褲子、帽子與包包各自換，收藏喜歡的造型。', href: 'fitting.html', img: 'lab/img/poster-fitting.jpg' },
@@ -11,5 +11,6 @@ export const works = [
   { id: 'journey', code: 'LEARN LOG', title: '學習歷程時間軸', desc: '第 02 到 12 週的課堂作品時間軸，附發表模式，一張一張講。', href: 'journey.html', img: 'lab/img/poster-journey.jpg' },
   { id: 'freeway', code: 'FRWY TWIN', title: '飛越真實台灣・國道數位孿生', desc: '在同一張地圖自由飛行、查看即時國道路況，放大探索立體地形與建物。', href: 'freeway.html', img: 'lab/img/poster-freeway.jpg' },
   { id: 'shot', code: 'SHOT STUDIO', title: '截圖工作台', desc: '貼上截圖加背景、外框、箭頭與馬賽克，桌機＋手機一鍵放進同一張圖；全部在瀏覽器處理，不上傳。', href: 'shot.html', img: 'lab/img/poster-shot.jpg' },
+  { id: 'palette', code: 'HUE STUDIO', title: '配色工作室', desc: '按空白鍵產生和諧配色，鎖住喜歡的顏色再換；即時套用成網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。', href: 'palette.html', img: 'lab/img/poster-palette.jpg' },
   { id: 'aurora', code: 'AURORA LOOM', title: '極光琴', desc: '觸控就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光沿流場漂成極光；可錄循環、換情緒、存成桌布。', href: 'aurora.html', img: 'lab/img/poster-aurora.jpg' },
 ];
