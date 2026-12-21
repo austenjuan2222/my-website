@@ -45,6 +45,13 @@ for (const [file, cardClasses] of [
     assert.deepEqual(links, works.map(work => work.href), `${file} ${cardClass}`);
   }
 }
+{
+  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const list = home.match(/<div id="lab-work-list"[^>]*>(.*?)<\/div>/s)[1];
+  const opens = [...list.matchAll(/data-open="(\d+)">([A-Z]+ [A-Z]+)/g)];
+  assert.deepEqual(opens.map(m => Number(m[1])), works.map((_, i) => i), '首頁作品清單按鈕要涵蓋每件作品');
+  assert.deepEqual(opens.map(m => m[2]), works.map(w => w.code), '首頁作品清單代號要跟 works.js 一致');
+}
 for (const w of works) {
   assert.match(w.code, /^[A-Z]{3,8} [A-Z]{3,8}$/, w.code);
   for (const k of ['title', 'desc', 'href', 'img']) assert.ok(w[k], `${w.code} 缺 ${k}`);
