@@ -139,9 +139,13 @@ html[data-scene=night] .ct-ticket{background:#f4ece0;color:#1d1a16}
 .ct-nearby{margin-top:20px}
 .ct-nearby .count{font-weight:500;color:var(--muted);font-size:14px}
 .ct-list{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:360px;overflow:auto}
-.ct-list li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-size:15px}
-.ct-list li span:last-child{color:var(--muted);font:600 13px/1.6 var(--mono);white-space:nowrap}
-.ct-list li.out{opacity:.4;text-decoration:line-through}
+.ct-list li button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-size:15px;font-weight:600;text-align:left;cursor:pointer;transition:border-color .15s ease,background-color .15s ease,transform 140ms var(--ease)}
+.ct-list li button small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.ct-list li button>span:last-child{color:var(--muted);font:600 13px/1.6 var(--mono);white-space:nowrap}
+.ct-list li button:active:not(:disabled){transform:scale(.98)}
+.ct-list li button[aria-current=true]{border-color:var(--tomato);background:var(--tomato-soft)}
+.ct-list li.out button{background:var(--paper);border-color:var(--line);opacity:.4;text-decoration:line-through;cursor:not-allowed}
+@media (hover:hover) and (pointer:fine){.ct-list li button:hover:not(:disabled){border-color:var(--ink-2)}}
 
 /* ---------- consensus ---------- */
 .ct-grid-table{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}

@@ -83,15 +83,25 @@ function renderList() {
     inRange.forEach(p => {
         const li = document.createElement('li');
         if (state.excluded.has(p.name)) li.className = 'out';
-        const a = document.createElement('span'); a.textContent = p.name + ' · ' + (KIND_LABEL[p.amenity] || '');
+        const btn = document.createElement('button'); btn.type = 'button';
+        btn.disabled = state.excluded.has(p.name);
+        if (state.current && state.current.name === p.name) btn.setAttribute('aria-current', 'true');
+        const a = document.createElement('span'); a.textContent = p.name;
+        const k = document.createElement('small'); k.textContent = KIND_LABEL[p.amenity] || '餐飲';
         const b = document.createElement('span'); b.textContent = Math.round(p.dist) + ' m';
-        li.append(a, b); $('list').appendChild(li);
+        a.append(k); btn.append(a, b);
+        btn.setAttribute('aria-label', '選 ' + p.name + '，' + Math.round(p.dist) + ' 公尺');
+        btn.addEventListener('click', () => {
+            showPick(p); renderList();
+            if (innerWidth < 900) $('lunch-result').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        });
+        li.append(btn); $('list').appendChild(li);
     });
     const n = pool().length;
     $('draw').disabled = n === 0;
     if (!inRange.length && state.loadingMore) setStatus('正在搜尋更多店家…');
     else if (!inRange.length) setStatus('這個範圍內沒找到符合的店，試試把距離拉大或改成「都可以」。', true);
-    else setStatus('找到 ' + inRange.length + ' 家，按「幫我選」！' + (state.loadingMore ? '（正在補更遠的店…）' : ''));
+    else setStatus('找到 ' + inRange.length + ' 家，按「幫我選」或直接點清單裡的一家！' + (state.loadingMore ? '（正在補更遠的店…）' : ''));
 }
 
 function showPick(p) {
