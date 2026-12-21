@@ -134,7 +134,7 @@ body.tw .tw-nav nav a{font:400 15px Inter,sans-serif;letter-spacing:-.005em;colo
 .tw-row .ch+.ic{margin-left:calc(var(--hfs) * .1984)}
 .tw-row .ic svg{width:100%;height:100%;display:block;shape-rendering:crispEdges}
 .tw-plane{position:absolute;left:0;top:0;width:calc(min(100vw / 1440, 100vh / 800) * 62);aspect-ratio:1;background-repeat:no-repeat;opacity:0;will-change:transform}
-.tw-cards{position:absolute;inset:0;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 98%);mask-image:linear-gradient(180deg,#000 72%,transparent 98%)}
+.tw-cards{position:absolute;inset:0;-webkit-mask-image:linear-gradient(180deg,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,#000 84%,transparent 100%)}
 .tw-card{position:absolute;left:0;top:0;border-radius:calc(var(--cw) * .075px);background-size:200% 200%;background-color:#e7dcd6;box-shadow:0 calc(var(--cw) * .03px) calc(var(--cw) * .09px) rgba(31,36,48,.16),inset 0 0 0 1px rgba(255,255,255,.35);will-change:transform}
 
 /* 流程句：灰色粗字＋一張帆船小圖，逐字浮現 */
