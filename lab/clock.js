@@ -127,8 +127,11 @@ function paintOverlap() {
   }
   const best = Math.max(...counts);
   const full = best === tzs.length;
-  els.overlap.innerHTML = best < 2 && tzs.length > 1 ? '' : counts.map((n, i) => n === best
-    ? `<i class="${full ? '' : 'part'}" style="left:${(i / 96 * 100).toFixed(3)}%;width:${(100 / 96 + 0.05).toFixed(3)}%"></i>` : '').join('');
+  // 連續的格子合併成一段，色條才不會出現接縫
+  const runs = [];
+  counts.forEach((n, i) => { if (n !== best) return; const r = runs[runs.length - 1]; if (r && r[1] === i) r[1] = i + 1; else runs.push([i, i + 1]); });
+  els.overlap.innerHTML = best < 2 && tzs.length > 1 ? '' : runs.map(([a, b]) =>
+    `<i class="${full ? '' : 'part'}" style="left:${(a / 96 * 100).toFixed(3)}%;width:${((b - a) / 96 * 100).toFixed(3)}%"></i>`).join('');
 
   const base = cityById(state.base);
   if (state.list.length < 2) { els.meet.textContent = '再加一個城市，就能比較時差、找共同時段。'; return; }
