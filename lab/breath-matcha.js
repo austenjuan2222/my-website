@@ -32,8 +32,11 @@
     const phone = window.innerWidth <= 600;
     const a = phone ? 22 : nav * 0.9 - Math.max(70, H * 0.13) * 0.35;
     const b = phone ? 74 : nav * 0.9 + Math.max(70, H * 0.13);
+    const sy = window.scrollY;
     for (const el of els) {
-      const o = seg(el.getBoundingClientRect().top, a, b);
+      const top = el.getBoundingClientRect().top;
+      // 一開始就在頂欄附近的元素（例如花）當作從 b 開始算，所以不捲動時一定清楚
+      const o = seg(top + Math.max(0, b - (top + sy)), a, b);
       if (o >= 1) el.style.removeProperty('--bo');
       else el.style.setProperty('--bo', o.toFixed(3));
     }
