@@ -1,4 +1,4 @@
-const CACHE = 'mj-v20261221-aurora3-table2';
+const CACHE = 'mj-v20261221-polish2b-table2';
 const SHELL = ['./', 'index.html', 'favicon.png', 'lab/lab.css?v=20261220-ux', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

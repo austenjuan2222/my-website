@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>截圖工作台 | Meng-Jie</title><meta content="貼上截圖，加背景、外框、標註與馬賽克，一鍵把桌機＋手機放進同一張圖。全部在瀏覽器裡處理，圖片不會上傳。" name="description"/><meta content="截圖工作台 | Meng-Jie" property="og:title"/><meta content="貼上截圖，加背景、外框、標註與馬賽克，一鍵把桌機＋手機放進同一張圖。全部在瀏覽器裡處理，圖片不會上傳。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-shot.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/shot.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/experiments.css?v=20261218a" rel="stylesheet"/><link href="lab/shot.css?v=20261218c" rel="stylesheet"/>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>截圖工作台 | Meng-Jie</title><meta content="貼上截圖，加背景、外框、標註與馬賽克，一鍵把桌機＋手機放進同一張圖。全部在瀏覽器裡處理，圖片不會上傳。" name="description"/><meta content="截圖工作台 | Meng-Jie" property="og:title"/><meta content="貼上截圖，加背景、外框、標註與馬賽克，一鍵把桌機＋手機放進同一張圖。全部在瀏覽器裡處理，圖片不會上傳。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-shot.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/shot.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/experiments.css?v=20261218a" rel="stylesheet"/><link href="lab/shot.css?v=20261221a" rel="stylesheet"/>
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -34,16 +34,24 @@
   <div class="canvas-col">
     <div class="toolbar" role="toolbar" aria-label="標註工具">
       <div class="tools" id="tools">
-        <button type="button" data-tool="select" aria-pressed="true" title="選取與移動 (V)"><span aria-hidden="true">↖</span><b>選取</b></button>
-        <button type="button" data-tool="arrow" aria-pressed="false" title="箭頭 (A)"><span aria-hidden="true">↗</span><b>箭頭</b></button>
-        <button type="button" data-tool="rect" aria-pressed="false" title="方框 (R)"><span aria-hidden="true">▢</span><b>方框</b></button>
-        <button type="button" data-tool="hl" aria-pressed="false" title="螢光筆 (H)"><span aria-hidden="true">▬</span><b>螢光</b></button>
-        <button type="button" data-tool="text" aria-pressed="false" title="文字 (T)"><span aria-hidden="true">T</span><b>文字</b></button>
-        <button type="button" data-tool="step" aria-pressed="false" title="編號步驟 (N)"><span aria-hidden="true">①</span><b>編號</b></button>
-        <button type="button" data-tool="spot" aria-pressed="false" title="聚光燈：框外變暗 (S)"><span aria-hidden="true">◐</span><b>聚光燈</b></button>
-        <button type="button" data-tool="mag" aria-pressed="false" title="放大鏡 (M)"><span aria-hidden="true">⊕</span><b>放大鏡</b></button>
-        <button type="button" data-tool="blur" aria-pressed="false" title="馬賽克 (B)"><span aria-hidden="true">▦</span><b>馬賽克</b></button>
-        <button type="button" data-tool="crop" aria-pressed="false" title="裁切 (C)"><span aria-hidden="true">⌗</span><b>裁切</b></button>
+        <div class="tgroup" role="group" aria-label="選取">
+        <button type="button" data-tool="select" aria-pressed="true" title="選取與移動 (V)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3.5l13 6.2-5.6 1.7-1.7 5.6z"/><path d="M12.6 12.6l5 5"/></svg><b>選取</b></button>
+        </div>
+        <div class="tgroup" role="group" aria-label="標註">
+        <button type="button" data-tool="arrow" aria-pressed="false" title="箭頭 (A)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19L19 5"/><path d="M9 5h10v10"/></svg><b>箭頭</b></button>
+        <button type="button" data-tool="rect" aria-pressed="false" title="方框 (R)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5.5" width="16" height="13" rx="2"/></svg><b>方框</b></button>
+        <button type="button" data-tool="hl" aria-pressed="false" title="螢光筆 (H)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.5 4.5l5 5-8.2 8.2H6.3v-5z"/><path d="M4 21h9"/></svg><b>螢光</b></button>
+        <button type="button" data-tool="text" aria-pressed="false" title="文字 (T)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 6.5V5h14v1.5"/><path d="M12 5v14"/><path d="M9 19h6"/></svg><b>文字</b></button>
+        <button type="button" data-tool="step" aria-pressed="false" title="編號步驟 (N)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 9.8L12.4 8.5v7"/></svg><b>編號</b></button>
+        </div>
+        <div class="tgroup" role="group" aria-label="遮蔽與強調">
+        <button type="button" data-tool="spot" aria-pressed="false" title="聚光燈：框外變暗 (S)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8"/><path d="M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8"/><path d="M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="12" r="3.2"/></svg><b>聚光燈</b></button>
+        <button type="button" data-tool="mag" aria-pressed="false" title="放大鏡 (M)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M10.5 8v5M8 10.5h5"/></svg><b>放大鏡</b></button>
+        <button type="button" data-tool="blur" aria-pressed="false" title="馬賽克 (B)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 12h16M12 4v16"/><path d="M8 8h.01M16 16h.01"/></svg><b>馬賽克</b></button>
+        </div>
+        <div class="tgroup" role="group" aria-label="裁切">
+        <button type="button" data-tool="crop" aria-pressed="false" title="裁切 (C)"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3v14h14"/><path d="M3 7h14v14"/></svg><b>裁切</b></button>
+        </div>
       </div>
       <div class="tool-opts">
         <div class="swatches" id="colors" role="group" aria-label="標註顏色"></div>
@@ -51,9 +59,9 @@
           <button type="button" data-v="0.7" aria-pressed="false">細</button><button type="button" data-v="1" aria-pressed="true">中</button><button type="button" data-v="1.6" aria-pressed="false">粗</button>
         </div>
         <span class="spacer"></span>
-        <button type="button" id="undo" title="復原 (Ctrl+Z)" disabled>↶ <b>復原</b></button>
-        <button type="button" id="redo" title="重做 (Ctrl+Shift+Z)" disabled>↷ <b>重做</b></button>
-        <button type="button" id="del" title="刪除選取的標註 (Delete)" disabled>刪除</button>
+        <button type="button" id="undo" title="復原 (Ctrl+Z)" disabled><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><b>復原</b></button>
+        <button type="button" id="redo" title="重做 (Ctrl+Shift+Z)" disabled><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg><b>重做</b></button>
+        <button type="button" id="del" title="刪除選取的標註 (Delete)" disabled><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/></svg><b>刪除</b></button>
       </div>
     </div>
     <div class="board" id="board">
