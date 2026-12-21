@@ -34,6 +34,10 @@
 
 - [倒數日](https://austenjuan2222.github.io/my-website/countdown.html)：期待的日子做成流動漸層倒數卡（六種主題），天／時／分／秒翻動；多個倒數、每年重複（2/29 平年改 2/28）、過了顯示已過多久；分享連結把事件編碼在網址 hash，可存成 1080×1920 手機桌布。清單只存在本機。邏輯在 `lab/countdown-core.js`，畫面在 `lab/countdown.js`，測試：`node scripts/countdown.test.mjs`。
 
+## 呼吸練習
+
+- [呼吸練習](https://austenjuan2222.github.io/my-website/breath.html)：六瓣光花隨呼吸開合，平穩呼吸（5.5/5.5）、方塊呼吸（4-4-4-4）、4-7-8 三種節奏與 1／3／5 分鐘；柔和音調隨吸吐升降、換階段手機輕震、記錄今天練習分鐘。邏輯在 `lab/breath-core.js`，畫面在 `lab/breath.js`，測試：`node scripts/breath.test.mjs`。
+
 ## 截圖工作台
 
 - [截圖工作台](https://austenjuan2222.github.io/my-website/shot.html)：貼上／拖放／選檔放入截圖，加背景、內距、圓角、陰影、瀏覽器外框與輸出比例（含 1200×630 分享縮圖）；標註有箭頭、方框、螢光筆、文字、編號步驟、馬賽克與裁切，可復原重做；輸出 PNG 下載、複製、分享，多張可用同一套樣式批次下載。額外功能：一張橫式＋一張直式會自動切成「桌機＋手機」雙機身同框。全部在瀏覽器處理、不上傳。邏輯在 `lab/shot-core.js`，畫面在 `lab/shot.js`，測試：`node --test scripts/shot.test.mjs`。

@@ -1,4 +1,4 @@
-// 首頁作品實驗室的 15 件作品（順序即卡片順序；前三件：AIoT、fitting、fighter）
+// 首頁作品實驗室的 16 件作品（順序即卡片順序；前三件：AIoT、fitting、fighter）
 export const works = [
   { id: 'aiot', code: 'AIOT LAB', title: '國道車速預報 · AIoT 畢業專題', desc: '用國道 VD 真實車速資料做車速預測：每個偵測器只在本地訓練（聯邦學習），加上差分隱私與 IoT 安全機制，原始資料不出端。', href: 'about.html#aiot', img: 'lab/img/poster-aiot.jpg' },
   { id: 'fitting', code: 'FITTING LAB', title: '穿搭試驗室', desc: '真人照片分層試衣間：內搭、外套、褲子、帽子與包包各自換，收藏喜歡的造型。', href: 'fitting.html', img: 'lab/img/poster-fitting.jpg' },
@@ -15,4 +15,5 @@ export const works = [
   { id: 'aurora', code: 'AURORA LOOM', title: '極光琴', desc: '觸控就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光沿流場漂成極光；可錄循環、換情緒、存成桌布。', href: 'aurora.html', img: 'lab/img/poster-aurora.jpg' },
   { id: 'focus', code: 'FOCUS TIDE', title: '專注時鐘', desc: '番茄鐘做成一杯慢慢漲潮的水：專注與休息自動輪替，雨聲、海浪白噪音只在專注時播放，記下今天與一週的專注時間。', href: 'focus.html', img: 'lab/img/poster-focus.jpg' },
   { id: 'countdown', code: 'DAYS UNTIL', title: '倒數日', desc: '把期待的日子做成會跳動的漸層倒數卡：天、時、分、秒即時翻動，生日紀念日每年重複，一鍵分享連結或存成手機桌布。', href: 'countdown.html', img: 'lab/img/poster-countdown.jpg' },
+  { id: 'breath', code: 'BREATH LOOP', title: '呼吸練習', desc: '跟著一朵會開合的光花呼吸：平穩呼吸、方塊呼吸、4-7-8 三種節奏，1 到 5 分鐘，附隨呼吸升降的柔和音調。', href: 'breath.html', img: 'lab/img/poster-breath.jpg' },
 ];
