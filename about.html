@@ -32,8 +32,8 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap"></noscript>
-<link href="lab/about.css?v=20261220-ux" rel="stylesheet"/>
-<link href="lab/style-switcher.css?v=20261218p" rel="stylesheet"/>
+<link href="lab/about.css?v=20261221-polish" rel="stylesheet"/>
+<link href="lab/style-switcher.css?v=20261221-polish" rel="stylesheet"/>
 </meta><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f0e14">
 <script type="application/ld+json">
@@ -195,5 +195,15 @@
 <a href="designs/ribbon.html?v=20261212b">影像帶</a>
 <a href="designs/sphere.html?v=20261212b">球形</a>
 </nav>
+<script>
+  // 離開首屏就收起右側風格切換（CSS 見 style-switcher.css 的 html.past-hero）
+  (function () {
+    var hero = document.getElementById('top');
+    if (!hero || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (es) {
+      document.documentElement.classList.toggle('past-hero', !es[0].isIntersecting);
+    }, { rootMargin: '-40% 0px 0px 0px' }).observe(hero);
+  })();
+</script>
 </body>
 </html>

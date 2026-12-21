@@ -88,6 +88,67 @@
         .pop{animation:pop .28s var(--ease-out)}
         @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
         .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+
+        /* ===== 視覺升級（僅 CSS／靜態標記；腳本不動） ===== */
+        .intro{position:relative;text-align:center;padding:22px 6px 6px}
+        .intro .eyebrow{display:inline-block}
+        .intro h1{background:linear-gradient(180deg,#fff 30%,#b9c4d6);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+        .intro .sub{max-width:30ch;margin-left:auto;margin-right:auto}
+        .arena{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(6px,3vw,18px);margin:22px 0 4px;padding:18px 0 22px}
+        .arena::before{content:"";position:absolute;inset:0 6%;border-radius:50%;background:radial-gradient(closest-side,rgba(93,240,168,.22),rgba(124,140,255,.12) 55%,transparent 75%);filter:blur(6px);pointer-events:none}
+        .arena::after{content:"";position:absolute;left:12%;right:12%;bottom:6px;height:1px;background:linear-gradient(90deg,transparent,var(--line-strong),transparent)}
+        .arena .h{position:relative;width:clamp(78px,24vw,104px);aspect-ratio:1;display:grid;place-items:center;font-size:clamp(42px,13vw,58px);border-radius:28px;
+                  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border:1px solid var(--line-strong);box-shadow:0 18px 40px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -4px 0 rgba(0,0,0,.3);
+                  animation:float 3.6s ease-in-out infinite}
+        .arena .h:nth-child(1){transform:rotate(-8deg);--r:-8deg}
+        .arena .h:nth-child(2){width:clamp(92px,28vw,120px);font-size:clamp(50px,15vw,68px);border-color:rgba(93,240,168,.5);box-shadow:0 18px 44px -14px rgba(93,240,168,.45),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.3);animation-delay:-1.2s;--r:0deg}
+        .arena .h:nth-child(3){transform:rotate(8deg);animation-delay:-2.4s;--r:8deg}
+        @keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-8px) rotate(var(--r,0deg))}}
+        .arena .h{transform:rotate(var(--r,0deg))}
+        #lobby{position:relative;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+        #lobby::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),var(--p2),transparent);opacity:.8}
+        #createBtn{min-height:58px;font-size:18px;letter-spacing:.04em}
+        .code-input{background:rgba(0,0,0,.28);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding-left:calc(18px + .4em)}
+        .code-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(93,240,168,.12)}
+        #room>.card:first-child{position:relative;overflow:hidden}
+        #room>.card:first-child::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 0% 0%,rgba(93,240,168,.12),transparent 60%);pointer-events:none}
+        .room-code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(36px,11vw,46px);font-weight:900;line-height:1.3;
+                   letter-spacing:.4ch;text-indent:.1ch;width:5.6ch;text-align:left;white-space:nowrap;
+                   background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 1.2ch,transparent 1.2ch 1.4ch);border-radius:10px;
+                   text-shadow:0 0 22px rgba(93,240,168,.45)}
+        .players{position:relative}
+        .player{padding:14px 6px 12px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03);position:relative}
+        .player:first-child{border-color:rgba(93,240,168,.35);background:linear-gradient(180deg,rgba(93,240,168,.1),rgba(93,240,168,.02))}
+        .player:last-child{border-color:rgba(255,120,140,.3);background:linear-gradient(180deg,rgba(255,120,140,.09),rgba(255,120,140,.02))}
+        .player .avatar{width:42px;height:42px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.08);border:1px solid var(--line-strong)}
+        .player .score{font-size:54px;text-shadow:0 0 24px currentColor}
+        .vs{align-self:center;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(255,255,255,.06);color:var(--text,#fff);font-size:12px;letter-spacing:.04em;font-style:italic}
+        .status{font-size:19px}
+        .hands{gap:12px}
+        .hand{font-size:clamp(44px,13vw,56px);border-radius:24px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.35),0 14px 26px -16px rgba(0,0,0,.8)}
+        .hand:not(:disabled){animation:nudge 2.8s ease-in-out infinite}
+        .hand:nth-child(2):not(:disabled){animation-delay:-.9s}
+        .hand:nth-child(3):not(:disabled){animation-delay:-1.8s}
+        @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+        .hand:not(:disabled):active{animation:none}
+        .reveal{padding:18px 8px;border-radius:20px;background:radial-gradient(closest-side,rgba(255,255,255,.08),transparent);position:relative}
+        .reveal .big{font-size:clamp(68px,22vw,92px);filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));animation:slam .5s var(--ease-out) both}
+        .reveal > div:last-child .big{animation-delay:.12s;transform:scaleX(-1)}
+        @keyframes slam{from{transform:translateY(-24px) scale(1.4);opacity:0}to{opacity:1}}
+        .reveal > div:last-child .big{animation-name:slam2}
+        @keyframes slam2{from{transform:translateY(-24px) scale(1.4) scaleX(-1);opacity:0}to{transform:scaleX(-1);opacity:1}}
+        .result{font-size:clamp(34px,10vw,44px);letter-spacing:.02em;text-shadow:0 0 30px currentColor}
+        .result.win{color:var(--warn);background:none;text-shadow:0 0 28px rgba(255,211,107,.55)}
+        #resultText.result{background:none;border:0;box-shadow:none;padding:0;border-radius:0;animation-name:pop}
+        #resultText.win{color:var(--warn)} #resultText.lose{color:var(--p2)} #resultText.draw{color:var(--info)}
+        #resultBox{position:relative}
+        @media (min-width:900px){
+            .wrap{max-width:600px}
+            .arena{margin-top:30px}
+        }
+        @media (prefers-reduced-motion:reduce){
+            .arena .h,.hand,.reveal .big,.pop{animation:none !important}
+        }
     </style>
     
     <link rel="stylesheet" href="lab/chrome.css?v=20261214u">
@@ -136,6 +197,7 @@
         <span class="eyebrow lab-code" data-code="RPS LIVE · 04/08">RPS LIVE · 04/08</span>
         <h1>猜拳對決</h1>
         <p class="sub">兩支手機輸入同一個房號，即時對戰。</p>
+        <div class="arena" aria-hidden="true"><span class="h">✊</span><span class="h">✌️</span><span class="h">🖐️</span></div>
     </div>
 
     <div id="configBanner" class="banner hidden">
@@ -172,12 +234,14 @@
         <div class="card">
             <div class="players">
                 <div class="player">
+                    <div class="avatar" aria-hidden="true">🙋</div>
                     <div id="meName" class="name">你</div>
                     <div id="meState" class="state">—</div>
                     <div id="meScore" class="score">0</div>
                 </div>
                 <div class="vs">VS</div>
                 <div class="player">
+                    <div class="avatar" aria-hidden="true">🥷</div>
                     <div id="opName" class="name">等待對手…</div>
                     <div id="opState" class="state">—</div>
                     <div id="opScore" class="score">0</div>
