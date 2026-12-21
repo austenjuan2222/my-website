@@ -1,5 +1,5 @@
 import {WIDTH,HEIGHT,MAX_LAYERS,X_MIN,X_MAX,Y_MIN,Y_MAX,MIN_SCALE,MAX_SCALE,MIN_OPACITY,MAX_OPACITY,validGarment,createLayer,defaultTransform,normalizeTransform,setCrop,normalizeState} from './manual-fit-core.js?v=20261206b';
-import {safeImage} from './upgrade-core.js?v=20261204c';
+import {safeImage} from './upgrade-core.js?v=20261221mc';
 import {openGarmentCutout} from './garment-cutout.js?v=20261206a';
 import {openAiGarment} from './garment-ai-ui.js?v=20261206b';
 

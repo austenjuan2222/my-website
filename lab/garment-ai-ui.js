@@ -1,5 +1,5 @@
 import {extractGarment} from './garment-ai.js?v=20261206b';
-import {safeImage} from './upgrade-core.js?v=20261204c';
+import {safeImage} from './upgrade-core.js?v=20261221mc';
 const labels={tops:'上衣',outerwear:'外套',bottoms:'褲子／裙子',shoes:'鞋子',accessories:'配件'};
 
 export async function openAiGarment({image,images=[],category,onApply}){

@@ -1,4 +1,4 @@
-﻿import { compass, fmtClock, mapDistanceKm } from './app.js?v=20261219-true-sky';
+﻿import { compass, fmtClock, mapDistanceKm } from './app.js?v=20261221mc';
 import { sunPosition } from './sky-core.js';
 import { readSkyForecast, skyObservation } from './sky-forecast.js?v=20261219-true-sky';
 import { attachFreeFlight } from './free-flight.js?v=20261220-camera-reset';

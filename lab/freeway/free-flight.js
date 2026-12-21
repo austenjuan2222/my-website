@@ -1,5 +1,5 @@
 import { beginFlight, flightConfig, FLIGHT_KEYS, stepFlight } from '../flyover/manual-flight.js?v=20261215a';
-import { compass } from './app.js?v=20261219-true-sky';
+import { compass } from './app.js?v=20261221mc';
 
 const ORIGIN_LON = 121;
 const ORIGIN_LAT = 24;
