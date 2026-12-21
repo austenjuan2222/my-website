@@ -1,4 +1,4 @@
-// 首頁作品實驗室的 17 件作品（順序即卡片順序；前三件：AIoT、fitting、fighter）
+// 首頁作品實驗室的 18 件作品（順序即卡片順序；前三件：AIoT、fitting、fighter）
 export const works = [
   { id: 'aiot', code: 'AIOT LAB', title: '國道車速預報 · AIoT 畢業專題', desc: '用國道 VD 真實車速資料做車速預測：每個偵測器只在本地訓練（聯邦學習），加上差分隱私與 IoT 安全機制，原始資料不出端。', href: 'about.html#aiot', img: 'lab/img/poster-aiot.jpg' },
   { id: 'fitting', code: 'FITTING LAB', title: '穿搭試驗室', desc: '真人照片分層試衣間：內搭、外套、褲子、帽子與包包各自換，收藏喜歡的造型。', href: 'fitting.html', img: 'lab/img/poster-fitting.jpg' },
@@ -17,4 +17,5 @@ export const works = [
   { id: 'countdown', code: 'DAYS UNTIL', title: '倒數日', desc: '把期待的日子做成會跳動的漸層倒數卡：天、時、分、秒即時翻動，生日紀念日每年重複，一鍵分享連結或存成手機桌布。', href: 'countdown.html', img: 'lab/img/poster-countdown.jpg' },
   { id: 'breath', code: 'BREATH LOOP', title: '呼吸練習', desc: '跟著一朵會開合的光花呼吸：平穩呼吸、方塊呼吸、4-7-8 三種節奏，1 到 5 分鐘，附隨呼吸升降的柔和音調。', href: 'breath.html', img: 'lab/img/poster-breath.jpg' },
   { id: 'kana', code: 'KANA DOJO', title: '五十音練習', desc: '平假名、片假名四選一快問快答：越不熟的字越常出現，答錯馬上看到正確讀音，還有自己的五十音熟練表。', href: 'kana.html', img: 'lab/img/poster-kana.jpg' },
+  { id: 'sound', code: 'SOUND SCAPE', title: '聲景混音台', desc: '雨、遠雷、海浪、風、營火、溪流、鳥鳴、咖啡廳八種聲音即時合成，各自調音量，可定時淡出、分享自己的混音。', href: 'sound.html', img: 'lab/img/poster-sound.jpg' },
 ];
