@@ -1,5 +1,5 @@
 // 首頁「最新消息」：讀 news.json，最多 3 則；任何失敗就維持隱藏
-import { pickNews } from './lab-core.js?v=20261204a';
+import { pickNews } from './lab-core.js?v=20261221l';
 const box = document.getElementById('news');
 try {
   const res = await fetch('news.json', { cache: 'no-cache' });

@@ -67,6 +67,16 @@ assert.ok(Math.abs(g0.w - 130) < 1e-9 && Math.abs(g0.h - 130 / 0.68) < 1e-9);
 assert.ok(Math.abs((g0.x + g4.x + g4.w) / 2 - 500) < 1e-6, '橫向置中');
 assert.ok(Math.abs((g0.y + g9.y + g9.h) / 2 - 400) < 1e-6, '縱向置中');
 assert.equal(g5.x, g0.x); assert.ok(g5.y > g0.y + g0.h);
+// 作品多（19 件）時：桌機多開欄，卡片不小於 110px，全部在畫面內、不重疊
+{
+  const n = 19, W = 1440, H = 860;
+  const rs = Array.from({ length: n }, (_, i) => gridRect(i, W, H, n));
+  assert.ok(rs[0].w >= 110, `卡寬 ${rs[0].w}`);
+  for (const r of rs) assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= W && r.y + r.h <= H, JSON.stringify(r));
+  assert.equal(new Set(rs.map(r => `${Math.round(r.x)},${Math.round(r.y)}`)).size, n);
+  const phone = Array.from({ length: n }, (_, i) => gridRect(i, 390, 844, n));
+  for (const r of phone) assert.ok(r.x >= 0 && r.x + r.w <= 390, '手機不超出寬度');
+}
 
 for (let i = 0; i < 50; i++) { const j = crossJump(Math.random); assert.ok(j >= 3 && j <= 6 && Number.isInteger(j)); }
 assert.equal(crossJump(() => 0), 3); assert.equal(crossJump(() => 0.999), 6);

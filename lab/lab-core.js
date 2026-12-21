@@ -30,9 +30,16 @@ export const wheelDelta = (dy, dx, mobile) => (Math.abs(dy) >= Math.abs(dx) ? dy
 
 // LIST/GRID：第 i 張卡在置中 5×2 格裡的矩形（CSS 像素），卡寬 .13W、比例 .68
 export function gridRect(i, W, H, count = 8) {
-  const columns = W < 760 ? 3 : 5, rows = Math.ceil(count / columns);
-  const gx = 0.012 * W, gy = 0.03 * H;
-  const w = Math.min((W < 760 ? .22 : .13) * W, .68 * (H * .68 - (rows - 1) * gy) / rows), h = w / .68;
+  const gx = 0.012 * W, gy = 0.03 * H, wMax = (W < 760 ? .22 : .13) * W;
+  // 作品變多時多開幾欄，讓卡片不要被高度擠得太小（寬度要放得下；同樣大小時欄數少的優先）
+  let columns = W < 760 ? 3 : 5, w = 0;
+  for (const c of W < 760 ? [3, 4, 5] : [5, 6, 7, 8]) {
+    const r = Math.ceil(count / c);
+    const cw = Math.min(wMax, .68 * (H * .68 - (r - 1) * gy) / r);
+    if (c > (W < 760 ? 3 : 5) && c * cw + (c - 1) * gx > .94 * W) continue;
+    if (cw > w + 0.5) { w = cw; columns = c; }
+  }
+  const rows = Math.ceil(count / columns), h = w / .68;
   const col = i % columns, row = Math.floor(i / columns);
   const x0 = (W - (columns * w + (columns - 1) * gx)) / 2, y0 = (H - (rows * h + (rows - 1) * gy)) / 2;
   return { x: x0 + col * (w + gx), y: y0 + row * (h + gy), w, h };
