@@ -354,7 +354,7 @@ $('#png').addEventListener('click', () => {
     g.fillText(nameOf(h), i * w + 38, H - 140); g.globalAlpha = 1;
   });
   g.fillStyle = textOn(hs[0]); g.globalAlpha = 0.6; g.font = '18px ui-monospace, Menlo, monospace';
-  g.fillText('HUE STUDIO · MENG-JIE', 38, 54); g.globalAlpha = 1;
+  g.fillText('HUE STUDIO · MENG-CHIEH', 38, 54); g.globalAlpha = 1;
   cv.toBlob((blob) => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

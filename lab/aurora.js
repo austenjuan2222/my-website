@@ -306,7 +306,7 @@ $('save').addEventListener('click', () => {
   const o = out.getContext('2d');
   o.drawImage(canvas, 0, 0);
   o.font = `${12 * DPR}px ui-monospace,monospace`; o.fillStyle = '#ffffff88'; o.textAlign = 'right';
-  o.fillText(`AURORA LOOM · ${mood.name} · MJ`, out.width - 20 * DPR, out.height - 20 * DPR);
+  o.fillText(`AURORA LOOM · ${mood.name} · MC`, out.width - 20 * DPR, out.height - 20 * DPR);
   out.toBlob((blob) => {
     if (!blob) return say('存圖失敗，請再試一次');
     download(blob, 'png');
