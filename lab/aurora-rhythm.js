@@ -5,11 +5,12 @@ const KEYS = ['a', 'd', 'g', 'j', 'l'];
 const PRACTICE_LENGTH = LEAD_IN + BARS.length * 4 * BEAT;
 const LOOKAHEAD = 1.65;
 
-export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
+export function createRhythmMode({ stringY, notes, hit, pitch, setActive, reduced }) {
   const $ = name => document.getElementById('rhythm-' + name);
   const opener = $('open'), dialog = $('setup'), overlay = $('overlay'), hud = $('hud');
   const rail = $('rail'), status = $('status'), score = $('score'), pause = $('pause');
   const layer = $('notes'), player = $('player'), song = $('song'), offset = $('offset');
+  const demo = $('auto');
   const audioStatus = $('audio-status'), fileInput = $('file');
   const targets = KEYS.map(key => {
     const label = document.createElement('kbd');
@@ -21,7 +22,7 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
   let run;
   let track;
   let audio;
-  let lastMode = 'practice';
+  let lastRun = { mode: 'practice', automatic: false };
   const markers = new Map();
 
   for (const bar of BARS) {
@@ -39,26 +40,35 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
     ? Math.max(0, player.currentTime - Number(offset.value))
     : run.elapsed + (performance.now() - run.started) / 1000;
 
-  function metronome(accent) {
+  function tone(midi, level, duration) {
     if (audio?.state !== 'running') return;
     const at = audio.currentTime;
-    const tone = audio.createOscillator();
+    const oscillator = audio.createOscillator();
     const gain = audio.createGain();
-    tone.frequency.value = midiToHz(accent ? 93 : 86);
-    gain.gain.setValueAtTime(0.04, at);
-    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.065);
-    tone.connect(gain).connect(audio.destination);
-    tone.start(at);
-    tone.stop(at + 0.07);
+    oscillator.frequency.value = midiToHz(midi);
+    gain.gain.setValueAtTime(0.001, at);
+    gain.gain.exponentialRampToValueAtTime(level, at + 0.009);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + duration);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(at);
+    oscillator.stop(at + duration);
+  }
+
+  function playNote(lane, x) {
+    const index = stringIndex(lane);
+    hit(index, x);
+    if (run.mode === 'practice') tone(pitch(index), 0.08, 0.25);
   }
 
   function updateScore() {
-    score.textContent = run.score + ' 分 · ' + run.combo + ' 連擊';
+    score.textContent = run.automatic
+      ? '自動示範 · ' + run.played + ' / ' + run.notes.length
+      : run.score + ' 分 · ' + run.combo + ' 連擊';
   }
 
   function finish(message, completed = false) {
     if (!run) return;
-    const { notes: chart, score: result, perfect, good } = run;
+    const { notes: chart, score: result, perfect, good, automatic, played } = run;
     if (run.mode === 'song') player.pause();
     run = undefined;
     markers.clear();
@@ -66,7 +76,9 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
     overlay.hidden = true;
     pause.textContent = '再玩一次';
     const missed = completed ? ' · 漏拍 ' + (chart.length - perfect - good) : '';
-    status.textContent = message + ' · ' + result + ' 分' + missed;
+    status.textContent = automatic
+      ? message + ' · 示範 ' + played + ' 個音符'
+      : message + ' · ' + result + ' 分' + missed;
   }
 
   function playAudio() {
@@ -76,7 +88,7 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
     });
   }
 
-  function start(mode) {
+  function start(mode, automatic = false) {
     if (mode === 'song' && song.disabled) return;
     player.pause();
     if (mode === 'practice') {
@@ -94,13 +106,16 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
     const phase = mode === 'song' ? track.phase : 0;
     run = {
       mode, duration, notes: createChart({ phase, duration }), score: 0, combo: 0,
-      perfect: 0, good: 0, started: performance.now(), elapsed: 0, paused: false, lastBeat: -1,
+      perfect: 0, good: 0, automatic, played: 0, next: 0,
+      started: performance.now(), elapsed: 0, paused: false, lastBeat: -1,
     };
-    lastMode = mode;
+    lastRun = { mode, automatic };
     dialog.close();
     hud.hidden = status.hidden = overlay.hidden = false;
     setActive(true);
-    status.textContent = '音符到線上時，點光弦或按 A D G J L。';
+    status.textContent = automatic
+      ? (mode === 'song' ? '使用選取的音檔自動示範。' : '用合成琴音自動示範節奏譜。')
+      : '音符到線上時，點光弦或按 A D G J L。';
     pause.textContent = '暫停';
     updateScore();
     pause.focus({ preventScroll: true });
@@ -129,7 +144,7 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
   }
 
   function press(lane, x) {
-    if (!run || run.paused || lane < 0 || (run.mode === 'song' && (player.paused || player.seeking))) return;
+    if (!run || run.automatic || run.paused || lane < 0 || (run.mode === 'song' && (player.paused || player.seeking))) return;
     const match = nearestNote(run.notes, lane, clock());
     if (match) {
       const { note, result } = match;
@@ -137,7 +152,7 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
       run[result]++;
       run.combo++;
       run.score += result === 'perfect' ? 100 : 65;
-      hit(stringIndex(lane), x);
+      playNote(lane, x);
     } else run.combo = 0;
     updateScore();
   }
@@ -148,7 +163,8 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
   });
   $('practice').addEventListener('click', () => start('practice'));
   song.addEventListener('click', () => start('song'));
-  pause.addEventListener('click', () => run ? setPaused(!run.paused) : start(song.disabled ? 'practice' : lastMode));
+  demo.addEventListener('click', () => start(song.disabled ? 'practice' : 'song', true));
+  pause.addEventListener('click', () => run ? setPaused(!run.paused) : start(song.disabled ? 'practice' : lastRun.mode, lastRun.automatic));
   $('exit').addEventListener('click', exit);
   document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
   offset.addEventListener('input', () => { $('offset-value').value = Number(offset.value).toFixed(2) + ' 秒'; });
@@ -159,13 +175,14 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
     if (run?.mode === 'song') finish('音檔已更換');
     if (track) URL.revokeObjectURL(track.url);
     track = { file, url: URL.createObjectURL(file), phase: 0 };
-    song.disabled = true;
+    song.disabled = demo.disabled = true;
     audioStatus.textContent = '正在讀取音檔…';
     player.src = track.url;
   });
   player.addEventListener('loadedmetadata', async () => {
     if (!track || player.currentSrc !== track.url) return;
     if (!Number.isFinite(player.duration) || player.duration < 4) {
+      demo.disabled = false;
       audioStatus.textContent = '音檔太短，請選擇至少 4 秒的錄音。';
       return;
     }
@@ -182,11 +199,12 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
     }
     if (selected !== track || player.error) return;
     selected.phase = phase ?? 0;
-    song.disabled = false;
+    song.disabled = demo.disabled = false;
     audioStatus.textContent = phase == null ? '音檔已就緒，可手動微調。' : '音檔已就緒，已自動對拍。';
   });
   player.addEventListener('error', () => {
     song.disabled = true;
+    demo.disabled = false;
     audioStatus.textContent = '無法讀取音檔，請試試 MP3、M4A 或 WAV。';
     if (run?.mode === 'song') finish('音檔無法播放');
   });
@@ -205,22 +223,35 @@ export function createRhythmMode({ stringY, notes, hit, setActive, reduced }) {
       if (key === 'escape') exit();
       else press(KEYS.indexOf(key), width * 0.22);
     },
-    frame() {
+    frame(width) {
       if (!run) return;
       for (const [lane, target] of targets.entries()) target.style.top = stringY(stringIndex(lane)) + 'px';
       if (run.paused || (run.mode === 'song' && (player.paused || player.seeking))) return;
       const time = clock();
-      if (run.mode === 'practice') {
-        if (time >= run.duration) { finish('練習完成', true); return; }
+      if (run.mode === 'practice' && time < run.duration) {
         const beat = Math.floor(time / BEAT);
-        if (beat > run.lastBeat) { run.lastBeat = beat; metronome(beat % 4 === 0); }
+        if (beat > run.lastBeat) {
+          run.lastBeat = beat;
+          tone(beat % 4 === 0 ? 93 : 86, 0.04, 0.065);
+        }
       }
-      for (const note of run.notes) {
-        if (note.time >= time - HIT_WINDOW) break;
+      const cutoff = run.automatic ? time : time - HIT_WINDOW;
+      while (run.next < run.notes.length && run.notes[run.next].time <= cutoff) {
+        const note = run.notes[run.next++];
         if (note.result) continue;
-        note.result = 'miss';
-        run.combo = 0;
+        if (run.automatic) {
+          note.result = 'demo';
+          run.played++;
+          playNote(note.lane, width * 0.22);
+        } else {
+          note.result = 'miss';
+          run.combo = 0;
+        }
         updateScore();
+      }
+      if (run.mode === 'practice' && time >= run.duration) {
+        finish(run.automatic ? '示範完成' : '練習完成', true);
+        return;
       }
       const next = reduced && run.notes.find(note => !note.result && note.time >= time - HIT_WINDOW);
       for (const [note, marker] of markers) {

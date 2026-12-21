@@ -78,13 +78,15 @@
   <p>音符滑到線上時，點對應的光弦，或按 <kbd>A</kbd> <kbd>D</kbd> <kbd>G</kbd> <kbd>J</kbd> <kbd>L</kbd>。</p>
   <label for="rhythm-file">選擇本機原曲音檔</label>
   <input type="file" id="rhythm-file" accept="audio/*,.m4a,.mp3,.wav">
-  <p id="rhythm-audio-status" role="status">匯入後會自動對拍。音檔只在這台裝置播放。</p>
+  <p id="rhythm-audio-status" role="status">匯入音檔可跟原曲對拍，也可以直接試聽自動示範。</p>
   <div class="rhythm-actions">
     <button type="button" id="rhythm-song" disabled>跟原曲開始</button>
     <button type="button" id="rhythm-practice">純節拍練習</button>
+    <button type="button" id="rhythm-auto">自動示範</button>
   </div>
   <details>
     <summary>微調與節奏譜</summary>
+    <p><a href="https://www.youtube.com/watch?v=5sOgJQ3N03Q" target="_blank" rel="noopener">聽官方原曲 ↗</a></p>
     <label for="rhythm-offset">節拍偏移 <output id="rhythm-offset-value">0.00 秒</output></label>
     <input type="range" id="rhythm-offset" min="-0.5" max="0.5" step="0.025" value="0">
     <p>每列四拍，括號內是半拍。</p>
@@ -106,5 +108,5 @@
   <p class="note">鍵盤：A S D F G H J K L 由低到高彈音。全部在你的瀏覽器裡即時合成，不用下載任何音檔。iPhone 開著靜音開關也會出聲（iOS 17 以上）；較舊的系統請先關掉靜音開關。</p>
 </section>
 <footer><span>MENG-CHIEH / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
-<script src="lab/aurora.js?v=20261222-rhythm" type="module"></script>
+<script src="lab/aurora.js?v=20261222-demo" type="module"></script>
 </body></html>
