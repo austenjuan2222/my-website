@@ -227,7 +227,7 @@ body.wx #wx-main>footer a{color:#fff}
   .wx-side nav{flex-direction:row;gap:0;margin:0;flex:1;justify-content:space-around}
   .wx-side .wx-out{margin:0}
   .wx-side a,.wx-side nav a,.wx-side .wx-out,.wx-side .wx-logo{min-width:40px;min-height:40px}
-  body.wx .hub-launcher{bottom:calc(64*var(--u) + 30px)}
+  html body.wx>.hub-launcher{bottom:calc(64*var(--u) + 30px)}
   body.wx #wx-main{--wave-h:calc(140*var(--u));grid-template-columns:minmax(0,1fr);padding:calc(18*var(--u)) calc(16*var(--u)) calc(64*var(--u) + 48px);
     grid-template-areas:"code" "head" "err" "chip" "h1" "blrb" "card" "hrly" "fcst" "tips" "live" "foot"}
   body.wx #wx-main.is-failed{grid-template-areas:"code" "head" "chip" "err" "live" "foot"}
