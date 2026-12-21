@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>配色工作室 | Meng-Jie</title><meta content="按空白鍵產生和諧配色：類似、互補、三角、單色，鎖住喜歡的顏色再換其他格；即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。" name="description"/><meta content="配色工作室 | Meng-Jie" property="og:title"/><meta content="按空白鍵產生和諧配色，即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。全部在瀏覽器裡完成。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-palette.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/palette.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/palette.css?v=20261221b" rel="stylesheet"/>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>配色工作室 | Meng-Jie</title><meta content="按空白鍵產生和諧配色：類似、互補、三角、單色，鎖住喜歡的顏色再換其他格；即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。" name="description"/><meta content="配色工作室 | Meng-Jie" property="og:title"/><meta content="按空白鍵產生和諧配色，即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。全部在瀏覽器裡完成。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-palette.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/palette.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/palette.css?v=20261221c" rel="stylesheet"/>
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -89,6 +89,13 @@
         </div>
       </div>
       <div class="side">
+        <div class="panel" id="tune">
+          <div class="panel-head"><h3>微調</h3><span class="muted" id="tune-name"></span></div>
+          <label class="tune-row"><span>亮度</span><input type="range" id="t-l" min="0" max="1" step="0.005" aria-label="亮度 L"><output id="o-l"></output></label>
+          <label class="tune-row"><span>彩度</span><input type="range" id="t-c" min="0" max="0.37" step="0.002" aria-label="彩度 C"><output id="o-c"></output></label>
+          <label class="tune-row"><span>色相</span><input type="range" id="t-h" min="0" max="360" step="1" aria-label="色相 H"><output id="o-h"></output></label>
+          <p class="hint">拖動會自動鎖住這格；軌道顏色就是拖過去會得到的顏色。</p>
+        </div>
         <div class="panel">
           <div class="panel-head"><h3>色階</h3><span class="muted" id="scale-name"></span></div>
           <div class="scale" id="scale" aria-label="選取顏色的 10 階色階"></div>
@@ -133,6 +140,7 @@
     <ul>
       <li><b>空白鍵</b> 換一組；<b>Ctrl+Z</b> 回上一組，換過頭也找得回來。</li>
       <li><b>鎖住</b> 喜歡的顏色，再換其他格，配色會以鎖住的色為中心延伸。</li>
+      <li><b>快捷鍵</b>：← → 換選取的顏色、L 鎖住、C 複製色碼；桌機可以直接拖色條換順序。</li>
       <li><b>主色</b> 可以直接挑一個品牌色，其他顏色依規則自動搭配。</li>
       <li><b>照片取色</b>：把照片拖到色票上、貼上，或按工具列的相片圖示，會在你的瀏覽器裡抓出主要顏色，照片不會上傳。</li>
       <li><b>貼上色碼</b>：在頁面上直接貼一串色碼（例如從 Figma 複製的 #2f5bff #ff4fa3），會變成新的一組。</li>
@@ -144,5 +152,5 @@
 
 <footer><span>MENG-JIE / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="lab/palette.js?v=20261221b" type="module"></script>
+<script src="lab/palette.js?v=20261221c" type="module"></script>
 </body></html>

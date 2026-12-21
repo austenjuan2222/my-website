@@ -1,4 +1,4 @@
-import { MODES, generate, normalizeHex, hexToRgb, rgbToHex, rgbToOklch, contrast, textOn, grade, encode, decode, toCss, toTailwind, toJson, scale, nameOf, extractPalette, simulateCvd, CVD } from './palette-core.js?v=20261221b';
+import { MODES, generate, normalizeHex, hexToRgb, rgbToHex, rgbToOklch, contrast, textOn, grade, encode, decode, toCss, toTailwind, toJson, scale, nameOf, extractPalette, simulateCvd, CVD, trackGradient, fromLch } from './palette-core.js?v=20261221c';
 
 const $ = (s) => document.querySelector(s);
 const stage = $('#stage'), modesEl = $('#modes'), countEl = $('#count');
@@ -111,13 +111,51 @@ function render() {
   $('#kicker-dots').innerHTML = state.colors.map((c) => `<i style="background:${c.hex}"></i>`).join('');
   renderPreview();
   renderScale();
+  renderTune();
   renderMatrix();
   renderCode();
   renderSaveState();
   history.replaceState(null, '', '#' + encode(state.colors.map((c) => c.hex)));
 }
 
+let drag = null, justDragged = false;
+stage.addEventListener('pointerdown', (e) => {
+  const col = e.target.closest('.col');
+  if (!col || e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button') || matchMedia('(max-width:640px)').matches) return;
+  const cols = [...stage.children];
+  drag = { col, i: +col.dataset.i, x0: e.clientX, moved: false, to: +col.dataset.i, rects: cols.map((c) => c.getBoundingClientRect()), id: e.pointerId };
+});
+addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x0;
+  if (!drag.moved) { if (Math.abs(dx) < 6) return; drag.moved = true; drag.col.classList.add('dragging'); drag.col.setPointerCapture?.(e.pointerId); }
+  drag.col.style.transform = `translateX(${dx}px)`;
+  const r = drag.rects[drag.i], cx = r.left + r.width / 2 + dx;
+  let to = drag.rects.findIndex((q) => cx < q.right);
+  if (to < 0) to = drag.rects.length - 1;
+  drag.to = to;
+  [...stage.children].forEach((c, j) => {
+    if (c === drag.col) return;
+    const shift = drag.i < to && j > drag.i && j <= to ? -r.width : drag.i > to && j >= to && j < drag.i ? r.width : 0;
+    c.style.transform = shift ? `translateX(${shift}px)` : '';
+  });
+});
+addEventListener('pointerup', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  if (!d.moved) return;
+  justDragged = true; setTimeout(() => { justDragged = false; }, 0);
+  stage.classList.add('no-anim');
+  [...stage.children].forEach((c) => { c.style.transform = ''; c.classList.remove('dragging'); });
+  if (d.to !== d.i) {
+    const next = snap(); const [m] = next.splice(d.i, 1); next.splice(d.to, 0, m);
+    state.sel = d.to; commit(next);
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('no-anim')));
+});
+
 stage.addEventListener('click', (e) => {
+  if (justDragged) return;
   const col = e.target.closest('.col');
   if (!col) return;
   const i = +col.dataset.i;
@@ -189,10 +227,21 @@ base.addEventListener('change', () => {
 
 addEventListener('keydown', (e) => {
   const t = e.target;
-  const typing = t.closest?.('input,textarea,select,[contenteditable]');
+  const typing = t.closest?.('input:not([type=range]),textarea,select,[contenteditable]');
   if (e.code === 'Space' && !typing && (t.closest?.('#stage') || !t.closest?.('button,a,[role=radio]'))) { e.preventDefault(); shuffle(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); redo(); }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const n = state.colors.length;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    if (t.closest?.('[role=radiogroup],input[type=range]')) return;
+    e.preventDefault(); state.sel = (state.sel + (e.key === 'ArrowRight' ? 1 : n - 1)) % n; render();
+  } else if (e.key.toLowerCase() === 'l') {
+    state.colors = state.colors.map((c, i) => (i === state.sel ? { ...c, locked: !c.locked } : c)); render();
+    toast(state.colors[state.sel].locked ? '已鎖住' : '已解鎖', state.colors[state.sel].hex);
+  } else if (e.key.toLowerCase() === 'c') {
+    const h = state.colors[state.sel].hex; copy(h, `已複製 ${h.toUpperCase()}`, h);
+  }
 });
 
 // ── 預覽 ──
@@ -230,6 +279,36 @@ function renderScale() {
   $('#scale-name').textContent = `${nameOf(hex)} · ${hex.toUpperCase()}`;
   $('#scale').innerHTML = scale(hex).map((h, i) => `<button type="button" style="--bg:${h};--fg:${textOn(h)}" data-hex="${h}" aria-label="複製 ${h}">${i === 0 ? 50 : i * 100}</button>`).join('');
 }
+// ── 微調 ──
+let tuneLch = null, tuneFrom = -1, tuning = false;
+const T = { l: $('#t-l'), c: $('#t-c'), h: $('#t-h') };
+function paintTune() {
+  for (const ch of ['l', 'c', 'h']) {
+    T[ch].value = tuneLch[ch];
+    T[ch].style.setProperty('--track', trackGradient(tuneLch, ch));
+    T[ch].style.setProperty('--thumb', fromLch(tuneLch));
+  }
+  $('#o-l').textContent = (tuneLch.l * 100).toFixed(0);
+  $('#o-c').textContent = tuneLch.c.toFixed(3);
+  $('#o-h').textContent = tuneLch.h.toFixed(0) + '°';
+}
+function renderTune() {
+  const hex = state.colors[state.sel].hex;
+  if (!tuning || tuneFrom !== state.sel) tuneLch = rgbToOklch(hexToRgb(hex));
+  $('#tune-name').textContent = hex.toUpperCase();
+  paintTune();
+}
+for (const ch of ['l', 'c', 'h']) {
+  T[ch].addEventListener('input', () => {
+    if (!tuning) { state.past.push(snap()); state.future = []; tuning = true; tuneFrom = state.sel; }
+    tuneLch = { ...tuneLch, [ch]: +T[ch].value };
+    const hex = fromLch(tuneLch);
+    state.colors = state.colors.map((c, i) => (i === state.sel ? { hex, locked: true } : c));
+    render();
+  });
+  T[ch].addEventListener('change', () => { tuning = false; });
+}
+
 $('#scale').addEventListener('click', (e) => { const b = e.target.closest('[data-hex]'); if (b) copy(b.dataset.hex, `已複製 ${b.dataset.hex.toUpperCase()}`, b.dataset.hex); });
 
 function renderMatrix() {
