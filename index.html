@@ -257,6 +257,21 @@
               "@id": "https://austenjuan2222.github.io/my-website/#person"
             }
           }
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "配色工作室",
+            "alternateName": "HUE STUDIO",
+            "description": "按空白鍵產生和諧配色，鎖住喜歡的顏色再換；即時套用成網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。",
+            "url": "https://austenjuan2222.github.io/my-website/palette.html",
+            "image": "https://austenjuan2222.github.io/my-website/lab/img/poster-palette.jpg",
+            "author": {
+              "@id": "https://austenjuan2222.github.io/my-website/#person"
+            }
+          }
         }
       ]
     }
@@ -358,6 +373,7 @@
             <a id="work-leaderboard" href="leaderboard.html"><img src="lab/img/poster-leaderboard.jpg" alt="格鬥遊戲排行榜 海報" loading="lazy"><span>RANK BOARD</span><b>格鬥遊戲排行榜</b></a>
             <a id="work-journey" href="journey.html"><img src="lab/img/poster-journey.jpg" alt="學習歷程時間軸 海報" loading="lazy"><span>LEARN LOG</span><b>學習歷程時間軸</b></a>
             <a id="work-shot" href="shot.html"><img src="lab/img/poster-shot.jpg" alt="截圖工作台 海報" loading="lazy"><span>SHOT STUDIO</span><b>截圖工作台</b></a>
+            <a id="work-palette" href="palette.html"><img src="lab/img/poster-palette.jpg" alt="配色工作室 海報" loading="lazy"><span>HUE STUDIO</span><b>配色工作室</b></a>
         </div>
         </section>
         <nav class="fb-actions fb-styles" aria-label="其他網站風格">
@@ -381,7 +397,7 @@
             off();
         } else {
             try {
-                const { initLab } = await import('./lab/lab.js?v=20261220-ux');
+                const { initLab } = await import('./lab/lab.js?v=20261221a');
                 if (!initLab()) off();
             } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
         }

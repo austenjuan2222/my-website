@@ -1,5 +1,5 @@
 if(window.top===window.self){
-  if(['table.html'].includes(location.pathname.split('/').pop()))document.body.dataset.upgradeTheme='true';
+  
   const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=new URL('./site-upgrade.css?v=20261214c',import.meta.url);document.head.append(sheet);
   let setting='auto';try{setting=localStorage.getItem('mj-scene')||'auto';}catch{}
   if(!['day','night','auto'].includes(setting))setting='auto';
@@ -9,7 +9,7 @@ if(window.top===window.self){
   dialog.innerHTML='<div class="hub-heading"><h2 id="hub-title">接著，想探索什麼？</h2><button type="button" class="hub-close" aria-label="關閉探索選單">關閉</button></div><nav aria-label="探索作品"><a href="index.html#works"><b>全部作品</b><span>回到作品實驗室，瀏覽所有作品</span></a><a href="fitting.html"><b>穿搭試驗室</b><span>滑動多套穿搭，收藏喜歡的造型</span></a><a href="table.html"><b>聚餐助手</b><span>找餐廳、協調偏好、計算分帳</span></a><a href="about.html"><b>關於我</b><span>認識阮孟杰與 AIoT 畢業專題</span></a></nav><fieldset><legend>工作室光線</legend><div class="hub-scene"><button type="button" data-scene-choice="day">白天</button><button type="button" data-scene-choice="night">夜晚</button><button type="button" data-scene-choice="auto">隨時間</button></div></fieldset><p class="hub-note" role="status">場景選擇只存在這個瀏覽器。</p>';
   document.body.append(dialog);launcher.onclick=()=>dialog.showModal();dialog.querySelector('.hub-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   dialog.querySelectorAll('[data-scene-choice]').forEach(b=>b.onclick=()=>scene(b.dataset.sceneChoice));scene(setting);
-  const resultSelector={'table.html':'#results'}[location.pathname.split('/').pop()];
+  const resultSelector={}[location.pathname.split('/').pop()];
   if(resultSelector){
     const box=document.createElement('section');box.className='hub-result';const button=document.createElement('button');button.type='button';button.textContent='下載結果摘要圖';const message=document.createElement('p');message.setAttribute('role','status');message.textContent='把目前的文字結果保存成圖片；完整方案請使用工具原有的分享或下載。';box.append(button,message);document.querySelector('main')?.append(box);
     button.onclick=()=>{

@@ -16,6 +16,7 @@ export const pages = [
   { id: 'table', n: '07', code: 'COMMON TABLE', title: '聚餐助手', img: 'lab/img/poster-table.jpg' },
   { id: 'fitting', n: '02', code: 'FITTING LAB', title: '穿搭試驗室', img: 'lab/img/poster-fitting.jpg' },
   { id: 'shot', n: '11', code: 'SHOT STUDIO', title: '截圖工作台', img: 'lab/img/poster-shot.jpg' },
+  { id: 'palette', n: '12', code: 'HUE STUDIO', title: '配色工作室', img: 'lab/img/poster-palette.jpg' },
   { id: 'taiwan', n: '', code: 'TWN FLYOVER', title: '飛越真實台灣', img: 'lab/img/poster-taiwan.jpg' },
 ];
 const b = await chromium.launch();
