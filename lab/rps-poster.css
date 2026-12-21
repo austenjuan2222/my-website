@@ -1,0 +1,76 @@
+/* 猜拳對決：新聞紙對戰海報風
+   參考 GetLayers「Fight Card」區塊（公開的預覽與說明：兩邊在新聞紙對戰海報上正面對決，每一列數據都替贏家出拳）。
+   黑底兩側、米白新聞紙中間、正紅 #ff2a12、窄體大字（Anton）、直角黑框；只換外觀，腳本不動。 */
+body.fight{--paper:#f1ebdf;--paper-2:#e7dfcf;--ink-k:#111;--red:#ff2a12;--k-muted:#6e6455;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background:#0b0b0b var(--grain) !important;color:#f4efe6}
+body.fight .wrap{max-width:600px}
+body.fight .gbar{border-bottom-color:#ffffff1f}
+body.fight .gswitch a[aria-current=page]{background:var(--red);color:#fff}
+
+/* 標題：海報頭 */
+body.fight .intro{padding-top:30px}
+body.fight .intro .eyebrow{font-family:"Anton","Noto Sans TC",sans-serif !important;letter-spacing:.32em !important;color:var(--red) !important;font-size:13px !important}
+body.fight .intro h1{font-family:"Anton","Noto Sans TC",sans-serif;font-weight:900;font-size:clamp(52px,15vw,84px);line-height:.95;letter-spacing:.02em;
+  background:none;color:var(--paper);-webkit-text-fill-color:var(--paper);text-shadow:none}
+body.fight .intro .sub{color:#bdb4a5}
+body.fight .arena::before{background:none}
+body.fight .arena::after{height:2px;background:var(--red);left:20%;right:20%}
+body.fight .arena .h{border-radius:4px;background:var(--paper) var(--grain);border:2px solid var(--ink-k);box-shadow:6px 6px 0 var(--red);filter:none}
+body.fight .arena .h:nth-child(2){background:var(--ink-k);border-color:var(--paper);box-shadow:6px 6px 0 var(--red)}
+
+/* 卡片：米白新聞紙 */
+body.fight .card{background:var(--paper) var(--grain);color:var(--ink-k);border:2px solid var(--ink-k);border-radius:4px;
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:8px 8px 0 #000}
+body.fight #lobby::before{height:6px;background:var(--red);opacity:1}
+body.fight label{color:var(--ink-k);font-family:"Anton","Noto Sans TC",sans-serif;letter-spacing:.2em;font-weight:400}
+body.fight input{background:transparent;border:0;border-bottom:2px solid var(--ink-k);border-radius:0;color:var(--ink-k);padding-left:4px}
+body.fight input::placeholder{color:#9a8f7e}
+body.fight input:focus{border-color:var(--red);box-shadow:none}
+body.fight .code-input{font-family:"Anton",ui-monospace,monospace;font-size:44px;letter-spacing:.5em;background:transparent;border:2px solid var(--ink-k);border-radius:2px}
+body.fight .code-input:focus{border-color:var(--red);box-shadow:4px 4px 0 var(--red)}
+body.fight .divider{color:var(--k-muted)}
+body.fight .divider::before,body.fight .divider::after{background:var(--ink-k);height:2px}
+body.fight .btn{border-radius:2px;font-weight:800;letter-spacing:.12em}
+body.fight .btn-primary{background:var(--ink-k);color:var(--paper);box-shadow:4px 4px 0 var(--red)}
+body.fight .btn-primary:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--red)}
+body.fight .btn-outline{background:transparent;border:2px solid var(--ink-k);color:var(--ink-k)}
+@media (hover:hover) and (pointer:fine){body.fight .btn-outline:not(:disabled):hover{background:var(--ink-k);color:var(--paper)}}
+body.fight .msg{color:#c4160a}
+body.fight .banner{background:#fff3d6;border:2px solid var(--ink-k);color:var(--ink-k);border-radius:2px}
+
+/* 房間：對戰海報 */
+body.fight #room>.card:first-child::before{background:none}
+body.fight .room-code{font-family:"Anton",ui-monospace,monospace;font-weight:400;color:var(--red);text-shadow:none;background:none;letter-spacing:.35ch}
+body.fight .copy{border:2px solid var(--ink-k);border-radius:2px;background:transparent;color:var(--ink-k);font-weight:700}
+body.fight .players{gap:0;border:2px solid var(--ink-k)}
+body.fight .player{border:0;border-radius:0;padding:18px 8px 16px;background:var(--ink-k) !important;color:var(--paper)}
+body.fight .player .avatar{background:transparent;border:2px solid var(--paper);filter:grayscale(1) contrast(1.2)}
+body.fight .player .name{font-family:"Anton","Noto Sans TC",sans-serif;font-size:22px;letter-spacing:.04em;font-weight:400}
+body.fight .player .state{color:#bdb4a5}
+body.fight .player .score{font-family:"Anton",sans-serif;font-weight:400;font-size:clamp(64px,18vw,88px);line-height:.95;text-shadow:none}
+body.fight .player:first-child .score{color:var(--red)}
+body.fight .player:last-child .score{color:var(--paper)}
+body.fight .players>.vs{width:auto;height:auto;border:0;border-radius:0;background:var(--paper);color:var(--red);font-family:"Anton",sans-serif;font-style:normal;
+  font-size:30px;letter-spacing:0;align-self:stretch;padding:0 12px;display:grid;place-items:center}
+body.fight .ok{color:#7dd87d !important}
+body.fight .off{color:#ff8a7a !important}
+body.fight #roundLabel{font-family:"Anton","Noto Sans TC",sans-serif;color:var(--red) !important;letter-spacing:.3em}
+body.fight .status{color:var(--ink-k);font-weight:900}
+
+/* 出拳：海報方塊 */
+body.fight .hand{border-radius:2px;border:2px solid var(--ink-k);background:var(--paper-2);box-shadow:5px 5px 0 var(--ink-k);
+  transition:transform .12s var(--ease-out),box-shadow .12s ease,background-color .16s ease}
+body.fight .hand span{color:var(--ink-k);font-family:"Anton","Noto Sans TC",sans-serif;letter-spacing:.2em;font-weight:400}
+body.fight .hand:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink-k)}
+body.fight .hand.picked{background:var(--red);border-color:var(--ink-k);box-shadow:5px 5px 0 var(--ink-k)}
+body.fight .hand.picked span{color:#fff}
+@media (hover:hover) and (pointer:fine){body.fight .hand:not(:disabled):hover{background:#fff}}
+
+/* 揭曉 */
+body.fight .reveal{background:none;border-top:2px solid var(--ink-k);border-bottom:2px solid var(--ink-k);border-radius:0}
+body.fight .reveal small{color:var(--k-muted);font-family:"Anton","Noto Sans TC",sans-serif;letter-spacing:.2em}
+body.fight .reveal .vs{width:auto;height:auto;border:0;background:none;color:var(--red);font-family:"Anton",sans-serif;font-size:34px;font-style:normal}
+body.fight .result,body.fight #resultText.result{font-family:"Anton","Noto Sans TC",sans-serif;font-weight:400;font-size:clamp(48px,14vw,68px);letter-spacing:.04em;text-shadow:none}
+body.fight #resultText.win{color:var(--red)} body.fight #resultText.lose{color:var(--ink-k)} body.fight #resultText.draw{color:var(--k-muted)}
+body.fight .foot{color:#8f8676;font-family:"Anton","Noto Sans TC",sans-serif;letter-spacing:.12em}
