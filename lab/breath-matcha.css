@@ -20,10 +20,10 @@ body.mt .kicker{font:500 12px "DM Sans",sans-serif;letter-spacing:.2em;color:var
 
 /* 花後面的壓窄大字 BREATHE（裝飾） */
 body.mt .flower-wrap::before{content:"BREATHE";position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scaleX(.86);
-  font:400 calc(var(--F)*.34)/.86 "Rammetto One",sans-serif;letter-spacing:-.01em;white-space:nowrap;color:var(--mt-ground);pointer-events:none;z-index:0}
+  font:400 calc(var(--F)*.34)/.86 "Rammetto One",sans-serif;letter-spacing:-.01em;white-space:nowrap;color:#e2e6c8;pointer-events:none;z-index:0}
 body.mt .flower{z-index:1}
 /* 花瓣：三種抹茶色用 multiply 疊出深淺 */
-body.mt .flower i{mix-blend-mode:multiply;opacity:.4;box-shadow:none;
+body.mt .flower i{mix-blend-mode:multiply;opacity:.5;box-shadow:none;
   background:radial-gradient(circle at 50% 30%,#fbfaf2 0,var(--pc) 34%,var(--pc) 46%,transparent 72%)}
 body.mt .flower i:nth-child(3n+1){--pc:#B4C08A}
 body.mt .flower i:nth-child(3n+2){--pc:#CCD5A3}
