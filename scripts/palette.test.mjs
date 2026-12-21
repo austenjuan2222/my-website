@@ -84,3 +84,39 @@ test('nameOf returns a Chinese color family', () => {
   assert.match(nameOf('#2f5bff'), /藍/);
   assert.match(nameOf('#e33b2e'), /紅/);
 });
+
+import { extractPalette, simulateCvd, CVD } from '../lab/palette-core.js';
+
+test('extractPalette finds the dominant solid colors', () => {
+  const cols = [[230, 57, 70], [29, 53, 87], [241, 250, 238]];
+  const px = new Uint8ClampedArray(300 * 4);
+  for (let i = 0; i < 300; i++) { const c = cols[i % 3]; px.set([...c, 255], i * 4); }
+  const out = extractPalette(px, 3, seeded(1));
+  assert.equal(out.length, 3);
+  for (const c of cols) {
+    const hit = out.some(h => hexToRgb(h).every((v, k) => Math.abs(v - c[k]) <= 3));
+    assert.ok(hit, `${c} not in ${out}`);
+  }
+  // 淺到深排序
+  assert.equal(out[0], rgbToHex(cols[2]));
+});
+
+test('extractPalette ignores transparent pixels and handles few colors', () => {
+  const px = new Uint8ClampedArray(40 * 4);
+  for (let i = 0; i < 40; i++) px.set(i < 20 ? [255, 0, 0, 255] : [0, 255, 0, 0], i * 4);
+  const out = extractPalette(px, 5, seeded(2));
+  assert.ok(out.length >= 1 && out.length <= 5);
+  assert.ok(out.every(h => h === '#ff0000'), String(out));
+  assert.deepEqual(extractPalette(new Uint8ClampedArray(0), 5), []);
+});
+
+test('simulateCvd keeps grays and shifts reds for protanopia', () => {
+  assert.deepEqual(CVD.map(c => c.id), ['none', 'protan', 'deutan', 'tritan']);
+  for (const t of ['protan', 'deutan', 'tritan']) {
+    const g = hexToRgb(simulateCvd('#808080', t));
+    for (const v of g) assert.ok(Math.abs(v - 128) <= 2, t);
+  }
+  assert.equal(simulateCvd('#e33b2e', 'none'), '#e33b2e');
+  const [r, g] = hexToRgb(simulateCvd('#ff0000', 'protan'));
+  assert.ok(r < 200 && g > 0, 'protan 看紅色變暗變黃');
+});

@@ -1,4 +1,4 @@
-import { MODES, generate, normalizeHex, hexToRgb, rgbToHex, rgbToOklch, contrast, textOn, grade, encode, decode, toCss, toTailwind, toJson, scale, nameOf } from './palette-core.js';
+import { MODES, generate, normalizeHex, hexToRgb, rgbToHex, rgbToOklch, contrast, textOn, grade, encode, decode, toCss, toTailwind, toJson, scale, nameOf, extractPalette, simulateCvd, CVD } from './palette-core.js?v=20261221b';
 
 const $ = (s) => document.querySelector(s);
 const stage = $('#stage'), modesEl = $('#modes'), countEl = $('#count');
@@ -15,6 +15,7 @@ const state = {
   mode: MODES.some((m) => m.id === pref.mode) ? pref.mode : 'analogous',
   sel: 0,
   theme: 'light',
+  cvd: 'none',
   fmt: 'css',
   past: [],
   future: [],
@@ -47,6 +48,7 @@ function fresh(count = state.colors.length || 5, base = null) {
   return hexes.map((hex, i) => ({ hex, locked: Boolean(locked[i]) }));
 }
 function shuffle() {
+  if (srcUrl) setSrc(null);
   if (state.colors.every((c) => c.locked)) { toast('全部都鎖住了，先解鎖一格再換'); return; }
   commit(fresh());
 }
@@ -143,6 +145,8 @@ function radio(group, onPick) {
   });
 }
 radio(modesEl, (v) => { state.mode = v; store.set(PREF_KEY, { mode: v }); shuffle(); });
+$('#cvd').innerHTML = CVD.map((c) => `<button type="button" role="radio" data-v="${c.id}" aria-checked="${c.id === 'none'}">${c.label}</button>`).join('');
+radio($('#cvd'), (v) => { state.cvd = v; renderPreview(); renderMatrix(); });
 radio($('#theme'), (v) => { state.theme = v; renderPreview(); });
 radio($('#fmt'), (v) => { state.fmt = v; renderCode(); });
 
@@ -213,7 +217,9 @@ export function roles(hexes, theme) {
   };
 }
 function renderPreview() {
-  const r = roles(state.colors.map((c) => c.hex), state.theme), s = $('#site').style;
+  const r = roles(state.colors.map((c) => simulateCvd(c.hex, state.cvd)), state.theme), site = $('#site'), s = site.style;
+  site.classList.toggle('cvd', state.cvd !== 'none');
+  site.dataset.cvd = `${CVD.find((c) => c.id === state.cvd).label}模擬`;
   s.setProperty('--p-bg', r.bg); s.setProperty('--p-ink', r.ink); s.setProperty('--p-surface', r.surface);
   s.setProperty('--p-muted', r.muted); s.setProperty('--p-primary', r.primary); s.setProperty('--p-on-primary', r.onPrimary);
   s.setProperty('--p-accent', r.accent); s.setProperty('--p-on-accent', r.onAccent);
@@ -227,7 +233,7 @@ function renderScale() {
 $('#scale').addEventListener('click', (e) => { const b = e.target.closest('[data-hex]'); if (b) copy(b.dataset.hex, `已複製 ${b.dataset.hex.toUpperCase()}`, b.dataset.hex); });
 
 function renderMatrix() {
-  const hs = state.colors.map((c) => c.hex), n = hs.length, m = $('#matrix');
+  const hs = state.colors.map((c) => simulateCvd(c.hex, state.cvd)), n = hs.length, m = $('#matrix');
   m.style.gridTemplateColumns = `28px repeat(${n}, 1fr)`;
   let html = '<span role="columnheader"></span>' + hs.map((h) => `<span class="lab" role="columnheader" aria-label="底色 ${h}"><i style="background:${h}"></i></span>`).join('');
   for (const fg of hs) {
@@ -318,6 +324,55 @@ $('#saved-list').addEventListener('click', (e) => {
   state.sel = 0;
   commit(hs.map((hex) => ({ hex, locked: false })));
   document.getElementById('stage').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+});
+
+// ── 照片取色 ──
+const wrap = $('.stage-wrap');
+let srcUrl = null;
+async function fromImage(file) {
+  if (!file || !file.type.startsWith('image/')) { toast('這不是圖片檔'); return; }
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch { toast('讀不到這張圖片'); return; }
+  const k = Math.min(1, 200 / Math.max(bmp.width, bmp.height));
+  const cv = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(bmp.width * k)), height: Math.max(1, Math.round(bmp.height * k)) });
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0, cv.width, cv.height);
+  bmp.close?.();
+  const n = state.colors.length;
+  let hs = extractPalette(g.getImageData(0, 0, cv.width, cv.height).data, n);
+  if (!hs.length) { toast('這張圖幾乎是透明的，抓不到顏色'); return; }
+  if (hs.length < n) hs = generate({ mode: state.mode, count: n, locked: hs.concat(Array(n - hs.length).fill(null)) });
+  state.sel = 0;
+  commit(hs.map((hex) => ({ hex, locked: false })));
+  setSrc(URL.createObjectURL(file));
+  toast('已從照片抓出主要顏色，照片沒有上傳');
+}
+$('#photo').addEventListener('change', (e) => { fromImage(e.target.files[0]); e.target.value = ''; });
+function setSrc(url) {
+  if (srcUrl) URL.revokeObjectURL(srcUrl);
+  srcUrl = url;
+  const img = $('#src-img'), lab = $('.photo');
+  img.hidden = !url;
+  if (url) img.src = url; else img.removeAttribute('src');
+  lab.classList.toggle('has-src', Boolean(url));
+  lab.title = url ? '目前配色取自這張照片，點一下換一張' : '從照片取色（也可以拖進來或貼上）';
+}
+let dragDepth = 0;
+const hasFile = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+addEventListener('dragenter', (e) => { if (!hasFile(e)) return; e.preventDefault(); dragDepth++; wrap.classList.add('dropping'); });
+addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; wrap.classList.remove('dropping'); } });
+addEventListener('dragover', (e) => { if (hasFile(e)) e.preventDefault(); });
+addEventListener('drop', (e) => {
+  if (!hasFile(e)) return;
+  e.preventDefault(); dragDepth = 0; wrap.classList.remove('dropping');
+  fromImage(e.dataTransfer.files[0]);
+});
+addEventListener('paste', (e) => {
+  const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+  if (item) { e.preventDefault(); fromImage(item.getAsFile()); return; }
+  const text = e.clipboardData?.getData('text') || '';
+  const hexes = (text.match(/#?[0-9a-f]{6}\b/gi) || []).map(normalizeHex).filter(Boolean).slice(0, 7);
+  if (hexes.length >= 2 && !e.target.closest?.('input,textarea')) { e.preventDefault(); state.sel = 0; commit(hexes.map((hex) => ({ hex, locked: false }))); toast(`已貼上 ${hexes.length} 個色碼`); }
 });
 
 // ── 小工具 ──
