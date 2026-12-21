@@ -362,6 +362,21 @@
               "@id": "https://austenjuan2222.github.io/my-website/#person"
             }
           }
+        },
+        {
+          "@type": "ListItem",
+          "position": 19,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "圖片壓縮",
+            "alternateName": "PHOTO SQUEEZE",
+            "description": "把照片拖進來就壓縮：轉 WebP、調畫質、縮尺寸，左右拖曳比較前後差別，照片不上傳。",
+            "url": "https://austenjuan2222.github.io/my-website/squeeze.html",
+            "image": "https://austenjuan2222.github.io/my-website/lab/img/poster-squeeze.jpg",
+            "author": {
+              "@id": "https://austenjuan2222.github.io/my-website/#person"
+            }
+          }
         }
       ]
     }
@@ -391,7 +406,7 @@
     <span class="lab-hint" aria-hidden="true">左右滑看作品，點海報開啟</span>
     <div class="lab-rule" aria-hidden="true"><i class="lab-tick"></i></div>
     <p class="sr-only" aria-live="polite" id="lab-now"></p>
-    <div id="lab-work-list" class="lab-list sr-only" role="group" aria-label="作品清單"><button type="button" data-open="0">AIOT LAB　國道車速預報 · AIoT 畢業專題</button><button type="button" data-open="1">FITTING LAB　穿搭試驗室</button><button type="button" data-open="2">CYBR FGHT　極限街頭對決</button><button type="button" data-open="3">RPS LIVE　線上猜拳對決</button><button type="button" data-open="4">WTHR TPE　台北天氣預報</button><button type="button" data-open="5">STCK PET　火柴人小鞭</button><button type="button" data-open="6">COMMON TABLE　聚餐助手</button><button type="button" data-open="7">RANK BOARD　格鬥遊戲排行榜</button><button type="button" data-open="8">LEARN LOG　學習歷程時間軸</button><button type="button" data-open="9">FRWY TWIN　國道即時數位孿生</button><button type="button" data-open="10">SHOT STUDIO　截圖工作台</button><button type="button" data-open="11">HUE STUDIO　配色工作室</button><button type="button" data-open="12">AURORA LOOM　極光琴</button><button type="button" data-open="13">FOCUS TIDE　專注時鐘</button><button type="button" data-open="14">DAYS UNTIL　倒數日</button><button type="button" data-open="15">BREATH LOOP　呼吸練習</button><button type="button" data-open="16">KANA DOJO　五十音練習</button><button type="button" data-open="17">SOUND SCAPE　聲景混音台</button></div>
+    <div id="lab-work-list" class="lab-list sr-only" role="group" aria-label="作品清單"><button type="button" data-open="0">AIOT LAB　國道車速預報 · AIoT 畢業專題</button><button type="button" data-open="1">FITTING LAB　穿搭試驗室</button><button type="button" data-open="2">CYBR FGHT　極限街頭對決</button><button type="button" data-open="3">RPS LIVE　線上猜拳對決</button><button type="button" data-open="4">WTHR TPE　台北天氣預報</button><button type="button" data-open="5">STCK PET　火柴人小鞭</button><button type="button" data-open="6">COMMON TABLE　聚餐助手</button><button type="button" data-open="7">RANK BOARD　格鬥遊戲排行榜</button><button type="button" data-open="8">LEARN LOG　學習歷程時間軸</button><button type="button" data-open="9">FRWY TWIN　國道即時數位孿生</button><button type="button" data-open="10">SHOT STUDIO　截圖工作台</button><button type="button" data-open="11">HUE STUDIO　配色工作室</button><button type="button" data-open="12">AURORA LOOM　極光琴</button><button type="button" data-open="13">FOCUS TIDE　專注時鐘</button><button type="button" data-open="14">DAYS UNTIL　倒數日</button><button type="button" data-open="15">BREATH LOOP　呼吸練習</button><button type="button" data-open="16">KANA DOJO　五十音練習</button><button type="button" data-open="17">SOUND SCAPE　聲景混音台</button><button type="button" data-open="18">PHOTO SQUEEZE　圖片壓縮</button></div>
 
     <aside class="lab-news" id="news" aria-label="Google 快訊：法說會（課程作業）" hidden>
         <p class="ln-head">Google 快訊・法說會（課程作業）</p>
@@ -470,6 +485,7 @@
             <a id="work-breath" href="breath.html"><img src="lab/img/poster-breath.jpg" alt="呼吸練習 海報" loading="lazy"><span>BREATH LOOP</span><b>呼吸練習</b></a>
             <a id="work-kana" href="kana.html"><img src="lab/img/poster-kana.jpg" alt="五十音練習 海報" loading="lazy"><span>KANA DOJO</span><b>五十音練習</b></a>
             <a id="work-sound" href="sound.html"><img src="lab/img/poster-sound.jpg" alt="聲景混音台 海報" loading="lazy"><span>SOUND SCAPE</span><b>聲景混音台</b></a>
+            <a id="work-squeeze" href="squeeze.html"><img src="lab/img/poster-squeeze.jpg" alt="圖片壓縮 海報" loading="lazy"><span>PHOTO SQUEEZE</span><b>圖片壓縮</b></a>
         </div>
         </section>
         <nav class="fb-actions fb-styles" aria-label="其他網站風格">
@@ -493,7 +509,7 @@
             off();
         } else {
             try {
-                const { initLab } = await import('./lab/lab.js?v=20261221j');
+                const { initLab } = await import('./lab/lab.js?v=20261221k');
                 if (!initLab()) off();
             } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
         }

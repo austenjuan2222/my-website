@@ -46,6 +46,10 @@
 
 - [聲景混音台](https://austenjuan2222.github.io/my-website/sound.html)：雨、遠雷、海浪、風、營火、溪流、鳥鳴、咖啡廳八種聲音以 Web Audio 即時合成（噪音＋濾波＋隨機排程事件），各自調音量；四組預設、15／30／60 分鐘定時淡出、`#m=` 分享混音。邏輯在 `lab/sound-core.js`，音訊與畫面在 `lab/sound.js`，測試：`node scripts/sound.test.mjs`。
 
+## 圖片壓縮
+
+- [圖片壓縮](https://austenjuan2222.github.io/my-website/squeeze.html)：拖曳／貼上／選檔放入多張照片，輸出 WebP／JPEG／PNG，可調畫質與長邊上限，每張可左右拖曳比較前後、顯示省下比例，單張或全部下載；依 EXIF 轉正並移除中繼資料，照片不上傳。邏輯在 `lab/squeeze-core.js`，畫面在 `lab/squeeze.js`，測試：`node scripts/squeeze.test.mjs`。
+
 ## 截圖工作台
 
 - [截圖工作台](https://austenjuan2222.github.io/my-website/shot.html)：貼上／拖放／選檔放入截圖，加背景、內距、圓角、陰影、瀏覽器外框與輸出比例（含 1200×630 分享縮圖）；標註有箭頭、方框、螢光筆、文字、編號步驟、馬賽克與裁切，可復原重做；輸出 PNG 下載、複製、分享，多張可用同一套樣式批次下載。額外功能：一張橫式＋一張直式會自動切成「桌機＋手機」雙機身同框。全部在瀏覽器處理、不上傳。邏輯在 `lab/shot-core.js`，畫面在 `lab/shot.js`，測試：`node --test scripts/shot.test.mjs`。
