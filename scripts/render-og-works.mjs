@@ -21,6 +21,7 @@ export const pages = [
   { id: 'focus', n: '14', code: 'FOCUS TIDE', title: '專注時鐘', img: 'lab/img/poster-focus.jpg' },
   { id: 'countdown', n: '15', code: 'DAYS UNTIL', title: '倒數日', img: 'lab/img/poster-countdown.jpg' },
   { id: 'breath', n: '16', code: 'BREATH LOOP', title: '呼吸練習', img: 'lab/img/poster-breath.jpg' },
+  { id: 'kana', n: '17', code: 'KANA DOJO', title: '五十音練習', img: 'lab/img/poster-kana.jpg' },
   { id: 'taiwan', n: '', code: 'TWN FLYOVER', title: '飛越真實台灣', img: 'lab/img/poster-taiwan.jpg' },
 ];
 const b = await chromium.launch();

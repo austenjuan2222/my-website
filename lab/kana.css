@@ -19,7 +19,7 @@ button{cursor:pointer;touch-action:manipulation}
 .bar nav a{font:12px var(--mono);letter-spacing:.06em;text-decoration:none;color:var(--muted);padding:12px 10px;transition:color .16s ease}
 @media (hover:hover) and (pointer:fine){.bar nav a:hover{color:var(--ink)}}
 
-.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 clamp(16px,3vw,36px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:18px 48px;align-items:start}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 clamp(16px,3vw,36px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:18px 48px;align-items:start;grid-template-rows:auto 1fr auto}
 .intro,.setup{grid-column:1}
 .dojo{grid-column:2;grid-row:1/span 2;position:sticky;top:18px}
 .chart-sec{grid-column:1/-1}
