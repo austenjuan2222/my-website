@@ -253,7 +253,7 @@ function draw(t) {
   const left = remainingSec(state, Date.now());
   const p = progress(state.totalSec, left);
   shown += (p - shown) * (reduced.matches ? 1 : 0.06);
-  const level = H * (0.97 - shown * 0.9);
+  const level = H * (0.9 - shown * 0.82);
   const time = reduced.matches ? 0 : t / 1000;
   const amp = (state.running ? 7 : 4.5) * dpr;
   g.clearRect(0, 0, W, H);
