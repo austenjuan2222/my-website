@@ -23,11 +23,11 @@ body.mt .flower-wrap::before{content:"BREATHE";position:absolute;left:50%;top:44
   font:400 calc(var(--F)*.34)/.86 "Rammetto One",sans-serif;letter-spacing:-.01em;white-space:nowrap;color:var(--mt-ground);pointer-events:none;z-index:0}
 body.mt .flower{z-index:1}
 /* 花瓣：三種抹茶色用 multiply 疊出深淺 */
-body.mt .flower i{mix-blend-mode:multiply;opacity:.62;box-shadow:none;
-  background:radial-gradient(circle at 50% 34%,var(--pc) 0,var(--pc) 42%,transparent 72%)}
-body.mt .flower i:nth-child(3n+1){--pc:#98A648}
-body.mt .flower i:nth-child(3n+2){--pc:#B4C08A}
-body.mt .flower i:nth-child(3n+3){--pc:#CCD5A3}
+body.mt .flower i{mix-blend-mode:multiply;opacity:.4;box-shadow:none;
+  background:radial-gradient(circle at 50% 30%,#fbfaf2 0,var(--pc) 34%,var(--pc) 46%,transparent 72%)}
+body.mt .flower i:nth-child(3n+1){--pc:#B4C08A}
+body.mt .flower i:nth-child(3n+2){--pc:#CCD5A3}
+body.mt .flower i:nth-child(3n+3){--pc:#d9dfb4}
 body.mt .cue{z-index:2}
 body.mt .cue b{font-weight:700;color:var(--ink);letter-spacing:.14em}
 body.mt .cue span{color:var(--muted)}
