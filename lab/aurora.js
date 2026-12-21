@@ -1,5 +1,5 @@
 // 極光琴：Canvas 2D 光弦＋粒子流場，Web Audio 即時合成
-import { SCALES, pitchAt, midiToHz, hueFor, loopDue, curl, capParticles } from './aurora-core.js';
+import { SCALES, pitchAt, midiToHz, hueFor, loopDue, curl, capParticles, encodeLoop, decodeLoop } from './aurora-core.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('sky'), ctx = canvas.getContext('2d');
@@ -185,8 +185,11 @@ canvas.addEventListener('pointerdown', (e) => {
   play(idx, e.offsetX, 1);
   if (e.pointerType === 'touch') navigator.vibrate?.(6);
 });
+let hoverIdx = -1;
+canvas.addEventListener('pointerleave', () => { hoverIdx = -1; });
 canvas.addEventListener('pointermove', (e) => {
   const p = pointers.get(e.pointerId);
+  if (e.pointerType === 'mouse') hoverIdx = idxAt(e.offsetY);
   if (!p) return;
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
   for (const ev of evs) {
@@ -218,6 +221,7 @@ function recordEvent(idx, x01) {
   loopEvents.push({ t, idx, x: x01, born: now() });
   if (loopEvents.length > 160) loopEvents.shift();
   clearBtn.disabled = false;
+  syncShare();
 }
 function setRecording(on) {
   wake();
@@ -230,7 +234,8 @@ function setRecording(on) {
 }
 recBtn.addEventListener('click', () => setRecording(!recording));
 clearBtn.addEventListener('click', () => {
-  loopEvents = []; clearBtn.disabled = true;
+  loopEvents = []; clearBtn.disabled = true; syncShare();
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   if (recording) setRecording(false);
   recBtn.classList.remove('looping'); recLabel.textContent = '錄循環';
   prog.style.strokeDashoffset = 94.25;
@@ -266,7 +271,7 @@ SCALES.forEach((m, i) => {
   b.addEventListener('click', () => setMood(i));
   moodsEl.append(b);
 });
-function setMood(i) {
+function setMood(i, quiet = false) {
   if (SCALES[i] === mood) return;
   mood = SCALES[i];
   [...moodsEl.children].forEach((b, k) => b.setAttribute('aria-checked', k === i));
@@ -276,7 +281,7 @@ function setMood(i) {
   makeStrings();
   if (ac) startPad();
   // 換情緒時掃一次弦
-  for (let k = 0; k < NOTES; k += 2) setTimeout(() => play(k, W * (0.2 + k / NOTES * 0.6), 0.45, true), k * 40);
+  if (!quiet) for (let k = 0; k < NOTES; k += 2) setTimeout(() => play(k, W * (0.2 + k / NOTES * 0.6), 0.45, true), k * 40);
 }
 
 // ---------- 聲音、存圖、提示 ----------
@@ -355,6 +360,38 @@ videoBtn.addEventListener('click', () => {
 });
 $('recstop').addEventListener('click', stopVideo);
 
+// 分享旋律：循環編進網址 #m=
+const shareBtn = $('share'), shareNote = $('share-note');
+function syncShare() {
+  shareBtn.disabled = !loopEvents.length;
+  shareNote.textContent = loopEvents.length ? `${loopEvents.length} 個音，朋友打開就會播` : '先錄一段循環再分享';
+}
+shareBtn.addEventListener('click', async () => {
+  menu(false);
+  const url = `${location.origin}${location.pathname}#m=${encodeLoop(SCALES.indexOf(mood), loopEvents)}`;
+  history.replaceState(null, '', url);
+  if (navigator.share) {
+    try { await navigator.share({ title: '極光琴', text: '聽聽我在極光琴彈的旋律', url }); return; }
+    catch (err) { if (err && err.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); say('連結已複製，貼給朋友吧'); }
+  catch { say('請複製網址列的連結分享'); }
+});
+function loadShared() {
+  const m = /[#&]m=([A-Za-z0-9_-]+)/.exec(location.hash);
+  const got = m && decodeLoop(m[1], SCALES.length);
+  if (!got || !got.events.length) return;
+  setMood(got.mood, true);
+  loopEvents = got.events.map((e) => ({ ...e, born: -1e9 }));
+  loopStart = now(); prevPhase = 0;
+  clearBtn.disabled = false; syncShare();
+  recBtn.classList.add('looping'); recLabel.textContent = '疊錄';
+  setAuto(false);
+  hero.querySelector('.kicker').textContent = 'A MELODY FOR YOU';
+  hero.querySelector('.lede').textContent = `有人在「${mood.name}」彈了一段 ${loopEvents.length} 個音的旋律給你，已經在畫面上重播。點一下畫面就聽得到聲音，也可以跟著一起彈。`;
+  hero.querySelector('.tap').lastChild.textContent = '點畫面聽聲音';
+}
+
 let toastTimer;
 function say(msg) {
   toast.textContent = msg; toast.classList.add('show');
@@ -394,7 +431,7 @@ function frame() {
     const ph = phaseNow();
     for (const ev of loopDue(loopEvents, prevPhase, ph, 1)) {
       if (t - ev.born < LOOP_LEN * 0.5) continue; // 剛錄的這一圈不要重複響
-      play(ev.idx, ev.x * W, 0.8, true);
+      play(Math.min(NOTES - 1, ev.idx), ev.x * W, 0.8, true);
     }
     prevPhase = ph;
     prog.style.strokeDashoffset = 94.25 * (1 - ph);
@@ -428,6 +465,7 @@ function frame() {
   for (const s of strings) {
     const y0 = stringY(s.i), hue = hueFor(s.i, mood, NOTES);
     s.ph += dt * 38; s.amp *= Math.pow(0.04, dt); s.glow *= Math.pow(0.12, dt);
+    if (s.i === hoverIdx && s.glow < 0.22) s.glow = 0.22;
     ctx.globalAlpha = 0.11 + 0.65 * s.glow;
     ctx.strokeStyle = `hsl(${hue},95%,${60 + 25 * s.glow}%)`;
     ctx.lineWidth = 1 + 1.5 * s.glow;
@@ -476,6 +514,7 @@ function frame() {
 
 makeStrings();
 resize();
+loadShared();
 addEventListener('resize', resize);
 autoNext = now() + 0.8;
 requestAnimationFrame(frame);

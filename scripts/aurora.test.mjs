@@ -35,3 +35,23 @@ for (let i = 0; i < 50; i++) {
 assert.equal(capParticles(100, 80), 20);
 assert.equal(capParticles(10, 80), 0);
 console.log('aurora ok');
+
+// 旋律分享連結：編碼後解碼要還原（t 量化到 1/64，x 量化到 1/16）
+import { encodeLoop, decodeLoop } from '../lab/aurora-core.js';
+const loop = [{ t: 0.03, idx: 4, x: 0.2 }, { t: 0.5, idx: 14, x: 0.93 }, { t: 0.9999, idx: 0, x: 0 }];
+const code = encodeLoop(2, loop);
+assert.match(code, /^[A-Za-z0-9_-]+$/, '網址安全字元');
+const back = decodeLoop(code);
+assert.equal(back.mood, 2);
+assert.equal(back.events.length, 3);
+for (let i = 0; i < 3; i++) {
+  assert.equal(back.events[i].idx, loop[i].idx);
+  assert.ok(Math.abs(back.events[i].t - loop[i].t) <= 1 / 64 || loop[i].t > 0.99, `t ${back.events[i].t}`);
+  assert.ok(back.events[i].t > 0 && back.events[i].t < 1);
+  assert.ok(Math.abs(back.events[i].x - loop[i].x) <= 1 / 16);
+}
+assert.equal(decodeLoop('!!!'), null, '亂碼回 null');
+assert.equal(decodeLoop(''), null);
+assert.equal(decodeLoop(encodeLoop(9, loop)), null, '情緒超界回 null');
+assert.ok(encodeLoop(0, Array.from({ length: 200 }, (_, i) => ({ t: i / 200, idx: i % 15, x: 0.5 }))).length < 700, '最多 160 個音，長度合理');
+console.log('aurora share ok');

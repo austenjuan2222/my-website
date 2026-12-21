@@ -53,3 +53,34 @@ export function curl(x, y, t, e = 0.01) {
 
 // 超過上限時要丟掉幾顆（最舊的）
 export const capParticles = (n, max) => Math.max(0, n - max);
+
+// 旋律分享：版本 1 位元組＋情緒 1 位元組＋每個音 2 位元組（t 6 bit、idx 5 bit、x 4 bit），base64url
+export function encodeLoop(mood, events) {
+  const list = events.slice(-160);
+  const bytes = new Uint8Array(2 + list.length * 2);
+  bytes[0] = 1; bytes[1] = mood;
+  list.forEach((e, i) => {
+    const t = Math.min(63, Math.max(0, Math.floor(e.t * 64)));
+    const idx = Math.min(31, Math.max(0, e.idx | 0));
+    const x = Math.min(15, Math.max(0, Math.round(e.x * 15)));
+    const v = (t << 9) | (idx << 4) | x;
+    bytes[2 + i * 2] = v >> 8; bytes[3 + i * 2] = v & 255;
+  });
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export function decodeLoop(code, moods = 4) {
+  if (!code || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
+  let raw;
+  try { raw = atob(code.replace(/-/g, '+').replace(/_/g, '/')); } catch { return null; }
+  if (raw.length < 2 || raw.charCodeAt(0) !== 1 || (raw.length - 2) % 2) return null;
+  const mood = raw.charCodeAt(1);
+  if (mood >= moods) return null;
+  const events = [];
+  for (let i = 2; i < raw.length; i += 2) {
+    const v = (raw.charCodeAt(i) << 8) | raw.charCodeAt(i + 1);
+    events.push({ t: ((v >> 9) + 0.5) / 64, idx: (v >> 4) & 31, x: (v & 15) / 15 });
+  }
+  return { mood, events };
+}
