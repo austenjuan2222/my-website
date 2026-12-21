@@ -30,7 +30,7 @@ function renderMembers(){
       control.input.setAttribute('aria-label',`第 ${index+1} 位 ${key==='name'?'暱稱':key==='budget'?'預算':key==='walk'?'步行上限':'不吃的料理'}`);
       control.input.addEventListener('input',()=>{member[key]=control.input.type==='number'?Number(control.input.value):control.input.value;if(key==='name')avatar.textContent=(control.input.value.trim()[0]||'?').toUpperCase();selected=-1;renderResults();});row.append(control.wrapper);
     }
-    const remove=el('button','移除');remove.type='button';remove.disabled=members.length===1;remove.setAttribute('aria-label',`移除第 ${index+1} 位`);remove.addEventListener('click',()=>{members.splice(index,1);selected=-1;renderMembers();renderResults();$('add-member').focus();});row.append(remove);return row;
+    const remove=el('button','×','ct-rm');remove.type='button';remove.title='移除';remove.disabled=members.length===1;remove.setAttribute('aria-label',`移除第 ${index+1} 位`);remove.addEventListener('click',()=>{members.splice(index,1);selected=-1;renderMembers();renderResults();$('add-member').focus();});row.append(remove);return row;
   }));
   $('add-member').disabled=members.length>=8;
 }
@@ -53,7 +53,7 @@ function renderResults(){
     const card=el('article',undefined,`result ${place.feasible?'good':'out'} ${index===selected?'selected':''}`);
     card.append(el('span',place.feasible?'大家都可以':'還沒達成共識','badge'),el('h3',place.name),el('p',`${place.type} · 每人約 ${place.cost} 元 · 步行 ${place.walk} 分鐘`),el('p',place.feasible?'符合每個人的預算、步行上限與料理偏好。':place.reasons.join('；')));
     const buttons=el('div',undefined,'buttons');const choose=el('button',index===selected?'已選定':'選這家');choose.type='button';choose.disabled=!place.feasible;choose.setAttribute('aria-label',`${index===selected?'已選定':'選這家'}：${place.name}`);choose.addEventListener('click',()=>{selected=index;renderResults();message(`已選定 ${place.name}。`);$('chosen').scrollIntoView({block:'nearest',behavior:'auto'});});
-    const remove=el('button','移除');remove.type='button';remove.setAttribute('aria-label',`移除${place.name}`);remove.addEventListener('click',()=>{places.splice(index,1);selected=-1;renderResults();$('pick').focus();});buttons.append(choose,remove);if(!place.demo)buttons.append(mapsLink(place));card.append(buttons);return card;
+    const remove=el('button','×','ct-rm');remove.type='button';remove.title='移除';remove.setAttribute('aria-label',`移除${place.name}`);remove.addEventListener('click',()=>{places.splice(index,1);selected=-1;renderResults();$('pick').focus();});buttons.append(choose,remove);if(!place.demo)buttons.append(mapsLink(place));card.append(buttons);return card;
   }));
   if(!count)$('results').prepend(el('p',places.length?'沒有共同選項。檢查排除原因，再討論預算、腳程或新增店家。':'先加入你們的口袋名單。','empty'));
   updateChosen();
@@ -65,7 +65,17 @@ $('candidate-form').addEventListener('submit',event=>{
   const name=$('candidate-name').value.trim(),type=$('candidate-type').value.trim();if(!name||!type)return;
   places.push({name,type,cost:Number($('candidate-cost').value),walk:Number($('candidate-walk').value)});selected=-1;renderResults();$('candidate-name').value='';message('已加入新的口袋名單。');
 });
-$('pick').addEventListener('click',()=>{const options=matches.map((p,i)=>p.feasible?i:-1).filter(i=>i>=0);if(!options.length)return;selected=options[Math.floor(Math.random()*options.length)];renderResults();message(`這次選 ${places[selected].name}，符合大家條件。`);});
+let spinning=false;
+$('pick').addEventListener('click',()=>{
+  const options=matches.map((p,i)=>p.feasible?i:-1).filter(i=>i>=0);if(!options.length||spinning)return;
+  const final=options[Math.floor(Math.random()*options.length)];
+  const done=()=>{spinning=false;$('pick').disabled=false;selected=final;renderResults();message(`這次選 ${places[selected].name}，符合大家條件。`);};
+  if(options.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches){done();return;}
+  spinning=true;$('pick').disabled=true;const chips=[...$('table-orbit').children];let step=0;const total=options.length*3+options.indexOf(final);
+  const tick=()=>{chips.forEach(c=>c.classList.remove('win','spin'));chips[options[step%options.length]]?.classList.add('spin');
+    if(step>=total){done();return;}step++;setTimeout(tick,70+step*step*1.6);};
+  tick();
+});
 $('share-plan').addEventListener('click',async()=>{
   if(!$('members-form').reportValidity())return;
   const data={v:1,members:members.map(m=>({...m,name:m.name.trim()})),places};
