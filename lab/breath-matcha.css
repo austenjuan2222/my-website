@@ -1,0 +1,67 @@
+@import url("https://fonts.googleapis.com/css2?family=Rammetto+One&family=Outfit:wght@500&family=DM+Sans:wght@400;500;700&display=swap");
+/* 呼吸練習：依 MotionSites「Stone Mill Matcha」（LEAF / STILL）prompt 的配方
+   米白舞台 #FAF6F3、淺米 #EFE6D6、抹茶綠 #98A648、深綠 #3C4732、墨綠 #1A2817、灰 #5E625A、淡抹茶 #CCD5A3／#B4C08A（multiply 疊色）；
+   Rammetto One 壓窄（scaleX .86、行高 .86）的大字放在主角後面，Outfit 500 logo、DM Sans 介面字；
+   墨綠膠囊按鈕＋細框圓鈕；載入時元素由下往上 26px、0.9s、每個間隔 0.08s。只換外觀，腳本不動。 */
+body.mt{color-scheme:light;--bg:#FAF6F3;--ink:#1A2817;--muted:#5E625A;--line:rgba(26,40,23,.12);
+  --mt-green:#98A648;--mt-deep:#3C4732;--mt-ground:#CCD5A3;--mt-word:#B4C08A;--mt-soft:#EFE6D6;--mt-pill:#F3F1EA;
+  font-family:"DM Sans",system-ui,"PingFang TC","Noto Sans TC",sans-serif;
+  background:radial-gradient(900px 520px at 50% 34%,#f1ecdc 0%,transparent 70%),var(--bg)}
+html:has(body.mt){background:#FAF6F3}
+body.mt :focus-visible{outline-color:var(--mt-deep)}
+
+body.mt .sky .g1{background:radial-gradient(closest-side,rgba(204,213,163,.55),rgba(152,166,72,.14) 60%,transparent);filter:blur(70px)}
+body.mt .sky .g2{background:rgba(239,230,214,.8)}
+
+body.mt .brand{font:500 17px Outfit,sans-serif;letter-spacing:.075em}
+body.mt .brand small{font:500 11px "DM Sans",sans-serif;letter-spacing:.06em;color:var(--muted)}
+body.mt .bar nav a{font:500 14px "DM Sans",sans-serif;letter-spacing:0;color:var(--muted)}
+body.mt .kicker{font:500 12px "DM Sans",sans-serif;letter-spacing:.2em;color:var(--mt-deep)}
+
+/* 花後面的壓窄大字 BREATHE（裝飾） */
+body.mt .flower-wrap::before{content:"BREATHE";position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scaleX(.86);
+  font:400 calc(var(--F)*.34)/.86 "Rammetto One",sans-serif;letter-spacing:-.01em;white-space:nowrap;color:var(--mt-ground);pointer-events:none;z-index:0}
+body.mt .flower{z-index:1}
+/* 花瓣：三種抹茶色用 multiply 疊出深淺 */
+body.mt .flower i{mix-blend-mode:multiply;opacity:.62;box-shadow:none;
+  background:radial-gradient(circle at 50% 34%,var(--pc) 0,var(--pc) 42%,transparent 72%)}
+body.mt .flower i:nth-child(3n+1){--pc:#98A648}
+body.mt .flower i:nth-child(3n+2){--pc:#B4C08A}
+body.mt .flower i:nth-child(3n+3){--pc:#CCD5A3}
+body.mt .cue{z-index:2}
+body.mt .cue b{font-weight:700;color:var(--ink);letter-spacing:.14em}
+body.mt .cue span{color:var(--muted)}
+
+body.mt .progress{background:rgba(26,40,23,.1)}
+body.mt .progress i{background:linear-gradient(90deg,var(--mt-green),var(--mt-deep))}
+
+/* 選項：米色膠囊底、選中的是墨綠膠囊 */
+body.mt .seg{background:var(--mt-soft);border-color:rgba(26,40,23,.06)}
+body.mt .seg button{color:var(--muted);font-weight:500}
+body.mt .seg button[aria-checked=true]{background:var(--ink);color:var(--mt-pill)}
+@media (hover:hover) and (pointer:fine){body.mt .seg button:not([aria-checked=true]):hover{color:var(--ink)}}
+body.mt .hint,body.mt .today{color:var(--muted)}
+body.mt .tog{background:transparent;border:1.4px solid var(--ink);color:var(--muted);font-weight:500}
+body.mt .tog[aria-pressed=true]{color:var(--ink)}
+
+/* 開始：墨綠膠囊（Shop now）＋按下回饋 */
+body.mt .start{background:var(--ink);color:var(--mt-pill);box-shadow:0 14px 30px -16px rgba(26,40,23,.55);border-radius:99px}
+body.mt .start b{font-weight:500;letter-spacing:.08em}
+@media (hover:hover) and (pointer:fine){body.mt .start:hover{background:#26391f}}
+body.mt .start[aria-pressed=true]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.4px var(--ink)}
+
+body.mt .how h2{font-weight:700;color:var(--ink)}
+body.mt .how ul{color:var(--muted)}
+body.mt .how b{color:var(--ink)}
+body.mt .foot{font-family:"DM Sans",sans-serif;color:var(--muted)}
+
+/* 載入：由下往上浮現 */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes mtRv{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  body.mt .stage>*{animation:mtRv .9s cubic-bezier(.22,.61,.36,1) both}
+  body.mt .stage>:nth-child(2){animation-delay:.08s}
+  body.mt .stage>:nth-child(3){animation-delay:.16s}
+  body.mt .stage>:nth-child(4){animation-delay:.24s}
+  body.mt .stage>:nth-child(n+5){animation-delay:.32s}
+}
+@media (prefers-reduced-motion:reduce){body.mt .flower i{opacity:calc(.3 + var(--o)*.4)}}
