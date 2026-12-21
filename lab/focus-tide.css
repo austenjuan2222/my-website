@@ -134,7 +134,7 @@ body.tw .tw-nav nav a{font:400 15px Inter,sans-serif;letter-spacing:-.005em;colo
 .tw-row .ch+.ic{margin-left:calc(var(--hfs) * .1984)}
 .tw-row .ic svg{width:100%;height:100%;display:block;shape-rendering:crispEdges}
 .tw-plane{position:absolute;left:0;top:0;width:calc(min(100vw / 1440, 100vh / 800) * 62);aspect-ratio:1;background-repeat:no-repeat;opacity:0;will-change:transform}
-.tw-cards{position:absolute;inset:0}
+.tw-cards{position:absolute;inset:0;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 98%);mask-image:linear-gradient(180deg,#000 72%,transparent 98%)}
 .tw-card{position:absolute;left:0;top:0;border-radius:calc(var(--cw) * .075px);background-size:200% 200%;background-color:#e7dcd6;box-shadow:0 calc(var(--cw) * .03px) calc(var(--cw) * .09px) rgba(31,36,48,.16),inset 0 0 0 1px rgba(255,255,255,.35);will-change:transform}
 
 /* 流程句：灰色粗字＋一張帆船小圖，逐字浮現 */
@@ -155,20 +155,20 @@ html.tw-js .tw-process.in .tw-pbtn{animation:twUp .5s cubic-bezier(.33,1,.68,1) 
 
 /* 計時區後面的黎明天空：從中間的圓角小窗長大，雲慢慢飄 */
 body.tw .stage{isolation:isolate}
-.tw-sky{position:absolute;z-index:-1;top:-40px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);clip-path:inset(var(--ky,30%) var(--kx,30%) round var(--kr,48px));overflow:hidden;pointer-events:none}
+.tw-sky{position:absolute;z-index:-1;top:-40px;bottom:0;left:50%;width:100vw;transform:translateX(-50%);clip-path:inset(var(--ky,30%) var(--kx,30%) round var(--kr,48px));overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 7%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 7%,#000 86%,transparent)}
 .tw-skyimg,.tw-sky video{position:absolute;left:-4%;top:-4%;width:108%;height:108%;object-fit:cover;background-size:cover;background-position:center}
 .tw-sky video{opacity:0;transition:opacity 1.2s ease}
 .tw-sky video.on{opacity:.78}
 .tw-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(241,236,234,.18),rgba(241,236,234,.42) 70%,rgba(241,236,234,.75))}
-body.tw.zen .tw-sky{clip-path:none}
+body.tw.zen .tw-sky{clip-path:none;-webkit-mask-image:none;mask-image:none}
 
 /* 說明區旁邊漂浮的拍立得相機 */
 body.tw .how{position:relative}
-.tw-cam{position:absolute;right:calc(-1 * min(26vw,330px));top:40px;width:min(19vw,260px);aspect-ratio:1.094;background-repeat:no-repeat;filter:drop-shadow(0 calc(min(19vw,260px) * .12) calc(min(19vw,260px) * .08) rgba(60,52,70,.22));will-change:transform}
-@media (max-width:1180px){.tw-cam{display:none}}
+.tw-cam{position:absolute;right:calc(60px - (100vw - 100%) / 2);top:40px;width:min(19vw,260px);aspect-ratio:1.094;background-repeat:no-repeat;filter:drop-shadow(0 calc(min(19vw,260px) * .12) calc(min(19vw,260px) * .08) rgba(60,52,70,.22));will-change:transform}
+@media (max-width:1360px){.tw-cam{display:none}}
 
 /* 黑色宣言：一整行字橫著捲，貼紙彈出來 */
-.tw-mani{position:relative;z-index:1;height:420vh;background:#12141B;margin-top:60px}
+.tw-mani{position:relative;z-index:1;height:360vh;background:#12141B;margin-top:60px}
 .tw-mstage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .tw-track{position:absolute;left:0;top:50%;display:flex;align-items:center;gap:calc(var(--mfs) * .32);white-space:nowrap;font:500 var(--mfs)/1.1 Inter,"Noto Sans TC",sans-serif;letter-spacing:-.03em;color:#fff;will-change:transform;transform:translate(6vw,-50%)}
 .tw-track .g{color:#6E7180}
