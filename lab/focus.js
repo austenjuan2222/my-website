@@ -143,7 +143,7 @@ function renderTime() {
     document.title = state.running ? `${txt} · ${PHASES[state.phase].short}｜專注時鐘` : '專注時鐘 | Meng-Jie';
   }
   const sub = state.running ? `${clock(state.endAt)} 結束${state.task && state.phase === 'focus' ? `・${state.task}` : ''}`
-    : left < state.totalSec - 0.5 ? '已暫停' : state.phase === 'focus' ? '按開始，水會慢慢漲滿' : '起來走走、喝口水';
+    : left < state.totalSec - 0.5 ? '已暫停' : state.phase === 'focus' ? '按開始，水會慢慢漲滿' : '起來走走，水會慢慢退';
   if (els.sub.textContent !== sub) els.sub.textContent = sub;
   return left;
 }
@@ -156,7 +156,7 @@ function renderStats() {
   $('stat-streak').textContent = streak(log);
   const max = Math.max(settings.focus * 4, ...week.map((d) => d.mins));
   const dows = '日一二三四五六';
-  els.week.innerHTML = week.map((d, i) => `<div class="day${d.mins ? ' has' : ''}${i === 6 ? ' today' : ''}"><div class="col">${d.mins ? `<span class="val">${d.mins}</span>` : ''}<div class="fill" style="height:${Math.max(3, (d.mins / max) * 100).toFixed(1)}%"></div></div><span class="lab">${i === 6 ? '今' : dows[d.dow]}</span></div>`).join('');
+  els.week.innerHTML = week.map((d, i) => `<div class="day${d.mins ? ' has' : ''}${i === 6 ? ' today' : ''}"><div class="col"><div class="fill" style="height:${Math.max(3, (d.mins / max) * 100).toFixed(1)}%">${d.mins ? `<span class="val">${d.mins}</span>` : ''}</div></div><span class="lab">${i === 6 ? '今' : dows[d.dow]}</span></div>`).join('');
   els.week.setAttribute('aria-label', '最近 7 天專注：' + week.map((d, i) => `${i === 6 ? '今天' : '週' + dows[d.dow]} ${d.mins} 分`).join('、'));
   const todays = log.filter((e) => e.phase === 'focus' && dayKey(e.at) === today.key).slice(-30).reverse();
   els.list.innerHTML = '';
@@ -252,7 +252,9 @@ function draw(t) {
   if (!colors || colors.phase !== state.phase) readColors();
   const left = remainingSec(state, Date.now());
   const p = progress(state.totalSec, left);
-  shown += (p - shown) * (reduced.matches ? 1 : 0.06);
+  // 專注時水漲滿，休息時水慢慢退：兩段接起來水位是連續的
+  const target = state.phase === 'focus' ? p : 1 - p;
+  shown += (target - shown) * (reduced.matches ? 1 : 0.06);
   const level = H * (0.9 - shown * 0.82);
   const time = reduced.matches ? 0 : t / 1000;
   const amp = (state.running ? 7 : 4.5) * dpr;
@@ -415,7 +417,7 @@ reduced.addEventListener?.('change', kick);
 // 重新整理或回來時：時間已到就結算一次（不響鈴），未到就接著跑
 if (state.running && remainingSec(state, Date.now()) <= 0) complete({ away: true });
 renderStatic(); renderTime(); renderStats();
-shown = progress(state.totalSec, remainingSec(state, Date.now()));
+shown = state.phase === 'focus' ? progress(state.totalSec, remainingSec(state, Date.now())) : 1 - progress(state.totalSec, remainingSec(state, Date.now()));
 setInterval(() => { tick(); if (reduced.matches) draw(0); }, 250);
 if (state.running) holdWake();
 resize(); kick(); if (reduced.matches) draw(0);
