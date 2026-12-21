@@ -1,0 +1,75 @@
+/* 聲景混音台：依 MotionSites「Quietpress」（安靜的黑膠廠牌）prompt 的配方
+   整片晴朗藍天當背景、Helvetica、白字；liquid-glass（rgba 白 .01＋blur＋上下亮的漸層細框，用 mask 挖空）；
+   白色 rounded-xl 主按鈕、blue-700 #1d4ed8 小方塊圖示（像 Now Playing 卡片）；
+   fade-up 0.7s cubic-bezier(.22,1,.36,1)，fill-mode 用 backwards，結束後不留 transform，毛玻璃才不會失效。只換外觀，腳本不動。 */
+body.qp{color-scheme:dark;--bg:#2a6bd8;--ink:#fff;--muted:rgba(255,255,255,.86);--line:rgba(255,255,255,.22);--card:rgba(12,34,92,.16);--qp-blue:#1d4ed8;
+  --qp-font:"Helvetica Neue",Helvetica,Arial,"PingFang TC","Noto Sans TC",sans-serif;font-family:var(--qp-font);background:#2a6bd8}
+html:has(body.qp){background:#2a6bd8}
+body.qp :focus-visible{outline-color:#fff}
+
+/* 天空：藍天漸層＋兩朵柔雲（原本的光暈變成雲） */
+body.qp .aura{background:linear-gradient(180deg,#1b55c6 0%,#2c72de 42%,#4b8fe8 78%,#6ea7ee 100%)}
+body.qp .aura i{filter:blur(70px);opacity:.42!important;background:#fff!important}
+body.qp .aura i:first-child{width:46vmax;height:18vmax;left:-6vmax;top:62vh}
+body.qp .aura i:last-child{width:40vmax;height:16vmax;right:-8vmax;bottom:auto;top:18vh}
+body.qp:not(.playing) .aura i{opacity:.3!important}
+
+body.qp .brand{font:400 16px/1 var(--qp-font);letter-spacing:-.01em}
+body.qp .brand small{font:400 11px var(--qp-font);letter-spacing:.04em;color:var(--muted)}
+body.qp .bar nav a{font:400 14px var(--qp-font);letter-spacing:0;color:rgba(255,255,255,.9)}
+@media (hover:hover) and (pointer:fine){body.qp .bar nav a:hover{color:#fff}}
+
+/* 標籤徽章＋大標 */
+body.qp .kicker{display:inline-block;font:400 13px var(--qp-font);letter-spacing:.02em;color:#fff;padding:6px 16px;border-radius:10px;background:rgba(255,255,255,.16)}
+body.qp .head h1{font-weight:400;letter-spacing:-.03em;line-height:1.1}
+body.qp .lede{color:rgba(255,255,255,.9)}
+
+/* liquid glass：共用在磁磚、選項、次要按鈕 */
+body.qp .tile,body.qp .chips button,body.qp .ghost{position:relative;background:rgba(255,255,255,.06);background-blend-mode:luminosity;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.12)}
+body.qp .tile::after,body.qp .chips button::after,body.qp .ghost::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.15) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.15) 80%,rgba(255,255,255,.45) 100%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+body.qp .chips button{color:rgba(255,255,255,.92);border-radius:12px}
+body.qp .chips button[aria-checked=true]{background:#fff;color:#111827;box-shadow:0 10px 24px -14px rgba(10,30,90,.6)}
+body.qp .chips button[aria-checked=true]::after{display:none}
+@media (hover:hover) and (pointer:fine){body.qp .chips button:not([aria-checked=true]):hover{color:#fff;background:rgba(255,255,255,.12)}}
+body.qp .chips .lab{color:var(--muted)}
+body.qp .ghost{color:#fff;border-radius:12px;transition:transform .2s ease}
+@media (hover:hover) and (pointer:fine){body.qp .ghost:hover{transform:scale(1.05);color:#fff}}
+body.qp .ghost:active,body.qp .chips button:active{transform:scale(.95)}
+
+/* 播放：白色 rounded-xl 按鈕＋blue-700 小方塊 */
+body.qp .play{height:58px;padding:0 26px 0 8px;border-radius:16px;background:#fff;color:#111827;box-shadow:0 18px 36px -18px rgba(10,30,90,.7);transition:transform .2s ease}
+body.qp .play svg{box-sizing:content-box;width:20px;height:20px;padding:11px;border-radius:12px;background:var(--qp-blue);fill:#fff}
+body.qp .play b{font-weight:400;letter-spacing:.02em}
+@media (hover:hover) and (pointer:fine){body.qp .play:hover{transform:scale(1.05)}}
+body.qp .play:active{transform:scale(.95)}
+body.qp .master,body.qp .status{color:var(--muted)}
+
+/* 磁磚：毛玻璃卡，開啟時圖示變成藍色小方塊 */
+body.qp .tile{border-radius:20px;background:rgba(12,34,92,.14)}
+body.qp .tile::before{opacity:calc(var(--v)*.55);background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.35),transparent 65%)}
+body.qp .tile.on{background:rgba(255,255,255,.12)}
+body.qp .tile .ico{border-radius:12px;background:rgba(255,255,255,.14);color:#fff}
+body.qp .tile.on .ico{background:var(--qp-blue);box-shadow:0 8px 18px -8px rgba(29,78,216,.9)}
+body.qp .tile h2{font-weight:400;letter-spacing:-.01em}
+body.qp .tile p,body.qp .tile .pct{color:var(--muted)}
+body.qp input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#fff calc(var(--p,0)*100%),rgba(255,255,255,.26) 0)}
+body.qp input[type=range]::-moz-range-track{background:rgba(255,255,255,.26)}
+body.qp input[type=range]::-moz-range-progress{background:#fff}
+body.qp input[type=range]::-webkit-slider-thumb{background:#fff;box-shadow:0 0 0 4px rgba(29,78,216,.85),0 2px 8px rgba(10,30,90,.5)}
+body.qp input[type=range]::-moz-range-thumb{background:#fff;box-shadow:0 0 0 4px rgba(29,78,216,.85),0 2px 8px rgba(10,30,90,.5)}
+body.qp .foot{color:var(--muted)}
+body.qp .toast{background:#fff;color:#111827}
+
+/* 進場：fade-up，backwards 不留 transform */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes qpUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  body.qp .head>div:first-child>*,body.qp .deck,body.qp .presets,body.qp .grid{animation:qpUp .7s cubic-bezier(.22,1,.36,1) backwards}
+  body.qp .head>div:first-child>:nth-child(1){animation-delay:.1s}
+  body.qp .head>div:first-child>:nth-child(2){animation-delay:.25s}
+  body.qp .head>div:first-child>:nth-child(3){animation-delay:.4s}
+  body.qp .deck{animation-delay:.55s}
+  body.qp .presets{animation-delay:.6s}
+  body.qp .grid{animation-delay:.75s}
+}
