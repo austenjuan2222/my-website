@@ -1,50 +1,138 @@
-/* 排行榜：參考 MotionSites Gridpulse 風格 */
-body.lbx{--f1-red:#E10600;--f1-dark:#8B0000;--gold:#EDB40B;--lbx-muted:rgba(255,255,255,.6);
-  font-family:"Albert Sans","Noto Sans TC",system-ui,sans-serif;background:#0a0e1c}
+/* 排行榜：參考 MotionSites Gridpulse 風格（三支手機並排、超大數字、速度掃入） */
+body.lbx{--red:#E10600;--red-dk:#8B0000;--red-bk:#1a0000;--gold:#EDB40B;--lbx-muted:rgba(255,255,255,.6);--ease:cubic-bezier(.16,1,.3,1);
+  --pw:clamp(200px,75vw,340px);
+  --screen:radial-gradient(120% 55% at 50% -6%,rgba(225,6,0,.38),transparent 62%),radial-gradient(90% 50% at 110% 104%,rgba(139,0,0,.42),transparent 70%),
+    repeating-linear-gradient(118deg,transparent 0 22px,rgba(255,255,255,.025) 22px 23px),linear-gradient(165deg,#191b26 0%,#0d1020 55%,#0a0e1c 100%);
+  --mc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 28'%3E%3Ctext x='0' y='23' font-family='Albert Sans,Arial,sans-serif' font-weight='800' font-size='26' fill='%23fff' letter-spacing='-1'%3EMC%3C/text%3E%3Crect x='44' y='19' width='14' height='4' fill='%23E10600'/%3E%3C/svg%3E");
+  --who:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E");
+  --bars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Crect x='1.5' y='2' width='21' height='2' rx='1' fill='%23fff'/%3E%3Crect x='12.5' y='8' width='10' height='2' rx='1' fill='%23fff'/%3E%3C/svg%3E");
+  font-family:"Albert Sans","Noto Sans TC",system-ui,sans-serif;background:#0a0e1c;color:#fff}
+/* 背景：深色＋紅光，斜向速度線慢慢流動 */
 body.lbx::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:radial-gradient(70% 50% at 50% -8%,rgba(225,6,0,.32),transparent 70%),radial-gradient(50% 40% at 100% 100%,rgba(139,0,0,.22),transparent 70%)}
-body.lbx .eyebrow{color:var(--gold);letter-spacing:.24em;font-weight:700}
-body.lbx .hero h1{font-family:"Albert Sans","Noto Sans TC",sans-serif;font-weight:600;font-size:clamp(36px,7vw,60px);letter-spacing:-.05em;line-height:.95;
-  background:none;color:#fff;-webkit-text-fill-color:#fff}
-body.lbx .hero p{color:var(--lbx-muted)}
-body.lbx .lb-panel{background:rgba(20,20,30,.8);border:1px solid rgba(255,255,255,.1);border-radius:24px;
-  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
-body.lbx .gbtn-primary{background:var(--f1-red);border-color:var(--f1-red);color:#fff;box-shadow:0 10px 26px -12px rgba(225,6,0,.8)}
+  background:radial-gradient(60% 45% at 50% -10%,rgba(225,6,0,.30),transparent 70%),radial-gradient(45% 40% at 100% 100%,rgba(139,0,0,.25),transparent 70%),
+    repeating-linear-gradient(118deg,transparent 0 46px,rgba(255,255,255,.03) 46px 47px);
+  background-size:auto,auto,260px 260px;animation:lbx-streak 14s linear infinite}
+body.lbx::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(0,0,0,.35)}
+@keyframes lbx-streak{to{background-position:0 0,0 0,260px 0}}
 
-/* 頒獎台 */
-body.lbx .podium{background:radial-gradient(70% 80% at 50% 0%,rgba(225,6,0,.18),transparent 70%);padding-top:30px}
+/* 頂欄 */
+body.lbx .shell{max-width:none;width:100%;align-items:center;gap:28px}
+body.lbx .gbar{width:min(1180px,100%);animation:lbx-down .7s var(--ease) .1s both}
+body.lbx .gbtn-primary{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 10px 26px -12px rgba(225,6,0,.8)}
+body.lbx .gbtn-primary:hover{background:#ff1a12}
+
+/* ── 手機外框：三支並排 ── */
+body.lbx .hero,body.lbx .podium,body.lbx .rows{position:relative;container-type:inline-size;width:var(--pw);aspect-ratio:390/844;flex:none;margin:0;
+  border:clamp(6px,1vw,12px) solid #000;border-radius:clamp(30px,4vw,54px);overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.15),0 30px 60px -18px rgba(0,0,0,.75);
+  background:var(--mc) left calc(var(--pw) * .06) top calc(var(--pw) * .085)/calc(var(--pw) * .15) auto no-repeat,
+    var(--who) right calc(var(--pw) * .085) top calc(var(--pw) * .09)/calc(var(--pw) * .06) no-repeat,
+    linear-gradient(#fff,#fff) right calc(var(--pw) * .045) top calc(var(--pw) * .05)/calc(var(--pw) * .135) calc(var(--pw) * .135) no-repeat,
+    var(--bars) right calc(var(--pw) * .222) top calc(var(--pw) * .1)/calc(var(--pw) * .062) auto no-repeat,
+    linear-gradient(rgba(255,255,255,.15),rgba(255,255,255,.15)) right calc(var(--pw) * .18) top calc(var(--pw) * .05)/calc(var(--pw) * .135) calc(var(--pw) * .135) no-repeat,
+    var(--screen);
+  animation:lbx-up .9s var(--ease) both}
+/* 動態島 */
+body.lbx .hero::before,body.lbx .podium::before,body.lbx .rows::before{content:"";position:absolute;z-index:5;top:3%;left:50%;width:30%;height:4%;
+  transform:translateX(-50%);border-radius:999px;background:#000}
+
+/* 手機一：標題＋大字速度掃入 */
+body.lbx .hero{display:flex;flex-direction:column;gap:0;padding:calc(var(--pw) * .25) 5.5cqi 0;animation-delay:.3s}
+body.lbx .eyebrow{display:flex;align-items:center;gap:2cqi;margin:0;font:400 4.1cqi/1.3 "Albert Sans","Noto Sans TC",sans-serif !important;
+  letter-spacing:0 !important;text-transform:none;color:var(--lbx-muted) !important;animation:lbx-up .9s var(--ease) .6s both}
+body.lbx .eyebrow::after{content:"";width:5.5cqi;height:3.7cqi;border-radius:2px;background:linear-gradient(180deg,var(--red) 0 50%,#fff 50%)}
+body.lbx .hero h1{margin:1.5cqi 0 0;font:400 12cqi/.95 "Albert Sans","Noto Sans TC",sans-serif;letter-spacing:-.05em;color:#fff;
+  background:none;-webkit-text-fill-color:#fff;animation:lbx-up .9s var(--ease) .7s both}
+body.lbx .hero h1::after{content:"";display:block;width:34%;height:3px;margin-top:4cqi;background:var(--red);transform-origin:0 50%;animation:lbx-race 1s var(--ease) 1.1s both}
+body.lbx .hero p{margin-top:4cqi;font:400 3.9cqi/1.55 "Albert Sans","Noto Sans TC",sans-serif;color:var(--lbx-muted);animation:lbx-fade .8s ease-out 1s both}
+body.lbx .hero::after{content:"Cyber\AFighter";white-space:pre;position:absolute;left:5.5cqi;right:5.5cqi;bottom:6cqi;z-index:2;
+  font:600 17cqi/.82 "Albert Sans",sans-serif;letter-spacing:-.05em;color:#fff;
+  background:linear-gradient(180deg,#fff 0%,#fff 55%,rgba(255,255,255,.55));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:lbx-speed .8s var(--ease) 1.3s both}
+
+/* #card：兩支手機（前三名、第 4–10 名） */
+body.lbx #card{display:flex;flex-direction:column;align-items:center;gap:50px;width:auto;min-width:0}
+body.lbx .lb-panel{display:contents}
+
+/* 手機二：前三名分數（由下往上數到冠軍，冠軍金色） */
+body.lbx .podium{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:3cqi;padding:0 5.5cqi 7cqi;animation-delay:.5s}
+body.lbx .podium>.pd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 2cqi;text-align:left;
+  animation:lbx-up .9s var(--ease) both;animation-delay:calc(.9s + var(--o,0) * .2s)}
+body.lbx .pd-3{order:1;--o:0}body.lbx .pd-2{order:2;--o:1}body.lbx .pd-1{order:3;--o:2}
+body.lbx .podium::after{content:"Season Points";position:absolute;top:calc(var(--pw) * .27);left:5.5cqi;z-index:2;display:flex;align-items:center;gap:2cqi;
+  font:400 4.1cqi/1.3 "Albert Sans",sans-serif;color:var(--lbx-muted);animation:lbx-up .9s var(--ease) .8s both}
 body.lbx .pd-medal{display:none}
-body.lbx .pd-name{font-weight:600;font-size:15px;letter-spacing:-.02em;color:#fff}
-body.lbx .pd-score{font-weight:600;font-size:34px;line-height:.8;letter-spacing:-.06em;padding-bottom:4px;
-  background:linear-gradient(to bottom,#fff 0%,rgba(255,255,255,.4) 70%,rgba(255,255,255,.15) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-body.lbx .pd-1 .pd-score{font-size:clamp(44px,9vw,64px);background:none;color:var(--gold);-webkit-text-fill-color:var(--gold);text-shadow:0 0 30px rgba(237,180,11,.35)}
-body.lbx .pd-block{font-size:clamp(54px,9vw,80px);font-weight:600;letter-spacing:-.08em;line-height:.8;padding-top:14px;border:0;border-radius:18px 18px 0 0;
-  background-clip:padding-box;color:transparent;-webkit-text-fill-color:transparent;position:relative}
-body.lbx .pd-block::before{content:attr(data-rank);position:absolute;left:0;right:0;top:14px;text-align:center;
+body.lbx .pd-name{grid-column:1/-1;max-width:100%;padding:0;font:400 3.6cqi/1.3 "Albert Sans","Noto Sans TC",sans-serif;color:var(--lbx-muted);text-align:left}
+body.lbx .pd-score{grid-column:1;font:600 24cqi/.78 "Albert Sans",sans-serif;letter-spacing:-.06em;padding-bottom:1cqi;white-space:nowrap;font-variant-numeric:tabular-nums;
   background:linear-gradient(to bottom,#fff 0%,rgba(255,255,255,.4) 50%,transparent 85%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-body.lbx .pd-1 .pd-block{height:150px;background:linear-gradient(160deg,#1a0000 0%,var(--f1-dark) 40%,var(--f1-red) 100%);box-shadow:0 -18px 50px -20px rgba(225,6,0,.7)}
-body.lbx .pd-2 .pd-block{height:108px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03))}
-body.lbx .pd-3 .pd-block{height:80px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02))}
-body.lbx .pd-2 .pd-score,body.lbx .pd-3 .pd-score{color:transparent}
+body.lbx .pd-1 .pd-score{background:none;color:var(--gold);-webkit-text-fill-color:var(--gold);text-shadow:0 0 30px rgba(237,180,11,.3)}
+body.lbx .pd-block{grid-column:2;grid-row:2;width:auto;height:auto !important;margin:0 0 2cqi;padding:0;border:0;border-radius:0;background:none !important;box-shadow:none !important;
+  font:600 5cqi/1 "Albert Sans",sans-serif;color:rgba(255,255,255,.35)}
+body.lbx .pd-block::before{content:"P"}
+body.lbx .pd-1 .pd-block{color:var(--gold)}
+body.lbx .pd-ph{opacity:.4}
 
-/* 4–10 名 */
-body.lbx .rows{border-top-color:rgba(255,255,255,.1)}
-body.lbx .row{border-bottom-color:rgba(255,255,255,.07);padding:14px 20px}
-body.lbx .row-rank{width:auto;height:auto;background:none;border:0;font-size:26px;font-weight:600;letter-spacing:-.06em;line-height:.8;
-  background:linear-gradient(to bottom,#fff 0%,rgba(255,255,255,.35) 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
-body.lbx .row-name{font-weight:500;letter-spacing:-.01em}
-body.lbx .row-score{font-weight:600;font-size:20px;letter-spacing:-.04em;color:#fff}
-@media (hover:hover) and (pointer:fine){body.lbx .row:hover{background:rgba(225,6,0,.08)}body.lbx .row:hover .row-score{color:var(--gold)}}
-body.lbx .foot{color:rgba(255,255,255,.45)}
-
-/* speed reveal：名字斜切＋模糊滑入 */
-@media (prefers-reduced-motion:no-preference){
-  @keyframes speedReveal{0%{opacity:0;transform:translateX(-60%) skewX(-8deg);filter:blur(8px)}60%{opacity:1;transform:translateX(4%) skewX(-2deg);filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
-  body.lbx .pd-name,body.lbx .row-name{animation:speedReveal .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.15s + var(--i,0) * 70ms)}
-  body.lbx .row-name{display:block}
+/* 手機三：第 4–10 名，一張張深色玻璃卡 */
+body.lbx .rows{list-style:none;display:grid;grid-template-columns:1fr 1fr;align-content:end;gap:2.6cqi;margin:0;padding:calc(var(--pw) * .5) 3.5cqi 3.5cqi;
+  border-top:clamp(6px,1vw,12px) solid #000;animation-delay:.7s}
+body.lbx .rows::after{content:"Grid\A Top 10";white-space:pre;position:absolute;top:calc(var(--pw) * .26);left:5.5cqi;z-index:2;
+  font:400 13cqi/.83 "Albert Sans",sans-serif;letter-spacing:-.08em;color:#fff;animation:lbx-up .9s var(--ease) 1s both}
+body.lbx .row{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:1.5cqi;min-height:24cqi;padding:3cqi 3.2cqi;border:1px solid rgba(255,255,255,.1);
+  border-radius:4cqi;background:rgba(20,20,30,.8);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  transition:transform .45s var(--ease),border-color .3s ease,box-shadow .3s ease;animation:lbx-up .8s var(--ease) both;animation-delay:calc(1.1s + (var(--i,3) - 3) * .09s)}
+body.lbx .row:last-child:nth-child(odd){grid-column:1/-1}
+body.lbx .row-rank{position:absolute;top:3cqi;right:3.2cqi;width:auto;height:auto;border:0;border-radius:0;background:none;
+  font:600 4.4cqi/1 "Albert Sans",sans-serif;color:var(--gold);-webkit-text-fill-color:var(--gold)}
+body.lbx .row-rank::before{content:"P"}
+body.lbx .row-name{display:block;padding-right:8cqi;font:400 3.4cqi/1.3 "Albert Sans","Noto Sans TC",sans-serif;color:var(--lbx-muted)}
+body.lbx .row-score{font:600 10cqi/.79 "Albert Sans",sans-serif;letter-spacing:-.06em;color:#fff;white-space:nowrap;
+  background:linear-gradient(to bottom,#fff 0%,rgba(255,255,255,.55) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media (hover:hover) and (pointer:fine){
+  body.lbx .row:hover{transform:translateY(-4px);border-color:rgba(225,6,0,.6);box-shadow:0 12px 30px -14px rgba(225,6,0,.7)}
+  body.lbx .row:hover .row-score{-webkit-text-fill-color:var(--gold)}
+  body.lbx .hero:hover,body.lbx .podium:hover,body.lbx .rows:hover{box-shadow:0 0 0 1px rgba(255,255,255,.28),0 36px 70px -18px rgba(225,6,0,.35)}
 }
-@media (max-width:600px){
-  body.lbx .pd-score{font-size:26px} body.lbx .pd-1 .pd-score{font-size:40px}
-  body.lbx .pd-1 .pd-block{height:118px} body.lbx .pd-2 .pd-block{height:86px} body.lbx .pd-3 .pd-block{height:64px}
-  body.lbx .row-rank{font-size:22px}
+
+/* 載入骨架、沒有資料、連不上 */
+body.lbx .sk-pd .pd-name,body.lbx .sk-pd .pd-score,body.lbx .sk-row .row-name,body.lbx .sk-row .row-score{height:auto;min-height:1em;background:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 70%);
+  background-size:220% 100%;-webkit-text-fill-color:transparent;border-radius:8px}
+body.lbx .sk-pd .pd-score{height:18cqi;width:70%}
+body.lbx .sk-row .row-score{height:8cqi;width:60%}
+body.lbx .sk-row .row-rank::before,body.lbx .sk-pd .pd-block::before{content:none}
+body.lbx .state{grid-column:1/-1;width:min(560px,100%);padding:6px 20px 30px;border-radius:28px;background:rgba(20,20,30,.8);border:1px solid rgba(255,255,255,.1);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);animation:lbx-up .9s var(--ease) .3s both}
+body.lbx .state .podium{width:100%;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;background:none;padding:20px 0 0;flex-direction:row;align-items:end;animation:none}
+body.lbx .state .podium::before,body.lbx .state .podium::after{display:none}
+body.lbx .state .pd{display:flex;flex-direction:column;align-items:center;flex:1}
+body.lbx .state .pd-block{height:60px !important;width:100%;background:repeating-linear-gradient(135deg,rgba(225,6,0,.16) 0 6px,rgba(225,6,0,.04) 6px 12px) !important}
+body.lbx .state .pd-1 .pd-block{height:90px !important}
+body.lbx .state .pd-block::before{content:none}
+body.lbx .state h2{font-family:"Albert Sans","Noto Sans TC",sans-serif;color:#fff}
+body.lbx .state.err h2{color:#ff6b5e}
+body.lbx .foot{color:rgba(255,255,255,.45);animation:lbx-fade .8s ease-out 1.6s both}
+
+/* 桌機：三支手機排成一列，中間那支往下沉一點 */
+@media (min-width:768px){
+  body.lbx{--pw:min(25vw,42vh)}
+  body.lbx .shell{display:grid;grid-template-columns:repeat(3,var(--pw));justify-content:center;column-gap:2vw;row-gap:28px;align-items:end;
+    grid-template-areas:"bar bar bar" "p1 card card" "foot foot foot"}
+  body.lbx .gbar{grid-area:bar;justify-self:center}
+  body.lbx .hero{grid-area:p1}
+  body.lbx #card{grid-area:card;display:grid;grid-template-columns:repeat(2,var(--pw));column-gap:2vw;align-items:end}
+  body.lbx #card .podium:not(.state .podium){margin-bottom:-24px}
+  body.lbx .foot{grid-area:foot;margin-top:24px}
+}
+@media (min-width:1280px){body.lbx{--pw:min(28vw,48vh,430px)}}
+
+/* ── 關鍵影格 ── */
+@keyframes lbx-up{from{opacity:0;transform:translateY(30px)}}
+@keyframes lbx-down{from{opacity:0;transform:translateY(-20px)}}
+@keyframes lbx-fade{from{opacity:0}}
+@keyframes lbx-race{0%{transform:scaleX(0)}70%{transform:scaleX(1.1)}100%{transform:scaleX(1)}}
+@keyframes lbx-speed{0%{opacity:0;transform:translateX(-100%) skewX(-8deg);filter:blur(8px)}60%{opacity:1;transform:translateX(4%) skewX(-2deg);filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
+@media (prefers-reduced-motion:no-preference){
+  body.lbx .pd-name,body.lbx .row-name{animation:lbx-speed .8s var(--ease) both;animation-delay:calc(1.2s + var(--i,0) * 90ms)}
+}
+@media (prefers-reduced-motion:reduce){
+  body.lbx *,body.lbx *::before,body.lbx *::after,body.lbx::before{animation:none !important;transition:none !important}
 }
