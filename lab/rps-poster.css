@@ -13,7 +13,7 @@ body.fight .intro{padding-top:30px}
 body.fight .intro .eyebrow{font-family:"Anton","Noto Sans TC",sans-serif !important;letter-spacing:.32em !important;color:var(--red) !important;font-size:13px !important}
 body.fight .intro h1{font-family:"Anton","Noto Sans TC",sans-serif;font-weight:900;font-size:clamp(52px,15vw,84px);line-height:.95;letter-spacing:.02em;
   background:none;color:var(--paper);-webkit-text-fill-color:var(--paper);text-shadow:none}
-body.fight .intro .sub{color:#bdb4a5}
+body.fight .intro .sub{color:#bdb4a5;margin-top:16px}
 body.fight .arena::before{background:none}
 body.fight .arena::after{height:2px;background:var(--red);left:20%;right:20%}
 body.fight .arena .h{border-radius:4px;background:var(--paper) var(--grain);border:2px solid var(--ink-k);box-shadow:6px 6px 0 var(--red);filter:none}
@@ -32,8 +32,9 @@ body.fight .code-input:focus{border-color:var(--red);box-shadow:4px 4px 0 var(--
 body.fight .divider{color:var(--k-muted)}
 body.fight .divider::before,body.fight .divider::after{background:var(--ink-k);height:2px}
 body.fight .btn{border-radius:2px;font-weight:800;letter-spacing:.12em}
-body.fight .btn-primary{background:var(--ink-k);color:var(--paper);box-shadow:4px 4px 0 var(--red)}
-body.fight .btn-primary:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--red)}
+body.fight .btn-primary{background:var(--ink-k) !important;color:var(--paper) !important;box-shadow:4px 4px 0 var(--red) !important}
+@media (hover:hover) and (pointer:fine){body.fight .btn-primary:not(:disabled):hover{background:#2a2a2a !important}}
+body.fight .btn-primary:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--red) !important}
 body.fight .btn-outline{background:transparent;border:2px solid var(--ink-k);color:var(--ink-k)}
 @media (hover:hover) and (pointer:fine){body.fight .btn-outline:not(:disabled):hover{background:var(--ink-k);color:var(--paper)}}
 body.fight .msg{color:#c4160a}
