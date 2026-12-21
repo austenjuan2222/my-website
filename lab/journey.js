@@ -54,6 +54,30 @@
     }), { threshold: 0.4 });
     steps.forEach((s) => io.observe(s));
   } else steps.forEach((s) => s.classList.add('seen'));
+  // 時間軸：目前週與已走過的週；英雄區進度
+  const setActive = (idx) => steps.forEach((s, k) => { s.classList.toggle('active', k === idx); s.classList.toggle('done', k < idx); });
+  setActive(0);
+  if ('IntersectionObserver' in window) {
+    const vis = new Set();
+    const io2 = new IntersectionObserver((es) => {
+      es.forEach((en) => { const k = steps.indexOf(en.target); if (en.isIntersecting) vis.add(k); else vis.delete(k); });
+      if (vis.size) setActive(Math.min(...vis));
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    steps.forEach((s) => io2.observe(s));
+  }
+  const prog = document.getElementById('prog');
+  if (prog) {
+    const weeks = steps.filter((s) => !s.classList.contains('final'));
+    const hrefs = new Set();
+    weeks.forEach((s) => s.querySelectorAll('.actions a').forEach((a) => hrefs.add(a.getAttribute('href').split('#')[0])));
+    prog.textContent = '';
+    const segs = document.createElement('span'); segs.className = 'segs'; segs.setAttribute('aria-hidden', 'true');
+    weeks.forEach(() => segs.appendChild(document.createElement('i')));
+    const txt = document.createElement('span');
+    txt.textContent = weeks.length + ' 週 · 已完成 ' + hrefs.size + ' 項作品';
+    prog.append(segs, txt);
+    requestAnimationFrame(() => [...segs.children].forEach((el, k) => setTimeout(() => el.classList.add('on'), matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : k * 50)));
+  }
   steps[0].classList.add('cur');
   count.textContent = '1 / ' + steps.length;
 })();
