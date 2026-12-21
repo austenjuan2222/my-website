@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>倒數日 | Meng-Jie</title><meta content="把期待的日子做成會跳動的倒數卡：天、時、分、秒即時倒數，六種漸層主題，每年重複的生日紀念日，一鍵分享連結或存成手機桌布。" name="description"/><meta content="倒數日 | Meng-Jie" property="og:title"/><meta content="把期待的日子做成會跳動的倒數卡，分享連結或存成手機桌布。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-countdown.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/countdown.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/countdown.css?v=20261221a" rel="stylesheet"/>
+    <!-- Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-ZSVL2PNT60');
+    </script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1530">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "倒數日",
+  "description": "把期待的日子做成會跳動的倒數卡，分享連結或存成手機桌布。",
+  "url": "https://austenjuan2222.github.io/my-website/countdown.html",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any (Web browser)",
+  "inLanguage": "zh-Hant",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+  "author": { "@type": "Person", "name": "阮孟杰", "url": "https://austenjuan2222.github.io/my-website/" }
+}
+</script>
+</head>
+<body data-theme="aurora">
+<a class="skip" href="#hero">跳至倒數</a>
+<div class="mesh" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="grain"></i></div>
+
+<header class="bar">
+  <a class="brand" href="./">MJ <small>/ EXPERIMENTS HUB</small></a>
+  <nav aria-label="頁面導覽"><a href="#rail">我的倒數</a><a href="index.html#works">所有作品</a></nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero" tabindex="-1" aria-labelledby="ev-name">
+    <p class="kicker" id="kicker">DAYS UNTIL</p>
+    <h1 id="ev-name">倒數日</h1>
+    <p class="when" id="ev-when"></p>
+    <div class="clock" id="clock" role="timer" aria-live="off">
+      <div class="unit u-days"><div class="num" data-k="days"><span>0</span></div><small>天</small></div>
+      <div class="unit"><div class="num" data-k="hours"><span>00</span></div><small>時</small></div>
+      <div class="unit"><div class="num" data-k="minutes"><span>00</span></div><small>分</small></div>
+      <div class="unit"><div class="num" data-k="seconds"><span>00</span></div><small>秒</small></div>
+    </div>
+    <p class="sr" id="sr-left" aria-live="polite"></p>
+    <div class="meter" id="meter" hidden>
+      <div class="track"><i id="meter-fill"></i></div>
+      <span id="meter-text"></span>
+    </div>
+    <div class="actions">
+      <button type="button" class="pill solid" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><b>複製分享連結</b></button>
+      <button type="button" class="pill" id="save-img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><b>存成桌布</b></button>
+      <button type="button" class="pill" id="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><b>編輯</b></button>
+      <button type="button" class="pill accent" id="adopt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>加到我的倒數</b></button>
+    </div>
+  </section>
+
+  <section class="rail-wrap" id="rail" aria-labelledby="rail-title">
+    <div class="rail-head"><h2 id="rail-title">我的倒數</h2><span id="rail-count"></span></div>
+    <ul class="rail" id="rail-list"></ul>
+  </section>
+</main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <form method="dialog" id="form" novalidate>
+    <h2 id="sheet-title">新增倒數</h2>
+    <label class="field"><span>名稱</span><input id="f-name" maxlength="30" placeholder="例如：畢業典禮、日本旅行、生日" required autocomplete="off"></label>
+    <div class="two">
+      <label class="field"><span>日期</span><input id="f-date" type="date" required></label>
+      <label class="field"><span>時間（可不填）</span><input id="f-time" type="time"></label>
+    </div>
+    <label class="switch"><input type="checkbox" id="f-yearly"><i aria-hidden="true"></i><span>每年重複（生日、紀念日）</span></label>
+    <fieldset class="themes" id="f-themes"><legend>主題</legend></fieldset>
+    <p class="err" id="f-err" role="alert"></p>
+    <div class="sheet-actions">
+      <button type="button" class="text danger" id="f-delete" hidden>刪除</button>
+      <span class="grow"></span>
+      <button type="button" class="pill ghost" id="f-cancel">取消</button>
+      <button type="submit" class="pill solid" id="f-save">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<section class="how" aria-labelledby="how-title">
+  <p class="kicker">HOW IT WORKS</p>
+  <h2 id="how-title">怎麼用</h2>
+  <ul>
+    <li><b>新增</b>：按「＋」填名稱和日期，挑一個顏色。生日、紀念日勾「每年重複」，過了會自動算明年。</li>
+    <li><b>分享</b>：「複製分享連結」會把這個倒數放進網址，朋友打開就看到同一張卡，也能加到自己的清單。</li>
+    <li><b>桌布</b>：「存成桌布」輸出 1080×1920 的直式圖，剛好當手機鎖定畫面。</li>
+    <li>倒數清單只存在你這台裝置的瀏覽器，不會上傳。</li>
+  </ul>
+</section>
+<footer class="foot"><a href="./">← 回作品實驗室</a><span>© <span data-year>2026</span> 阮孟杰</span></footer>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script>document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });</script>
+<script type="module" src="lab/countdown.js?v=20261221a"></script>
+</body></html>
