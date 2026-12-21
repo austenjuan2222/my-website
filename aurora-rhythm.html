@@ -1,65 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>REDRED 節奏遊戲｜極光琴</title>
-  <meta name="description" content="跟著下落音符玩 CORTIS〈REDRED〉五軌節奏譜，支援鍵盤、觸控與純節拍練習。">
-  <link rel="icon" href="favicon.png">
-  <link rel="stylesheet" href="lab/aurora.css?v=20261221c">
-  <link rel="stylesheet" href="lab/aurora-rhythm.css">
-  <script type="module" src="lab/aurora-rhythm.js"></script>
-</head>
-<body class="rhythm-page">
-  <header class="rhythm-nav"><a href="aurora.html">← 極光琴</a><a href="index.html#works">所有作品</a></header>
-  <main class="rhythm-main">
-    <header class="rhythm-heading">
-      <div><p class="kicker">極光琴 ／ 節奏遊戲</p><h1>REDRED</h1></div>
-      <p><strong>CORTIS</strong> · 121 BPM<br>五軌自編節奏譜</p>
-    </header>
-    <div class="rhythm-layout">
-      <section class="rhythm-game" aria-label="五軌遊戲">
-        <div class="rhythm-hud">
-          <span>分數 <b id="score">0</b></span>
-          <span>連擊 <b id="combo">0</b></span>
-          <span>完成 <b id="progress">0%</b></span>
-        </div>
-        <div class="rhythm-field" id="field" aria-hidden="true">
-          <div class="rhythm-grid"></div>
-          <div class="rhythm-target"></div>
-          <div id="notes"></div>
-          <div id="verdict" class="rhythm-verdict"></div>
-        </div>
-        <div class="rhythm-keys" id="keys" aria-label="節奏按鍵">
-          <button type="button" aria-label="第 1 軌，D" aria-keyshortcuts="D">D</button>
-          <button type="button" aria-label="第 2 軌，F" aria-keyshortcuts="F">F</button>
-          <button type="button" aria-label="第 3 軌，空白鍵" aria-keyshortcuts="Space">SPACE</button>
-          <button type="button" aria-label="第 4 軌，J" aria-keyshortcuts="J">J</button>
-          <button type="button" aria-label="第 5 軌，K" aria-keyshortcuts="K">K</button>
-        </div>
-        <div class="rhythm-actions">
-          <button type="button" id="practice">純節拍練習</button>
-          <button type="button" id="pause" disabled>暫停</button>
-        </div>
-        <p id="game-status" role="status">音符碰到判定線時，按對應的鍵，或點下方琴鍵。</p>
-      </section>
-      <aside class="rhythm-track" aria-label="原曲與節奏譜">
-        <label for="track-file">選擇〈REDRED〉音檔</label>
-        <input type="file" id="track-file" accept="audio/*,.m4a,.mp3,.wav">
-        <button type="button" id="song" disabled>跟音檔開始</button>
-        <audio id="player" preload="metadata" hidden></audio>
-        <a href="https://www.youtube.com/watch?v=5sOgJQ3N03Q" target="_blank" rel="noopener">在 YouTube 聽官方音源 ↗</a>
-        <p id="audio-status" role="status">純節拍練習約 34 秒。匯入原曲可跟著整首打拍，音檔只在這台裝置播放。</p>
-        <label for="offset">微調對拍 <output id="offset-value">0.00 秒</output></label>
-        <input type="range" id="offset" min="-0.5" max="0.5" step="0.025" value="0" aria-describedby="offset-help">
-        <small id="offset-help">正值讓音符更晚抵達判定線。</small>
-        <details>
-          <summary>查看第一段節奏譜</summary>
-          <p>一列四拍。括號是插在拍子中間的半拍，␣ 代表空白鍵。</p>
-          <ol id="score-preview"></ol>
-        </details>
-      </aside>
-    </div>
-  </main>
-</body>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=aurora.html?mode=redred">
+<title>REDRED 節奏｜極光琴</title>
+<a href="aurora.html?mode=redred">在原本的極光琴開啟 REDRED</a>
 </html>
