@@ -71,3 +71,15 @@ body.ap .toast{background:#fff;color:#0b0c0e}
   body.ap .drop{animation-delay:.18s}
   body.ap .controls{animation-delay:.3s}
 }
+
+/* 上傳區中間改成九片光圈葉片：平常半闔，滑過或拖檔案進來時張開 */
+body.ap .drop-ico.iris{background:none;box-shadow:0 0 48px -8px rgba(61,123,255,.55)}
+body.ap .drop-ico.iris svg{width:100%;height:100%;fill:initial;stroke:none;overflow:visible}
+body.ap .iris-core{fill:url(#iris-glow)}
+body.ap .iris-rim{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1.5}
+body.ap .bl rect{fill:#1a1c22;stroke:rgba(255,255,255,.14);stroke-width:.8}
+body.ap .bl:nth-child(odd) rect{fill:#22252c}
+body.ap .bl{transform:rotate(calc(var(--k) * 40deg + 34deg)) translateX(9px) rotate(-54deg);transition:transform .7s var(--ease-out)}
+body.ap .drop:hover .bl,body.ap .drop:focus-visible .bl,body.ap .drop.over .bl{transform:rotate(calc(var(--k) * 40deg)) translateX(34px) rotate(0deg)}
+body.ap .drop.over .drop-ico.iris{transform:none}
+@media (prefers-reduced-motion:reduce){body.ap .bl{transition:none}}
