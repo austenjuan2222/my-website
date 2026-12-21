@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>極光琴 | Meng-Chieh</title><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。可以錄循環、換情緒、存成桌布。" name="description"/><meta content="極光琴 | Meng-Chieh" property="og:title"/><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-aurora.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/aurora.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/aurora.css?v=20261221c" rel="stylesheet"/>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>極光琴 | Meng-Chieh</title><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。可以錄循環、換情緒、存成桌布。" name="description"/><meta content="極光琴 | Meng-Chieh" property="og:title"/><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-aurora.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/aurora.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/aurora.css?v=20261221c" rel="stylesheet"/><link href="lab/aurora-serene.css?v=20261222a" rel="stylesheet"/>
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -25,7 +25,7 @@
 }
 </script>
 </head>
-<body><a class="skip" href="#how">跳至說明</a>
+<body class="sr"><a class="skip" href="#how">跳至說明</a>
 <main class="stage" id="stage" aria-label="極光琴演奏區">
   <canvas id="sky" aria-hidden="true"></canvas>
   <header class="bar">
@@ -37,6 +37,7 @@
     <h1>極光琴</h1>
     <p class="lede">點一下或拖過畫面，每條光弦都是一個音。<br>怎麼彈都和諧，彈出的光會漂成極光。</p>
     <p class="tap" aria-hidden="true"><span></span>點畫面開始（請開聲音）</p>
+    <button type="button" class="sr-begin">開始演奏</button>
   </div>
   <div class="dock" role="toolbar" aria-label="演奏控制">
     <div class="moods" id="moods" role="radiogroup" aria-label="情緒"></div>
@@ -57,9 +58,20 @@
       </div>
     </div>
   </div>
+  <div class="sr-earth" aria-hidden="true"><div class="sr-globe"></div></div>
+  <button type="button" class="sr-listen" aria-label="聲音開關"><i aria-hidden="true"></i><span>Experience<br>with sound</span></button>
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
   <p class="recpill" id="recpill" hidden><i aria-hidden="true"></i><span id="rectime">錄影中</span><button type="button" id="recstop">停止</button></p>
 </main>
+
+<section class="sr-sky" aria-label="作者的話">
+  <div class="sr-rainbow" aria-hidden="true"></div>
+  <div class="sr-clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <blockquote class="sr-quote">
+    <p>「每個人都能彈出好聽的聲音。不用懂樂理，也不用練習；手指碰到光，和聲就會自己找到你。」</p>
+    <footer>MENG-CHIEH — 極光琴作者</footer>
+  </blockquote>
+</section>
 
 <section class="how" id="how" aria-labelledby="how-title">
   <p class="kicker">HOW TO PLAY</p>
@@ -74,5 +86,5 @@
   <p class="note">鍵盤：A S D F G H J K L 由低到高彈音。全部在你的瀏覽器裡即時合成，不用下載任何音檔。iPhone 開著靜音開關也會出聲（iOS 17 以上）；較舊的系統請先關掉靜音開關。</p>
 </section>
 <footer><span>MENG-CHIEH / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
-<script src="lab/aurora.js?v=20261221mc" type="module"></script>
+<script src="lab/aurora.js?v=20261221mc" type="module"></script><script src="lab/aurora-serene.js?v=20261222a" type="module"></script>
 </body></html>
