@@ -16,7 +16,7 @@ body.cv .bar nav a{font:400 12px var(--cv-sans);letter-spacing:.22em;color:var(-
 /* 標題區：寬字距的品牌字＋明朝體大標 */
 body.cv .kicker{font:400 13px var(--cv-serif);letter-spacing:.42em;color:var(--cv-red);gap:14px}
 body.cv .seal{background:var(--red);border-radius:4px;font-family:var(--mincho);font-weight:500}
-body.cv .intro h1{font:500 clamp(40px,6vw,66px)/1.12 var(--mincho);letter-spacing:.12em;color:var(--ink)}
+body.cv .intro .cv-title{margin:0;font:500 clamp(40px,6vw,66px)/1.12 var(--mincho);letter-spacing:.12em;color:var(--ink)}
 body.cv .lede{font-weight:300;color:var(--muted);letter-spacing:.02em}
 
 /* 範圍選擇：墨色膠囊、選中的行是漆紅 */
@@ -77,16 +77,73 @@ body.cv .chart .b3,body.cv .chart .b4{color:var(--cv-cream)}
 body.cv .foot{font-family:var(--cv-sans);letter-spacing:.12em}
 body.cv kbd{font-family:var(--cv-sans);background:var(--paper2)}
 
-/* 載入：標題字逐一浮現（Chaverse 的字母逐個出現） */
-@media (prefers-reduced-motion:no-preference){
-  @keyframes cvIn{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
-  body.cv .intro>*,body.cv .setup,body.cv .dojo{animation:cvIn .7s cubic-bezier(.23,1,.32,1) both}
-  body.cv .intro>:nth-child(2){animation-delay:.08s}
-  body.cv .intro>:nth-child(3){animation-delay:.16s}
-  body.cv .dojo{animation-delay:.12s}
-  body.cv .setup{animation-delay:.24s}
-}
 @media (max-width:520px){
   body.cv .card::after{left:30px;top:44px;font-size:30px}
   body.cv .tag{left:32px;top:26px}
 }
+
+/* ===== 動態版：開場走廊影片、紅色首屏、花瓣、墨刷換題、金色漣漪、捲動浮現 ===== */
+@property --vr{syntax:"<percentage>";inherits:false;initial-value:240%}
+body.cv{--u:min(1vw,1.6vh);overflow-x:hidden}
+body.cv.cv-locked{overflow:hidden;height:100vh;touch-action:none}
+body.cv .cv-nav{position:absolute;top:0;left:0;right:0;z-index:25}
+body.cv .cv-nav .brand,body.cv .cv-nav .brand small,body.cv .cv-nav nav a{color:#f7f2e9}
+body.cv .cv-nav .brand small{color:rgba(247,242,233,.7)}
+
+.cv-intro{display:none}
+html.cv-walk .cv-intro{display:block;position:fixed;inset:0;z-index:60;background:#120a08}
+.cv-intro img,.cv-intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv-intro img{z-index:1;transition:opacity .2s ease}
+.cv-intro.playing img{opacity:0}
+.cv-intro.out{background:transparent}
+.cv-intro.out video{-webkit-mask-image:radial-gradient(ellipse var(--vr) var(--vr) at 50% 72%,#000 38%,transparent 100%),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask-image:radial-gradient(ellipse var(--vr) var(--vr) at 50% 72%,#000 38%,transparent 100%),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect;transform-origin:50% 78%}
+.cv-skip{position:absolute;z-index:2;right:24px;bottom:24px;min-height:0;padding:8px 14px;border:1px solid rgba(247,242,233,.5);border-radius:2px;background:rgba(18,10,8,.35);color:#f7f2e9;font:500 11px Jost,sans-serif;letter-spacing:.28em}
+.cv-intro.out .cv-skip{display:none}
+
+/* 首屏：漆紅舞台、金色太陽、水墨山、櫃台上一碗抹茶 */
+.cv-hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:#7a1c1a;touch-action:pan-y}
+.cv-scene{position:absolute;inset:0;transform-origin:50% 78%}
+.cv-bgbox{position:absolute}
+.cv-bg{display:block;width:100%;height:100%}
+.cv-hbowl{position:absolute;left:38.99%;top:48.36%;width:22.32%;filter:sepia(.08) saturate(1.04) brightness(.98);background-repeat:no-repeat}
+.cv-hbowl::after{content:"";position:absolute;left:14%;right:14%;bottom:-2.5%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(12,5,2,.5),transparent);z-index:-1}
+.cv-petals{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.cv-mark{position:absolute;z-index:3;left:0;right:0;top:15%;text-align:center;color:#f7f2e9}
+.cv-mark h1{margin:0 -.42em 0 0;font:300 calc(var(--u) * 6.2)/1 "Cormorant Garamond",serif;letter-spacing:.42em}
+.cv-mark h1 span>span{display:inline-block}
+.cv-tagline{margin:calc(var(--u) * 2.2) -.42em 0 0;font:400 max(11px,calc(var(--u) * 1.02)) Jost,sans-serif;letter-spacing:.42em}
+html.cv-js .cv-mark h1 span>span,html.cv-js .cv-tagline{opacity:0}
+@media (max-aspect-ratio:4/5),(max-width:760px){
+  .cv-mark{top:18%}
+  .cv-mark h1{font-size:calc(min(1vw,.5vh) * 9.4);letter-spacing:.3em;margin-right:-.3em}
+  .cv-tagline{font-size:max(9px,calc(min(1vw,.5vh) * 2.4));letter-spacing:.3em;margin-right:-.3em;margin-top:calc(min(1vw,.5vh) * 4)}
+}
+
+/* 題目區標頭：編號、日文、標題逐字打出 */
+body.cv .wrap{padding-top:clamp(40px,8vh,90px)}
+body.cv .cv-eyebrow{font:400 max(10px,calc(var(--u) * .85)) Jost,sans-serif;letter-spacing:.22em;color:var(--ink);gap:12px}
+body.cv .cv-eyebrow i{display:inline-block;width:calc(var(--u) * 3.2);min-width:28px;height:1px;background:currentColor;opacity:.5}
+body.cv .cv-jp{margin:6px 0 4px;font:300 max(12px,calc(var(--u) * 1)) var(--mincho);letter-spacing:.38em;color:var(--muted)}
+body.cv .cv-title .w{display:inline-block;white-space:nowrap}
+body.cv .cv-title .w>span{display:inline-block}
+html.cv-js body.cv .cv-title .w>span,html.cv-js body.cv .intro .lede{opacity:0}
+
+/* 題卡：墨刷掃過、金色漣漪、花瓣 */
+body.cv .card{isolation:isolate}
+.cv-old{position:absolute;inset:0;z-index:4;display:grid;place-items:center;border-radius:inherit;pointer-events:none;background:inherit;color:var(--cv-cream)}
+.cv-old b{font:500 clamp(130px,22vw,210px)/1 var(--mincho);text-shadow:0 10px 30px rgba(42,10,8,.45)}
+.cv-smear{position:absolute;top:0;bottom:0;width:72%;z-index:5;pointer-events:none;opacity:0;will-change:transform}
+.cv-rings{position:absolute;left:50%;top:58%;width:78%;aspect-ratio:4.2/1;transform:translate(-50%,0);z-index:0;pointer-events:none}
+.cv-rings i{position:absolute;inset:0;border:1px solid rgba(232,196,120,.9);border-radius:50%;opacity:0}
+.cv-cpetals{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;border-radius:inherit}
+
+/* 熟練表：捲動浮現＋兩個角落的梅枝 */
+body.cv .chart-sec{position:relative;overflow:hidden;padding-bottom:calc(var(--u) * 9)}
+body.cv .cv-meyebrow{margin:0 0 10px;font:400 12px Jost,sans-serif;letter-spacing:.42em;color:#6e5a52;display:flex;align-items:center;gap:12px}
+body.cv .cv-meyebrow i{display:inline-block;width:32px;height:1px;background:currentColor;opacity:.5}
+body.cv .cv-meyebrow span{font-family:var(--mincho)}
+.cv-plum{position:absolute;bottom:0;width:calc(var(--u) * 26);min-width:180px;aspect-ratio:640/530;background-repeat:no-repeat;background-size:420% auto;background-position:0 74.75%;mix-blend-mode:multiply;pointer-events:none;-webkit-mask-image:radial-gradient(120% 100% at 0 100%,#000 40%,transparent 72%);mask-image:radial-gradient(120% 100% at 0 100%,#000 40%,transparent 72%);z-index:0}
+.cv-plum.l{left:0}.cv-plum.r{right:0;transform:scaleX(-1)}
+body.cv .chart-sec>*:not(.cv-plum){position:relative;z-index:1}
+html.cv-js .rv{opacity:0;transform:translateY(40px)}
+@media (prefers-reduced-motion:reduce){html.cv-js .rv{opacity:1;transform:none}}

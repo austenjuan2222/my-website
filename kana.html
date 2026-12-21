@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>五十音練習 | Meng-Chieh</title><meta content="平假名、片假名四選一快問快答：越不熟的字越常出現，答錯馬上看到正確讀音，還能聽發音、看自己的五十音熟練表。" name="description"/><meta content="五十音練習 | Meng-Chieh" property="og:title"/><meta content="平假名、片假名快問快答，越不熟越常出現，附發音與熟練表。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-kana.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/kana.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/kana.css?v=20261221c" rel="stylesheet"/><link href="lab/kana-chaverse.css?v=20261221b" rel="stylesheet">
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>五十音練習 | Meng-Chieh</title><meta content="平假名、片假名四選一快問快答：越不熟的字越常出現，答錯馬上看到正確讀音，還能聽發音、看自己的五十音熟練表。" name="description"/><meta content="五十音練習 | Meng-Chieh" property="og:title"/><meta content="平假名、片假名快問快答，越不熟越常出現，附發音與熟練表。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-kana.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/kana.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/kana.css?v=20261221c" rel="stylesheet"/><link href="lab/kana-chaverse.css?v=20261221c1" rel="stylesheet">
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -27,15 +27,23 @@
 </head>
 <body class="cv">
 <a class="skip" href="#card">跳至題目</a>
-<header class="bar">
+<header class="bar cv-nav">
   <a class="brand" href="./">MC <small>/ EXPERIMENTS HUB</small></a>
   <nav aria-label="頁面導覽"><a href="#chart">五十音表</a><a href="index.html#works">所有作品</a></nav>
 </header>
 
+<div class="cv-intro" aria-hidden="true"><img class="cv-poster" alt=""><video muted playsinline preload="auto"></video><button type="button" class="cv-skip" tabindex="-1">SKIP</button></div>
+<section class="cv-hero" id="top" aria-labelledby="cv-word">
+  <div class="cv-scene"><div class="cv-bgbox"><img class="cv-bg" alt=""><div class="cv-hbowl" role="img" aria-label="一碗抹茶"></div></div></div>
+  <canvas class="cv-petals" aria-hidden="true"></canvas>
+  <div class="cv-mark"><h1 id="cv-word" aria-label="KANAVERSE 五十音練習"><span aria-hidden="true">KANAVERSE</span></h1><p class="cv-tagline">ONE QUIET MINUTE FOR EVERY KANA</p></div>
+</section>
+
 <main class="wrap" id="main">
   <div class="intro">
-    <p class="kicker"><span class="seal" aria-hidden="true">道</span>KANA DOJO</p>
-    <h1>五十音練習</h1>
+    <p class="kicker cv-eyebrow"><span class="seal" aria-hidden="true">道</span>No. 01 <i aria-hidden="true"></i> KANA · DOJO</p>
+    <p class="cv-jp" lang="ja">ひらがな・カタカナ</p>
+    <h2 class="cv-title">五十音練習</h2>
     <p class="lede">看字選讀音，越不熟的字越常出現。答錯不要緊，正確答案會馬上告訴你。</p>
   </div>
 
@@ -72,12 +80,15 @@
   </section>
 
   <section class="chart-sec" id="chart" aria-labelledby="chart-title">
+    <p class="cv-meyebrow">MY CHART <i aria-hidden="true"></i> <span lang="ja">五十音</span></p>
     <div class="chart-head"><h2 id="chart-title">我的五十音表</h2><p>顏色越深越熟；點一下聽發音。</p></div>
     <div class="legend" aria-hidden="true"><span>不熟</span><i class="b0"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span>很熟</span></div>
     <div class="chart" id="chart-grid"></div>
+    <div class="cv-plum l" aria-hidden="true"></div><div class="cv-plum r" aria-hidden="true"></div>
   </section>
 </main>
 
 <footer class="foot"><a href="./">← 回作品實驗室</a><span>鍵盤：<kbd>1</kbd>–<kbd>4</kbd> 選答案　<kbd>Enter</kbd> 下一題　<kbd>S</kbd> 發音</span></footer>
 <script type="module" src="lab/kana.js?v=20261221a"></script>
+<script type="module" src="lab/kana-chaverse.js?v=20261221c1"></script>
 </body></html>
