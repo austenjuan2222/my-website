@@ -51,7 +51,7 @@ body.mt .mt-slide i::after{content:"";position:absolute;left:0;top:-.5px;height:
 
 /* 花後面的升起大字：Inhale / exhale，中間被花「擋住」（遮罩挖掉中間一段） */
 body.mt .flower-wrap{z-index:1}
-body.mt .mt-word{position:absolute;left:50%;top:0;width:100vw;height:100%;transform:translateX(-50%);pointer-events:none;z-index:0;overflow:hidden}
+body.mt .mt-word{position:absolute;left:50%;top:0;width:100vw;height:100%;transform:translateX(-50%);pointer-events:none;z-index:0}
 body.mt .mt-word span{position:absolute;left:0;right:0;text-align:center;font:400 min(12.4vw,19vh)/1 "Rammetto One",sans-serif;letter-spacing:-.01em;white-space:nowrap}
 body.mt .mt-word .w1{top:14%;color:var(--mt-deep);
   -webkit-mask-image:linear-gradient(90deg,#000 0 38.7%,transparent 39.9% 60.1%,#000 61.3%);mask-image:linear-gradient(90deg,#000 0 38.7%,transparent 39.9% 60.1%,#000 61.3%)}
@@ -66,7 +66,7 @@ body.mt .flower i:nth-child(3n+1){--pc:#B4C08A}
 body.mt .flower i:nth-child(3n+2){--pc:#CCD5A3}
 body.mt .flower i:nth-child(3n+3){--pc:#98A648}
 /* 磨好的抹茶粉從上面細細流進花心 */
-body.mt .mt-powder{position:absolute;left:50%;top:-4%;width:46px;height:50%;transform:translateX(-50%);z-index:1;pointer-events:none;opacity:.7;
+body.mt .mt-powder{position:absolute;left:50%;top:-4%;width:40px;height:50%;transform:translateX(-50%);z-index:1;pointer-events:none;opacity:.5;
   background-image:radial-gradient(circle,#98A648 0 1.4px,transparent 2px),radial-gradient(circle,#B4C08A 0 1.1px,transparent 1.6px),radial-gradient(circle,#3C4732 0 .9px,transparent 1.4px);
   background-size:14px 22px,10px 15px,18px 27px;background-position:0 0,5px 7px,9px 3px;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 72%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 72%,transparent)}
@@ -102,7 +102,7 @@ body.mt.on .mt-circ{opacity:.35}
 body.mt .how{max-width:1200px;text-align:center;padding:72px clamp(20px,4vw,48px) 24px}
 body.mt .mt-head{position:relative;margin:16px auto 0;font:400 clamp(46px,5.6vw,80px)/.9 "Rammetto One",sans-serif;letter-spacing:-.01em;color:var(--ink);transform:scaleX(.84)}
 body.mt .mt-head .wd{display:inline-block}
-body.mt .mt-swoosh{display:block;width:min(560px,80vw);height:auto;margin:-10px auto 0;overflow:visible}
+body.mt .mt-swoosh{display:block;width:min(560px,80vw);height:auto;margin:-34px auto 0;overflow:visible}
 body.mt .mt-swoosh .ln{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round}
 body.mt .mt-swoosh .st{fill:var(--ink);transform-box:fill-box;transform-origin:center}
 body.mt .how h2{font:700 20px "DM Sans",system-ui,sans-serif;color:var(--ink);margin:0 0 26px}
@@ -173,6 +173,17 @@ body.mt [data-bo]{opacity:var(--bo,1);filter:blur(calc((1 - var(--bo,1)) * 9px))
   body.mt.mtjs .how.in .mt-swoosh .st{scale:1;transition:scale .45s cubic-bezier(.34,1.56,.64,1) var(--d,.5s)}
 }
 @media (prefers-reduced-motion:reduce){body.mt .flower i{opacity:calc(.3 + var(--o)*.4)}body.mt [data-bo]{opacity:1;filter:none}}
+
+/* 寬螢幕：平常是 CALM / SLOW 首屏；按開始後首屏字模糊淡出，Inhale / exhale 才從花後面升起（像原版捲動後石磨散開、大字升起） */
+@media (min-width:1200px){
+  body.mt .mt-deco{transition:opacity .6s var(--mt-ease),filter .6s var(--mt-ease)}
+  body.mt.on .mt-deco{opacity:0;filter:blur(9px)}
+  body.mt.on .mt-deco a{pointer-events:none}
+  body.mt .mt-word span{animation:none;opacity:0;translate:0 55%;transition:opacity .5s ease-in,translate .6s ease-in}
+  body.mt.on .mt-word span{opacity:1;translate:0 0;transition:opacity .9s var(--mt-ease) .25s,translate 1.3s cubic-bezier(.33,1,.68,1) .25s}
+  body.mt.on .mt-word .w2{opacity:calc(.6 + var(--o)*.4);transition-delay:.4s}
+}
+@media (min-width:1200px) and (prefers-reduced-motion:reduce){body.mt .mt-deco,body.mt .mt-word span{transition:none}}
 
 /* 平板：卡片兩欄；手機：卡片一排可左右滑 */
 body.mt .stage{overflow-x:clip}
