@@ -146,12 +146,14 @@ html[data-scene=night] .ct-ticket{background:#f4ece0;color:#1d1a16}
 /* ---------- consensus ---------- */
 .ct-grid-table{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
 #members{display:grid;gap:12px}
-.member-row{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 92px 92px;grid-template-areas:"av name budget walk" "av avoid avoid rm";gap:10px;padding:14px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.member-row{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 92px 92px;grid-template-areas:"av name budget walk" "rm avoid avoid avoid";gap:10px;padding:14px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
 .member-row .ct-avatar{grid-area:av;align-self:start;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font:800 17px/1 var(--sans);color:#fff;background:var(--av,var(--tomato))}
 .member-row .field:nth-of-type(1){grid-area:name}.member-row .field:nth-of-type(2){grid-area:budget}.member-row .field:nth-of-type(3){grid-area:walk}.member-row .field.avoid{grid-area:avoid}
 .member-row .field span{font-size:12px;color:var(--muted);font-weight:600}
 .member-row input{min-height:44px!important;background:var(--card)!important}
-.member-row>button{grid-area:rm;align-self:end;min-height:44px;border-radius:12px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font-weight:600;cursor:pointer}
+.member-row>button{grid-area:rm;align-self:end;justify-self:center;width:40px;height:40px;margin-bottom:2px;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;transition:transform 140ms var(--ease),color .15s ease,border-color .15s ease}
+.member-row>button:active:not(:disabled){transform:scale(.94)}
+@media (hover:hover) and (pointer:fine){.member-row>button:hover:not(:disabled){color:var(--tomato);border-color:var(--tomato)}}
 .member-row>button:disabled{opacity:.35;cursor:not-allowed}
 .ct-members .ct-actions{justify-content:space-between}
 
@@ -161,7 +163,8 @@ html[data-scene=night] .ct-ticket{background:#f4ece0;color:#1d1a16}
 .ct-table::after{content:"";position:absolute;inset:27%;border-radius:50%;border:1.5px dashed #ffffff40}
 .table-orbit{position:absolute;inset:0;z-index:2}
 .chip{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;display:grid;place-items:center;width:clamp(70px,24%,96px);aspect-ratio:1;padding:8px;border-radius:50%;background:var(--card);border:3px solid var(--basil);box-shadow:0 10px 20px -10px #3b2a1a80;font-size:12.5px;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:anywhere;transition:scale .3s var(--ease),border-color .2s ease,opacity .2s ease}
-.chip.out{border-color:var(--line-2);border-style:dashed;color:var(--muted);opacity:.7}
+.chip.out{border-color:var(--line-2);border-style:dashed;color:var(--muted);background:var(--paper-2)}
+.chip.spin{border-color:var(--saffron);scale:1.08;transition-duration:.06s}
 .chip.win{border-color:var(--tomato);background:var(--tomato);color:var(--tomato-ink);scale:1.12;box-shadow:0 0 0 6px color-mix(in srgb,var(--tomato) 25%,transparent),0 14px 30px -10px #3b2a1aaa}
 .ct-table-center{position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center;color:#fff8ee;pointer-events:none}
 .ct-table-center strong{font:900 clamp(48px,9vw,72px)/1 var(--serif)}
@@ -285,7 +288,9 @@ body.ct>.hub-launcher{top:auto!important;left:auto!important;right:16px!importan
   .ct-card{padding:18px}
   .ct-ticket{padding:22px 20px 18px}
   .ct-ticket-cut{margin-inline:-20px}
-  .member-row{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"av name name" "av budget walk" "av avoid avoid" "av rm rm";padding:12px}
+  .member-row{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);grid-template-areas:"av name name" "av budget walk" "rm avoid avoid";padding:12px;gap:8px 10px}
+  .ct-grid-table .ct-stage{order:-1;padding:16px}
+  .ct-table{max-width:300px}
   .member-row .ct-avatar{width:40px;height:40px;font-size:15px}
   .ct-actions .ct-btn{flex:1 1 auto}
   .ct-section-top .ct-btn{width:100%}
@@ -294,3 +299,7 @@ body.ct>.hub-launcher{top:auto!important;left:auto!important;right:16px!importan
   .ct-form-grid{grid-template-columns:1fr}
   .ct-receipt{padding:22px 18px 32px}
 }
+
+/* 數字欄位不顯示上下箭頭 */
+.ct-step input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.ct-step input[type=number]::-webkit-inner-spin-button,.ct-step input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
