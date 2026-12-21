@@ -1,52 +1,121 @@
 /* 聲景混音台：參考 MotionSites Quietpress 風格 */
 body.qp{color-scheme:dark;--bg:#2a6bd8;--ink:#fff;--muted:rgba(255,255,255,.86);--line:rgba(255,255,255,.22);--card:rgba(12,34,92,.16);--qp-blue:#1d4ed8;
-  --qp-font:"Helvetica Neue",Helvetica,Arial,"PingFang TC","Noto Sans TC",sans-serif;font-family:var(--qp-font);background:#2a6bd8}
+  --qp-font:"Helvetica Neue",Helvetica,Arial,"PingFang TC","Noto Sans TC",sans-serif;--qp-ease:cubic-bezier(.22,1,.36,1);font-family:var(--qp-font);background:#2a6bd8}
 html:has(body.qp){background:#2a6bd8}
 body.qp :focus-visible{outline-color:#fff}
 
-/* 天空：藍天漸層＋兩朵柔雲（原本的光暈變成雲） */
-body.qp .aura{background:linear-gradient(180deg,#1b55c6 0%,#2c72de 42%,#4b8fe8 78%,#6ea7ee 100%)}
-body.qp .aura i{filter:blur(70px);opacity:.42!important;background:#fff!important}
-body.qp .aura i:first-child{width:46vmax;height:18vmax;left:-6vmax;top:62vh}
-body.qp .aura i:last-child{width:40vmax;height:16vmax;right:-8vmax;bottom:auto;top:18vh}
-body.qp:not(.playing) .aura i{opacity:.3!important}
+/* 天空：藍天漸層，整片慢慢推近再拉遠（像原版來回播放的影片） */
+body.qp .aura{background:linear-gradient(180deg,#1b55c6 0%,#2c72de 40%,#4b8fe8 74%,#79b0f0 100%);transform-origin:50% 60%}
+body.qp .aura i{filter:blur(70px);opacity:.36!important;background:#fff!important;animation:none}
+body.qp .aura i:first-child{width:46vmax;height:16vmax;left:-6vmax;top:66vh}
+body.qp .aura i:last-child{width:40vmax;height:14vmax;right:-8vmax;bottom:auto;top:16vh}
+body.qp:not(.playing) .aura i{opacity:.26!important}
+/* 雲：四朵軟雲由左往右飄 */
+body.qp .qp-clouds{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+body.qp .qp-clouds i{position:absolute;left:0;border-radius:50%;background:#fff;filter:blur(28px);opacity:.55}
+body.qp .qp-clouds i::before,body.qp .qp-clouds i::after{content:"";position:absolute;border-radius:50%;background:inherit}
+body.qp .qp-clouds i::before{width:55%;height:120%;left:18%;top:-55%}
+body.qp .qp-clouds i::after{width:40%;height:95%;left:48%;top:-38%}
+body.qp .qp-clouds i:nth-child(1){top:12vh;width:22vw;height:6vw;--x0:-30vw}
+body.qp .qp-clouds i:nth-child(2){top:34vh;width:15vw;height:4vw;opacity:.42;--x0:20vw}
+body.qp .qp-clouds i:nth-child(3){top:20vh;width:18vw;height:5vw;opacity:.5;--x0:62vw}
+body.qp .qp-clouds i:nth-child(4){top:48vh;width:26vw;height:6.5vw;opacity:.34;--x0:-10vw}
+body.qp .qp-clouds i{transform:translateX(var(--x0))}
 
-body.qp .brand{font:400 16px/1 var(--qp-font);letter-spacing:-.01em}
+/* 頂欄：左邊小 logo，右邊白色圓角按鈕＋藍色小方塊 */
+body.qp .bar{z-index:5}
+body.qp .brand{display:inline-flex;align-items:center;gap:8px;font:400 16px/1 var(--qp-font);letter-spacing:-.01em}
+body.qp .qp-logo{position:relative;width:20px;height:20px;border-radius:50% 50% 50% 0;background:radial-gradient(circle,transparent 0 5px,#fff 5.6px)}
+body.qp .qp-logo::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff}
 body.qp .brand small{font:400 11px var(--qp-font);letter-spacing:.04em;color:var(--muted)}
+body.qp .bar nav{align-items:center;gap:22px}
 body.qp .bar nav a{font:400 14px var(--qp-font);letter-spacing:0;color:rgba(255,255,255,.9)}
-@media (hover:hover) and (pointer:fine){body.qp .bar nav a:hover{color:#fff}}
+body.qp .bar nav a:last-child{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#111827;border-radius:12px;padding:4px 16px 4px 4px;transition:transform .2s ease}
+body.qp .bar nav a:last-child::before{content:"";width:28px;height:28px;border-radius:8px;background:var(--qp-blue) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'><rect x='5' y='5' width='5.5' height='5.5' rx='1'/><rect x='13.5' y='5' width='5.5' height='5.5' rx='1'/><rect x='5' y='13.5' width='5.5' height='5.5' rx='1'/><rect x='13.5' y='13.5' width='5.5' height='5.5' rx='1'/></svg>") center/15px no-repeat}
+@media (hover:hover) and (pointer:fine){body.qp .bar nav a:first-child:hover{color:#fff}body.qp .bar nav a:last-child:hover{transform:scale(1.05)}}
+body.qp .bar nav a:last-child:active{transform:scale(.95)}
 
-/* 標籤徽章＋大標 */
-body.qp .kicker{display:inline-block;font:400 13px var(--qp-font);letter-spacing:.02em;color:#fff;padding:6px 16px;border-radius:10px;background:rgba(255,255,255,.16)}
-body.qp .head h1{font-weight:400;letter-spacing:-.03em;line-height:1.1}
-body.qp .lede{color:rgba(255,255,255,.9)}
+/* 首屏：整個畫面高、置中的標籤＋大標＋說明＋兩顆按鈕 */
+body.qp .head{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:0;margin:0 0 32px;
+  min-height:max(640px,calc(100svh - 76px));padding-top:clamp(28px,9vh,120px)}
+body.qp .head>div:first-child{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+body.qp .kicker{display:inline-block;margin:0 0 24px;font:400 14px var(--qp-font);letter-spacing:.02em;color:#fff;padding:6px 16px;border-radius:8px;background:rgba(255,255,255,.16)}
+body.qp .head h1{max-width:16em;font-size:clamp(38px,5.6vw,76px);font-weight:400;letter-spacing:-.03em;line-height:1.1}
+body.qp .lede{max-width:30em;margin:22px 0 0;font-size:clamp(14px,1.25vw,18px);line-height:1.65;color:rgba(255,255,255,.9)}
+body.qp .deck{position:relative;z-index:2;align-items:center;margin-top:32px;min-width:0}
+body.qp .qp-btns{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+body.qp .master{width:min(320px,80vw);margin-top:6px}
+body.qp .master,body.qp .status{color:var(--muted)}
 
-/* liquid glass：共用在磁磚、選項、次要按鈕 */
-body.qp .tile,body.qp .chips button,body.qp .ghost{position:relative;background:rgba(255,255,255,.06);background-blend-mode:luminosity;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.12)}
-body.qp .tile::after,body.qp .chips button::after,body.qp .ghost::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;
+/* liquid glass：共用在磁磚、選項、次要按鈕、標籤 */
+body.qp .tile,body.qp .chips button,body.qp .ghost,body.qp .qp-glass{position:relative;background:rgba(255,255,255,.06);background-blend-mode:luminosity;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.12)}
+body.qp .tile::after,body.qp .chips button::after,body.qp .ghost::after,body.qp .qp-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.15) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.15) 80%,rgba(255,255,255,.45) 100%);
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-body.qp .chips button{color:rgba(255,255,255,.92);border-radius:12px}
+body.qp .chips button{color:rgba(255,255,255,.92);border-radius:12px;transition:transform .2s ease,background-color .2s ease}
 body.qp .chips button[aria-checked=true]{background:#fff;color:#111827;box-shadow:0 10px 24px -14px rgba(10,30,90,.6)}
 body.qp .chips button[aria-checked=true]::after{display:none}
-@media (hover:hover) and (pointer:fine){body.qp .chips button:not([aria-checked=true]):hover{color:#fff;background:rgba(255,255,255,.12)}}
+@media (hover:hover) and (pointer:fine){body.qp .chips button:not([aria-checked=true]):hover{color:#fff;background:rgba(255,255,255,.12);transform:scale(1.05)}}
 body.qp .chips .lab{color:var(--muted)}
 body.qp .ghost{color:#fff;border-radius:12px;transition:transform .2s ease}
 @media (hover:hover) and (pointer:fine){body.qp .ghost:hover{transform:scale(1.05);color:#fff}}
 body.qp .ghost:active,body.qp .chips button:active{transform:scale(.95)}
 
-/* 播放：白色 rounded-xl 按鈕＋blue-700 小方塊 */
-body.qp .play{height:58px;padding:0 26px 0 8px;border-radius:16px;background:#fff;color:#111827;box-shadow:0 18px 36px -18px rgba(10,30,90,.7);transition:transform .2s ease}
-body.qp .play svg{box-sizing:content-box;width:20px;height:20px;padding:11px;border-radius:12px;background:var(--qp-blue);fill:#fff}
-body.qp .play b{font-weight:400;letter-spacing:.02em}
-@media (hover:hover) and (pointer:fine){body.qp .play:hover{transform:scale(1.05)}}
-body.qp .play:active{transform:scale(.95)}
-body.qp .master,body.qp .status{color:var(--muted)}
+/* 播放：白色 rounded-xl 主按鈕＋blue-700 小方塊；旁邊玻璃次按鈕 */
+body.qp .play{height:46px;padding:0 24px 0 5px;border-radius:12px;background:#fff;color:#111827;box-shadow:0 18px 36px -18px rgba(10,30,90,.7);transition:transform .2s ease}
+body.qp .play svg{box-sizing:content-box;width:16px;height:16px;padding:10px;border-radius:9px;background:var(--qp-blue);fill:#fff}
+body.qp .play b{font-weight:400;letter-spacing:.02em;font-size:15px}
+body.qp .qp-glass{display:inline-flex;align-items:center;height:46px;padding:0 28px;border-radius:12px;color:#fff;font-size:15px;text-decoration:none;transition:transform .2s ease}
+@media (hover:hover) and (pointer:fine){body.qp .play:hover,body.qp .qp-glass:hover{transform:scale(1.05)}}
+body.qp .play:active,body.qp .qp-glass:active{transform:scale(.95)}
+
+/* 樹樁上長青苔的黑膠：平常慢慢轉，播放時轉快 */
+body.qp .qp-scene{position:absolute;left:50%;bottom:0;z-index:1;width:min(460px,64vw);height:min(30vh,270px);transform:translateX(-50%);pointer-events:none}
+body.qp .qp-stump{position:absolute;left:14%;right:14%;bottom:0;height:62%;border-radius:0 0 46% 46%/0 0 22% 22%;
+  background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 22% 70%,rgba(0,0,0,.4)),repeating-linear-gradient(90deg,#5b3a22 0 7px,#6d4529 7px 12px,#4a2f1b 12px 16px);
+  box-shadow:0 30px 50px -20px rgba(20,40,80,.55)}
+body.qp .qp-stump::before{content:"";position:absolute;left:-3%;right:-3%;top:-13%;height:30%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,#d8b588 0 8%,#c89e6c 9% 18%,#d6b27f 19% 30%,#be935f 31% 44%,#d2ab78 45% 60%,#a97a47 61% 74%,#5b3a22 75%)}
+body.qp .qp-stump::after{content:"";position:absolute;left:-6%;right:-6%;top:-18%;height:40%;border-radius:50%;
+  background:radial-gradient(18% 34% at 8% 60%,#4f7d2b 0 60%,transparent 64%),radial-gradient(16% 30% at 92% 55%,#5f8f33 0 60%,transparent 64%),radial-gradient(12% 24% at 30% 92%,#6c9b3a 0 60%,transparent 64%),radial-gradient(14% 26% at 74% 94%,#4f7d2b 0 60%,transparent 64%);
+  filter:drop-shadow(0 2px 0 #2f5418)}
+body.qp .qp-rec{position:absolute;left:21%;right:21%;bottom:46%;aspect-ratio:1;transform:perspective(700px) rotateX(64deg);transform-origin:50% 100%}
+body.qp .qp-disc{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 2.2%,var(--qp-blue) 2.6% 15%,#0d0d10 15.5% 17%,transparent 17.5%),
+    radial-gradient(14% 10% at 22% 26%,rgba(108,155,58,.95) 0 55%,transparent 70%),radial-gradient(12% 9% at 78% 70%,rgba(79,125,43,.95) 0 55%,transparent 70%),radial-gradient(9% 12% at 66% 18%,rgba(95,143,51,.9) 0 55%,transparent 70%),
+    repeating-radial-gradient(circle,#111114 0 1.4px,#1c1c21 1.6px 2.8px);
+  box-shadow:0 0 0 2px #09090b,0 18px 26px rgba(0,0,0,.45);animation:qpSpin 9s linear infinite}
+body.qp .qp-rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 30deg,rgba(255,255,255,.16) 45deg,transparent 60deg 200deg,rgba(255,255,255,.12) 220deg,transparent 240deg);pointer-events:none}
+body.qp.playing .qp-disc{animation-duration:1.8s}
+@keyframes qpSpin{to{transform:rotate(1turn)}}
+
+/* 右下角 Now Playing 小卡 */
+body.qp .qp-now{position:absolute;right:clamp(0px,1vw,10px);bottom:32px;z-index:3;width:288px;display:flex;flex-direction:column;gap:8px;text-align:left}
+body.qp .qp-track{display:flex;align-items:center;gap:12px;background:#fff;color:#111827;border-radius:16px;padding:10px 16px 10px 10px;box-shadow:0 10px 30px -10px rgba(10,30,90,.45)}
+body.qp .qp-eq{flex:none;width:44px;height:44px;border-radius:12px;background:var(--qp-blue);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:12px 11px}
+body.qp .qp-eq i{width:4px;height:40%;border-radius:2px;background:#fff;transform-origin:bottom}
+body.qp .qp-eq i:nth-child(2){height:85%}
+body.qp .qp-eq i:nth-child(3){height:60%}
+body.qp .qp-eq i:nth-child(4){height:30%}
+body.qp .qp-info{flex:1;min-width:0}
+body.qp .qp-info b{display:block;font-weight:400;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.qp .qp-pbar{display:block;height:4px;border-radius:99px;background:#e5e7eb;margin:7px 0 4px;overflow:hidden}
+body.qp .qp-pbar i{display:block;height:100%;width:0;background:var(--qp-blue);border-radius:inherit;transition:width .9s linear}
+body.qp .qp-times{display:flex;justify-content:space-between;font-size:10px;color:#6b7280;font-variant-numeric:tabular-nums}
+body.qp .qp-ctrl{display:flex;gap:8px;align-items:center}
+body.qp .qp-ctrl button{border:0;background:#fff;color:#111827;font:400 14px var(--qp-font);box-shadow:0 10px 24px -12px rgba(10,30,90,.45);transition:transform .2s ease;cursor:pointer}
+body.qp .qp-ctrl .qp-step{flex:1;height:40px;border-radius:16px}
+body.qp .qp-ctrl .qp-like{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--qp-blue)}
+body.qp .qp-like svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;transition:fill .2s ease}
+body.qp .qp-like[aria-pressed=true] svg{fill:var(--qp-blue)}
+@media (hover:hover) and (pointer:fine){body.qp .qp-ctrl .qp-step:hover{transform:scale(1.05)}body.qp .qp-ctrl .qp-like:hover{transform:scale(1.1)}}
+body.qp .qp-ctrl button:active{transform:scale(.95)}
 
 /* 磁磚：毛玻璃卡，開啟時圖示變成藍色小方塊 */
-body.qp .tile{border-radius:20px;background:rgba(12,34,92,.14)}
+body.qp .tile{border-radius:20px;background:rgba(12,34,92,.14);transition:transform .35s var(--qp-ease),background-color .3s ease}
 body.qp .tile::before{opacity:calc(var(--v)*.55);background:radial-gradient(120% 90% at 20% 0%,rgba(255,255,255,.35),transparent 65%)}
 body.qp .tile.on{background:rgba(255,255,255,.12)}
+@media (hover:hover) and (pointer:fine){body.qp .tile:hover{transform:translateY(-4px)}}
 body.qp .tile .ico{border-radius:12px;background:rgba(255,255,255,.14);color:#fff}
 body.qp .tile.on .ico{background:var(--qp-blue);box-shadow:0 8px 18px -8px rgba(29,78,216,.9)}
 body.qp .tile h2{font-weight:400;letter-spacing:-.01em}
@@ -59,14 +128,45 @@ body.qp input[type=range]::-moz-range-thumb{background:#fff;box-shadow:0 0 0 4px
 body.qp .foot{color:var(--muted)}
 body.qp .toast{background:#fff;color:#111827}
 
-/* 進場：fade-up，backwards 不留 transform */
 @media (prefers-reduced-motion:no-preference){
+  /* 進場：fade-up，backwards 不留 transform（毛玻璃才不會壞） */
   @keyframes qpUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-  body.qp .head>div:first-child>*,body.qp .deck,body.qp .presets,body.qp .grid{animation:qpUp .7s cubic-bezier(.22,1,.36,1) backwards}
+  body.qp .head>div:first-child>*,body.qp .deck,body.qp .qp-now,body.qp .bar{animation:qpUp .7s var(--qp-ease) backwards}
   body.qp .head>div:first-child>:nth-child(1){animation-delay:.1s}
   body.qp .head>div:first-child>:nth-child(2){animation-delay:.25s}
   body.qp .head>div:first-child>:nth-child(3){animation-delay:.4s}
   body.qp .deck{animation-delay:.55s}
-  body.qp .presets{animation-delay:.6s}
-  body.qp .grid{animation-delay:.75s}
+  body.qp .qp-now{animation-delay:.75s}
+  @keyframes qpRise{from{opacity:0;translate:-50% 40px}to{opacity:1;translate:-50% 0}}
+  body.qp .qp-scene{transform:none;translate:-50% 0;animation:qpRise 1.1s var(--qp-ease) .3s backwards}
+  /* 天空來回推近、雲飄過、播放時小方塊裡的音量條跳動 */
+  @keyframes qpBoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+  body.qp .aura{animation:qpBoom 14s ease-in-out infinite alternate}
+  @keyframes qpDrift{from{transform:translateX(var(--x0))}to{transform:translateX(calc(var(--x0) + 130vw))}}
+  body.qp .qp-clouds i{animation:qpDrift 90s linear infinite}
+  body.qp .qp-clouds i:nth-child(2){animation-duration:70s;animation-delay:-20s}
+  body.qp .qp-clouds i:nth-child(3){animation-duration:110s;animation-delay:-60s}
+  body.qp .qp-clouds i:nth-child(4){animation-duration:130s;animation-delay:-30s}
+  @keyframes qpEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+  body.qp.playing .qp-eq i{animation:qpEq .9s ease-in-out infinite}
+  body.qp.playing .qp-eq i:nth-child(2){animation-duration:.7s;animation-delay:-.2s}
+  body.qp.playing .qp-eq i:nth-child(3){animation-duration:1.1s;animation-delay:-.5s}
+  body.qp.playing .qp-eq i:nth-child(4){animation-duration:.8s;animation-delay:-.35s}
+  /* 往下捲時，選項列和磁磚一張張浮上來 */
+  body.qp.qpjs .qp-rv{opacity:0;transform:translateY(24px)}
+  body.qp.qpjs .qp-rv.qp-in{opacity:1;transform:none;transition:opacity .7s var(--qp-ease) var(--d,0s),transform .7s var(--qp-ease) var(--d,0s)}
+  body.qp.qpjs .tile.qp-in{transition:opacity .7s var(--qp-ease) var(--d,0s),transform .35s var(--qp-ease),background-color .3s ease}
+  @media (hover:hover) and (pointer:fine){body.qp.qpjs .tile.qp-in:hover{transform:translateY(-4px)}}
+}
+@media (prefers-reduced-motion:reduce){body.qp .qp-disc{animation:none}}
+
+/* 手機：小卡放回正常排版，黑膠在按鈕下方 */
+@media (max-width:760px){
+  body.qp .bar nav a:first-child{display:none}
+  body.qp .head{min-height:0;padding-top:20px}
+  body.qp .kicker{margin-bottom:18px;font-size:12px}
+  body.qp .qp-scene{position:relative;left:50%;bottom:auto;width:min(340px,82vw);height:190px;margin:26px 0 0}
+  body.qp .qp-now{position:relative;right:auto;bottom:auto;width:min(288px,100%);margin:18px auto 0}
+  body.qp .qp-clouds i:nth-child(1){width:44vw;height:12vw}
+  body.qp .qp-clouds i:nth-child(3){width:36vw;height:10vw}
 }

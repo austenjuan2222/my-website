@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>聲景混音台 | Meng-Chieh</title><meta content="自己調一杯背景聲：雨、遠雷、海浪、風、營火、溪流、鳥鳴、咖啡廳八種聲音即時合成，各自調音量，可定時淡出、分享你的混音。" name="description"/><meta content="聲景混音台 | Meng-Chieh" property="og:title"/><meta content="雨、海浪、營火、咖啡廳等八種聲音即時合成，調出自己的專注背景聲。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-sound.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/sound.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/sound.css?v=20261221a" rel="stylesheet"/><link href="lab/sound-quiet.css?v=20261221a" rel="stylesheet">
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>聲景混音台 | Meng-Chieh</title><meta content="自己調一杯背景聲：雨、遠雷、海浪、風、營火、溪流、鳥鳴、咖啡廳八種聲音即時合成，各自調音量，可定時淡出、分享你的混音。" name="description"/><meta content="聲景混音台 | Meng-Chieh" property="og:title"/><meta content="雨、海浪、營火、咖啡廳等八種聲音即時合成，調出自己的專注背景聲。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-sound.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/sound.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/sound.css?v=20261221a" rel="stylesheet"/><link href="lab/sound-quiet.css?v=20261221q1" rel="stylesheet">
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -28,9 +28,10 @@
 <body class="qp">
 <a class="skip" href="#play">跳至播放</a>
 <div class="aura" aria-hidden="true"><i id="aura1"></i><i id="aura2"></i></div>
+<div class="qp-clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <header class="bar">
-  <a class="brand" href="./">MC <small>/ EXPERIMENTS HUB</small></a>
+  <a class="brand" href="./"><i class="qp-logo" aria-hidden="true"></i>MC <small>/ EXPERIMENTS HUB</small></a>
   <nav aria-label="頁面導覽"><a href="focus.html">專注時鐘</a><a href="index.html#works">所有作品</a></nav>
 </header>
 
@@ -42,14 +43,29 @@
       <p class="lede">八種聲音都是瀏覽器當下合成的，不用下載音檔。拉高喜歡的、關掉吵的，存成連結隨時帶走。</p>
     </div>
     <div class="deck">
+      <div class="qp-btns">
       <button type="button" class="play" id="play" aria-pressed="false">
         <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
         <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
         <b id="play-label">播放</b>
       </button>
+      <a class="qp-glass" href="#layers">細調每種聲音</a>
+      </div>
       <label class="master"><span>總音量</span><input type="range" id="master" min="0" max="1" step="0.01" value="0.8"></label>
       <p class="status" id="status" aria-live="polite">按播放開始</p>
     </div>
+    <div class="qp-scene" aria-hidden="true"><div class="qp-stump"></div><div class="qp-rec"><div class="qp-disc"></div></div></div>
+    <aside class="qp-now" aria-label="正在播放">
+      <div class="qp-track">
+        <span class="qp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div class="qp-info"><b id="qp-title">自訂混音</b><span class="qp-pbar" aria-hidden="true"><i id="qp-prog"></i></span><span class="qp-times"><span id="qp-el">0:00</span><span id="qp-rem">不關</span></span></div>
+      </div>
+      <div class="qp-ctrl">
+        <button type="button" class="qp-step" id="qp-prev">上一組</button>
+        <button type="button" class="qp-like" id="qp-like" aria-pressed="false" aria-label="喜歡這組混音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6A4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg></button>
+        <button type="button" class="qp-step" id="qp-next">下一組</button>
+      </div>
+    </aside>
   </section>
 
   <section class="presets" aria-label="預設組合">
@@ -73,4 +89,5 @@
 <footer class="foot"><a href="./">← 回作品實驗室</a><span>建議戴耳機；音量從小開始調</span></footer>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 <script type="module" src="lab/sound.js?v=20261221a"></script>
+<script src="lab/sound-quiet.js?v=20261221q1" defer></script>
 </body></html>
