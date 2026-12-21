@@ -9,6 +9,7 @@ a{color:inherit}
 button,input{font:inherit;color:inherit}
 button{touch-action:manipulation;cursor:pointer}
 :focus-visible{outline:2px solid var(--a);outline-offset:3px}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;top:-80px;left:8px;background:var(--ink);color:var(--bg);padding:12px;z-index:30;border-radius:8px}.skip:focus{top:8px}
 
@@ -82,6 +83,9 @@ body[data-phase=long] .modes .thumb{transform:translateX(200%)}
 .go:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){.go:hover{box-shadow:0 18px 40px -12px var(--b),inset 0 1px 0 #ffffff80}}
 
+.breath-link{display:inline-flex;align-items:center;gap:8px;margin:-4px 0 14px;padding:8px 14px;border-radius:999px;font-size:13px;text-decoration:none;color:var(--ink);background:#ffffff12;border:1px solid var(--line);transition:background-color .16s ease}
+.breath-link span{color:var(--a)}
+@media (hover:hover) and (pointer:fine){.breath-link:hover{background:#ffffff1f}}
 .dock{display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:#0a0f1f8c;border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .dock::-webkit-scrollbar{display:none}
 .sounds{display:flex;gap:2px}
