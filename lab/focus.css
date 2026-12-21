@@ -1,0 +1,184 @@
+/* 專注時鐘（FOCUS TIDE）：深色夜空＋一杯會漲潮的水。三個階段各一組顏色，切換時背景光暈一起換色。 */
+:root{color-scheme:dark;--bg:#070b18;--ink:#eef2ff;--muted:#98a2bd;--line:#ffffff17;--card:#ffffff0a;--a:#5eead4;--b:#3b82f6;--c:#0ea5e9;--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;--dial:min(78vw,52vh,440px)}
+body[data-phase=short]{--bg:#140a12;--a:#fdba74;--b:#f43f5e;--c:#fb923c}
+body[data-phase=long]{--bg:#0c0a1d;--a:#c4b5fd;--b:#6366f1;--c:#a78bfa}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .9s ease}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;top:-80px;left:8px;background:var(--ink);color:var(--bg);padding:12px;z-index:30;border-radius:8px}.skip:focus{top:8px}
+
+/* 背景光暈：三團模糊色塊慢慢飄，顏色跟著階段 */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.38;transition:background-color 1.2s ease}
+.bg .b1{width:52vmax;height:52vmax;left:-14vmax;top:-18vmax;background:var(--b);animation:drift1 26s ease-in-out infinite alternate}
+.bg .b2{width:44vmax;height:44vmax;right:-16vmax;top:18vh;background:var(--a);opacity:.22;animation:drift2 32s ease-in-out infinite alternate}
+.bg .b3{width:40vmax;height:40vmax;left:20vw;bottom:-26vmax;background:var(--c);opacity:.2;animation:drift1 38s ease-in-out infinite alternate-reverse}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,var(--bg) 100%);transition:background .9s ease}
+@keyframes drift1{to{transform:translate(8vmax,6vmax) scale(1.08)}}
+@keyframes drift2{to{transform:translate(-6vmax,-5vmax) scale(.94)}}
+
+.bar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px clamp(16px,3vw,36px)}
+.brand{font:15px var(--mono);letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+.brand small{font-size:11px;color:var(--muted)}
+.bar nav{display:flex;gap:2px}
+.bar nav a{font:12px var(--mono);letter-spacing:.06em;text-decoration:none;color:var(--muted);padding:12px 10px;transition:color .16s ease}
+@media (hover:hover) and (pointer:fine){.bar nav a:hover,.brand:hover{color:var(--ink)}}
+
+.stage{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(24px,4vw,64px);align-items:start;max-width:1180px;margin:0 auto;padding:clamp(4px,2vh,24px) clamp(16px,3vw,36px) 48px}
+.dial-col{display:flex;flex-direction:column;align-items:center;min-width:0}
+.kicker{display:flex;align-items:center;gap:10px;font:12px var(--mono);letter-spacing:.18em;color:var(--a);margin:0 0 16px;text-transform:uppercase;transition:color .9s ease}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--a);box-shadow:0 0 12px var(--a)}
+body.running .pulse{animation:beat 2s ease-in-out infinite}
+@keyframes beat{50%{opacity:.35;transform:scale(.8)}}
+
+/* 階段切換：一顆滑動的膠囊 */
+.modes{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line);margin-bottom:clamp(16px,3vh,28px);isolation:isolate}
+.modes button{position:relative;z-index:1;min-height:40px;min-width:78px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:14px;transition:color .2s ease}
+.modes button[aria-checked=true]{color:#0b1020}
+.modes .thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:linear-gradient(120deg,var(--a),var(--c));box-shadow:0 6px 20px -6px var(--b);transition:transform .32s var(--ease-out),background .9s ease}
+body[data-phase=short] .modes .thumb{transform:translateX(100%)}
+body[data-phase=long] .modes .thumb{transform:translateX(200%)}
+@media (hover:hover) and (pointer:fine){.modes button:not([aria-checked=true]):hover{color:var(--ink)}}
+
+/* 杯子：圓形玻璃，水由 canvas 畫 */
+.glass{position:relative;width:var(--dial);aspect-ratio:1;border-radius:50%;outline:none;
+  background:radial-gradient(circle at 50% 30%,#ffffff10,#ffffff03 60%),#0a0f1f80;
+  box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 -30px 60px -30px #000a,inset 0 20px 50px -30px #ffffff26,0 40px 90px -40px var(--b),0 0 0 10px #ffffff05;
+  transition:box-shadow .9s ease}
+.glass canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}
+.glass::after{content:"";position:absolute;inset:6% 18% auto 14%;height:28%;border-radius:50%;background:linear-gradient(180deg,#ffffff1c,transparent);transform:rotate(-14deg);pointer-events:none}
+.readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none;text-shadow:0 2px 18px #0009}
+.phase-name{font:12px var(--mono);letter-spacing:.32em;color:#ffffffcc;padding-left:.32em}
+#time{font:500 calc(var(--dial)*.23)/1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff}
+.sub{font-size:13px;color:#ffffffb3;max-width:70%;min-height:1.6em;transition:opacity .2s ease}
+
+.rounds{display:flex;gap:8px;margin:18px 0 4px;min-height:10px}
+.rounds i{width:9px;height:9px;border-radius:50%;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff26;transition:background-color .3s ease,box-shadow .3s ease}
+.rounds i.on{background:var(--a);box-shadow:0 0 10px var(--a)}
+
+.task{display:flex;align-items:center;gap:10px;width:min(100%,420px);margin:16px 0 4px;padding:6px 6px 6px 16px;border-radius:14px;background:#ffffff0a;border:1px solid var(--line);transition:border-color .16s ease,background-color .16s ease}
+.task:focus-within{border-color:color-mix(in srgb,var(--a) 60%,transparent);background:#ffffff10}
+.task span{font-size:13px;color:var(--muted);white-space:nowrap}
+.task input{flex:1;min-width:0;height:36px;border:0;background:none;outline:none;font-size:16px}
+.task input::placeholder{color:#ffffff4d}
+
+.controls{display:flex;align-items:center;gap:18px;margin:18px 0}
+.round-btn{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:#ffffff0a;display:grid;place-items:center;color:#d8def0;transition:transform .16s var(--ease-out),background-color .16s ease,color .16s ease}
+.round-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#skip svg path:first-child{fill:currentColor;stroke:none}
+.round-btn:active{transform:scale(.94)}
+@media (hover:hover) and (pointer:fine){.round-btn:hover{background:#ffffff17;color:#fff}}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:150px;height:60px;padding:0 28px;border:0;border-radius:999px;color:#0b1020;font-size:17px;
+  background:linear-gradient(120deg,var(--a),var(--c));box-shadow:0 14px 34px -12px var(--b),inset 0 1px 0 #ffffff80;transition:transform .16s var(--ease-out),box-shadow .2s ease,background .9s ease}
+.go b{font-weight:600;letter-spacing:.04em}
+.go svg{width:20px;height:20px;fill:currentColor}
+.go .ico-pause{display:none}
+.go[aria-pressed=true] .ico-play{display:none}.go[aria-pressed=true] .ico-pause{display:block}
+.go:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.go:hover{box-shadow:0 18px 40px -12px var(--b),inset 0 1px 0 #ffffff80}}
+
+.dock{display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:#0a0f1f8c;border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.sounds{display:flex;gap:2px}
+.sounds button,.dock .icon{min-height:40px;min-width:40px;padding:0 13px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:13px;white-space:nowrap;display:inline-grid;place-items:center;transition:background-color .16s ease,color .16s ease}
+.sounds button[aria-checked=true]{background:#ffffff17;color:var(--ink)}
+.dock .icon{padding:0}
+.dock .icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dock .icon[aria-pressed=true]{color:var(--a)}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px;flex:none}
+@media (hover:hover) and (pointer:fine){.sounds button:hover,.dock .icon:hover{color:var(--ink);background:#ffffff10}}
+
+/* 右側面板 */
+.panel{display:flex;flex-direction:column;gap:14px;padding-top:clamp(0px,4vh,40px)}
+.card{border-radius:20px;background:var(--card);border:1px solid var(--line);padding:18px 18px 16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.card h2{margin:0;font:600 13px var(--mono);letter-spacing:.16em;color:var(--muted)}
+.card-head{display:flex;justify-content:space-between;align-items:center}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 18px}
+.nums p{margin:0;display:flex;flex-direction:column}
+.nums b{font:500 30px/1.1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.nums p:first-child b{background:linear-gradient(120deg,var(--a),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nums small{font-size:12px;color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:118px}
+.week .day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.week .col{position:relative;width:100%;max-width:26px;flex:1;display:flex;align-items:flex-end}
+.week .fill{width:100%;min-height:3px;border-radius:7px;background:#ffffff1f;transform-origin:bottom;transition:height .5s var(--ease-out),background-color .3s ease}
+.week .day.has .fill{background:color-mix(in srgb,var(--a) 55%,transparent)}
+.week .day.today .fill{background:linear-gradient(180deg,var(--a),var(--b))}
+.week .lab{font:11px var(--mono);color:var(--muted)}
+.week .day.today .lab{color:var(--ink)}
+.week .val{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font:10px var(--mono);color:var(--muted);white-space:nowrap}
+
+.log ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:228px;overflow:auto}
+.log li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 2px;border-top:1px solid #ffffff0d;font-size:14px}
+.log li:first-child{border-top:0}
+.log li time{font:12px var(--mono);color:var(--muted)}
+.log li .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log li .t.none{color:var(--muted)}
+.log li .m{font:12px var(--mono);color:var(--a);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--a) 14%,transparent)}
+.log li.new{animation:slidein .4s var(--ease-out)}
+@keyframes slidein{from{opacity:0;transform:translateY(-6px)}}
+.empty{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.text-btn{border:0;background:none;color:var(--muted);font-size:12px;padding:8px 6px;border-radius:8px;transition:color .16s ease}
+.text-btn.warn{color:#fda4af}
+@media (hover:hover) and (pointer:fine){.text-btn:hover{color:var(--ink)}}
+
+.settings summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;min-height:28px}
+.settings summary::-webkit-details-marker{display:none}
+.settings summary::after{content:"";width:8px;height:8px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 10px;transition:transform .2s var(--ease-out)}
+.settings[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.settings .sum{margin-left:auto;font:12px var(--mono);color:var(--muted)}
+.rows{display:flex;flex-direction:column;margin-top:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;border-top:1px solid #ffffff0d;font-size:14px}
+.step{display:flex;align-items:center;gap:2px;background:#ffffff0a;border-radius:999px;padding:3px}
+.step button{width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--ink);font-size:17px;transition:background-color .16s ease,transform .16s var(--ease-out)}
+.step button:active{transform:scale(.92)}
+@media (hover:hover) and (pointer:fine){.step button:hover{background:#ffffff17}}
+.step output{min-width:30px;text-align:center;font:14px var(--mono);font-variant-numeric:tabular-nums}
+.toggle{cursor:pointer;position:relative}
+.toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.toggle i{flex:none;width:44px;height:26px;border-radius:999px;background:#ffffff1f;position:relative;transition:background-color .2s ease}
+.toggle i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0006;transition:transform .2s var(--ease-out)}
+.toggle input:checked+i{background:var(--b)}
+.toggle input:checked+i::after{transform:translateX(18px)}
+.toggle input:focus-visible+i{outline:2px solid var(--a);outline-offset:3px}
+
+.how{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:40px clamp(20px,4vw,36px) 24px}
+.how h2{margin:0 0 14px;font-size:28px;letter-spacing:-.01em}
+.how ol{margin:0;padding-left:1.3em;color:#c9d0e4;display:flex;flex-direction:column;gap:8px}
+.how b{color:var(--ink)}
+.keys{margin:20px 0 0;color:var(--muted);font-size:13px;line-height:2.2}
+kbd{font:12px var(--mono);padding:2px 7px;border-radius:6px;border:1px solid #ffffff2e;border-bottom-width:2px;background:#ffffff0d;color:var(--ink);margin-right:2px}
+.foot{position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto;padding:24px clamp(20px,4vw,36px) calc(28px + env(safe-area-inset-bottom));font:12px var(--mono);color:var(--muted)}
+.foot a{text-decoration:none;padding:6px 0}
+
+.toast{position:fixed;z-index:20;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,16px);margin:0;padding:11px 18px;border-radius:999px;background:#f8fafc;color:#0b1020;font-size:14px;box-shadow:0 18px 40px #0007;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .3s var(--ease-out);max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 全螢幕：只留杯子與按鈕 */
+body.zen .bar,body.zen .panel,body.zen .how,body.zen .foot,body.zen .task,body.zen .dock,body.zen .modes{display:none}
+body.zen .stage{grid-template-columns:1fr;min-height:100vh;align-content:center;padding-top:0}
+body.zen{--dial:min(80vw,70vh,620px)}
+
+@media (max-width:900px){
+  .stage{grid-template-columns:1fr;gap:28px}
+  .panel{padding-top:0;max-width:520px;width:100%;margin:0 auto}
+}
+@media (max-width:520px){
+  :root{--dial:min(82vw,46vh,380px)}
+  .bar{padding:14px 16px}
+  .bar nav a:nth-child(2){display:none}
+  .modes button{min-width:0;padding:0 18px}
+  .controls{gap:14px}
+  .go{min-width:136px;height:56px}
+  .sounds button{padding:0 11px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bg i{animation:none}
+  body.running .pulse{animation:none}
+  .modes .thumb,.go,.round-btn,.week .fill,.toast{transition-duration:.01s}
+}
