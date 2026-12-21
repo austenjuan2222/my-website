@@ -127,6 +127,7 @@ body.past .kicker{letter-spacing:.24em}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:560px){
+  .hero{min-height:auto;padding:5vh 16px 5vh}
   .clock{gap:6px}
   .num{min-width:62px;height:78px;padding:0 6px;border-radius:16px}
   .u-days .num{min-width:84px}

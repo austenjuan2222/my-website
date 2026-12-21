@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>呼吸練習 | Meng-Jie</title><meta content="跟著一朵會開合的光花呼吸：平穩呼吸、方塊呼吸、4-7-8 放鬆三種節奏，1 到 5 分鐘，附柔和音調與震動提示。" name="description"/><meta content="呼吸練習 | Meng-Jie" property="og:title"/><meta content="跟著一朵會開合的光花呼吸，三種節奏、1 到 5 分鐘。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-breath.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/breath.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/breath.css?v=20261221a" rel="stylesheet"/>
+    <!-- Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-ZSVL2PNT60');
+    </script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#080b1d">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "呼吸練習",
+  "description": "跟著一朵會開合的光花呼吸，三種節奏、1 到 5 分鐘。",
+  "url": "https://austenjuan2222.github.io/my-website/breath.html",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "Any (Web browser)",
+  "inLanguage": "zh-Hant",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+  "author": { "@type": "Person", "name": "阮孟杰", "url": "https://austenjuan2222.github.io/my-website/" }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#start">跳至開始</a>
+<div class="sky" aria-hidden="true"><i class="g1"></i><i class="g2"></i></div>
+
+<header class="bar">
+  <a class="brand" href="./">MJ <small>/ EXPERIMENTS HUB</small></a>
+  <nav aria-label="頁面導覽"><a href="#how">說明</a><a href="index.html#works">所有作品</a></nav>
+</header>
+
+<main class="stage" id="main">
+  <p class="kicker">BREATH LOOP / 呼吸練習</p>
+
+  <div class="flower-wrap">
+    <div class="flower" id="flower" aria-hidden="true">
+      <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i>
+    </div>
+    <div class="cue" aria-live="polite">
+      <b id="cue">準備好了嗎</b>
+      <span id="cue-sub">選一種節奏，按開始</span>
+    </div>
+  </div>
+
+  <div class="progress" id="progress" hidden><i id="bar"></i></div>
+
+  <div class="panel" id="panel">
+    <div class="seg" id="patterns" role="radiogroup" aria-label="呼吸節奏"></div>
+    <p class="hint" id="hint"></p>
+    <div class="row">
+      <div class="seg small" id="mins" role="radiogroup" aria-label="練習長度">
+        <button type="button" role="radio" data-m="1" aria-checked="false">1 分</button>
+        <button type="button" role="radio" data-m="3" aria-checked="true">3 分</button>
+        <button type="button" role="radio" data-m="5" aria-checked="false">5 分</button>
+      </div>
+      <button type="button" class="tog" id="sound" aria-pressed="true" title="柔和音調">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><span>聲音</span>
+      </button>
+    </div>
+  </div>
+
+  <button type="button" class="start" id="start" aria-pressed="false"><b id="start-label">開始</b></button>
+  <p class="today" id="today"></p>
+</main>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <p class="kicker">HOW IT WORKS</p>
+  <h2 id="how-title">怎麼用</h2>
+  <ul>
+    <li>花張開時吸氣，花停住時憋住，花收起時慢慢吐氣。不用數，看花就好。</li>
+    <li><b>平穩呼吸</b>適合隨時做；<b>方塊呼吸</b>適合緊張、要上台前；<b>4-7-8</b>適合睡前。</li>
+    <li>開聲音會有一個隨呼吸升降的柔和音調；手機會在換階段時輕輕震動。</li>
+    <li>如果覺得頭暈或不舒服就停下來，改回平常的呼吸。</li>
+  </ul>
+</section>
+<footer class="foot"><a href="./">← 回作品實驗室</a><span>© <span data-year>2026</span> 阮孟杰</span></footer>
+<script>document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });</script>
+<script type="module" src="lab/breath.js?v=20261221a"></script>
+</body></html>
