@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>踏拍｜しわあわせ</title>
+  <meta name="description" content="跟著《しわあわせ》的鼓點踩過四軌音符。支援鍵盤與手機觸控。">
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="lab/pulse-tiles.css">
+  <script type="module" src="lab/pulse-tiles.js"></script>
+</head>
+<body>
+  <header class="top"><a href="index.html#works">← 作品集</a><span>踏拍</span></header>
+  <main class="layout">
+    <section class="intro">
+      <h1>しわあわせ</h1>
+      <p class="description">格子滑到判定線時踩下去，跟著鼓點連擊。</p>
+      <div class="controls">
+        <button type="button" id="trial" disabled>試玩 30 秒</button>
+        <button type="button" id="full" disabled>全曲</button>
+      </div>
+      <details id="audio-options">
+        <summary>音檔設定</summary>
+        <label for="audio-file">選擇《しわあわせ》音檔</label>
+        <input type="file" id="audio-file" accept="audio/*,.m4a,.mp3,.wav">
+      </details>
+      <p id="audio-status" role="status">載入中…</p>
+    </section>
+    <section class="play" aria-label="四軌踏拍遊戲">
+      <div class="stats">
+        <span>分數 <b id="score">0</b></span>
+        <span>連擊 <b id="combo">0</b></span>
+        <button type="button" id="pause" disabled>暫停</button>
+      </div>
+      <progress id="progress" max="100" value="0" aria-label="曲目進度"></progress>
+      <div class="board" id="board" data-state="ready">
+        <div class="lanes" id="lanes">
+          <button type="button" aria-label="第 1 軌，D" aria-keyshortcuts="D"><kbd>D</kbd></button>
+          <button type="button" aria-label="第 2 軌，F" aria-keyshortcuts="F"><kbd>F</kbd></button>
+          <button type="button" aria-label="第 3 軌，J" aria-keyshortcuts="J"><kbd>J</kbd></button>
+          <button type="button" aria-label="第 4 軌，K" aria-keyshortcuts="K"><kbd>K</kbd></button>
+        </div>
+        <div class="tiles" id="tiles" aria-hidden="true"></div>
+        <div class="target" aria-hidden="true"></div>
+        <p class="board-message" id="message" role="status">按下試玩開始</p>
+        <div class="feedback" id="feedback" aria-hidden="true"></div>
+      </div>
+      <p class="help">鍵盤 <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> · 手機直接點格子</p>
+    </section>
+  </main>
+  <audio id="music" preload="metadata" hidden></audio>
+</body>
+</html>
