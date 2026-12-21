@@ -30,6 +30,10 @@
 
 - [專注時鐘](https://austenjuan2222.github.io/my-website/focus.html)：番茄鐘做成一杯慢慢漲潮的水（canvas 波浪），專注／短休／長休自動輪替、每 N 次專注一次長休；雨聲、海浪、低噪背景音即時合成，只在專注時播放；結束鈴聲、可選通知、螢幕常亮、全螢幕專心模式；今天與 7 天專注統計存在本機。以結束時間戳計時，切分頁或重新整理不會跑掉。邏輯在 `lab/focus-core.js`，畫面在 `lab/focus.js`，測試：`node scripts/focus.test.mjs`。海報與分享圖由 PIL 繪製（`lab/img/poster-focus.jpg`、`og-focus.jpg`）。
 
+## 倒數日
+
+- [倒數日](https://austenjuan2222.github.io/my-website/countdown.html)：期待的日子做成流動漸層倒數卡（六種主題），天／時／分／秒翻動；多個倒數、每年重複（2/29 平年改 2/28）、過了顯示已過多久；分享連結把事件編碼在網址 hash，可存成 1080×1920 手機桌布。清單只存在本機。邏輯在 `lab/countdown-core.js`，畫面在 `lab/countdown.js`，測試：`node scripts/countdown.test.mjs`。
+
 ## 截圖工作台
 
 - [截圖工作台](https://austenjuan2222.github.io/my-website/shot.html)：貼上／拖放／選檔放入截圖，加背景、內距、圓角、陰影、瀏覽器外框與輸出比例（含 1200×630 分享縮圖）；標註有箭頭、方框、螢光筆、文字、編號步驟、馬賽克與裁切，可復原重做；輸出 PNG 下載、複製、分享，多張可用同一套樣式批次下載。額外功能：一張橫式＋一張直式會自動切成「桌機＋手機」雙機身同框。全部在瀏覽器處理、不上傳。邏輯在 `lab/shot-core.js`，畫面在 `lab/shot.js`，測試：`node --test scripts/shot.test.mjs`。

@@ -65,7 +65,7 @@ function renderHero() {
     $('sr-left').textContent = `${ev.name}${p.past ? '已經過了' : '還有'} ${p.days} 天 ${p.hours} 小時 ${p.minutes} 分`;
     document.title = `${p.past ? '已過' : '還有'} ${p.days} 天・${ev.name}｜倒數日`;
     const w = p.past ? 1 : waited(ev.createdAt, target.getTime(), now);
-    const show = !p.past && !shared && target.getTime() - ev.createdAt > 864e5;
+    const show = !p.past && !shared && !ev.id.startsWith('def') && target.getTime() - ev.createdAt > 864e5;
     $('meter').hidden = !show;
     if (show) {
       $('meter-fill').style.width = `${(w * 100).toFixed(1)}%`;
@@ -248,7 +248,9 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { lastMinute = -1; renderHero(); renderRail(); } });
 
+document.body.classList.add('boot');
 readHash();
 renderHero(); renderRail();
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('boot')));
 setInterval(renderHero, 1000);
 setInterval(renderRail, 60_000);
