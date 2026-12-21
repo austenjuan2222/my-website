@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>極光琴 | Meng-Jie</title><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。可以錄循環、換情緒、存成桌布。" name="description"/><meta content="極光琴 | Meng-Jie" property="og:title"/><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-aurora.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/aurora.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/aurora.css?v=20261221a" rel="stylesheet"/>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>極光琴 | Meng-Jie</title><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。可以錄循環、換情緒、存成桌布。" name="description"/><meta content="極光琴 | Meng-Jie" property="og:title"/><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-aurora.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/aurora.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/aurora.css?v=20261221b" rel="stylesheet"/>
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -48,9 +48,16 @@
     <button type="button" id="clear" title="清除循環" disabled><b>清除</b></button>
     <button type="button" id="auto" aria-pressed="true" title="自動演奏"><span aria-hidden="true">✦</span><b>自動</b></button>
     <button type="button" id="sound" aria-pressed="true" title="聲音開關"><span aria-hidden="true" id="sound-ico">♪</span><b>聲音</b></button>
-    <button type="button" id="save" title="存成圖片"><span aria-hidden="true">↓</span><b>存圖</b></button>
+    <div class="out-wrap">
+      <button type="button" id="out" aria-expanded="false" aria-controls="out-menu" aria-haspopup="menu" title="存圖或錄影片"><span aria-hidden="true">↓</span><b>輸出</b></button>
+      <div class="out-menu" id="out-menu" role="menu" hidden>
+        <button type="button" role="menuitem" id="save"><span aria-hidden="true">▣</span><span><b>存成圖片</b><small>當下畫面 PNG，當桌布</small></span></button>
+        <button type="button" role="menuitem" id="video"><span aria-hidden="true">●</span><span><b>錄 10 秒影片</b><small>畫面＋聲音，可直接分享</small></span></button>
+      </div>
+    </div>
   </div>
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <p class="recpill" id="recpill" hidden><i aria-hidden="true"></i><span id="rectime">錄影中</span><button type="button" id="recstop">停止</button></p>
 </main>
 
 <section class="how" id="how" aria-labelledby="how-title">
@@ -61,10 +68,10 @@
     <li><b>情緒</b>：極光、深海、夕燒、霧，各自換一組音階、音色和顏色。按 1 到 4 也能切換。</li>
     <li><b>錄循環</b>：按「錄循環」後彈的音會在 8 拍裡一直重播，可以繼續疊上去；再按一次停止錄音，按「清除」重來。空白鍵也能切換錄音。</li>
     <li><b>自動演奏</b>：開著時畫面會自己慢慢彈；你一出手它就會讓位。</li>
-    <li><b>存圖</b>：把當下的畫面存成 PNG，當桌布剛好。</li>
+    <li><b>輸出</b>：存成 PNG 當桌布，或錄 10 秒有聲影片，彈完直接分享給朋友。</li>
   </ol>
-  <p class="note">鍵盤：A S D F G H J K L 由低到高彈音。全部在你的瀏覽器裡即時合成，不用下載任何音檔。iPhone 若沒聲音，請關掉側邊的靜音開關。</p>
+  <p class="note">鍵盤：A S D F G H J K L 由低到高彈音。全部在你的瀏覽器裡即時合成，不用下載任何音檔。iPhone 開著靜音開關也會出聲（iOS 17 以上）；較舊的系統請先關掉靜音開關。</p>
 </section>
 <footer><span>MENG-JIE / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
-<script src="lab/aurora.js?v=20261221a" type="module"></script>
+<script src="lab/aurora.js?v=20261221b" type="module"></script>
 </body></html>
