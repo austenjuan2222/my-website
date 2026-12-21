@@ -122,6 +122,7 @@ function renderStatic() {
   for (const b of els.modes.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.phase === state.phase));
   for (const b of els.sounds.querySelectorAll('button')) b.setAttribute('aria-checked', String(b.dataset.sound === settings.sound));
   els.toggle.setAttribute('aria-pressed', String(state.running));
+  $('breath-link').hidden = state.phase === 'focus';
   const left = remainingSec(state, Date.now());
   els.toggleLabel.textContent = state.running ? '暫停' : left < state.totalSec - 0.5 ? '繼續' : '開始';
   const every = settings.longEvery, inCycle = state.done % every || (state.done && state.phase === 'long' ? every : 0);
