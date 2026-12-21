@@ -75,3 +75,6 @@ body.fight .reveal .vs{width:auto;height:auto;border:0;background:none;color:var
 body.fight .result,body.fight #resultText.result{font-family:"Anton","Noto Sans TC",sans-serif;font-weight:400;font-size:clamp(48px,14vw,68px);letter-spacing:.04em;text-shadow:none}
 body.fight #resultText.win{color:var(--red)} body.fight #resultText.lose{color:var(--ink-k)} body.fight #resultText.draw{color:var(--k-muted)}
 body.fight .foot{color:#8f8676;font-family:"Anton","Noto Sans TC",sans-serif;letter-spacing:.12em}
+/* 卡片外的按鈕（例如離開房間）放在黑底上，改用米白框字 */
+body.fight #room>.row .btn-outline{border-color:var(--paper);color:var(--paper)}
+@media (hover:hover) and (pointer:fine){body.fight #room>.row .btn-outline:not(:disabled):hover{background:var(--paper);color:var(--ink-k)}}
