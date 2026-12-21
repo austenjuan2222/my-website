@@ -715,9 +715,31 @@
                 }
             }
 
-            function gameLoop() {
+            // 固定每秒 60 步：遊戲速度不能跟著螢幕更新率變
+            const STEP_MS = 1000 / 60, MAX_CATCH_UP_MS = 100;
+            let lastFrame = null, pendingMs = 0;
+
+            function startLoop() {
+                if (gameLoopId) cancelAnimationFrame(gameLoopId);
+                lastFrame = null;
+                pendingMs = STEP_MS / 2; // 留半步緩衝，60Hz 的微小抖動才不會變成 0 步、2 步交替
+                gameLoopId = requestAnimationFrame(gameLoop);
+            }
+
+            function gameLoop(now) {
                 if (gameState !== 'PLAYING') return;
 
+                pendingMs += lastFrame === null ? STEP_MS : Math.min(now - lastFrame, MAX_CATCH_UP_MS);
+                lastFrame = now;
+                while (pendingMs >= STEP_MS && gameState === 'PLAYING') {
+                    pendingMs -= STEP_MS;
+                    updateGame();
+                }
+                drawGame();
+                gameLoopId = requestAnimationFrame(gameLoop);
+            }
+
+            function updateGame() {
                 player.isShielding = keys['KeyS'] || touchState.shield;
                 if (!player.isShielding) {
                     if (keys['KeyA'] || keys['ArrowLeft'] || touchState.left) player.vx = -6;
@@ -750,7 +772,9 @@
                         p.active = false;
                     }
                 });
+            }
 
+            function drawGame() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
                 ctx.fillStyle = 'rgba(4, 6, 15, 0.55)';
@@ -801,8 +825,6 @@
                 ctx.fillStyle = '#ff9fb0';
                 const aiEnW = 200 * (ai.energy / ai.maxEnergy);
                 ctx.fillRect(canvas.width - 50 - aiEnW, 70, aiEnW, 10);
-
-                gameLoopId = requestAnimationFrame(gameLoop);
             }
 
             function endGame(result) {
@@ -846,7 +868,7 @@
                 } else if (!on && gameState === 'PAUSED') {
                     gameState = 'PLAYING';
                     pauseLayer.classList.add('hidden');
-                    gameLoopId = requestAnimationFrame(gameLoop);
+                    startLoop();
                 }
             }
             window.addEventListener('keydown', e => {
@@ -875,8 +897,7 @@
                     document.getElementById('bestStreak').innerText = '0';
                 }
                 
-                if (gameLoopId) cancelAnimationFrame(gameLoopId);
-                gameLoopId = requestAnimationFrame(gameLoop);
+                startLoop();
             });
         };
     </script>
