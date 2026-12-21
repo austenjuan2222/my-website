@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>聚餐助手 | Meng-Chieh</title><meta content="找附近餐廳、協調大家的偏好，再依實際帳單分帳，一頁完成聚餐安排。" name="description"/><meta content="聚餐助手 | Meng-Chieh" property="og:title"/><meta content="找附近餐廳、協調大家的偏好，再依實際帳單分帳，一頁完成聚餐安排。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-table.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/table.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap"></noscript><link href="lab/table.css?v=20261221c" rel="stylesheet"/>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>聚餐助手 | Meng-Chieh</title><meta content="找附近餐廳、協調大家的偏好，再依實際帳單分帳，一頁完成聚餐安排。" name="description"/><meta content="聚餐助手 | Meng-Chieh" property="og:title"/><meta content="找附近餐廳、協調大家的偏好，再依實際帳單分帳，一頁完成聚餐安排。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-table.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/table.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Cormorant+Garamond:wght@500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Cormorant+Garamond:wght@500;600&display=swap"></noscript><link href="lab/table.css?v=20261221c" rel="stylesheet"/><link href="lab/table-seoul.css?v=20261222a" rel="stylesheet"/>
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -33,7 +33,7 @@
 }
 </script>
 </head>
-<body data-tool="table" class="ct"><a class="skip" href="#main">跳至工具</a>
+<body data-tool="table" class="ct ss"><a class="skip" href="#main">跳至工具</a>
 <header class="ct-top">
   <a class="ct-brand" href="./"><span class="ct-logo" aria-hidden="true">MC</span><span>聚餐助手<small>COMMON TABLE</small></span></a>
   <nav class="ct-steps" aria-label="三個步驟">
@@ -44,15 +44,35 @@
   <a class="ct-all" href="index.html#works">所有作品</a>
 </header>
 <main id="main">
-<section class="ct-hero">
-  <p class="ct-kicker"><span class="ct-dot" aria-hidden="true"></span>COMMON TABLE · 一張桌子搞定聚餐</p>
-  <h1>今晚，<em>吃哪裡</em>？</h1>
-  <p class="ct-lede">找附近的店、對齊每個人的預算和口味，吃完直接在這裡分帳。不用註冊，資料只留在你的裝置。</p>
-  <ol class="ct-flow">
-    <li><a href="#nearby"><span class="ct-flow-n">01</span><b>找一家店</b><span>定位附近，或抽口袋名單</span></a></li>
-    <li><a href="#consensus"><span class="ct-flow-n">02</span><b>喬出共識</b><span>預算、腳程、不吃的料理</span></a></li>
-    <li><a href="#bill"><span class="ct-flow-n">03</span><b>吃完分帳</b><span>平均分或各點各的</span></a></li>
-  </ol>
+<section class="ct-hero ss-hero" aria-labelledby="ss-title">
+  <div class="ss-tabs" role="tablist" aria-label="聚餐三步驟">
+    <button type="button" role="tab" aria-selected="true" data-i="0">找店</button><i aria-hidden="true"></i>
+    <button type="button" role="tab" aria-selected="false" data-i="1">共識</button><i aria-hidden="true"></i>
+    <button type="button" role="tab" aria-selected="false" data-i="2">分帳</button>
+    <span class="ss-tabline" aria-hidden="true"></span>
+  </div>
+  <div class="ss-stage">
+    <div class="ss-copy" aria-live="polite">
+      <p class="ss-kicker">COMMON TABLE · 一張桌子搞定聚餐</p>
+      <h1 id="ss-title" class="ss-title">今晚，<br>吃哪裡？</h1>
+      <p class="ss-line">附近的店、口袋名單，一鍵幫你抽。</p>
+      <p class="ss-price"><b>500</b><small>m 內</small></p>
+      <div class="ss-order">
+        <div class="ss-qty" role="group" aria-label="人數">
+          <button type="button" class="ss-minus" aria-label="少一位">−</button>
+          <output class="ss-n" aria-live="polite">4</output>
+          <button type="button" class="ss-plus" aria-label="多一位">＋</button>
+        </div>
+        <a class="ss-go" href="#nearby">開始找店</a>
+      </div>
+    </div>
+    <div class="ss-dish" aria-hidden="true">
+      <div class="ss-bowl"></div>
+      <div class="ss-steam"><span></span><span></span><span></span></div>
+      <canvas class="ss-fire"></canvas>
+    </div>
+  </div>
+  <a class="ss-down" href="#nearby" aria-label="往下到第一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></a>
 </section>
 
 <section aria-labelledby="nearby-title" class="ct-step dining-step" id="nearby">
@@ -175,4 +195,4 @@
 </section>
 </main>
 <footer class="ct-foot"><span>MENG-CHIEH / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
-<script src="lab/table.js?v=20261221b" type="module"></script><script src="lab/site-upgrade.js?v=20261221mc" type="module"></script><script src="lab/dining-nearby.js?v=20261221c" type="module"></script><script src="lab/dining-bill.js?v=20261221a" type="module"></script><script src="lab/table-ui.js?v=20261221a" type="module"></script></body></html>
+<script src="lab/table.js?v=20261221b" type="module"></script><script src="lab/site-upgrade.js?v=20261221mc" type="module"></script><script src="lab/dining-nearby.js?v=20261221c" type="module"></script><script src="lab/dining-bill.js?v=20261221a" type="module"></script><script src="lab/table-ui.js?v=20261221a" type="module"></script><script src="lab/table-seoul.js?v=20261222a" type="module"></script></body></html>
