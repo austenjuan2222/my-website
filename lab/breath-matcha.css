@@ -2,29 +2,74 @@
 /* 呼吸練習：參考 MotionSites Stone Mill Matcha 風格 */
 body.mt{color-scheme:light;--bg:#FAF6F3;--ink:#1A2817;--muted:#5E625A;--line:rgba(26,40,23,.12);
   --mt-green:#98A648;--mt-deep:#3C4732;--mt-ground:#CCD5A3;--mt-word:#B4C08A;--mt-soft:#EFE6D6;--mt-pill:#F3F1EA;
-  font-family:"DM Sans",system-ui,"PingFang TC","Noto Sans TC",sans-serif;
+  --mt-ease:cubic-bezier(.22,.61,.36,1);--mt-bs:clamp(84px,8.4vw,150px);
+  font-family:"DM Sans",system-ui,"PingFang TC","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased;
   background:radial-gradient(900px 520px at 50% 34%,#f1ecdc 0%,transparent 70%),var(--bg)}
 html:has(body.mt){background:#FAF6F3}
 body.mt :focus-visible{outline-color:var(--mt-deep)}
-
 body.mt .sky .g1{background:radial-gradient(closest-side,rgba(204,213,163,.55),rgba(152,166,72,.14) 60%,transparent);filter:blur(70px)}
 body.mt .sky .g2{background:rgba(239,230,214,.8)}
 
-body.mt .brand{font:500 17px Outfit,sans-serif;letter-spacing:.075em}
+/* 頂欄：LOGO 用 Outfit，「說明」是文字、「所有作品」是墨綠膠囊 */
+body.mt .bar{position:sticky;top:0;z-index:20;padding:20px clamp(18px,2.9vw,42px)}
+body.mt .brand{font:500 clamp(15px,1.63vw,23.5px) Outfit,sans-serif;letter-spacing:.075em;color:var(--ink)}
 body.mt .brand small{font:500 11px "DM Sans",sans-serif;letter-spacing:.06em;color:var(--muted)}
-body.mt .bar nav a{font:500 14px "DM Sans",sans-serif;letter-spacing:0;color:var(--muted)}
+body.mt .bar nav{align-items:center;gap:clamp(12px,1.9vw,28px)}
+body.mt .bar nav a{font:500 clamp(12px,1.04vw,15px) "DM Sans",sans-serif;letter-spacing:0;color:var(--ink);padding:8px 0}
+body.mt .bar nav a:last-child{background:var(--ink);color:var(--mt-pill);border-radius:99px;padding:0 clamp(14px,1.46vw,21px);height:clamp(30px,2.15vw,34px);display:inline-flex;align-items:center;transition:background-color .25s ease,transform .25s var(--mt-ease)}
+@media (hover:hover) and (pointer:fine){body.mt .bar nav a:last-child:hover{background:#26391f;transform:translateY(-1px)}body.mt .bar nav a:first-child:hover{color:var(--mt-green)}}
+
 body.mt .kicker{font:500 12px "DM Sans",sans-serif;letter-spacing:.2em;color:var(--mt-deep)}
 
-/* 花後面的壓窄大字 BREATHE（裝飾） */
-body.mt .flower-wrap::before{content:"BREATHE";position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scaleX(.86);
-  font:400 calc(var(--F)*.34)/.86 "Rammetto One",sans-serif;letter-spacing:-.01em;white-space:nowrap;color:#e2e6c8;pointer-events:none;z-index:0}
+/* 麵包屑（Home › Breath） */
+body.mt .mt-crumb,body.mt .mt-crumb2{align-items:center;gap:13px;font:500 15px "DM Sans",sans-serif;color:var(--ink);margin:0}
+body.mt .mt-crumb a,body.mt .mt-crumb2 a{text-decoration:none}
+body.mt .mt-crumb i,body.mt .mt-crumb2 i{width:7px;height:7px;border:solid currentColor;border-width:1.4px 1.4px 0 0;transform:rotate(45deg);opacity:.8}
+body.mt .mt-crumb span,body.mt .mt-crumb2 span{color:var(--muted);font-weight:400}
+body.mt .mt-crumb2{display:inline-flex}
+
+/* 裝飾層：蓋在整個 stage 上，不擋點擊 */
+body.mt .mt-deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+body.mt .mt-deco a{pointer-events:auto}
+/* 左右兩個壓窄大字 CALM / SLOW，夾在花的兩側（寬螢幕才出現） */
+body.mt .mt-big,body.mt .mt-crumb,body.mt .mt-copy,body.mt .mt-slide{display:none}
+body.mt .mt-big{position:absolute;margin:0;font:400 var(--mt-bs)/.86 "Rammetto One",sans-serif;letter-spacing:-.01em;white-space:nowrap;pointer-events:none;
+  top:calc(30px + var(--F)*.66 - var(--mt-bs)*.5)}
+body.mt .mt-calm{left:6.25vw;color:var(--mt-green);transform:scaleX(.86);transform-origin:left top}
+body.mt .mt-mill{right:6.25vw;color:var(--ink);transform:scaleX(.8);transform-origin:right top}
+body.mt .mt-crumb{position:absolute;left:6.45vw;top:calc(30px + var(--F)*.66 - var(--mt-bs)*.5 - 40px)}
+body.mt .mt-copy{position:absolute;left:6.45vw;top:calc(30px + var(--F)*.66 + var(--mt-bs)*.56);width:240px;margin:0;font-size:15px;line-height:1.6;color:var(--muted)}
+body.mt .mt-slide{position:absolute;right:6.25vw;top:calc(30px + var(--F)*.66 + var(--mt-bs)*.62);align-items:center;gap:38px;color:var(--ink);pointer-events:none}
+body.mt .mt-slide svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.mt .mt-slide i{position:relative;width:92px;height:1px;background:rgba(26,40,23,.35)}
+body.mt .mt-slide i::after{content:"";position:absolute;left:0;top:-.5px;height:2px;width:48%;background:var(--ink)}
+@media (min-width:1200px){
+  body.mt .mt-big{display:block}
+  body.mt .mt-crumb,body.mt .mt-slide{display:flex}
+  body.mt .mt-copy{display:block}
+}
+
+/* 花後面的升起大字：Inhale / exhale，中間被花「擋住」（遮罩挖掉中間一段） */
+body.mt .flower-wrap{z-index:1}
+body.mt .mt-word{position:absolute;left:50%;top:0;width:100vw;height:100%;transform:translateX(-50%);pointer-events:none;z-index:0;overflow:hidden}
+body.mt .mt-word span{position:absolute;left:0;right:0;text-align:center;font:400 min(12.4vw,19vh)/1 "Rammetto One",sans-serif;letter-spacing:-.01em;white-space:nowrap}
+body.mt .mt-word .w1{top:14%;color:var(--mt-deep);
+  -webkit-mask-image:linear-gradient(90deg,#000 0 38.7%,transparent 39.9% 60.1%,#000 61.3%);mask-image:linear-gradient(90deg,#000 0 38.7%,transparent 39.9% 60.1%,#000 61.3%)}
+body.mt .mt-word .w1 em{font-style:normal;color:var(--mt-green)}
+body.mt .mt-word .w2{top:48%;font-size:min(10.2vw,15.6vh);color:var(--mt-ground);opacity:calc(.6 + var(--o)*.4);
+  -webkit-mask-image:linear-gradient(90deg,#000 0 35.6%,transparent 36.8% 63.2%,#000 64.4%);mask-image:linear-gradient(90deg,#000 0 35.6%,transparent 36.8% 63.2%,#000 64.4%)}
 body.mt .flower{z-index:1}
 /* 花瓣：三種抹茶色用 multiply 疊出深淺 */
-body.mt .flower i{mix-blend-mode:multiply;opacity:.5;box-shadow:none;
+body.mt .flower i{mix-blend-mode:multiply;opacity:.55;box-shadow:none;
   background:radial-gradient(circle at 50% 30%,#fbfaf2 0,var(--pc) 34%,var(--pc) 46%,transparent 72%)}
 body.mt .flower i:nth-child(3n+1){--pc:#B4C08A}
 body.mt .flower i:nth-child(3n+2){--pc:#CCD5A3}
-body.mt .flower i:nth-child(3n+3){--pc:#d9dfb4}
+body.mt .flower i:nth-child(3n+3){--pc:#98A648}
+/* 磨好的抹茶粉從上面細細流進花心 */
+body.mt .mt-powder{position:absolute;left:50%;top:-4%;width:46px;height:50%;transform:translateX(-50%);z-index:1;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(circle,#98A648 0 1.4px,transparent 2px),radial-gradient(circle,#B4C08A 0 1.1px,transparent 1.6px),radial-gradient(circle,#3C4732 0 .9px,transparent 1.4px);
+  background-size:14px 22px,10px 15px,18px 27px;background-position:0 0,5px 7px,9px 3px;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 72%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 72%,transparent)}
 body.mt .cue{z-index:2}
 body.mt .cue b{font-weight:700;color:var(--ink);letter-spacing:.14em}
 body.mt .cue span{color:var(--muted)}
@@ -34,34 +79,115 @@ body.mt .progress i{background:linear-gradient(90deg,var(--mt-green),var(--mt-de
 
 /* 選項：米色膠囊底、選中的是墨綠膠囊 */
 body.mt .seg{background:var(--mt-soft);border-color:rgba(26,40,23,.06)}
-body.mt .seg button{color:var(--muted);font-weight:500}
+body.mt .seg button{color:var(--muted);font-weight:500;transition:background-color .25s ease,color .25s ease,transform .25s var(--mt-ease)}
 body.mt .seg button[aria-checked=true]{background:var(--ink);color:var(--mt-pill)}
-@media (hover:hover) and (pointer:fine){body.mt .seg button:not([aria-checked=true]):hover{color:var(--ink)}}
+@media (hover:hover) and (pointer:fine){body.mt .seg button:not([aria-checked=true]):hover{color:var(--ink);transform:translateY(-1px)}}
 body.mt .hint,body.mt .today{color:var(--muted)}
 body.mt .tog{background:transparent;border:1.4px solid var(--ink);color:var(--muted);font-weight:500}
 body.mt .tog[aria-pressed=true]{color:var(--ink)}
 
-/* 開始：墨綠膠囊（Shop now）＋按下回饋 */
-body.mt .start{background:var(--ink);color:var(--mt-pill);box-shadow:0 14px 30px -16px rgba(26,40,23,.55);border-radius:99px}
-body.mt .start b{font-weight:500;letter-spacing:.08em}
-@media (hover:hover) and (pointer:fine){body.mt .start:hover{background:#26391f}}
+/* 開始：墨綠膠囊（Shop now）＋旁邊的圓形箭頭 */
+body.mt .mt-cta{display:flex;align-items:center;gap:20px;margin-top:18px}
+body.mt .mt-cta .start{margin-top:0}
+body.mt .start{background:var(--ink);color:var(--mt-pill);box-shadow:0 14px 30px -16px rgba(26,40,23,.55);border-radius:99px;height:50px;min-width:150px;padding:0 35px;transition:background-color .25s ease,transform .25s var(--mt-ease)}
+body.mt .start b{font-weight:500;letter-spacing:.08em;font-size:15px}
+@media (hover:hover) and (pointer:fine){body.mt .start:hover{background:#26391f;transform:translateY(-2px)}}
 body.mt .start[aria-pressed=true]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.4px var(--ink)}
+body.mt .mt-circ{width:49px;height:49px;flex:none;border-radius:50%;border:1.4px solid var(--ink);display:grid;place-items:center;color:var(--ink);transition:background-color .25s ease,color .25s ease,opacity .3s ease}
+body.mt .mt-circ svg{width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--mt-ease)}
+@media (hover:hover) and (pointer:fine){body.mt .mt-circ:hover{background:var(--ink);color:var(--mt-pill)}body.mt .mt-circ:hover svg{transform:rotate(90deg)}}
+body.mt.on .mt-circ{opacity:.35}
 
-body.mt .how h2{font-weight:700;color:var(--ink)}
-body.mt .how ul{color:var(--muted)}
+/* 說明區：FIND YOUR BREATH 大字＋手繪線＋星星＋四張卡（外側高、內側低） */
+body.mt .how{max-width:1200px;text-align:center;padding:72px clamp(20px,4vw,48px) 24px}
+body.mt .mt-head{position:relative;margin:16px auto 0;font:400 clamp(46px,5.6vw,80px)/.9 "Rammetto One",sans-serif;letter-spacing:-.01em;color:var(--ink);transform:scaleX(.84)}
+body.mt .mt-head .wd{display:inline-block}
+body.mt .mt-swoosh{display:block;width:min(560px,80vw);height:auto;margin:-10px auto 0;overflow:visible}
+body.mt .mt-swoosh .ln{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round}
+body.mt .mt-swoosh .st{fill:var(--ink);transform-box:fill-box;transform-origin:center}
+body.mt .how h2{font:700 20px "DM Sans",system-ui,sans-serif;color:var(--ink);margin:0 0 26px}
+body.mt .how ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,244px));justify-content:center;gap:clamp(14px,2vw,30px);align-items:start;text-align:left;color:var(--muted);counter-reset:mt}
+body.mt .how li{position:relative;counter-increment:mt;background:rgba(250,246,240,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:10px;padding:22px 23px;
+  box-shadow:0 10px 30px rgba(60,71,50,.08);font-size:13.5px;line-height:1.6}
+body.mt .how li:nth-child(2),body.mt .how li:nth-child(3){margin-top:70px}
+body.mt .how li::before{display:block;margin:0 30px 10px 0;font:500 15px "DM Sans",sans-serif;letter-spacing:.05em;color:var(--ink)}
+body.mt .how li:nth-child(1)::before{content:"01 · 看花"}
+body.mt .how li:nth-child(2)::before{content:"02 · 節奏"}
+body.mt .how li:nth-child(3)::before{content:"03 · 聲音"}
+body.mt .how li:nth-child(4)::before{content:"04 · 安全"}
+body.mt .how li::after{content:"";position:absolute;right:18px;top:20px;width:21px;height:21px;background:var(--muted);transition:background-color .3s ease,transform .35s cubic-bezier(.34,1.56,.64,1);
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'><path d='M12 20s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6A4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z'/></svg>") center/contain no-repeat;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'><path d='M12 20s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6A4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z'/></svg>") center/contain no-repeat}
+@media (hover:hover) and (pointer:fine){
+  body.mt .how li:hover{box-shadow:0 18px 40px rgba(60,71,50,.14)}
+  body.mt .how li:hover::after{background:var(--mt-green);transform:scale(1.15)}
+}
 body.mt .how b{color:var(--ink)}
+body.mt .mt-dots{display:flex;justify-content:center;gap:19px;margin:34px 0 0}
+body.mt .mt-dots i{width:11px;height:11px;border-radius:50%;border:1.3px solid var(--ink)}
+body.mt .mt-dots i:first-child{background:var(--ink)}
 body.mt .foot{font-family:"DM Sans",sans-serif;color:var(--muted)}
 
-/* 載入：由下往上浮現 */
+/* 右下角固定的墨綠圓鈕（原版的聊天鈕），點了跳到說明 */
+body.mt .mt-chat{position:fixed;right:max(16px,1.95vw);bottom:max(16px,2.4vw);z-index:15;width:max(44px,3.55vw);height:max(44px,3.55vw);border-radius:50%;background:var(--ink);
+  display:grid;place-items:center;box-shadow:0 6px 18px rgba(26,40,23,.18);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+body.mt .mt-chat svg{width:44%;height:44%;fill:none;stroke:var(--mt-pill);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover) and (pointer:fine){body.mt .mt-chat:hover{transform:scale(1.08)}}
+
+/* 捲到頂欄下方的字會模糊淡出（JS 寫入 --bo） */
+body.mt [data-bo]{opacity:var(--bo,1);filter:blur(calc((1 - var(--bo,1)) * 9px))}
+
 @media (prefers-reduced-motion:no-preference){
-  @keyframes mtRv{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-  body.mt .stage>*{animation:mtRv .9s cubic-bezier(.22,.61,.36,1) both}
-  body.mt .stage>:nth-child(2){animation-delay:.08s}
-  body.mt .stage>:nth-child(3){animation-delay:.16s}
-  body.mt .stage>:nth-child(4){animation-delay:.24s}
-  body.mt .stage>:nth-child(n+5){animation-delay:.32s}
+  /* 載入：每塊由下往上浮現，間隔 .08 秒 */
+  @keyframes mtRv{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}
+  body.mt .stage>*,body.mt .mt-big,body.mt .mt-crumb,body.mt .mt-copy,body.mt .mt-slide{animation:mtRv .9s var(--mt-ease) backwards}
+  body.mt .mt-crumb{animation-delay:.15s}
+  body.mt .mt-calm{animation-delay:.23s}
+  body.mt .mt-mill{animation-delay:.31s}
+  body.mt .mt-copy{animation-delay:.39s}
+  body.mt .mt-slide{animation-delay:.55s}
+  body.mt .stage>.kicker{animation-delay:.08s}
+  body.mt .stage>.flower-wrap,body.mt .stage>.mt-deco{animation:none}
+  body.mt .stage>:nth-child(n+4){animation-delay:.47s}
+  /* 大字從下面升上來 */
+  @keyframes mtRise{from{opacity:0;translate:0 55%}to{opacity:1;translate:0 0}}
+  body.mt .mt-word span{animation:mtRise 1.3s cubic-bezier(.33,1,.68,1) .35s backwards}
+  body.mt .mt-word .w2{animation-delay:.5s}
+  @keyframes mtBloom{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+  body.mt .flower{animation:mtBloom 1.2s cubic-bezier(.34,1.56,.64,1) .6s backwards}
+  /* 抹茶粉往下流 */
+  @keyframes mtPour{to{background-position:0 220px,5px 150px,9px 270px}}
+  body.mt .mt-powder{animation:mtPour 3.2s linear infinite}
+  body.mt.on .mt-powder{animation-duration:6s}
+  /* 「下一步」箭頭線條來回 */
+  @keyframes mtSlide{0%,100%{width:48%}50%{width:100%}}
+  body.mt .mt-slide i::after{animation:mtSlide 3.6s ease-in-out 1.6s infinite}
+  /* 說明區進場：字一個個模糊淡入、線條畫出、星星彈出、卡片外側先內側後 */
+  body.mt.mtjs .how .bz{opacity:0;filter:blur(12px);translate:0 10px;scale:.985;transition:opacity .3s ease-in,filter .3s ease-in,translate .3s ease-in,scale .3s ease-in}
+  body.mt.mtjs .how.in .bz{opacity:1;filter:blur(0);translate:0 0;scale:1;transition:opacity .45s var(--mt-ease) var(--d,0s),filter .45s var(--mt-ease) var(--d,0s),translate .55s var(--mt-ease) var(--d,0s),scale .55s var(--mt-ease) var(--d,0s)}
+  body.mt.mtjs .how li.bz{transition-property:opacity,filter,translate,scale,box-shadow}
+  @media (hover:hover) and (pointer:fine){body.mt .how.in li.bz:hover{translate:0 -6px;transition-delay:0s}}
+  body.mt.mtjs .mt-swoosh .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .25s ease-in}
+  body.mt.mtjs .how.in .mt-swoosh .ln{stroke-dashoffset:0;transition:stroke-dashoffset .6s cubic-bezier(.3,.6,.3,1) .4s}
+  body.mt.mtjs .mt-swoosh .st{scale:0;transition:scale .2s ease-in}
+  body.mt.mtjs .how.in .mt-swoosh .st{scale:1;transition:scale .45s cubic-bezier(.34,1.56,.64,1) var(--d,.5s)}
 }
-@media (prefers-reduced-motion:reduce){body.mt .flower i{opacity:calc(.3 + var(--o)*.4)}}
-/* 手機：大字縮小、不讓頁面左右捲動 */
+@media (prefers-reduced-motion:reduce){body.mt .flower i{opacity:calc(.3 + var(--o)*.4)}body.mt [data-bo]{opacity:1;filter:none}}
+
+/* 平板：卡片兩欄；手機：卡片一排可左右滑 */
 body.mt .stage{overflow-x:clip}
-@media (max-width:620px){body.mt .flower-wrap::before{font-size:calc(var(--F)*.25)}}
+@media (max-width:980px){
+  body.mt .how ul{grid-template-columns:repeat(2,minmax(0,280px))}
+  body.mt .how li:nth-child(2),body.mt .how li:nth-child(3){margin-top:0}
+  body.mt .how li:nth-child(even){margin-top:40px}
+}
+@media (max-width:600px){
+  body.mt .bar{padding:14px 16px 14px 18px}
+  body.mt .bar nav a:first-child{display:inline-flex}
+  body.mt .how{padding-top:48px}
+  body.mt .mt-swoosh{width:300px;margin-top:-4px}
+  body.mt .how ul{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 16px;scrollbar-width:none}
+  body.mt .how ul::-webkit-scrollbar{display:none}
+  body.mt .how li{flex:0 0 72vw;scroll-snap-align:start;margin-top:0!important}
+  body.mt .mt-dots{margin-top:18px}
+}
