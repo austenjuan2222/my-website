@@ -272,6 +272,21 @@
               "@id": "https://austenjuan2222.github.io/my-website/#person"
             }
           }
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "極光琴",
+            "alternateName": "AURORA LOOM",
+            "description": "觸控就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光沿流場漂成極光；可錄循環、換情緒、存成桌布。",
+            "url": "https://austenjuan2222.github.io/my-website/aurora.html",
+            "image": "https://austenjuan2222.github.io/my-website/lab/img/poster-aurora.jpg",
+            "author": {
+              "@id": "https://austenjuan2222.github.io/my-website/#person"
+            }
+          }
         }
       ]
     }
@@ -374,6 +389,7 @@
             <a id="work-journey" href="journey.html"><img src="lab/img/poster-journey.jpg" alt="學習歷程時間軸 海報" loading="lazy"><span>LEARN LOG</span><b>學習歷程時間軸</b></a>
             <a id="work-shot" href="shot.html"><img src="lab/img/poster-shot.jpg" alt="截圖工作台 海報" loading="lazy"><span>SHOT STUDIO</span><b>截圖工作台</b></a>
             <a id="work-palette" href="palette.html"><img src="lab/img/poster-palette.jpg" alt="配色工作室 海報" loading="lazy"><span>HUE STUDIO</span><b>配色工作室</b></a>
+            <a id="work-aurora" href="aurora.html"><img src="lab/img/poster-aurora.jpg" alt="極光琴 海報" loading="lazy"><span>AURORA LOOM</span><b>極光琴</b></a>
         </div>
         </section>
         <nav class="fb-actions fb-styles" aria-label="其他網站風格">
@@ -397,7 +413,7 @@
             off();
         } else {
             try {
-                const { initLab } = await import('./lab/lab.js?v=20261221a');
+                const { initLab } = await import('./lab/lab.js?v=20261221b');
                 if (!initLab()) off();
             } catch (err) { console.warn('作品實驗室載入失敗，改用卡牆', err); off(); }
         }
