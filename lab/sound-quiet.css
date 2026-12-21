@@ -165,7 +165,10 @@ body.qp .toast{background:#fff;color:#111827}
   body.qp .bar nav a:first-child{display:none}
   body.qp .head{min-height:0;padding-top:20px}
   body.qp .kicker{margin-bottom:18px;font-size:12px}
-  body.qp .qp-scene{position:relative;left:50%;bottom:auto;width:min(340px,82vw);height:190px;margin:26px 0 0}
+  body.qp .qp-scene{position:relative;left:auto;bottom:auto;width:min(340px,82vw);height:190px;margin:26px 0 0;transform:none;translate:0 0}
+  @keyframes qpRiseM{from{opacity:0;translate:0 40px}to{opacity:1;translate:0 0}}
+  body.qp .qp-scene{animation-name:qpRiseM}
+  body.qp .play{width:auto}
   body.qp .qp-now{position:relative;right:auto;bottom:auto;width:min(288px,100%);margin:18px auto 0}
   body.qp .qp-clouds i:nth-child(1){width:44vw;height:12vw}
   body.qp .qp-clouds i:nth-child(3){width:36vw;height:10vw}
