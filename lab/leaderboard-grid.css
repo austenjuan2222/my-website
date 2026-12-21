@@ -37,7 +37,7 @@ body.lbx .hero::before,body.lbx .podium::before,body.lbx .rows::before{content:"
   transform:translateX(-50%);border-radius:999px;background:#000}
 
 /* 手機一：標題＋大字速度掃入 */
-body.lbx .hero{display:flex;flex-direction:column;gap:0;padding:calc(var(--pw) * .25) 5.5cqi 0;animation-delay:.3s}
+body.lbx .hero{display:flex;flex-direction:column;gap:0;padding:calc(var(--pw) * .25) calc(var(--pw) * .055) 0;animation-delay:.3s}
 body.lbx .eyebrow{display:flex;align-items:center;gap:2cqi;margin:0;font:400 4.1cqi/1.3 "Albert Sans","Noto Sans TC",sans-serif !important;
   letter-spacing:0 !important;text-transform:none;color:var(--lbx-muted) !important;animation:lbx-up .9s var(--ease) .6s both}
 body.lbx .eyebrow::after{content:"";width:5.5cqi;height:3.7cqi;border-radius:2px;background:linear-gradient(180deg,var(--red) 0 50%,#fff 50%)}
@@ -45,7 +45,7 @@ body.lbx .hero h1{margin:1.5cqi 0 0;font:400 12cqi/.95 "Albert Sans","Noto Sans 
   background:none;-webkit-text-fill-color:#fff;animation:lbx-up .9s var(--ease) .7s both}
 body.lbx .hero h1::after{content:"";display:block;width:34%;height:3px;margin-top:4cqi;background:var(--red);transform-origin:0 50%;animation:lbx-race 1s var(--ease) 1.1s both}
 body.lbx .hero p{margin-top:4cqi;font:400 3.9cqi/1.55 "Albert Sans","Noto Sans TC",sans-serif;color:var(--lbx-muted);animation:lbx-fade .8s ease-out 1s both}
-body.lbx .hero::after{content:"Cyber\AFighter";white-space:pre;position:absolute;left:5.5cqi;right:5.5cqi;bottom:6cqi;z-index:2;
+body.lbx .hero::after{content:"Cyber\A Fighter";white-space:pre;position:absolute;left:5.5cqi;right:5.5cqi;bottom:6cqi;z-index:2;
   font:600 17cqi/.82 "Albert Sans",sans-serif;letter-spacing:-.05em;color:#fff;
   background:linear-gradient(180deg,#fff 0%,#fff 55%,rgba(255,255,255,.55));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   animation:lbx-speed .8s var(--ease) 1.3s both}
@@ -55,7 +55,7 @@ body.lbx #card{display:flex;flex-direction:column;align-items:center;gap:50px;wi
 body.lbx .lb-panel{display:contents}
 
 /* 手機二：前三名分數（由下往上數到冠軍，冠軍金色） */
-body.lbx .podium{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:3cqi;padding:0 5.5cqi 7cqi;animation-delay:.5s}
+body.lbx .podium{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:calc(var(--pw) * .03);padding:0 calc(var(--pw) * .055) calc(var(--pw) * .07);animation-delay:.5s}
 body.lbx .podium>.pd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 2cqi;text-align:left;
   animation:lbx-up .9s var(--ease) both;animation-delay:calc(.9s + var(--o,0) * .2s)}
 body.lbx .pd-3{order:1;--o:0}body.lbx .pd-2{order:2;--o:1}body.lbx .pd-1{order:3;--o:2}
@@ -73,7 +73,7 @@ body.lbx .pd-1 .pd-block{color:var(--gold)}
 body.lbx .pd-ph{opacity:.4}
 
 /* 手機三：第 4–10 名，一張張深色玻璃卡 */
-body.lbx .rows{list-style:none;display:grid;grid-template-columns:1fr 1fr;align-content:end;gap:2.6cqi;margin:0;padding:calc(var(--pw) * .5) 3.5cqi 3.5cqi;
+body.lbx .rows{list-style:none;display:grid;grid-template-columns:1fr 1fr;align-content:end;gap:calc(var(--pw) * .026);margin:0;padding:calc(var(--pw) * .5) calc(var(--pw) * .035) calc(var(--pw) * .035);
   border-top:clamp(6px,1vw,12px) solid #000;animation-delay:.7s}
 body.lbx .rows::after{content:"Grid\A Top 10";white-space:pre;position:absolute;top:calc(var(--pw) * .26);left:5.5cqi;z-index:2;
   font:400 13cqi/.83 "Albert Sans",sans-serif;letter-spacing:-.08em;color:#fff;animation:lbx-up .9s var(--ease) 1s both}
@@ -101,15 +101,28 @@ body.lbx .sk-row .row-score{height:8cqi;width:60%}
 body.lbx .sk-row .row-rank::before,body.lbx .sk-pd .pd-block::before{content:none}
 body.lbx .state{grid-column:1/-1;width:min(560px,100%);padding:6px 20px 30px;border-radius:28px;background:rgba(20,20,30,.8);border:1px solid rgba(255,255,255,.1);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);animation:lbx-up .9s var(--ease) .3s both}
-body.lbx .state .podium{width:100%;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;background:none;padding:20px 0 0;flex-direction:row;align-items:end;animation:none}
-body.lbx .state .podium::before,body.lbx .state .podium::after{display:none}
-body.lbx .state .pd{display:flex;flex-direction:column;align-items:center;flex:1}
-body.lbx .state .pd-block{height:60px !important;width:100%;background:repeating-linear-gradient(135deg,rgba(225,6,0,.16) 0 6px,rgba(225,6,0,.04) 6px 12px) !important}
-body.lbx .state .pd-1 .pd-block{height:90px !important}
-body.lbx .state .pd-block::before{content:none}
 body.lbx .state h2{font-family:"Albert Sans","Noto Sans TC",sans-serif;color:#fff}
 body.lbx .state.err h2{color:#ff6b5e}
 body.lbx .foot{color:rgba(255,255,255,.45);animation:lbx-fade .8s ease-out 1.6s both}
+
+
+/* 還沒有人上榜：一樣是三支手機（前三名先放 0，第三支放邀請） */
+body.lbx .state.empty-sil{display:contents}
+body.lbx #card:has(.empty-sil){display:grid;justify-content:center;align-items:start;row-gap:0;grid-template-columns:var(--pw);grid-template-rows:auto 1fr auto auto auto}
+body.lbx .empty-sil .podium{grid-column:1;grid-row:1;margin-bottom:50px}
+body.lbx #card:has(.empty-sil)::after{content:"Grid\A Top 10";white-space:pre;grid-column:1;grid-row:2/6;position:relative;width:var(--pw);aspect-ratio:390/844;
+  border:clamp(6px,1vw,12px) solid #000;border-radius:clamp(30px,4vw,54px);box-shadow:0 0 0 1px rgba(255,255,255,.15),0 30px 60px -18px rgba(0,0,0,.75);
+  padding:calc(var(--pw) * .26) calc(var(--pw) * .055) 0;font:400 calc(var(--pw) * .118)/.83 "Albert Sans",sans-serif;letter-spacing:-.08em;color:#fff;
+  background:radial-gradient(15% 2% at 50% 5%,#000 97%,transparent 100%),var(--screen);animation:lbx-up .9s var(--ease) .7s both}
+body.lbx .empty-sil>h2,body.lbx .empty-sil>p,body.lbx .empty-sil>.gbtn{grid-column:1;position:relative;z-index:1;margin:0 calc(var(--pw) * .09);text-align:left;justify-self:start;
+  animation:lbx-up .9s var(--ease) both}
+body.lbx .empty-sil>h2{grid-row:3;font:600 calc(var(--pw) * .085)/1 "Albert Sans","Noto Sans TC",sans-serif;letter-spacing:-.04em;color:#fff;animation-delay:1.1s}
+body.lbx .empty-sil>p{grid-row:4;margin-top:calc(var(--pw) * .035);font-size:calc(var(--pw) * .04);color:var(--lbx-muted);animation-delay:1.2s}
+body.lbx .empty-sil>.gbtn{grid-row:5;margin-top:calc(var(--pw) * .05);margin-bottom:calc(var(--pw) * .1);animation-delay:1.3s}
+body.lbx .empty-sil .pd-ph{opacity:.8}
+body.lbx .empty-sil .pd-name:empty::before{content:"等你上榜"}
+body.lbx .empty-sil .pd-score:empty::before{content:"0"}
+body.lbx .empty-sil .pd-medal{display:none}
 
 /* 桌機：三支手機排成一列，中間那支往下沉一點 */
 @media (min-width:768px){
@@ -119,7 +132,12 @@ body.lbx .foot{color:rgba(255,255,255,.45);animation:lbx-fade .8s ease-out 1.6s 
   body.lbx .gbar{grid-area:bar;justify-self:center}
   body.lbx .hero{grid-area:p1}
   body.lbx #card{grid-area:card;display:grid;grid-template-columns:repeat(2,var(--pw));column-gap:2vw;align-items:end}
-  body.lbx #card .podium:not(.state .podium){margin-bottom:-24px}
+  body.lbx #card .podium{margin-bottom:-24px}
+  body.lbx #card:has(.empty-sil){grid-template-columns:repeat(2,var(--pw));grid-template-rows:1fr auto auto auto;align-items:end}
+  body.lbx .empty-sil .podium{grid-row:1/-1}
+  body.lbx #card:has(.empty-sil)::after{grid-column:2;grid-row:1/-1}
+  body.lbx .empty-sil>h2,body.lbx .empty-sil>p,body.lbx .empty-sil>.gbtn{grid-column:2}
+  body.lbx .empty-sil>h2{grid-row:2}body.lbx .empty-sil>p{grid-row:3}body.lbx .empty-sil>.gbtn{grid-row:4}
   body.lbx .foot{grid-area:foot;margin-top:24px}
 }
 @media (min-width:1280px){body.lbx{--pw:min(28vw,48vh,430px)}}
