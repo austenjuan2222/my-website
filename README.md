@@ -49,6 +49,7 @@
 ## 圖片壓縮
 
 - [圖片壓縮](https://austenjuan2222.github.io/my-website/squeeze.html)：拖曳／貼上／選檔放入多張照片，輸出 WebP／JPEG／PNG，可調畫質與長邊上限，每張可左右拖曳比較前後、顯示省下比例，單張或全部下載；依 EXIF 轉正並移除中繼資料，照片不上傳。邏輯在 `lab/squeeze-core.js`，畫面在 `lab/squeeze.js`，測試：`node scripts/squeeze.test.mjs`。
+- [世界時鐘](https://austenjuan2222.github.io/my-website/clock.html)：同時看多個城市的時間，卡片天空依當地時間變成夜、晨、日、昏，太陽或月亮沿弧線移動；可設基準城市看快慢幾小時，拖動時間軸試算任一時刻，並標出所有城市都在上班的共同時段；城市清單存在本機，可複製分享連結。時區用瀏覽器內建 Intl，會自動算日光節約。邏輯在 `lab/clock-core.js`，畫面在 `lab/clock.js`，測試：`node scripts/clock.test.mjs`。
 
 ## 截圖工作台
 
