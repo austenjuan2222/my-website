@@ -298,11 +298,11 @@ export async function start() {
     location.assign(next.href);
   });
   if (cliff) {
-    document.title = '飛越真實台灣・清水斷崖 | Meng-Jie';
+    document.title = '飛越真實台灣・清水斷崖 | Meng-Chieh';
     document.querySelector('.title p').textContent = '清水斷崖・自由飛行';
     $('scene').setAttribute('aria-label', '清水斷崖 3D 飛行畫面，可拖曳環顧');
   } else if (world) {
-    document.title = `飛越真實台灣・${WORLD_ROUTES[routeKey].name} | Meng-Jie`;
+    document.title = `飛越真實台灣・${WORLD_ROUTES[routeKey].name} | Meng-Chieh`;
     document.querySelector('.title p').textContent = WORLD_ROUTES[routeKey].name + '　衛星實景巡航';
     $('scene').setAttribute('aria-label', WORLD_ROUTES[routeKey].name + ' 3D 飛行畫面，可拖曳環顧');
     $('source-credit').innerHTML = '影像：Contains modified Copernicus Sentinel data 2023–2026；Sentinel-2 COGs / Element 84 / AWS。<br>地形：Copernicus GLO-30 DSM；produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.<br>影像拍攝年份依區域不同，並非即時畫面。全臺巡航的近景精細度低於太魯閣示範；雲霧為情境模擬。<br><a href="data/taiwan/island-v1/sources.json">逐景日期、來源與授權</a>。地形與影像從本站載入；開啟國道圖層才讀取路況資料。';

@@ -141,7 +141,7 @@ function renderTime() {
   if (txt !== lastShown) {
     lastShown = txt;
     els.time.textContent = txt;
-    document.title = state.running ? `${txt} · ${PHASES[state.phase].short}｜專注時鐘` : '專注時鐘 | Meng-Jie';
+    document.title = state.running ? `${txt} · ${PHASES[state.phase].short}｜專注時鐘` : '專注時鐘 | Meng-Chieh';
   }
   const sub = state.running ? `${clock(state.endAt)} 結束${state.task && state.phase === 'focus' ? `・${state.task}` : ''}`
     : left < state.totalSec - 0.5 ? '已暫停' : state.phase === 'focus' ? '按開始，水會慢慢漲滿' : '起來走走，水會慢慢退';

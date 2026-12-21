@@ -45,7 +45,7 @@ function renderHero() {
   $('adopt').hidden = !shared;
   if (empty) {
     $('ev-name').textContent = '還沒有倒數'; $('ev-when').textContent = '按下面的「＋」新增第一個期待的日子'; $('kicker').textContent = 'DAYS UNTIL'; $('meter').hidden = true;
-    document.title = '倒數日 | Meng-Jie';
+    document.title = '倒數日 | Meng-Chieh';
     return;
   }
   applyTheme(ev.theme);
@@ -219,7 +219,7 @@ function drawWallpaper(ev) {
   g.shadowBlur = 0; g.globalAlpha = 0.85; g.font = font(500, 36);
   g.fillText(formatDate(target), W / 2, 1360);
   g.font = '28px ui-monospace,Consolas,monospace'; g.globalAlpha = 0.7;
-  g.fillText('MJ / DAYS UNTIL', W / 2, H - 120); g.globalAlpha = 1;
+  g.fillText('MC / DAYS UNTIL', W / 2, H - 120); g.globalAlpha = 1;
   return c;
 }
 $('save-img').addEventListener('click', () => {

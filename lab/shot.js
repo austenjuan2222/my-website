@@ -345,7 +345,7 @@ function demoShot(w, h, phone) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
   x.fillStyle = '#0f0e14'; x.fillRect(0, 0, w, h);
   const u = w / (phone ? 390 : 1440), m = 24 * u;
-  x.fillStyle = '#efedf7'; x.font = `600 ${(phone ? 18 : 22) * u}px system-ui, "Noto Sans TC"`; x.fillText('MJ / EXPERIMENTS', m, 44 * u);
+  x.fillStyle = '#efedf7'; x.font = `600 ${(phone ? 18 : 22) * u}px system-ui, "Noto Sans TC"`; x.fillText('MC / EXPERIMENTS', m, 44 * u);
   x.fillStyle = '#ff86c8'; x.font = `${12 * u}px ui-monospace`; x.fillText('SHOT STUDIO / DEMO', m, 110 * u);
   x.fillStyle = '#efedf7'; x.font = `500 ${(phone ? 40 : 72) * u}px system-ui, "Noto Sans TC"`; x.fillText('我的作品集', m, (phone ? 165 : 190) * u);
   const cols = phone ? 2 : 4, gap = 14 * u, cw = (w - m * 2 - gap * (cols - 1)) / cols, top = (phone ? 210 : 260) * u;
