@@ -19,6 +19,7 @@ export const pages = [
   { id: 'palette', n: '12', code: 'HUE STUDIO', title: '配色工作室', img: 'lab/img/poster-palette.jpg' },
   { id: 'aurora', n: '13', code: 'AURORA LOOM', title: '極光琴', img: 'lab/img/poster-aurora.jpg' },
   { id: 'focus', n: '14', code: 'FOCUS TIDE', title: '專注時鐘', img: 'lab/img/poster-focus.jpg' },
+  { id: 'countdown', n: '15', code: 'DAYS UNTIL', title: '倒數日', img: 'lab/img/poster-countdown.jpg' },
   { id: 'taiwan', n: '', code: 'TWN FLYOVER', title: '飛越真實台灣', img: 'lab/img/poster-taiwan.jpg' },
 ];
 const b = await chromium.launch();
