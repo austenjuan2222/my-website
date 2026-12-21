@@ -31,7 +31,7 @@ button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
 .scrub-label{font:600 15px var(--mono);letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .track-wrap{position:relative;height:44px;display:flex;align-items:center}
 .overlap{position:absolute;left:11px;right:11px;top:50%;height:8px;transform:translateY(-50%);border-radius:999px;background:#ffffff14;overflow:hidden}
-.overlap i{position:absolute;top:0;bottom:0;background:var(--ok);opacity:.75;border-radius:2px}
+.overlap i{position:absolute;top:0;bottom:0;background:var(--ok);opacity:.9}
 .overlap i.part{background:#fbbf24;opacity:.6}
 #scrub{position:relative;width:100%;margin:0;height:44px;background:none;-webkit-appearance:none;appearance:none}
 #scrub::-webkit-slider-runnable-track{height:8px;background:transparent}
