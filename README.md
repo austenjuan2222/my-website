@@ -26,6 +26,10 @@
 
 - [配色工作室](https://austenjuan2222.github.io/my-website/palette.html)：空白鍵產生和諧配色（隨機、類似、互補、三角、分割互補、單色，在 OKLCH 空間計算），可鎖色、調整 2–7 色、指定主色、左右換位、復原重做；即時套用成網頁預覽（亮／暗）、10 階色階與 WCAG 對比矩陣；匯出 CSS／Tailwind／JSON、下載 PNG 色卡、分享連結（網址 hash），收藏存在本機。邏輯在 `lab/palette-core.js`，畫面在 `lab/palette.js`，測試：`node --test scripts/palette.test.mjs`。
 
+## 專注時鐘
+
+- [專注時鐘](https://austenjuan2222.github.io/my-website/focus.html)：番茄鐘做成一杯慢慢漲潮的水（canvas 波浪），專注／短休／長休自動輪替、每 N 次專注一次長休；雨聲、海浪、低噪背景音即時合成，只在專注時播放；結束鈴聲、可選通知、螢幕常亮、全螢幕專心模式；今天與 7 天專注統計存在本機。以結束時間戳計時，切分頁或重新整理不會跑掉。邏輯在 `lab/focus-core.js`，畫面在 `lab/focus.js`，測試：`node scripts/focus.test.mjs`。海報與分享圖由 PIL 繪製（`lab/img/poster-focus.jpg`、`og-focus.jpg`）。
+
 ## 截圖工作台
 
 - [截圖工作台](https://austenjuan2222.github.io/my-website/shot.html)：貼上／拖放／選檔放入截圖，加背景、內距、圓角、陰影、瀏覽器外框與輸出比例（含 1200×630 分享縮圖）；標註有箭頭、方框、螢光筆、文字、編號步驟、馬賽克與裁切，可復原重做；輸出 PNG 下載、複製、分享，多張可用同一套樣式批次下載。額外功能：一張橫式＋一張直式會自動切成「桌機＋手機」雙機身同框。全部在瀏覽器處理、不上傳。邏輯在 `lab/shot-core.js`，畫面在 `lab/shot.js`，測試：`node --test scripts/shot.test.mjs`。

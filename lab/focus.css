@@ -1,5 +1,5 @@
 /* 專注時鐘（FOCUS TIDE）：深色夜空＋一杯會漲潮的水。三個階段各一組顏色，切換時背景光暈一起換色。 */
-:root{color-scheme:dark;--bg:#070b18;--ink:#eef2ff;--muted:#98a2bd;--line:#ffffff17;--card:#ffffff0a;--a:#5eead4;--b:#3b82f6;--c:#0ea5e9;--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;--dial:min(78vw,52vh,440px)}
+:root{color-scheme:dark;--bg:#070b18;--ink:#eef2ff;--muted:#98a2bd;--line:#ffffff17;--card:#ffffff0a;--a:#5eead4;--b:#3b82f6;--c:#0ea5e9;--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;--dial:min(78vw,47vh,430px)}
 body[data-phase=short]{--bg:#140a12;--a:#fdba74;--b:#f43f5e;--c:#fb923c}
 body[data-phase=long]{--bg:#0c0a1d;--a:#c4b5fd;--b:#6366f1;--c:#a78bfa}
 *{box-sizing:border-box}
@@ -37,7 +37,7 @@ body.running .pulse{animation:beat 2s ease-in-out infinite}
 @keyframes beat{50%{opacity:.35;transform:scale(.8)}}
 
 /* 階段切換：一顆滑動的膠囊 */
-.modes{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line);margin-bottom:clamp(16px,3vh,28px);isolation:isolate}
+.modes{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line);margin-bottom:clamp(14px,2.4vh,24px);isolation:isolate}
 .modes button{position:relative;z-index:1;min-height:40px;min-width:78px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:14px;transition:color .2s ease}
 .modes button[aria-checked=true]{color:#0b1020}
 .modes .thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:linear-gradient(120deg,var(--a),var(--c));box-shadow:0 6px 20px -6px var(--b);transition:transform .32s var(--ease-out),background .9s ease}
@@ -51,23 +51,23 @@ body[data-phase=long] .modes .thumb{transform:translateX(200%)}
   box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 -30px 60px -30px #000a,inset 0 20px 50px -30px #ffffff26,0 40px 90px -40px var(--b),0 0 0 10px #ffffff05;
   transition:box-shadow .9s ease}
 .glass canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}
-.glass::after{content:"";position:absolute;inset:6% 18% auto 14%;height:28%;border-radius:50%;background:linear-gradient(180deg,#ffffff1c,transparent);transform:rotate(-14deg);pointer-events:none}
+.glass::after{content:"";position:absolute;inset:7% 34% auto 18%;height:13%;border-radius:50%;background:linear-gradient(180deg,#ffffff17,transparent);transform:rotate(-18deg);pointer-events:none}
 .readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none;text-shadow:0 2px 18px #0009}
 .phase-name{font:12px var(--mono);letter-spacing:.32em;color:#ffffffcc;padding-left:.32em}
 #time{font:500 calc(var(--dial)*.23)/1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff}
 .sub{font-size:13px;color:#ffffffb3;max-width:70%;min-height:1.6em;transition:opacity .2s ease}
 
-.rounds{display:flex;gap:8px;margin:18px 0 4px;min-height:10px}
+.rounds{display:flex;gap:8px;margin:14px 0 2px;min-height:10px}
 .rounds i{width:9px;height:9px;border-radius:50%;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff26;transition:background-color .3s ease,box-shadow .3s ease}
 .rounds i.on{background:var(--a);box-shadow:0 0 10px var(--a)}
 
-.task{display:flex;align-items:center;gap:10px;width:min(100%,420px);margin:16px 0 4px;padding:6px 6px 6px 16px;border-radius:14px;background:#ffffff0a;border:1px solid var(--line);transition:border-color .16s ease,background-color .16s ease}
+.task{display:flex;align-items:center;gap:10px;width:min(100%,420px);margin:12px 0 2px;padding:6px 6px 6px 16px;border-radius:14px;background:#ffffff0a;border:1px solid var(--line);transition:border-color .16s ease,background-color .16s ease}
 .task:focus-within{border-color:color-mix(in srgb,var(--a) 60%,transparent);background:#ffffff10}
 .task span{font-size:13px;color:var(--muted);white-space:nowrap}
 .task input{flex:1;min-width:0;height:36px;border:0;background:none;outline:none;font-size:16px}
 .task input::placeholder{color:#ffffff4d}
 
-.controls{display:flex;align-items:center;gap:18px;margin:18px 0}
+.controls{display:flex;align-items:center;gap:18px;margin:14px 0 16px}
 .round-btn{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:#ffffff0a;display:grid;place-items:center;color:#d8def0;transition:transform .16s var(--ease-out),background-color .16s ease,color .16s ease}
 .round-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #skip svg path:first-child{fill:currentColor;stroke:none}
@@ -103,10 +103,10 @@ body[data-phase=long] .modes .thumb{transform:translateX(200%)}
 .nums b{font:500 30px/1.1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .nums p:first-child b{background:linear-gradient(120deg,var(--a),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
 .nums small{font-size:12px;color:var(--muted)}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:118px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:96px}
 .week .day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
 .week .col{position:relative;width:100%;max-width:26px;flex:1;display:flex;align-items:flex-end}
-.week .fill{width:100%;min-height:3px;border-radius:7px;background:#ffffff1f;transform-origin:bottom;transition:height .5s var(--ease-out),background-color .3s ease}
+.week .fill{position:relative;width:100%;min-height:3px;border-radius:7px;background:#ffffff1f;transform-origin:bottom;transition:height .5s var(--ease-out),background-color .3s ease}
 .week .day.has .fill{background:color-mix(in srgb,var(--a) 55%,transparent)}
 .week .day.today .fill{background:linear-gradient(180deg,var(--a),var(--b))}
 .week .lab{font:11px var(--mono);color:var(--muted)}
