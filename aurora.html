@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>極光琴 | Meng-Jie</title><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。可以錄循環、換情緒、存成桌布。" name="description"/><meta content="極光琴 | Meng-Jie" property="og:title"/><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-aurora.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/aurora.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/aurora.css?v=20261221a" rel="stylesheet"/>
+    <!-- Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-ZSVL2PNT60');
+    </script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#03060d">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "極光琴",
+  "description": "點一下或拖過畫面就能演奏的生成音樂畫布，彈出的光會沿著流場漂成極光。",
+  "url": "https://austenjuan2222.github.io/my-website/aurora.html",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any (Web browser)",
+  "inLanguage": "zh-Hant",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+  "author": { "@type": "Person", "name": "阮孟杰", "url": "https://austenjuan2222.github.io/my-website/" }
+}
+</script>
+</head>
+<body><a class="skip" href="#how">跳至說明</a>
+<main class="stage" id="stage" aria-label="極光琴演奏區">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header class="bar">
+    <a class="brand" href="./">MJ <small>/ EXPERIMENTS HUB</small></a>
+    <nav aria-label="頁面導覽"><a href="#how">怎麼玩</a><a href="index.html#works">所有作品</a></nav>
+  </header>
+  <div class="hero" id="hero">
+    <p class="kicker">AURORA LOOM / PLAY WITH LIGHT</p>
+    <h1>極光琴</h1>
+    <p class="lede">點一下或拖過畫面，每條光弦都是一個音。<br>怎麼彈都和諧，彈出的光會漂成極光。</p>
+    <p class="tap" aria-hidden="true"><span></span>點畫面開始（請開聲音）</p>
+  </div>
+  <div class="dock" role="toolbar" aria-label="演奏控制">
+    <div class="moods" id="moods" role="radiogroup" aria-label="情緒"></div>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="rec" id="rec" aria-pressed="false" title="錄製循環（空白鍵）">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="track" cx="18" cy="18" r="15"/><circle class="prog" id="prog" cx="18" cy="18" r="15"/><circle class="dot" cx="18" cy="18" r="6"/></svg>
+      <b id="rec-label">錄循環</b>
+    </button>
+    <button type="button" id="clear" title="清除循環" disabled><b>清除</b></button>
+    <button type="button" id="auto" aria-pressed="true" title="自動演奏"><span aria-hidden="true">✦</span><b>自動</b></button>
+    <button type="button" id="sound" aria-pressed="true" title="聲音開關"><span aria-hidden="true" id="sound-ico">♪</span><b>聲音</b></button>
+    <button type="button" id="save" title="存成圖片"><span aria-hidden="true">↓</span><b>存圖</b></button>
+  </div>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</main>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <p class="kicker">HOW TO PLAY</p>
+  <h2 id="how-title">怎麼玩</h2>
+  <ol>
+    <li><b>彈奏</b>：點一下彈一個音，往上越高、往下越低；手指拖過好幾條光弦就是一串琶音。可以多指一起彈。</li>
+    <li><b>情緒</b>：極光、深海、夕燒、霧，各自換一組音階、音色和顏色。按 1 到 4 也能切換。</li>
+    <li><b>錄循環</b>：按「錄循環」後彈的音會在 8 拍裡一直重播，可以繼續疊上去；再按一次停止錄音，按「清除」重來。空白鍵也能切換錄音。</li>
+    <li><b>自動演奏</b>：開著時畫面會自己慢慢彈；你一出手它就會讓位。</li>
+    <li><b>存圖</b>：把當下的畫面存成 PNG，當桌布剛好。</li>
+  </ol>
+  <p class="note">鍵盤：A S D F G H J K L 由低到高彈音。全部在你的瀏覽器裡即時合成，不用下載任何音檔。iPhone 若沒聲音，請關掉側邊的靜音開關。</p>
+</section>
+<footer><span>MENG-JIE / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
+<script src="lab/aurora.js?v=20261221a" type="module"></script>
+</body></html>
