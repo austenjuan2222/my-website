@@ -192,3 +192,10 @@ export class PreviewPool {
     if (suspended) this.pauseAll();
   }
 }
+
+// 頁面上「N 件作品」的字樣跟著作品數走，新增作品時不必再改 HTML（data-work-count）
+const ZH = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+export const zhCount = (n) => (n <= 10 ? ZH[n] : n < 20 ? '十' + ZH[n - 10] : n < 100 ? ZH[Math.floor(n / 10)] + '十' + (n % 10 ? ZH[n % 10] : '') : String(n));
+if (typeof document !== 'undefined') {
+  for (const el of document.querySelectorAll('[data-work-count]')) el.textContent = zhCount(MOTION_WORKS.length);
+}
