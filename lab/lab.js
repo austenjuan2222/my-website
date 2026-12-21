@@ -1,7 +1,7 @@
 // 首頁作品實驗室：照 motionsites「Experiments Gallery」prompt 逐字重做（單一全螢幕畫面、滾輪帶動）。
 // 圖片與文字全部換成阮孟杰自己的 11 件作品；旋轉十字改用 three.js 金屬十字，不盜連原版影片。
 import * as THREE from 'three';
-import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js?v=20261204a';
+import { wrap, centerIndex, ease, randomCode, wheelDelta, gridRect, crossJump, gridEase } from './lab-core.js?v=20261221l';
 import { works } from './works.js?v=20261221k';
 import { aiot } from './aiot.js';
 import { youtubeFrame, ytId } from './aiot-render.js?v=20261220-play';
