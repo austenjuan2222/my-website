@@ -32,6 +32,7 @@ button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
 .track-wrap{position:relative;height:44px;display:flex;align-items:center}
 .overlap{position:absolute;left:11px;right:11px;top:50%;height:8px;transform:translateY(-50%);border-radius:999px;background:#ffffff14;overflow:hidden}
 .overlap i{position:absolute;top:0;bottom:0;background:var(--ok);opacity:.75;border-radius:2px}
+.overlap i.part{background:#fbbf24;opacity:.6}
 #scrub{position:relative;width:100%;margin:0;height:44px;background:none;-webkit-appearance:none;appearance:none}
 #scrub::-webkit-slider-runnable-track{height:8px;background:transparent}
 #scrub::-moz-range-track{height:8px;background:transparent}
@@ -40,9 +41,10 @@ button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulatio
 .scrub-ticks{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--muted);letter-spacing:.06em}
 .meet{margin:8px 0 0;font-size:14px;color:var(--muted);min-height:1.6em}
 .meet b{color:var(--ok);font-weight:600}
+.meet b.part{color:#fbbf24}
 
 /* 城市卡片 */
-.cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .city{position:relative;overflow:hidden;container-type:inline-size;border-radius:22px;padding:18px 18px 14px;min-height:232px;display:flex;flex-direction:column;isolation:isolate;
   border:1px solid #ffffff1f;box-shadow:0 18px 40px -24px #000c;transition:transform .2s var(--ease-out)}
 .city::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--sky);transition:opacity .4s ease}

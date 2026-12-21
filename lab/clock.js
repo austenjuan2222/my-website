@@ -120,23 +120,47 @@ function paint(full = false) {
 function paintOverlap() {
   const tzs = state.list.map((id) => cityById(id).tz);
   const nowMs = Date.now();
-  let html = '';
+  const counts = [];
   for (let k = -48; k < 48; k++) { // 每 15 分鐘一格
     const t = nowMs + k * 15 * 60e3;
-    if (tzs.every((tz) => isWork(partsIn(t, tz).h))) html += `<i style="left:${((k + 48) / 96 * 100).toFixed(3)}%;width:${(100 / 96 + 0.05).toFixed(3)}%"></i>`;
+    counts.push(tzs.filter((tz) => isWork(partsIn(t, tz).h)).length);
   }
-  els.overlap.innerHTML = html;
+  const best = Math.max(...counts);
+  const full = best === tzs.length;
+  els.overlap.innerHTML = best < 2 && tzs.length > 1 ? '' : counts.map((n, i) => n === best
+    ? `<i class="${full ? '' : 'part'}" style="left:${(i / 96 * 100).toFixed(3)}%;width:${(100 / 96 + 0.05).toFixed(3)}%"></i>` : '').join('');
 
   const base = cityById(state.base);
   if (state.list.length < 2) { els.meet.textContent = '再加一個城市，就能比較時差、找共同時段。'; return; }
   const start = Math.ceil(nowMs / 3600e3) * 3600e3;
-  const hrs = overlapHours(start, tzs);
-  if (!hrs.length) { els.meet.textContent = '這幾個城市沒有共同的上班時段（9:00–18:00），可以拿掉一個城市再看看。'; return; }
-  const runs = [];
-  for (const k of hrs) { const last = runs[runs.length - 1]; if (last && last[1] === k - 1) last[1] = k; else runs.push([k, k]); }
   const fmt = (k) => { const p = partsIn(start + k * 3600e3, base.tz); return `${pad2(p.h)}:00`; };
-  const txt = runs.map(([a, b]) => `${fmt(a)}–${fmt(b + 1)}`).join('、');
-  els.meet.innerHTML = `接下來 24 小時，大家都在上班的時段是${base.name} <b>${txt}</b>（共 ${hrs.length} 小時）。`;
+  const runsOf = (hrs) => {
+    const runs = [];
+    for (const k of hrs) { const last = runs[runs.length - 1]; if (last && last[1] === k - 1) last[1] = k; else runs.push([k, k]); }
+    return runs.map(([a, b]) => `${fmt(a)}–${fmt(b + 1)}`).join('、');
+  };
+  const hrs = overlapHours(start, tzs);
+  if (hrs.length) {
+    els.meet.innerHTML = `接下來 24 小時，大家都在上班的時段是${base.name} <b>${runsOf(hrs)}</b>（共 ${hrs.length} 小時）。`;
+    return;
+  }
+  // 沒有全員重疊：找最多城市同時上班的整點，並說出誰不在
+  const per = [];
+  for (let k = 0; k < 24; k++) {
+    const t = start + k * 3600e3;
+    per.push(state.list.filter((id) => isWork(partsIn(t, cityById(id).tz).h)));
+  }
+  const most = Math.max(...per.map((a) => a.length));
+  if (most < 2) { els.meet.textContent = '這幾個城市的上班時間（9:00–18:00）都錯開了，可以拿掉一個城市再看看。'; return; }
+  // 同樣多城市的組合裡，優先挑含基準城市、時段最長的那組
+  const groups = new Map();
+  per.forEach((a, k) => { if (a.length === most) { const g = a.join(); groups.set(g, [...(groups.get(g) || []), k]); } });
+  const score = (g) => (g.split(',').includes(state.base) ? 1000 : 0) + groups.get(g).length;
+  const key = [...groups.keys()].sort((a, b) => score(b) - score(a))[0];
+  const ks = groups.get(key);
+  const first = ks[0];
+  const missing = state.list.filter((id) => !per[first].includes(id)).map((id) => cityById(id).name).join('、');
+  els.meet.innerHTML = `沒有全員都在上班的時段。最多 ${most} 個城市同時上班是${base.name} <b class="part">${runsOf(ks)}</b>，那時${missing}不在上班時間。`;
 }
 
 els.scrub.addEventListener('input', () => { shift = +els.scrub.value; paint(true); });
