@@ -4,7 +4,7 @@
 import {
   MOTION_WORKS, PreviewPool, loadPosterCanvas,
   prefersReducedMotion, isPhoneLayout, clamp, lerp,
-} from './motion-shared.js?v=20261218a';
+} from './motion-shared.js?v=20261221a';
 
 const wrapEl = document.getElementById('sphereStage');
 const canvas = document.getElementById('sphereCanvas');
