@@ -65,3 +65,6 @@ body.mt .foot{font-family:"DM Sans",sans-serif;color:var(--muted)}
   body.mt .stage>:nth-child(n+5){animation-delay:.32s}
 }
 @media (prefers-reduced-motion:reduce){body.mt .flower i{opacity:calc(.3 + var(--o)*.4)}}
+/* 手機：大字縮小、不讓頁面左右捲動 */
+body.mt .stage{overflow-x:clip}
+@media (max-width:620px){body.mt .flower-wrap::before{font-size:calc(var(--F)*.25)}}
