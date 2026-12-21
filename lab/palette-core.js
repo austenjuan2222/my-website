@@ -168,3 +168,59 @@ export function nameOf(hex) {
   const fam = h >= 350 || h < 40 ? '紅' : h < 70 ? '橘' : h < 110 ? (l < 0.6 ? '橄欖' : '黃') : h < 165 ? '綠' : h < 215 ? '青' : h < 275 ? '藍' : h < 320 ? '紫' : '洋紅';
   return (l > 0.86 ? '淺' : l < 0.42 ? '深' : '') + fam;
 }
+
+// ── 從圖片取色：在 OKLab 空間做 k-means（k-means++ 初始化），回傳淺到深 ──
+const oklab = (rgb) => { const { l, c, h } = rgbToOklch(rgb); const r = (h * Math.PI) / 180; return [l, c * Math.cos(r), c * Math.sin(r)]; };
+const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+
+export function extractPalette(pixels, count = 5, rng = Math.random, maxSamples = 5000) {
+  const total = Math.floor(pixels.length / 4);
+  const step = Math.max(1, Math.floor(total / maxSamples));
+  const pts = [], rgbs = [];
+  for (let i = 0; i < total; i += step) {
+    if (pixels[i * 4 + 3] < 128) continue;
+    const rgb = [pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2]];
+    rgbs.push(rgb); pts.push(oklab(rgb));
+  }
+  if (!pts.length) return [];
+  const k = Math.min(count, pts.length);
+  const cent = [pts[Math.floor(rng() * pts.length)]];
+  while (cent.length < k) {
+    const dist = pts.map((p) => Math.min(...cent.map((c) => d2(p, c))));
+    const sum = dist.reduce((a, b) => a + b, 0);
+    if (sum === 0) break;
+    let r = rng() * sum, i = 0;
+    while (i < dist.length - 1 && (r -= dist[i]) > 0) i++;
+    cent.push(pts[i]);
+  }
+  let assign = new Array(pts.length).fill(0);
+  for (let it = 0; it < 16; it++) {
+    assign = pts.map((p) => { let best = 0, bd = Infinity; cent.forEach((c, j) => { const d = d2(p, c); if (d < bd) { bd = d; best = j; } }); return best; });
+    const acc = cent.map(() => [0, 0, 0, 0]);
+    pts.forEach((p, i) => { const a = acc[assign[i]]; a[0] += p[0]; a[1] += p[1]; a[2] += p[2]; a[3]++; });
+    acc.forEach((a, j) => { if (a[3]) cent[j] = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; });
+  }
+  const sums = cent.map(() => [0, 0, 0, 0]);
+  rgbs.forEach((c, i) => { const s = sums[assign[i]]; s[0] += c[0]; s[1] += c[1]; s[2] += c[2]; s[3]++; });
+  const hexes = [...new Set(sums.filter((s) => s[3]).map((s) => rgbToHex([s[0] / s[3], s[1] / s[3], s[2] / s[3]])))];
+  return hexes.sort((a, b) => hexLch(b).l - hexLch(a).l);
+}
+
+// ── 色覺模擬（Machado 2009，嚴重度 1.0，作用在線性 RGB） ──
+export const CVD = [
+  { id: 'none', label: '一般' },
+  { id: 'protan', label: '紅色盲' },
+  { id: 'deutan', label: '綠色盲' },
+  { id: 'tritan', label: '藍色盲' },
+];
+const CVD_M = {
+  protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  tritan: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]],
+};
+export function simulateCvd(hex, type) {
+  const m = CVD_M[type];
+  if (!m) return normalizeHex(hex);
+  const lin = hexToRgb(hex).map(toLin);
+  return rgbToHex(m.map((row) => fromLin(Math.max(0, Math.min(1, row[0] * lin[0] + row[1] * lin[1] + row[2] * lin[2])))));
+}

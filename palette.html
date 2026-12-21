@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>配色工作室 | Meng-Jie</title><meta content="按空白鍵產生和諧配色：類似、互補、三角、單色，鎖住喜歡的顏色再換其他格；即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。" name="description"/><meta content="配色工作室 | Meng-Jie" property="og:title"/><meta content="按空白鍵產生和諧配色，即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。全部在瀏覽器裡完成。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-palette.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/palette.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/palette.css?v=20261221a" rel="stylesheet"/>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>配色工作室 | Meng-Jie</title><meta content="按空白鍵產生和諧配色：類似、互補、三角、單色，鎖住喜歡的顏色再換其他格；即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。" name="description"/><meta content="配色工作室 | Meng-Jie" property="og:title"/><meta content="按空白鍵產生和諧配色，即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。全部在瀏覽器裡完成。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-palette.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/palette.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/palette.css?v=20261221b" rel="stylesheet"/>
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -43,6 +43,7 @@
 
   <section class="stage-wrap" aria-label="配色">
     <div class="stage" id="stage" tabindex="-1"></div>
+    <div class="drop-hint" id="drop-hint" aria-hidden="true"><span>放開來，從這張照片取色</span></div>
     <div class="dock" role="toolbar" aria-label="配色工具">
       <div class="seg modes" id="modes" role="radiogroup" aria-label="配色規則"></div>
       <span class="sep" aria-hidden="true"></span>
@@ -52,6 +53,7 @@
         <button type="button" class="icon" id="more" aria-label="多一色">+</button>
       </div>
       <label class="picker" title="指定主色"><input type="color" id="base" aria-label="指定主色"><span class="picker-chip" aria-hidden="true"></span><span class="picker-label">主色</span></label>
+      <label class="icon photo" title="從照片取色（也可以拖進來或貼上）"><input type="file" id="photo" accept="image/*" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><img id="src-img" alt="" hidden><span class="sr">從照片取色</span></label>
       <span class="sep" aria-hidden="true"></span>
       <button type="button" class="icon" id="undo" aria-label="復原" title="復原 (Ctrl+Z)" disabled>↶</button>
       <button type="button" class="icon" id="redo" aria-label="重做" title="重做 (Ctrl+Shift+Z)" disabled>↷</button>
@@ -63,9 +65,12 @@
   <section class="preview-sec" id="preview" aria-labelledby="preview-title">
     <div class="sec-head">
       <h2 id="preview-title">套用預覽</h2>
-      <div class="seg small" id="theme" role="radiogroup" aria-label="預覽明暗">
-        <button type="button" role="radio" data-v="light" aria-checked="true">亮色</button>
-        <button type="button" role="radio" data-v="dark" aria-checked="false">暗色</button>
+      <div class="sec-tools">
+        <div class="seg small" id="cvd" role="radiogroup" aria-label="色覺模擬"></div>
+        <div class="seg small" id="theme" role="radiogroup" aria-label="預覽明暗">
+          <button type="button" role="radio" data-v="light" aria-checked="true">亮色</button>
+          <button type="button" role="radio" data-v="dark" aria-checked="false">暗色</button>
+        </div>
       </div>
     </div>
     <div class="preview-grid">
@@ -129,6 +134,9 @@
       <li><b>空白鍵</b> 換一組；<b>Ctrl+Z</b> 回上一組，換過頭也找得回來。</li>
       <li><b>鎖住</b> 喜歡的顏色，再換其他格，配色會以鎖住的色為中心延伸。</li>
       <li><b>主色</b> 可以直接挑一個品牌色，其他顏色依規則自動搭配。</li>
+      <li><b>照片取色</b>：把照片拖到色票上、貼上，或按工具列的相片圖示，會在你的瀏覽器裡抓出主要顏色，照片不會上傳。</li>
+      <li><b>貼上色碼</b>：在頁面上直接貼一串色碼（例如從 Figma 複製的 #2f5bff #ff4fa3），會變成新的一組。</li>
+      <li><b>色覺模擬</b>：預覽區可以切成紅色盲、綠色盲、藍色盲看看，確認重要按鈕還分得出來。</li>
       <li>顏色在 OKLCH 空間計算，亮度間距平均，所以淺色當底、深色當字通常直接可用。</li>
     </ul>
   </section>
@@ -136,5 +144,5 @@
 
 <footer><span>MENG-JIE / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="lab/palette.js?v=20261221a" type="module"></script>
+<script src="lab/palette.js?v=20261221b" type="module"></script>
 </body></html>
