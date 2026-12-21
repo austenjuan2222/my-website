@@ -13,5 +13,5 @@
 /* 關於頁：離開首屏後收起風格切換，探索鈕移到問小鞭上方，避免右側一排膠囊壓住影片與內文 */
 .style-switcher--about{transition:opacity 220ms ease-out,transform 220ms ease-out}
 html.past-hero .style-switcher--about{opacity:0;transform:translateX(16px);pointer-events:none;visibility:hidden;transition:opacity 220ms ease-out,transform 220ms ease-out,visibility 0s 220ms}
-html.past-hero body:not(.lab-page):has(.style-switcher--about)>.hub-launcher{bottom:max(118px,env(safe-area-inset-bottom))}
+@media(min-width:601px){html.past-hero body:not(.lab-page):has(.style-switcher--about)>.hub-launcher{bottom:max(118px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.style-switcher--about{transition:none}}

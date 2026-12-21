@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>球形版｜阮孟杰作品集 Sphere Gallery</title>
-<meta name="description" content="阮孟杰的另一種作品集版面：21 面作品卡排成一顆會自轉的球，拖曳轉動、點選放大，十件作品都有真實連結。">
+<meta name="description" content="阮孟杰的另一種作品集版面：21 面作品卡排成一顆會自轉的球，拖曳轉動、點選放大，每件作品都有真實連結。">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="stylesheet" href="../lab/motion-portfolio.css?v=20261214v">
 <link rel="stylesheet" href="../lab/style-switcher.css?v=20261212b">
@@ -18,7 +18,7 @@
       gtag('config', 'G-ZSVL2PNT60');
     </script>
     <meta property="og:title" content="球形版｜阮孟杰作品集">
-    <meta property="og:description" content="阮孟杰的另一種作品集版面：21 面作品卡排成一顆會自轉的球，拖曳轉動、點選放大，十件作品都有真實連結。">
+    <meta property="og:description" content="阮孟杰的另一種作品集版面：21 面作品卡排成一顆會自轉的球，拖曳轉動、點選放大，每件作品都有真實連結。">
     <meta property="og:image" content="https://austenjuan2222.github.io/my-website/og.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="https://austenjuan2222.github.io/my-website/designs/sphere.html">
 <link rel="manifest" href="../manifest.webmanifest">
@@ -59,7 +59,7 @@
     <canvas class="mp-canvas" id="sphereCanvas" data-ready="false" aria-hidden="true"></canvas>
 
     <div class="sphere-title">
-      <h1>十件作品，一顆球</h1>
+      <h1><span data-work-count>十三</span>件作品，一顆球</h1>
       <p>拖曳轉球 · 點卡片放大 · 點兩下看詳情</p>
     </div>
     <span class="mp-honest sphere-honest">動態海報預覽 · 非功能錄影</span>
@@ -94,8 +94,8 @@
 </div>
 
 <main class="mp-grid-section" id="works" aria-label="全部作品列表">
-  <h2>全部十件作品</h2>
-  <p class="mp-grid-note">球面由十件作品的卡片排列而成。用下方切換在卡片牆與列表之間選擇；每件都連到原本的真實作品頁，影片為海報動態預覽、非功能錄影。</p>
+  <h2>全部<span data-work-count>十三</span>件作品</h2>
+  <p class="mp-grid-note">球面由<span data-work-count>十三</span>件作品的卡片排列而成。用下方切換在卡片牆與列表之間選擇；每件都連到原本的真實作品頁，影片為海報動態預覽、非功能錄影。</p>
   <div class="mp-view-toggle" role="group" aria-label="列表顯示方式">
     <button type="button" class="mp-btn" id="sphereGridViewBtn" aria-pressed="true">卡片牆</button>
     <button type="button" class="mp-btn" id="sphereListViewBtn" aria-pressed="false">清單</button>
@@ -145,6 +145,6 @@
 </nav>
 
 <script>document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });</script>
-<script type="module" src="../lab/sphere-gallery.js?v=20261221b"></script>
+<script type="module" src="../lab/sphere-gallery.js?v=20261221c"></script>
 </body>
 </html>
