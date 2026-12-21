@@ -4,9 +4,9 @@ import { midiToHz } from './aurora-core.js';
 const KEYS = ['a', 'd', 'g', 'j', 'l'];
 const PRACTICE_LENGTH = LEAD_IN + BARS.length * 4 * BEAT;
 const LOOKAHEAD = 1.65;
-const CHORUS = { start: 39.5, end: 55.7, bars: 8 };
+const CHORUS = { start: 39.5, end: 55.7 };
 
-export function createRhythmMode({ stringY, notes, hit, pitch, instrumentAudio, setActive, reduced }) {
+export function createRhythmMode({ stringY, notes, hit, instrumentAudio, setActive, reduced }) {
   const $ = name => document.getElementById('rhythm-' + name);
   const opener = $('open'), dialog = $('setup'), overlay = $('overlay'), hud = $('hud');
   const rail = $('rail'), status = $('status'), score = $('score'), pause = $('pause');
@@ -56,33 +56,9 @@ export function createRhythmMode({ stringY, notes, hit, pitch, instrumentAudio, 
     oscillator.stop(at + 0.065);
   }
 
-  function softVoice(midi) {
-    if (audio?.state !== 'running') return;
-    const at = audio.currentTime;
-    const voice = audio.createOscillator();
-    const envelope = audio.createGain();
-    voice.type = 'sawtooth';
-    voice.frequency.value = midiToHz(midi - 12);
-    envelope.gain.setValueAtTime(0.001, at);
-    envelope.gain.linearRampToValueAtTime(0.11, at + 0.12);
-    envelope.gain.linearRampToValueAtTime(0.075, at + 0.82);
-    envelope.gain.exponentialRampToValueAtTime(0.001, at + 1.14);
-    voice.connect(envelope);
-    for (const frequency of [590, 1020, 2350]) {
-      const formant = audio.createBiquadFilter();
-      formant.type = 'bandpass';
-      formant.frequency.value = frequency;
-      formant.Q.value = 2.8;
-      envelope.connect(formant).connect(audio.destination);
-    }
-    voice.start(at);
-    voice.stop(at + 1.15);
-  }
-
   function playNote(lane, x) {
     const index = stringIndex(lane);
-    hit(index, x, run.mode === 'song' && run.automatic ? 0.72 : 1);
-    if (run.automatic && run.mode === 'practice' && run.played % 3 === 1) softVoice(pitch(index));
+    hit(index, x, run.automatic ? 0.72 : 1);
   }
 
   function updateScore() {
@@ -115,7 +91,6 @@ export function createRhythmMode({ stringY, notes, hit, pitch, instrumentAudio, 
 
   function start(mode, automatic = false) {
     if (mode === 'song' && song.disabled) return;
-    if (mode === 'song' && automatic && player.duration < CHORUS.end) mode = 'practice';
     player.pause();
     try {
       audio = instrumentAudio();
@@ -127,29 +102,27 @@ export function createRhythmMode({ stringY, notes, hit, pitch, instrumentAudio, 
     } catch { /* Cues still work without audio. */ }
     markers.clear();
     layer.replaceChildren();
-    const startTime = automatic && mode === 'song' ? CHORUS.start : 0;
-    const duration = mode === 'song'
-      ? (automatic ? CHORUS.end : player.duration)
-      : (automatic ? LEAD_IN + CHORUS.bars * 4 * BEAT : PRACTICE_LENGTH);
+    const fullRecording = automatic && player.duration >= CHORUS.end;
+    const startTime = fullRecording ? CHORUS.start : 0;
+    const duration = mode === 'song' ? (fullRecording ? CHORUS.end : player.duration) : PRACTICE_LENGTH;
     const phase = mode === 'song' ? track.phase : 0;
     run = {
       mode, duration, notes: createChart({ phase, duration }).filter(note => note.time >= startTime), score: 0, combo: 0,
       perfect: 0, good: 0, automatic, played: 0, next: 0,
-      started: performance.now(), elapsed: automatic && mode === 'practice' ? LEAD_IN : 0,
-      paused: false, lastBeat: -1,
+      started: performance.now(), elapsed: 0, paused: false, lastBeat: -1,
     };
     lastRun = { mode, automatic };
     dialog.close();
     hud.hidden = status.hidden = overlay.hidden = false;
     setActive(true);
     status.textContent = automatic
-      ? (mode === 'song' ? '副歌示範 · 原曲伴奏。' : '副歌示範 · 極光琴與合成人聲。')
+      ? '副歌示範 · 原唱與極光琴。'
       : '音符到線上時，點光弦或按 A D G J L。';
     pause.textContent = '暫停';
     updateScore();
     pause.focus({ preventScroll: true });
     if (mode === 'song') {
-      const volume = automatic ? 0.55 : 1;
+      const volume = automatic ? 0.8 : 1;
       if (trackGain) trackGain.gain.value = volume;
       player.volume = trackGain ? 1 : volume;
       player.currentTime = startTime;
@@ -195,8 +168,15 @@ export function createRhythmMode({ stringY, notes, hit, pitch, instrumentAudio, 
   });
   $('practice').addEventListener('click', () => start('practice'));
   song.addEventListener('click', () => start('song'));
-  demo.addEventListener('click', () => start(song.disabled ? 'practice' : 'song', true));
-  pause.addEventListener('click', () => run ? setPaused(!run.paused) : start(song.disabled ? 'practice' : lastRun.mode, lastRun.automatic));
+  demo.addEventListener('click', () => {
+    if (song.disabled) fileInput.click();
+    else start('song', true);
+  });
+  pause.addEventListener('click', () => {
+    if (run) setPaused(!run.paused);
+    else if (lastRun.mode === 'song' && song.disabled) opener.click();
+    else start(lastRun.mode, lastRun.automatic);
+  });
   $('exit').addEventListener('click', exit);
   document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
   offset.addEventListener('input', () => { $('offset-value').value = Number(offset.value).toFixed(2) + ' 秒'; });
@@ -208,6 +188,7 @@ export function createRhythmMode({ stringY, notes, hit, pitch, instrumentAudio, 
     if (track) URL.revokeObjectURL(track.url);
     track = { file, url: URL.createObjectURL(file), phase: 0 };
     song.disabled = demo.disabled = true;
+    demo.textContent = '匯入原唱';
     audioStatus.textContent = '正在讀取音檔…';
     player.src = track.url;
   });
@@ -232,15 +213,21 @@ export function createRhythmMode({ stringY, notes, hit, pitch, instrumentAudio, 
     if (selected !== track || player.error) return;
     selected.phase = phase ?? 0;
     song.disabled = demo.disabled = false;
-    audioStatus.textContent = phase == null ? '音檔已就緒，可手動微調。' : '音檔已就緒，已自動對拍。';
+    demo.textContent = '自動示範副歌';
+    audioStatus.textContent = player.duration >= CHORUS.end
+      ? '原曲音檔已就緒，示範會跳到副歌。'
+      : '音檔已就緒，示範會從片段開頭播放。';
   });
   player.addEventListener('error', () => {
     song.disabled = true;
     demo.disabled = false;
+    demo.textContent = '匯入原唱';
     audioStatus.textContent = '無法讀取音檔，請試試 MP3、M4A 或 WAV。';
     if (run?.mode === 'song') finish('音檔無法播放');
   });
-  player.addEventListener('ended', () => { if (run?.mode === 'song') finish('練習完成', true); });
+  player.addEventListener('ended', () => {
+    if (run?.mode === 'song') finish(run.automatic ? '示範完成' : '練習完成', true);
+  });
 
   if (new URLSearchParams(location.search).get('mode') === 'redred') dialog.showModal();
 
