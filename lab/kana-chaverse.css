@@ -49,18 +49,18 @@ body.cv .speak{top:22px;right:26px;color:rgba(247,242,233,.8);border:1px solid r
 @media (hover:hover) and (pointer:fine){body.cv .speak:hover{background:rgba(247,242,233,.14);color:var(--cv-cream)}}
 body.cv .answer{z-index:1;bottom:34px;color:rgba(247,242,233,.82);font-weight:300;letter-spacing:.06em}
 body.cv .answer b{font:italic 400 26px var(--cv-serif);color:var(--cv-cream);letter-spacing:.06em}
-body.cv .stamp{border-color:var(--cv-gold);color:var(--cv-gold);border-radius:4px}
+body.cv .stamp{font-variant-numeric:lining-nums;border-color:var(--cv-gold);color:var(--cv-gold);border-radius:4px}
 body.cv .card.ok{box-shadow:0 0 0 2px var(--cv-gold),0 0 0 6px rgba(224,184,96,.22),0 30px 60px -34px rgba(42,18,16,.7)}
 body.cv .card.bad{box-shadow:0 0 0 2px var(--ink),0 30px 60px -34px rgba(42,18,16,.7)}
 
 /* 選項：細框按鈕，滑過時填滿墨色（Chaverse 的 EXPLORE TEA 按鈕） */
 body.cv .choices button{border-radius:4px;background:rgba(250,243,234,.7);border-color:rgba(42,18,16,.28);box-shadow:none;font:500 20px var(--cv-sans);letter-spacing:.16em;transition:transform .14s var(--ease-out),background-color .3s ease,color .3s ease,border-color .3s ease}
 body.cv .choices button small{font:400 10px var(--cv-sans);letter-spacing:.1em}
-@media (hover:hover) and (pointer:fine){body.cv .choices button:hover:not(:disabled){background:var(--ink);color:var(--paper);border-color:var(--ink)}body.cv .choices button:hover:not(:disabled) small{color:rgba(243,227,214,.7)}}
+@media (hover:hover) and (pointer:fine){body.cv .choices button:hover:not(:disabled):not(.ok):not(.bad){background:var(--ink);color:var(--paper);border-color:var(--ink)}body.cv .choices button:hover:not(:disabled):not(.ok):not(.bad) small{color:rgba(243,227,214,.7)}}
 body.cv .choices button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 body.cv .choices button.bad{background:#f6d9d1;border-color:var(--red);color:#9c2f25}
 
-body.cv .stats b{font:500 28px/1.05 var(--cv-serif);letter-spacing:.02em}
+body.cv .stats b{font:500 28px/1.05 var(--cv-serif);letter-spacing:.02em;font-variant-numeric:lining-nums tabular-nums}
 body.cv .stats small{letter-spacing:.06em}
 body.cv .mbar span{background:rgba(42,18,16,.09);height:4px}
 body.cv .mbar i{background:linear-gradient(90deg,var(--cv-gold2),var(--cv-red))}
