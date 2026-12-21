@@ -104,6 +104,8 @@ kbd{font:11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid #1d
 @media (max-width:860px){
   .wrap{grid-template-columns:1fr}
   .dojo{grid-column:1;grid-row:auto;position:static;max-width:460px;width:100%;margin:0 auto}
+  .intro{order:1}.dojo{order:2}.setup{order:3}.chart-sec{order:4}
+  .wrap{grid-template-rows:none}
   .intro,.setup{grid-column:1}
   .chart{grid-template-columns:repeat(11,minmax(0,1fr))}
   .chart .col.v{display:none}
@@ -112,6 +114,7 @@ kbd{font:11px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid #1d
   .bar nav a:first-child{display:none}
   .chart{grid-template-columns:repeat(5,minmax(0,1fr));direction:ltr}
   .chart .col{display:contents}
+  .chart .col.v{display:contents}
   .foot span{display:none}
 }
 @media (prefers-reduced-motion:reduce){.glyph.in,.card.bad .glyph{animation:none}}
