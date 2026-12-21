@@ -1,0 +1,95 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Noto+Serif+JP:wght@300;500&display=swap");
+/* 五十音練習：依 MotionSites「Chaverse」（日本茶屋）prompt 的配方
+   漆紅舞台 #7a1c1a、金 #e0b860、奶油白字 #f7f2e9、和紙底 #f3e3d6、墨 #2a1210、朱 #c7483b、淡墨 #6e5a52；
+   Cormorant Garamond 寬字距標題（.42em）＋ Jost 介面字＋ Noto Serif JP 假名；
+   金色細直條紋邊、直書漢字浮水印、細框按鈕滑過時填滿；抹茶綠代表答對。只換外觀，腳本不動。 */
+body.cv{--paper:#f3e3d6;--paper2:#faf3ea;--ink:#2a1210;--muted:#6e5a52;--line:rgba(42,18,16,.14);--red:#c7483b;--indigo:#7a1c1a;--ok:#5b7a3a;
+  --cv-red:#7a1c1a;--cv-gold:#e0b860;--cv-gold2:#b8924a;--cv-cream:#f7f2e9;
+  --mincho:"Noto Serif JP","Noto Serif TC","Hiragino Mincho ProN","Yu Mincho",serif;
+  --cv-serif:"Cormorant Garamond","Noto Serif JP",Georgia,serif;--cv-sans:Jost,system-ui,"Noto Sans TC",sans-serif;
+  font-family:var(--cv-sans),"PingFang TC","Noto Sans TC",sans-serif;font-weight:400;
+  background:radial-gradient(1100px 520px at 88% -12%,#ecd3c0 0%,transparent 62%),radial-gradient(900px 480px at -10% 110%,#eedfce 0%,transparent 60%),var(--paper)}
+html:has(body.cv){background:#f3e3d6}
+body.cv :focus-visible{outline-color:var(--cv-red)}
+
+body.cv .brand{font:400 16px var(--cv-serif);letter-spacing:.32em}
+body.cv .brand small{font:400 10px var(--cv-sans);letter-spacing:.22em;color:var(--muted)}
+body.cv .bar nav a{font:400 12px var(--cv-sans);letter-spacing:.22em;color:var(--muted)}
+
+/* 標題區：寬字距的品牌字＋明朝體大標 */
+body.cv .kicker{font:400 13px var(--cv-serif);letter-spacing:.42em;color:var(--cv-red);gap:14px}
+body.cv .seal{background:var(--red);border-radius:4px;font-family:var(--mincho);font-weight:500}
+body.cv .intro h1{font:500 clamp(40px,6vw,66px)/1.12 var(--mincho);letter-spacing:.12em;color:var(--ink)}
+body.cv .lede{font-weight:300;color:var(--muted);letter-spacing:.02em}
+
+/* 範圍選擇：墨色膠囊、選中的行是漆紅 */
+body.cv .seg{background:rgba(42,18,16,.05);border-color:var(--line)}
+body.cv .seg button{font-family:var(--cv-sans);letter-spacing:.08em}
+body.cv .seg button[aria-checked=true]{background:var(--ink);color:var(--cv-cream)}
+body.cv .rows button{border-radius:6px;background:var(--paper2);border-color:rgba(42,18,16,.16);font-family:var(--mincho)}
+body.cv .rows button[aria-pressed=true]{background:var(--cv-red);border-color:var(--cv-red);color:var(--cv-cream);box-shadow:inset 0 0 0 1px rgba(224,184,96,.45)}
+body.cv .link{color:var(--cv-red);font-family:var(--cv-sans);letter-spacing:.12em;text-decoration-color:rgba(122,28,26,.35)}
+@media (hover:hover) and (pointer:fine){body.cv .link:hover{background:rgba(122,28,26,.06)}}
+
+/* 題卡：漆紅舞台＋金色日輪＋兩側金色細條紋＋直書浮水印 */
+body.cv .card{border-radius:6px;color:var(--cv-cream);
+  background:
+    linear-gradient(90deg,transparent 0 14px,rgba(224,184,96,.75) 14px 16px,transparent 16px 21px,rgba(224,184,96,.6) 21px 22px,transparent 22px),
+    linear-gradient(270deg,transparent 0 14px,rgba(224,184,96,.75) 14px 16px,transparent 16px 21px,rgba(224,184,96,.6) 21px 22px,transparent 22px),
+    radial-gradient(circle at 70% 30%,#f0cf7f 0,var(--cv-gold) 13%,rgba(224,184,96,.35) 15%,transparent 26%),
+    linear-gradient(180deg,transparent 62%,rgba(42,18,16,.42) 100%),
+    radial-gradient(120% 90% at 50% 20%,#93261f 0%,var(--cv-red) 55%,#5e1513 100%);
+  box-shadow:0 30px 60px -34px rgba(42,18,16,.7),0 10px 24px -16px rgba(42,18,16,.5)}
+body.cv .card::before{inset:30px;border:1px solid rgba(224,184,96,.38);border-radius:2px}
+body.cv .card::after{content:"五十音";position:absolute;left:38px;top:54px;writing-mode:vertical-rl;font:500 clamp(34px,5vw,52px)/1.08 var(--mincho);color:rgba(224,184,96,.17);pointer-events:none;letter-spacing:.06em}
+body.cv .glyph{position:relative;z-index:1;font-family:var(--mincho);font-weight:500;color:var(--cv-cream);text-shadow:0 10px 30px rgba(42,10,8,.45)}
+body.cv .tag{left:40px;top:32px;font:400 11px var(--cv-sans);letter-spacing:.24em;color:rgba(247,242,233,.78);display:flex;align-items:center;gap:10px}
+body.cv .tag::before{content:"";width:28px;height:1px;background:rgba(247,242,233,.5)}
+body.cv .speak{top:22px;right:26px;color:rgba(247,242,233,.8);border:1px solid rgba(247,242,233,.4)}
+@media (hover:hover) and (pointer:fine){body.cv .speak:hover{background:rgba(247,242,233,.14);color:var(--cv-cream)}}
+body.cv .answer{z-index:1;bottom:34px;color:rgba(247,242,233,.82);font-weight:300;letter-spacing:.06em}
+body.cv .answer b{font:italic 400 26px var(--cv-serif);color:var(--cv-cream);letter-spacing:.06em}
+body.cv .stamp{border-color:var(--cv-gold);color:var(--cv-gold);border-radius:4px}
+body.cv .card.ok{box-shadow:0 0 0 2px var(--cv-gold),0 0 0 6px rgba(224,184,96,.22),0 30px 60px -34px rgba(42,18,16,.7)}
+body.cv .card.bad{box-shadow:0 0 0 2px var(--ink),0 30px 60px -34px rgba(42,18,16,.7)}
+
+/* 選項：細框按鈕，滑過時填滿墨色（Chaverse 的 EXPLORE TEA 按鈕） */
+body.cv .choices button{border-radius:4px;background:rgba(250,243,234,.7);border-color:rgba(42,18,16,.28);box-shadow:none;font:500 20px var(--cv-sans);letter-spacing:.16em;transition:transform .14s var(--ease-out),background-color .3s ease,color .3s ease,border-color .3s ease}
+body.cv .choices button small{font:400 10px var(--cv-sans);letter-spacing:.1em}
+@media (hover:hover) and (pointer:fine){body.cv .choices button:hover:not(:disabled){background:var(--ink);color:var(--paper);border-color:var(--ink)}body.cv .choices button:hover:not(:disabled) small{color:rgba(243,227,214,.7)}}
+body.cv .choices button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+body.cv .choices button.bad{background:#f6d9d1;border-color:var(--red);color:#9c2f25}
+
+body.cv .stats b{font:500 28px/1.05 var(--cv-serif);letter-spacing:.02em}
+body.cv .stats small{letter-spacing:.06em}
+body.cv .mbar span{background:rgba(42,18,16,.09);height:4px}
+body.cv .mbar i{background:linear-gradient(90deg,var(--cv-gold2),var(--cv-red))}
+
+/* 熟練表：金→漆紅 */
+body.cv .chart-sec{border-top-color:rgba(184,146,74,.45)}
+body.cv .chart-head h2{font:500 26px var(--mincho);letter-spacing:.1em}
+body.cv .chart-head p,body.cv .legend{font-weight:300}
+body.cv .b0{background:#faf3ea;box-shadow:inset 0 0 0 1px var(--line)}
+body.cv .b1{background:#efdcc4}
+body.cv .b2{background:#dfbd7c}
+body.cv .b3{background:#b0473a}
+body.cv .b4{background:var(--cv-red)}
+body.cv .chart button{border-radius:4px}
+body.cv .chart button small{font:400 10px var(--cv-sans);letter-spacing:.06em}
+body.cv .chart .b3,body.cv .chart .b4{color:var(--cv-cream)}
+body.cv .foot{font-family:var(--cv-sans);letter-spacing:.12em}
+body.cv kbd{font-family:var(--cv-sans);background:var(--paper2)}
+
+/* 載入：標題字逐一浮現（Chaverse 的字母逐個出現） */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes cvIn{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+  body.cv .intro>*,body.cv .setup,body.cv .dojo{animation:cvIn .7s cubic-bezier(.23,1,.32,1) both}
+  body.cv .intro>:nth-child(2){animation-delay:.08s}
+  body.cv .intro>:nth-child(3){animation-delay:.16s}
+  body.cv .dojo{animation-delay:.12s}
+  body.cv .setup{animation-delay:.24s}
+}
+@media (max-width:520px){
+  body.cv .card::after{left:30px;top:44px;font-size:30px}
+  body.cv .tag{left:32px;top:26px}
+}
