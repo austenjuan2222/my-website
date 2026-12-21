@@ -75,7 +75,7 @@ function start() {
 }
 function stop(done = false) {
   if (!run) return;
-  const elapsed = (performance.now() - run.t0) / 1000;
+  const elapsed = done ? run.total : (performance.now() - run.t0) / 1000;
   const breaths = run.lastCycle + (done ? 1 : 0);
   if (elapsed > 20) addToday(Math.round((elapsed / 60) * 10) / 10);
   run = null;
