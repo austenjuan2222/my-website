@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>配色工作室 | Meng-Jie</title><meta content="按空白鍵產生和諧配色：類似、互補、三角、單色，鎖住喜歡的顏色再換其他格；即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。" name="description"/><meta content="配色工作室 | Meng-Jie" property="og:title"/><meta content="按空白鍵產生和諧配色，即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。全部在瀏覽器裡完成。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-palette.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/palette.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/palette.css?v=20261221a" rel="stylesheet"/>
+    <!-- Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-ZSVL2PNT60');
+    </script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3f2ee">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "配色工作室",
+  "description": "按空白鍵產生和諧配色，即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。全部在瀏覽器裡完成。",
+  "url": "https://austenjuan2222.github.io/my-website/palette.html",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any (Web browser)",
+  "inLanguage": "zh-Hant",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+  "author": { "@type": "Person", "name": "阮孟杰", "url": "https://austenjuan2222.github.io/my-website/" }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#stage">跳至配色</a>
+<header class="top">
+  <a class="brand" href="./">MJ <small>/ EXPERIMENTS HUB</small></a>
+  <nav aria-label="頁內導覽"><a href="#preview">預覽</a><a href="#export">匯出</a><a href="#saved">收藏</a><a href="index.html#works">所有作品</a></nav>
+</header>
+
+<main id="main">
+  <div class="intro">
+    <div>
+      <p class="kicker"><span class="dot-row" id="kicker-dots" aria-hidden="true"></span>HUE STUDIO / OKLCH</p>
+      <h1>配色工作室</h1>
+    </div>
+    <p class="lede"><span class="k-desk">按 <kbd>空白鍵</kbd> </span><span class="k-touch">點下方黑色按鈕，</span>換一組和諧配色。喜歡的顏色鎖起來，其他格繼續換；下方即時套用成網頁，順便檢查文字看不看得清楚。</p>
+  </div>
+
+  <section class="stage-wrap" aria-label="配色">
+    <div class="stage" id="stage" tabindex="-1"></div>
+    <div class="dock" role="toolbar" aria-label="配色工具">
+      <div class="seg modes" id="modes" role="radiogroup" aria-label="配色規則"></div>
+      <span class="sep" aria-hidden="true"></span>
+      <div class="stepper" role="group" aria-label="顏色數量">
+        <button type="button" class="icon" id="less" aria-label="少一色">−</button>
+        <output id="count" aria-live="polite">5</output>
+        <button type="button" class="icon" id="more" aria-label="多一色">+</button>
+      </div>
+      <label class="picker" title="指定主色"><input type="color" id="base" aria-label="指定主色"><span class="picker-chip" aria-hidden="true"></span><span class="picker-label">主色</span></label>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="icon" id="undo" aria-label="復原" title="復原 (Ctrl+Z)" disabled>↶</button>
+      <button type="button" class="icon" id="redo" aria-label="重做" title="重做 (Ctrl+Shift+Z)" disabled>↷</button>
+      <button type="button" class="icon" id="save" aria-label="收藏這組" aria-pressed="false" title="收藏這組">♡</button>
+      <button type="button" class="go" id="go">換一組 <kbd>Space</kbd></button>
+    </div>
+  </section>
+
+  <section class="preview-sec" id="preview" aria-labelledby="preview-title">
+    <div class="sec-head">
+      <h2 id="preview-title">套用預覽</h2>
+      <div class="seg small" id="theme" role="radiogroup" aria-label="預覽明暗">
+        <button type="button" role="radio" data-v="light" aria-checked="true">亮色</button>
+        <button type="button" role="radio" data-v="dark" aria-checked="false">暗色</button>
+      </div>
+    </div>
+    <div class="preview-grid">
+      <div class="site" id="site" aria-label="用目前配色排出的網頁範例">
+        <div class="site-nav"><b class="site-logo">● Lumen</b><span>作品</span><span>服務</span><span>關於</span><span class="site-pill">聯絡我們</span></div>
+        <div class="site-hero">
+          <p class="site-eyebrow">NEW · 2027 春季</p>
+          <h3 class="site-h">讓每一天<br>都有自己的顏色</h3>
+          <p class="site-p">一組好配色，讓按鈕、卡片和文字自然分出層次。這一塊會跟著上面的色票即時變化。</p>
+          <div class="site-cta"><span class="btn-a">開始使用</span><span class="btn-b">看範例 →</span></div>
+        </div>
+        <div class="site-cards">
+          <div class="site-card"><small>本月訪客</small><b>24.8k</b><i class="bar"><i></i></i></div>
+          <div class="site-card"><small>轉換率</small><b>6.2%</b><i class="bar"><i></i></i></div>
+          <div class="site-card accent"><small>新訂閱</small><b>+318</b><i class="bar"><i></i></i></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="panel">
+          <div class="panel-head"><h3>色階</h3><span class="muted" id="scale-name"></span></div>
+          <div class="scale" id="scale" aria-label="選取顏色的 10 階色階"></div>
+          <p class="hint">點上面任一色條即可切換；點色階可複製色碼。</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>文字對比</h3><span class="muted">WCAG 2.1</span></div>
+          <div class="matrix" id="matrix" role="table" aria-label="前景與背景配對的對比值"></div>
+          <p class="hint">每格是「該列顏色的字」放在「該欄顏色的底」。AA 需要 4.5 以上，大字 3 以上。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="export-sec" id="export" aria-labelledby="export-title">
+    <div class="sec-head">
+      <h2 id="export-title">匯出</h2>
+      <div class="seg small" id="fmt" role="radiogroup" aria-label="匯出格式">
+        <button type="button" role="radio" data-v="css" aria-checked="true">CSS</button>
+        <button type="button" role="radio" data-v="tw" aria-checked="false">Tailwind</button>
+        <button type="button" role="radio" data-v="json" aria-checked="false">JSON</button>
+      </div>
+    </div>
+    <div class="export-grid">
+      <div class="code-box"><pre><code id="code"></code></pre><button type="button" class="copy-code" id="copy-code">複製</button></div>
+      <div class="export-actions">
+        <button type="button" class="wide" id="png"><span>下載色卡 PNG</span><small>1600 × 900，附色碼</small></button>
+        <button type="button" class="wide" id="link"><span>複製分享連結</span><small>對方打開就是這組顏色</small></button>
+        <button type="button" class="wide" id="share" hidden><span>分享</span><small>用手機的分享選單傳出去</small></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="saved-sec" id="saved" aria-labelledby="saved-title">
+    <div class="sec-head"><h2 id="saved-title">收藏</h2><span class="muted" id="saved-count"></span></div>
+    <div class="saved" id="saved-list"></div>
+    <p class="empty" id="saved-empty">按工具列的 ♡ 把喜歡的配色存在這台裝置，下次打開還在。</p>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">小技巧</h2>
+    <ul>
+      <li><b>空白鍵</b> 換一組；<b>Ctrl+Z</b> 回上一組，換過頭也找得回來。</li>
+      <li><b>鎖住</b> 喜歡的顏色，再換其他格，配色會以鎖住的色為中心延伸。</li>
+      <li><b>主色</b> 可以直接挑一個品牌色，其他顏色依規則自動搭配。</li>
+      <li>顏色在 OKLCH 空間計算，亮度間距平均，所以淺色當底、深色當字通常直接可用。</li>
+    </ul>
+  </section>
+</main>
+
+<footer><span>MENG-JIE / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="lab/palette.js?v=20261221a" type="module"></script>
+</body></html>
