@@ -1,0 +1,107 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;560;600&display=swap");
+/* 專注時鐘：依 MotionSites「Tidewell — Tides in Motion」prompt 的配方
+   貝殼粉米白底 #F1ECEA、墨色 #1F2430、黎明天空 #C0C9D9 → #EFCEBE、港灣藍 #7DA3BB／石板 #4C6165、
+   蜜桃 #DDAD95、薰衣草 #B0AEC6；Inter 560 字重、字距 -0.035em；深墨色膠囊按鈕（hover #2E3546）；
+   卡片柔和陰影＋1px 白色內框；載入時文字由下往上、從 6px 模糊變清楚（0.55s，間隔 0.11s）。
+   只換外觀：水的顏色仍由 --a/--b/--c 交給 canvas 畫。 */
+body.tw{color-scheme:light;--bg:#F1ECEA;--ink:#1F2430;--muted:#6f686c;--line:rgba(31,36,48,.1);--card:rgba(255,255,255,.58);
+  --tw-sky1:#C0C9D9;--tw-sky2:#EFCEBE;--tw-hover:#2E3546;
+  font-family:Inter,system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:500}
+/* 三個階段：專注＝港灣藍、短休＝蜜桃、長休＝薰衣草（--a 上層水色、--c 中段、--b 深處） */
+body.tw[data-phase=focus]{--bg:#F1ECEA;--a:#7DA3BB;--c:#A9C8D8;--b:#4C6165}
+body.tw[data-phase=short]{--bg:#F1ECEA;--a:#D39A80;--c:#EBC9AE;--b:#A9727C}
+body.tw[data-phase=long]{--bg:#F1ECEA;--a:#8F8BB0;--c:#C9C6DC;--b:#5D5A7D}
+html:has(body.tw){background:#F1ECEA}
+body.tw :focus-visible{outline-color:var(--b)}
+
+/* 背景：上方一片黎明天空，往下融進米白；光暈改得很淡 */
+body.tw .bg{background:linear-gradient(180deg,#d3d9e4 0,#e6dbd9 34vh,#efe2da 58vh,var(--bg) 92vh)}
+body.tw .bg i{opacity:.16;filter:blur(90px)}
+body.tw .bg .b2,body.tw .bg .b3{opacity:.12}
+body.tw .bg::after{background:radial-gradient(130% 90% at 50% 30%,transparent 55%,var(--bg) 100%)}
+
+body.tw .brand{font:600 15px Inter,sans-serif;letter-spacing:-.01em}
+body.tw .brand small{font:500 11px var(--mono);letter-spacing:.06em}
+body.tw .bar nav a{font:500 14px Inter,sans-serif;letter-spacing:-.005em;color:#8a8388}
+@media (hover:hover) and (pointer:fine){body.tw .bar nav a:hover{color:var(--ink)}}
+body.tw .kicker{color:var(--b);font-weight:500}
+body.tw .pulse{background:var(--a);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 22%,transparent)}
+
+/* 階段切換：白色膠囊底＋深墨色滑塊 */
+body.tw .modes{background:rgba(255,255,255,.62);border-color:rgba(31,36,48,.08);box-shadow:0 10px 30px -18px rgba(31,36,48,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body.tw .modes button{color:#5B5A62;font-weight:500}
+body.tw .modes button[aria-checked=true]{color:#F1ECEA}
+body.tw .modes .thumb{background:var(--ink);box-shadow:0 6px 16px -8px rgba(31,36,48,.6)}
+@media (hover:hover) and (pointer:fine){body.tw .modes button:not([aria-checked=true]):hover{color:var(--ink)}}
+
+/* 杯子：奶油色玻璃，像 Tidewell 卡片的柔光 */
+body.tw .glass{background:radial-gradient(circle at 50% 28%,#ffffff 0,#faf5f2 45%,#efe4df 100%);
+  box-shadow:inset 0 0 0 1px rgba(31,36,48,.07),inset 0 -40px 70px -40px rgba(76,97,101,.22),inset 0 24px 50px -30px #fff,0 40px 90px -44px rgba(31,36,48,.42),0 0 0 10px rgba(255,255,255,.5),0 0 0 11px rgba(31,36,48,.05)}
+body.tw .glass::after{background:linear-gradient(180deg,rgba(255,255,255,.7),transparent)}
+body.tw .readout{text-shadow:0 1px 14px rgba(255,255,255,.75)}
+body.tw .phase-name{color:rgba(31,36,48,.62);font-weight:500}
+body.tw #time{font-family:Inter,sans-serif;font-weight:560;letter-spacing:-.045em;color:var(--ink)}
+body.tw .sub{color:#5B5A62}
+
+body.tw .rounds i{background:rgba(31,36,48,.1);box-shadow:inset 0 0 0 1px rgba(31,36,48,.08)}
+body.tw .rounds i.on{background:var(--b);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 28%,transparent)}
+
+body.tw .task{background:rgba(255,255,255,.62);border-color:rgba(31,36,48,.08)}
+body.tw .task:focus-within{background:#fff;border-color:var(--a)}
+body.tw .task span{color:#5B5A62}
+body.tw .task input::placeholder{color:rgba(31,36,48,.38)}
+
+/* 按鈕：主按鈕是 Tidewell 的深墨色膠囊 */
+body.tw .round-btn{background:rgba(255,255,255,.66);border-color:rgba(31,36,48,.08);color:var(--ink);box-shadow:0 8px 20px -14px rgba(31,36,48,.4)}
+@media (hover:hover) and (pointer:fine){body.tw .round-btn:hover{background:#fff;color:var(--ink)}}
+body.tw .go{background:var(--ink);color:#F1ECEA;border-radius:18px;box-shadow:0 16px 32px -16px rgba(31,36,48,.65),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .16s var(--ease-out),background-color .2s ease,box-shadow .2s ease}
+@media (hover:hover) and (pointer:fine){body.tw .go:hover{background:var(--tw-hover);box-shadow:0 20px 36px -16px rgba(31,36,48,.7),inset 0 1px 0 rgba(255,255,255,.12)}}
+body.tw .breath-link{background:rgba(255,255,255,.62);border-color:rgba(31,36,48,.08);color:var(--ink)}
+body.tw .breath-link span{color:var(--b)}
+@media (hover:hover) and (pointer:fine){body.tw .breath-link:hover{background:#fff}}
+body.tw .dock{background:rgba(255,255,255,.64);border-color:rgba(31,36,48,.08);box-shadow:0 12px 30px -20px rgba(31,36,48,.4)}
+body.tw .sounds button,body.tw .dock .icon{color:#5B5A62}
+body.tw .sounds button[aria-checked=true]{background:var(--ink);color:#F1ECEA}
+body.tw .dock .icon[aria-pressed=true]{color:var(--b)}
+@media (hover:hover) and (pointer:fine){body.tw .sounds button:not([aria-checked=true]):hover,body.tw .dock .icon:hover{color:var(--ink);background:rgba(31,36,48,.06)}}
+
+/* 右側卡片：白霧卡＋柔和陰影 */
+body.tw .card{background:var(--card);border-color:rgba(255,255,255,.7);box-shadow:0 24px 50px -34px rgba(31,36,48,.38),inset 0 0 0 1px rgba(255,255,255,.35)}
+body.tw .card h2{font:600 12px var(--mono);color:#5B5A62}
+body.tw .nums b{font-family:Inter,sans-serif;font-weight:560;letter-spacing:-.04em}
+body.tw .nums p:first-child b{background:none;color:var(--b);-webkit-text-fill-color:currentColor}
+body.tw .nums small,body.tw .week .lab,body.tw .week .val,body.tw .log li time,body.tw .settings .sum,body.tw .empty{color:#6f686c}
+body.tw .week .fill{background:rgba(31,36,48,.09)}
+body.tw .week .day.has .fill{background:color-mix(in srgb,var(--a) 70%,transparent)}
+body.tw .week .day.today .fill{background:linear-gradient(180deg,var(--a),var(--b))}
+body.tw .log li,body.tw .row{border-top-color:rgba(31,36,48,.07)}
+body.tw .log li .m{color:var(--b);background:color-mix(in srgb,var(--a) 22%,transparent)}
+body.tw .text-btn{color:#6f686c}
+body.tw .text-btn.warn{color:#b4233c}
+body.tw .step{background:rgba(31,36,48,.05)}
+@media (hover:hover) and (pointer:fine){body.tw .step button:hover{background:rgba(31,36,48,.08)}body.tw .text-btn:hover{color:var(--ink)}}
+body.tw .toggle i{background:rgba(31,36,48,.16)}
+body.tw .toggle input:checked+i{background:var(--ink)}
+
+body.tw .how h2{font-weight:560;letter-spacing:-.035em;font-size:32px}
+body.tw .how ol{color:#4a4850}
+body.tw kbd{border-color:rgba(31,36,48,.18);background:#fff;color:var(--ink)}
+body.tw .keys,body.tw .foot{color:#6f686c}
+body.tw .toast{background:var(--ink);color:#F1ECEA}
+
+/* 全螢幕時背景整片黎明天空 */
+body.tw.zen .bg{background:linear-gradient(180deg,var(--tw-sky1),#e4d6d6 55%,var(--tw-sky2))}
+
+/* 載入：Tidewell 的逐字浮現（往上 .35em、模糊 6px → 0，0.55s，間隔 0.11s） */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes twReveal{from{opacity:0;transform:translateY(.6em);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+  body.tw .dial-col>*:not([hidden]),body.tw .panel>.card{animation:twReveal .55s cubic-bezier(.33,1,.68,1) both}
+  body.tw .dial-col>:nth-child(2){animation-delay:.11s}
+  body.tw .dial-col>:nth-child(3){animation-delay:.22s}
+  body.tw .dial-col>:nth-child(4){animation-delay:.33s}
+  body.tw .dial-col>:nth-child(5){animation-delay:.4s}
+  body.tw .dial-col>:nth-child(n+6){animation-delay:.47s}
+  body.tw .panel>.card:nth-child(1){animation-delay:.3s}
+  body.tw .panel>.card:nth-child(2){animation-delay:.41s}
+  body.tw .panel>.card:nth-child(n+3){animation-delay:.52s}
+}
