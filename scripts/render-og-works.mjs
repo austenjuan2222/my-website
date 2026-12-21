@@ -24,6 +24,7 @@ export const pages = [
   { id: 'kana', n: '17', code: 'KANA DOJO', title: '五十音練習', img: 'lab/img/poster-kana.jpg' },
   { id: 'sound', n: '18', code: 'SOUND SCAPE', title: '聲景混音台', img: 'lab/img/poster-sound.jpg' },
   { id: 'squeeze', n: '19', code: 'PHOTO SQUEEZE', title: '圖片壓縮', img: 'lab/img/poster-squeeze.jpg' },
+  { id: 'clock', n: '20', code: 'WORLD CLOCK', title: '世界時鐘', img: 'lab/img/poster-clock.jpg' },
   { id: 'taiwan', n: '', code: 'TWN FLYOVER', title: '飛越真實台灣', img: 'lab/img/poster-taiwan.jpg' },
 ];
 const b = await chromium.launch();

@@ -1,4 +1,4 @@
-// 首頁作品實驗室的 19 件作品（順序即卡片順序；前三件：AIoT、fitting、fighter）
+// 首頁作品實驗室的 20 件作品（順序即卡片順序；前三件：AIoT、fitting、fighter）
 export const works = [
   { id: 'aiot', code: 'AIOT LAB', title: '國道車速預報 · AIoT 畢業專題', desc: '用國道 VD 真實車速資料做車速預測：每個偵測器只在本地訓練（聯邦學習），加上差分隱私與 IoT 安全機制，原始資料不出端。', href: 'about.html#aiot', img: 'lab/img/poster-aiot.jpg' },
   { id: 'fitting', code: 'FITTING LAB', title: '穿搭試驗室', desc: '真人照片分層試衣間：內搭、外套、褲子、帽子與包包各自換，收藏喜歡的造型。', href: 'fitting.html', img: 'lab/img/poster-fitting.jpg' },
@@ -19,4 +19,5 @@ export const works = [
   { id: 'kana', code: 'KANA DOJO', title: '五十音練習', desc: '平假名、片假名四選一快問快答：越不熟的字越常出現，答錯馬上看到正確讀音，還有自己的五十音熟練表。', href: 'kana.html', img: 'lab/img/poster-kana.jpg' },
   { id: 'sound', code: 'SOUND SCAPE', title: '聲景混音台', desc: '雨、遠雷、海浪、風、營火、溪流、鳥鳴、咖啡廳八種聲音即時合成，各自調音量，可定時淡出、分享自己的混音。', href: 'sound.html', img: 'lab/img/poster-sound.jpg' },
   { id: 'squeeze', code: 'PHOTO SQUEEZE', title: '圖片壓縮', desc: '把照片拖進來就壓縮：轉 WebP、調畫質、縮尺寸，左右拖曳比較前後差別，照片不上傳。', href: 'squeeze.html', img: 'lab/img/poster-squeeze.jpg' },
+  { id: 'clock', code: 'WORLD CLOCK', title: '世界時鐘', desc: '天空跟著當地時間變色的世界時鐘，拖動時間軸就找到跨國開會的時段。', href: 'clock.html', img: 'lab/img/poster-clock.jpg' },
 ];
