@@ -68,3 +68,5 @@ h1,h2,h3{text-wrap:balance}.prose p,.skill ul,.proj p,.tool p,.newslist>a{text-w
 .btn{transition:transform 160ms ease-out,background-color 160ms ease-out}.btn:active{transform:scale(.97)}
 .go,.newslist>a{transition:opacity 160ms ease-out}.proj:active .go{opacity:.7}.newslist>a:active{opacity:.7}
 @media(max-width:600px){.profile-nav>div{display:flex;gap:18px;white-space:nowrap}}
+/* 生活小工具：兩張工具卡之間留白，避免海報貼在一起 */
+.grid2{gap:48px}@media(max-width:600px){.grid2{gap:32px}}

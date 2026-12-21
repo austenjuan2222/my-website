@@ -40,44 +40,153 @@
         button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
         .muted,#status,footer{color:var(--muted)}
         #status{min-height:1.7em;margin:0 0 12px;font-size:14px}
-        .panel,.day,.tip{border:1px solid var(--line);border-radius:18px;background:var(--panel)}
-        .panel{padding:clamp(18px,4vw,32px);background:linear-gradient(135deg,#132a34,#10182a 65%)}
-        .current{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-        #temperature{font-size:clamp(54px,11vw,92px);font-weight:800;letter-spacing:-.08em;line-height:1}
-        #condition{color:var(--accent);font-weight:700;margin:8px 0}
-        #details{font-size:14px}
         section+section{margin-top:32px}
-        .forecast,.tips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0;list-style:none;margin:0}
-        .day,.tip{padding:13px 15px;overflow-wrap:anywhere}
-        .day:first-child{border-color:#4d9978}
-        .day .range{color:var(--ink);font-weight:700}
-        .day p,.tip p{font-size:14px;color:var(--muted)}
-        .tip h3{color:var(--accent);margin-bottom:4px}
-        footer{border-top:1px solid var(--line);padding-top:16px;margin-top:28px;font-size:14px}
-        .live{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-        .live .tip{min-height:7.5rem}
-        .live .big{font-size:30px;font-weight:800;color:var(--ink);line-height:1.2}
-        .live .good{color:#5df0a8}.live .moderate{color:#f5d76e}.live .bad{color:#ffa45c}.live .very-bad{color:#ff6b6b}
-        .live ul{list-style:none;margin:0;padding:0;font-size:14px;color:var(--muted)}
-        .live li+li{margin-top:4px}
-        .live small{display:block;margin-top:8px;color:var(--muted);font-size:12px}
-        @media(max-width:650px){.live{grid-template-columns:1fr}}
-        @media(max-width:650px){.forecast,.tips{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media(max-width:380px){main{padding:16px}.day,.tip{padding:10px}}
-        /* polish: 背景不重複、中文斷行、按壓回饋、載入穩定 */
-        .day p,.tip p,#details,#status{text-wrap:pretty;line-break:strict}
-        .day .range,#temperature,.live .big{font-variant-numeric:tabular-nums}
-        .day h3,.tip h3{margin-bottom:2px}
-        .day{display:flex;flex-direction:column;gap:2px}
-        .forecast:empty{min-height:20rem}
-        .tips:empty{min-height:14rem}
+        footer{border-top:1px solid var(--line);padding-top:16px;margin-top:28px;font-size:14px;color:var(--muted)}
         #locate{white-space:nowrap;min-height:44px;transition:transform 160ms ease-out,opacity 160ms ease-out,background-color 160ms ease-out}
         #locate:active:not(:disabled){transform:scale(.97)}
         #locate:disabled{animation:wx-pulse 1.2s ease-in-out infinite}
         @keyframes wx-pulse{50%{opacity:.45}}
         @media(hover:hover) and (pointer:fine){#locate:hover:not(:disabled){opacity:.88}}
-        @media(max-width:650px){h2{margin-bottom:10px}section+section{margin-top:28px}header{align-items:center}.tips .tip p{font-size:14px;line-height:1.65}}
-        @media(prefers-reduced-motion:reduce){#locate{transition:none}#locate:active:not(:disabled){transform:none}#locate:disabled{animation:none}}
+        #status,.tip p{text-wrap:pretty;line-break:strict}
+
+        /* ---- 天氣頁視覺（以下用 .wx 前綴，權重高於 lab/chrome.css） ---- */
+        .wx{--card:#16151d;--card-2:#1b1a23;--hair:rgba(231,228,238,.09);--rain:#7cc4ff;--mono2:'JetBrains Mono','Noto Sans TC',ui-monospace,monospace}
+        .wx main{overflow-x:clip}
+        .wx h2{margin-bottom:12px;display:flex;align-items:center;gap:10px}
+        .wx h2::after{content:"";flex:1;height:1px;background:var(--hair)}
+        .wx .num{font-variant-numeric:tabular-nums}
+
+        /* 目前天氣 hero：依天況微調底色 */
+        .wx .hero{--g1:rgba(125,160,255,.16);--g2:rgba(93,240,168,.08);position:relative;overflow:hidden;padding:clamp(20px,4vw,34px);border-radius:18px;
+            background:radial-gradient(120% 140% at 100% 0%,var(--g1),transparent 60%),radial-gradient(90% 120% at 0% 100%,var(--g2),transparent 65%),#16151d}
+        .wx .hero[data-sky=clear]{--g1:rgba(255,190,90,.22);--g2:rgba(255,120,80,.08)}
+        .wx .hero[data-sky=cloud]{--g1:rgba(150,170,205,.2);--g2:rgba(120,140,180,.08)}
+        .wx .hero[data-sky=rain]{--g1:rgba(70,140,230,.28);--g2:rgba(40,90,170,.14)}
+        .wx .hero[data-sky=storm]{--g1:rgba(150,110,240,.3);--g2:rgba(60,70,150,.16)}
+        .wx .hero[data-sky=fog]{--g1:rgba(190,200,210,.18);--g2:rgba(150,160,170,.08)}
+        .wx .hero[data-sky=snow]{--g1:rgba(190,225,255,.24);--g2:rgba(150,190,230,.1)}
+        .wx .hero[data-sky=night]{--g1:rgba(90,100,220,.3);--g2:rgba(60,40,140,.16)}
+        .wx .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+        .wx .hero h2{margin:0;display:block;font-size:13px}
+        .wx .hero h2::after{display:none}
+        .wx .hero #temperature{margin-top:10px;font-family:var(--mono2);font-weight:300;font-size:clamp(68px,17vw,112px);letter-spacing:-.07em;line-height:.95}
+        .wx #wx-icon{flex:none;width:clamp(84px,22vw,148px);aspect-ratio:1;filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+        .wx #wx-icon svg{width:100%;height:100%;display:block}
+        .wx .hero #condition{margin:14px 0 2px;font-size:clamp(20px,4.6vw,26px);font-weight:700;color:var(--ink)}
+        .wx .hero #details{font-size:14px;color:var(--muted)}
+        .wx #wx-hilo{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+        .wx #wx-hilo li{font:500 12px/1 var(--mono2);padding:8px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--hair);color:var(--ink)}
+        .wx #wx-hilo li span{color:var(--muted);margin-right:6px}
+
+        /* 24 小時 */
+        .wx .hourly{display:flex;gap:8px;margin:0 -4px;padding:2px 4px 10px;list-style:none;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(231,228,238,.2) transparent;-webkit-overflow-scrolling:touch}
+        .wx .hr{flex:none;width:64px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 11px;border-radius:14px;background:var(--card);border:1px solid var(--hair)}
+        .wx .hr.now{background:linear-gradient(180deg,rgba(93,240,168,.14),var(--card));border-color:rgba(93,240,168,.4)}
+        .wx .hr .t{font:500 12px/1 var(--mono2);color:var(--muted)}
+        .wx .hr.now .t{color:var(--accent)}
+        .wx .hr svg{width:30px;height:30px}
+        .wx .hr .d{font:500 16px/1 var(--mono2);color:var(--ink);font-variant-numeric:tabular-nums}
+        .wx .hr .p{font:500 11px/1 var(--mono2);color:var(--rain);min-height:11px;font-variant-numeric:tabular-nums}
+        .wx .hr .p.low{color:rgba(231,228,238,.3)}
+
+        /* 7 天列表 */
+        .wx .forecast{list-style:none;margin:0;padding:4px 16px;border-radius:16px;background:var(--card);border:1px solid var(--hair);display:block}
+        .wx .frow{display:grid;grid-template-columns:3.6rem 34px 7.5rem 3.2rem minmax(0,1fr);align-items:center;gap:10px;padding:11px 0;border:0;border-radius:0;background:none;position:relative}
+        .wx .frow+.frow{border-top:1px solid var(--hair)}
+        .wx .frow .dn{display:flex;flex-direction:column;line-height:1.25}
+        .wx .frow .dn b{font-size:15px;font-weight:700}
+        .wx .frow .dn small{font:400 11px/1.3 var(--mono2);color:var(--muted)}
+        .wx .frow svg{width:32px;height:32px}
+        .wx .frow .cd{font-size:14px;color:var(--muted);white-space:nowrap}
+        .wx .frow .rp{font:500 12px/1 var(--mono2);color:var(--rain);font-variant-numeric:tabular-nums}
+        .wx .frow .rp.low{color:rgba(231,228,238,.3)}
+        .wx .frow .rg{display:flex;align-items:center;gap:10px;min-width:0}
+        .wx .frow .lo,.wx .frow .hi{font:500 14px/1 var(--mono2);font-variant-numeric:tabular-nums;width:2.3em}
+        .wx .frow .lo{text-align:right;color:var(--muted)}
+        .wx .bar{position:relative;flex:1;min-width:40px;height:6px;border-radius:99px;background:rgba(231,228,238,.1)}
+        .wx .bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#6cc4ff,#5df0a8 45%,#ffd166 75%,#ff9a5c)}
+        .wx .frow.today{margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:12px;background:rgba(93,240,168,.08);box-shadow:inset 0 0 0 1px rgba(93,240,168,.28)}
+        .wx .frow.today+.frow{border-top-color:transparent}
+        .wx .frow.today .dn b{color:var(--accent)}
+
+        /* 生活建議 */
+        .wx .tips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0;list-style:none;margin:0}
+        .wx .tip{position:relative;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--hair);overflow-wrap:anywhere;display:block}
+        .wx .tip .ic{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(93,240,168,.1);color:var(--accent);margin-bottom:10px}
+        .wx .tip .ic svg{width:18px;height:18px}
+        .wx .tip h3{color:var(--ink);font-size:15px;margin-bottom:4px}
+        .wx .tip p{font-size:14px;color:var(--muted);line-height:1.6}
+
+        /* 空品 / YouBike */
+        .wx .live{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .wx .live .tip{min-height:9rem}
+        .wx .live h3{font:500 12px/1.3 var(--mono2);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+        .wx .live .big{font-size:38px;font-weight:300;font-family:var(--mono2);color:var(--ink);line-height:1.1;letter-spacing:-.04em;display:flex;align-items:baseline;gap:8px}
+        .wx .live .big small{display:inline;margin:0;font-size:12px;letter-spacing:.04em;color:var(--muted)}
+        .wx .live .lvl{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;font-size:15px}
+        .wx .live .lvl::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 22%,transparent)}
+        .wx .live .good{color:#5df0a8}.wx .live .moderate{color:#f5d76e}.wx .live .bad{color:#ffa45c}.wx .live .very-bad{color:#ff6b6b}
+        .wx .aqi-meter{position:relative;height:6px;border-radius:99px;margin:14px 0 4px;background:linear-gradient(90deg,#5df0a8 0 16.6%,#f5d76e 16.6% 33.3%,#ffa45c 33.3% 50%,#ff6b6b 50% 100%)}
+        .wx .aqi-meter i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid #16151d;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+        .wx .live ul{list-style:none;margin:0;padding:0;font-size:14px;color:var(--muted)}
+        .wx .live li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+        .wx .live li+li{border-top:1px solid var(--hair)}
+        .wx .live li .nm{color:var(--ink);min-width:0}
+        .wx .live li .nm em{display:block;font:400 11px/1.3 var(--mono2);color:var(--muted);font-style:normal}
+        .wx .live li .pl{flex:none;display:flex;gap:6px;font:500 12px/1 var(--mono2)}
+        .wx .live li .pl b{padding:6px 8px;border-radius:8px;font-weight:500;background:rgba(93,240,168,.12);color:#5df0a8}
+        .wx .live li .pl b+b{background:rgba(124,196,255,.12);color:var(--rain)}
+        .wx .live small{display:block;margin-top:10px;color:var(--muted);font-size:12px}
+
+        /* 載入骨架 */
+        .wx .sk{position:relative;overflow:hidden;background:rgba(231,228,238,.07);border-radius:10px}
+        .wx .sk::after,.wx .is-loading [data-sk]::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent);transform:translateX(-100%);animation:wx-shim 1.4s ease-in-out infinite}
+        @keyframes wx-shim{to{transform:translateX(100%)}}
+        .wx .is-loading [data-sk]{position:relative;overflow:hidden;color:transparent !important;background:rgba(231,228,238,.08);border-radius:10px;user-select:none}
+        .wx .is-loading #temperature{width:2.4ch;height:.95em}
+        .wx .is-loading #condition{width:7rem;height:1.5em}
+        .wx .is-loading #details{width:11rem;height:1.3em;margin-top:8px}
+        .wx .is-loading #wx-icon{opacity:0}
+        .wx li.sk-hr{height:104px}.wx .hr.sk-hr{border:0}
+        .wx li.sk-row{height:54px;margin:8px 0}
+        .wx li.sk-tip{height:120px;border-radius:14px}
+        .wx .live .sk-line{height:14px;margin:10px 0}
+        .wx .is-failed .wx-data{display:none}
+        .wx .is-loading .wx-err,.wx .wx-err[hidden]{display:none}
+        .wx .wx-err{text-align:center;padding:36px 20px;border-radius:18px;background:var(--card);border:1px solid var(--hair);margin-bottom:32px}
+        .wx .wx-err svg{width:64px;height:64px;margin-bottom:8px;opacity:.9}
+        .wx .wx-err h2{display:block;font:700 20px/1.4 'Noto Sans TC',system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);margin-bottom:6px}
+        .wx .wx-err h2::after{display:none}
+        .wx .wx-err p{color:var(--muted);font-size:14px;margin-bottom:18px}
+        .wx .wx-err button{min-height:44px;padding:10px 26px}
+
+        /* 進場動畫：只用 opacity/transform，≤300ms */
+        @keyframes wx-in{from{opacity:0;transform:translateY(8px)}}
+        .wx .go{animation:wx-in 300ms ease-out backwards;animation-delay:calc(var(--i,0) * 24ms)}
+
+        @media(max-width:860px){.wx .tips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:650px){
+            .wx .live{grid-template-columns:1fr}
+            .wx .tips{grid-template-columns:1fr;gap:8px}
+            .wx .tip{display:grid;grid-template-columns:34px 1fr;column-gap:12px;padding:14px}
+            .wx .tip .ic{grid-row:1/3;margin:0}
+            .wx .live .tip{display:block;padding:16px}
+            .wx .frow{grid-template-columns:3rem 30px 2.4rem minmax(0,1fr);gap:8px}
+            .wx .frow .cd{display:none}
+            .wx .forecast{padding:2px 14px}
+            .wx .frow.today{margin:0 -8px;padding-left:8px;padding-right:8px}
+            .wx .frow .lo,.wx .frow .hi{font-size:13px;width:2.1em}
+            .wx .frow .rg{gap:7px}
+            .wx header{align-items:center}
+            .wx section+section{margin-top:28px}
+        }
+        @media(max-width:380px){main{padding:16px}.wx .frow{grid-template-columns:2.6rem 28px 2.2rem minmax(0,1fr);gap:6px}}
+        @media(prefers-reduced-motion:reduce){
+            #locate{transition:none}#locate:active:not(:disabled){transform:none}#locate:disabled{animation:none}
+            .wx .go{animation:none}
+            .wx .sk::after,.wx .is-loading [data-sk]::after{animation:none;opacity:0}
+            .wx .hourly{scroll-behavior:auto}
+        }
     </style>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap"></noscript>
     <link rel="stylesheet" href="lab/chrome.css?v=20261214u">
@@ -88,7 +197,7 @@
 </script>
 </head>
 <body class="wx">
-<main>
+<main id="wx-main" class="is-loading">
     <a class="wx-back" href="index.html">← 首頁</a>
     <p class="lab-code" data-code="WTHR TPE · 05/08" style="margin-top:28px">WTHR TPE · 05/08</p>
     <header>
@@ -98,29 +207,48 @@
     <p id="status" role="status">正在載入台北天氣…</p>
     <noscript><p>請啟用 JavaScript 以載入即時天氣。</p></noscript>
 
-    <section class="panel" aria-labelledby="place">
-        <div class="current">
+    <div id="wx-error" class="wx-err" role="alert" hidden>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 46h28a10 10 0 0 0 1-19.9A14 14 0 0 0 20 28a9 9 0 0 0-2 18z" fill="#4a5163"/><path d="M32 30v10M32 45v2" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <h2>天氣暫時載入失敗</h2>
+        <p id="wx-error-msg">天氣服務目前較忙或連線不穩，稍等一下再試試看。</p>
+        <button id="retry" type="button">重試</button>
+    </div>
+
+    <section class="hero wx-data" id="hero" data-sky="cloud" aria-labelledby="place">
+        <div class="hero-top">
             <div>
                 <h2 id="place">台北・目前天氣</h2>
-                <p id="condition">—</p>
-                <p id="details" class="muted"></p>
+                <p id="temperature" data-sk>—</p>
             </div>
-            <p id="temperature">—</p>
+            <div id="wx-icon" aria-hidden="true"></div>
         </div>
+        <p id="condition" data-sk>—</p>
+        <p id="details" class="muted" data-sk></p>
+        <ul id="wx-hilo" aria-label="今日高低溫與降雨機率"></ul>
     </section>
-    <section aria-labelledby="forecast-title">
+    <section class="wx-data" aria-labelledby="hourly-title">
+        <h2 id="hourly-title">未來 24 小時</h2>
+        <ul id="hourly" class="hourly" aria-label="未來 24 小時逐時預報（體感溫度）">
+            <li class="hr sk sk-hr"></li><li class="hr sk sk-hr"></li><li class="hr sk sk-hr"></li><li class="hr sk sk-hr"></li><li class="hr sk sk-hr"></li><li class="hr sk sk-hr"></li><li class="hr sk sk-hr"></li><li class="hr sk sk-hr"></li>
+        </ul>
+    </section>
+    <section class="wx-data" aria-labelledby="forecast-title">
         <h2 id="forecast-title">今天與未來 7 天</h2>
-        <ul id="forecast" class="forecast"></ul>
+        <ul id="forecast" class="forecast">
+            <li class="sk sk-row"></li><li class="sk sk-row"></li><li class="sk sk-row"></li><li class="sk sk-row"></li><li class="sk sk-row"></li><li class="sk sk-row"></li><li class="sk sk-row"></li><li class="sk sk-row"></li>
+        </ul>
     </section>
-    <section aria-labelledby="tips-title">
+    <section class="wx-data" aria-labelledby="tips-title">
         <h2 id="tips-title">生活建議</h2>
-        <ul id="tips" class="tips"></ul>
+        <ul id="tips" class="tips">
+            <li class="sk sk-tip"></li><li class="sk sk-tip"></li><li class="sk sk-tip"></li><li class="sk sk-tip"></li>
+        </ul>
     </section>
     <section aria-labelledby="live-title">
         <h2 id="live-title">即時空品與 YouBike</h2>
         <div class="live">
-            <article class="tip" id="air-card" aria-live="polite"><h3>空氣品質</h3><p>載入中…</p></article>
-            <article class="tip" id="bike-card" aria-live="polite"><h3>附近 YouBike</h3><p>載入中…</p></article>
+            <article class="tip" id="air-card" aria-live="polite"><h3>空氣品質</h3><div class="sk sk-line" style="width:45%;height:34px"></div><div class="sk sk-line" style="width:70%"></div></article>
+            <article class="tip" id="bike-card" aria-live="polite"><h3>附近 YouBike</h3><div class="sk sk-line" style="height:30px"></div><div class="sk sk-line" style="height:30px"></div><div class="sk sk-line" style="height:30px"></div></article>
         </div>
     </section>
     <footer>天氣資料來源 <a href="https://open-meteo.com/">Open-Meteo</a>；空品來自 <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo Air Quality</a>（US AQI），YouBike 資料來自<a href="https://data.gov.tw/dataset/137993">臺北市資料大平台</a>。定位經同意後，座標會用於向 Open-Meteo 查詢當地預報。</footer>
@@ -128,8 +256,8 @@
 <script>
     const taipei = { latitude: 25.033, longitude: 121.5654, name: '台北' };
     const ui = Object.fromEntries(
-        ['locate','status','place','condition','details','temperature','forecast','tips']
-            .map(id => [id, document.getElementById(id)])
+        ['locate','status','place','condition','details','temperature','forecast','tips','hourly','hero','wx-icon','wx-hilo','wx-error','wx-error-msg','retry']
+            .map(id => [id.replace(/^wx-/, '').replace(/-(\w)/g, (_, c) => c.toUpperCase()), document.getElementById(id)])
     );
     const conditions = {
         0:'晴朗', 1:'大致晴朗', 2:'局部多雲', 3:'陰天', 45:'霧', 48:'霧',
@@ -144,6 +272,54 @@
     const condition = code => conditions[code] ?? '天況暫缺';
     const wet = (probability, amount) => probability >= 40 || amount > 1;
     const dayRain = (daily, i) => (daily.rain_sum[i] ?? 0) + (daily.showers_sum[i] ?? 0);
+
+    // ---- 圖示（自繪 inline SVG，無外部資源）----
+    const CLOUD = '<path d="M18 46h28a10 10 0 0 0 1-19.9A14 14 0 0 0 20 28a9 9 0 0 0-2 18z" fill="#c9d3e6"/>';
+    const CLOUD_DK = '<path d="M18 46h28a10 10 0 0 0 1-19.9A14 14 0 0 0 20 28a9 9 0 0 0-2 18z" fill="#8d97ad"/>';
+    const SUN = '<circle cx="32" cy="32" r="11" fill="#ffd166"/><g stroke="#ffd166" stroke-width="3.5" stroke-linecap="round"><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4.2 4.2M44.8 44.8L49 49M15 49l4.2-4.2M44.8 19.2L49 15"/></g>';
+    const MOON = '<path d="M42 40A16 16 0 0 1 24 14a18 18 0 1 0 24 26 16 16 0 0 1-6 0z" fill="#d6dcff"/><circle cx="46" cy="14" r="1.6" fill="#d6dcff"/><circle cx="52" cy="24" r="1.2" fill="#d6dcff"/>';
+    const DROPS = '<g stroke="#7cc4ff" stroke-width="3.5" stroke-linecap="round"><path d="M24 50l-3 6M34 50l-3 6M44 50l-3 6"/></g>';
+    const kindOf = code => {
+        if (code === 0 || code === 1) return 'clear';
+        if (code === 2) return 'partly';
+        if (code === 3) return 'cloud';
+        if (code === 45 || code === 48) return 'fog';
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+        if (code >= 95) return 'storm';
+        return 'cloud';
+    };
+    function iconSvg(code, night) {
+        const kind = kindOf(code);
+        let body;
+        if (kind === 'clear') body = night ? MOON : SUN;
+        else if (kind === 'partly') body = night
+            ? '<g transform="translate(-6 -8) scale(.7)">' + MOON + '</g><g transform="translate(6 2)">' + CLOUD + '</g>'
+            : '<g transform="translate(-8 -10) scale(.75)">' + SUN + '</g><g transform="translate(6 2)">' + CLOUD + '</g>';
+        else if (kind === 'cloud') body = '<g transform="translate(0 4)">' + CLOUD + '</g>';
+        else if (kind === 'fog') body = '<g transform="translate(0 -4)">' + CLOUD + '</g><g stroke="#aab4c6" stroke-width="3.5" stroke-linecap="round"><path d="M16 52h32M22 58h22"/></g>';
+        else if (kind === 'rain') body = '<g transform="translate(0 -6)">' + CLOUD_DK + '</g>' + DROPS;
+        else if (kind === 'snow') body = '<g transform="translate(0 -6)">' + CLOUD + '</g><g fill="#fff"><circle cx="23" cy="52" r="2.6"/><circle cx="33" cy="56" r="2.6"/><circle cx="43" cy="52" r="2.6"/></g>';
+        else body = '<g transform="translate(0 -6)">' + CLOUD_DK + '</g><path d="M34 40l-8 11h6l-3 9 11-13h-6l3-7z" fill="#ffd166"/>';
+        return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + body + '</svg>';
+    }
+    const skyOf = (code, night) => {
+        const k = kindOf(code);
+        if (k === 'rain' || k === 'storm' || k === 'snow' || k === 'fog') return night && k === 'rain' ? 'storm' : k;
+        return night ? 'night' : (k === 'clear' ? 'clear' : 'cloud');
+    };
+    const isNight = time => { const h = Number(time.slice(11, 13)); return h < 6 || h >= 18; };
+    const TIP_ICONS = {
+        '帶傘': '<path d="M3 12a9 9 0 0 1 18 0H3zM12 12v7a2 2 0 0 0 4 0"/>',
+        '穿搭': '<path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z"/>',
+        '跑步': '<circle cx="14" cy="4.5" r="2"/><path d="M5 21l4-6 3 2 3-5-3-3-4 1-2 3M12 17l1 4M15 12l4 2"/>',
+        '夜遊': '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'
+    };
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const svgBox = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+    const mainEl = document.getElementById('wx-main');
+    const setState = state => { mainEl.classList.toggle('is-loading', state === 'loading'); mainEl.classList.toggle('is-failed', state === 'failed'); ui.error.hidden = state !== 'failed'; };
     let displayedPlace;
     let activeRequest;
 
@@ -153,6 +329,11 @@
         const heading = document.createElement('h3');
         heading.textContent = title;
         item.append(heading);
+        if (TIP_ICONS[title]) {
+            const ic = el('span', 'ic');
+            ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TIP_ICONS[title] + '</svg>';
+            item.prepend(ic);
+        }
         for (const [value, className] of lines) {
             const text = document.createElement('p');
             text.textContent = value;
@@ -213,30 +394,82 @@
         ];
     }
 
+    function rainPill(probability) {
+        const e = el('span', 'rp' + (probability >= 10 ? '' : ' low'), Number.isFinite(probability) ? probability + '%' : '—');
+        e.title = '降雨機率';
+        return e;
+    }
+
     function render(data, place) {
         const { current, daily, hourly } = data;
         if (daily?.time?.length !== 8 || !Number.isFinite(current?.temperature_2m) || !hourly?.time)
             throw new Error('Incomplete forecast');
+        const mins = daily.temperature_2m_min.filter(Number.isFinite), maxs = daily.temperature_2m_max.filter(Number.isFinite);
+        const gmin = Math.min(...mins), gmax = Math.max(...maxs), span = Math.max(gmax - gmin, 1);
         const days = daily.time.map((date, index) => {
             const probability = daily.precipitation_probability_max[index];
+            const lo = daily.temperature_2m_min[index], hi = daily.temperature_2m_max[index];
             const name = index === 0 ? '今天' : weekday.format(new Date(date + 'T00:00:00Z'));
-            const rain = wet(probability, dayRain(daily, index)) ? '可能下雨'
-                : Number.isFinite(probability) ? '降雨機率低' : '降雨資料暫缺';
-            return row('day', name + ' ' + date.slice(5).replace('-', '/'), [
-                [degrees(daily.temperature_2m_min[index]) + ' ～ ' + degrees(daily.temperature_2m_max[index]), 'range'],
-                [condition(daily.weather_code[index])],
-                [rain + ' · ' + chance(probability)]
-            ]);
+            const item = el('li', 'frow go' + (index === 0 ? ' today' : ''));
+            item.style.setProperty('--i', index);
+            const dn = el('span', 'dn'); dn.append(el('b', '', name), el('small', '', date.slice(5).replace('-', '/')));
+            const icon = svgBox(iconSvg(daily.weather_code[index], false)); icon.setAttribute('role', 'img'); icon.setAttribute('aria-label', condition(daily.weather_code[index]));
+            const range = el('span', 'rg');
+            range.append(el('span', 'lo', degrees(lo).replace('C', '')));
+            const bar = el('span', 'bar');
+            if (Number.isFinite(lo) && Number.isFinite(hi)) {
+                const left = (lo - gmin) / span * 100, width = Math.max((hi - lo) / span * 100, 6);
+                const fill = el('i');
+                fill.style.left = left + '%'; fill.style.width = width + '%';
+                fill.style.backgroundSize = (10000 / width) + '% 100%';
+                fill.style.backgroundPosition = (width >= 100 ? 0 : left / (100 - width) * 100) + '% 0';
+                bar.append(fill);
+            }
+            range.append(bar, el('span', 'hi', degrees(hi).replace('C', '')));
+            item.setAttribute('aria-label', name + ' ' + condition(daily.weather_code[index]) + '，' + degrees(lo) + '到' + degrees(hi) + '，降雨機率 ' + chance(probability));
+            item.append(dn, icon, el('span', 'cd', condition(daily.weather_code[index])), rainPill(probability), range);
+            return item;
         });
-        const tips = advice(current, daily, hourly).map(([title, text]) => row('tip', title, [[text]]));
+        const tips = advice(current, daily, hourly).map(([title, text], i) => {
+            const t = row('tip go', title, [[text]]); t.style.setProperty('--i', i); return t;
+        });
+
+        // 未來 24 小時（從目前這一小時起）
+        let start = hourly.time.findIndex(time => time.slice(0, 13) === current.time.slice(0, 13));
+        if (start < 0) start = 0;
+        const hours = [];
+        for (let i = start; i < Math.min(start + 24, hourly.time.length); i++) {
+            const time = hourly.time[i];
+            const code = hourly.weather_code?.[i];
+            const item = el('li', 'hr go' + (i === start ? ' now' : ''));
+            item.style.setProperty('--i', Math.min(i - start, 8));
+            const icon = svgBox(iconSvg(code, isNight(time)));
+            icon.setAttribute('role', 'img'); icon.setAttribute('aria-label', condition(code));
+            const pr = hourly.precipitation_probability?.[i];
+            const p = el('span', 'p' + (pr >= 10 ? '' : ' low'), Number.isFinite(pr) ? pr + '%' : '');
+            item.append(el('span', 't', i === start ? '現在' : time.slice(11, 13) + ':00'), icon,
+                el('span', 'd', Number.isFinite(hourly.apparent_temperature?.[i]) ? Math.round(hourly.apparent_temperature[i]) + '°' : '—'), p);
+            hours.push(item);
+        }
+
+        const night = isNight(current.time);
+        ui.hero.dataset.sky = skyOf(current.weather_code, night);
+        ui.icon.replaceChildren(svgBox(iconSvg(current.weather_code, night)));
         ui.place.textContent = place.name + '・目前天氣';
         ui.temperature.textContent = degrees(current.temperature_2m);
         ui.condition.textContent = condition(current.weather_code);
         ui.details.textContent = '體感 ' + degrees(current.apparent_temperature)
             + ' · 當地時間 ' + current.time.slice(11,16);
+        const chips = [['最高', degrees(daily.temperature_2m_max[0])], ['最低', degrees(daily.temperature_2m_min[0])],
+            ['降雨機率', chance(daily.precipitation_probability_max[0])], ['風速', Number.isFinite(current.wind_speed_10m) ? Math.round(current.wind_speed_10m) + ' km/h' : '暫缺']]
+            .map(([k, v]) => { const li = el('li'); li.append(el('span', '', k), v); return li; });
+        ui.hilo.replaceChildren(...chips);
+        ui.hourly.replaceChildren(...hours);
+        ui.hourly.scrollLeft = 0;
         ui.forecast.replaceChildren(...days);
         ui.tips.replaceChildren(...tips);
         displayedPlace = place;
+        setState('ready');
         document.dispatchEvent(new CustomEvent('wx:place', { detail: place }));
     }
 
@@ -253,6 +486,7 @@
             return;
         }
         activeRequest?.abort();
+        if (!displayedPlace) setState('loading');
         const request = new AbortController();
         activeRequest = request;
         const timer = setTimeout(() => request.abort(), 10000);
@@ -284,9 +518,12 @@
             if (place !== taipei && displayedPlace !== taipei) {
                 return loadForecast(taipei, '所在地天氣暫時無法載入，已顯示台北。');
             }
-            ui.status.textContent = displayedPlace
-                ? place.name + '天氣暫時無法更新，目前顯示' + displayedPlace.name + '的上次資料。'
-                : '台北天氣暫時無法載入，請稍後重新整理。';
+            if (displayedPlace) ui.status.textContent = place.name + '天氣暫時無法更新，目前顯示' + displayedPlace.name + '的上次資料。';
+            else {
+                ui.status.textContent = '台北天氣暫時無法載入。';
+                ui.errorMsg.textContent = '天氣服務目前較忙或連線不穩（可能是請求太頻繁），稍等一下再試試看。';
+                setState('failed');
+            }
         } finally {
             clearTimeout(timer);
         }
@@ -312,12 +549,18 @@
         }
     });
 
+    ui.retry.addEventListener('click', async () => {
+        ui.retry.disabled = true;
+        try { await loadForecast(taipei); } finally { ui.retry.disabled = false; }
+    });
+
     loadForecast(taipei);
 </script>
 <script type="module">
     import { parseAir, nearestStations, parseStations } from './lab/live-data-core.js';
     const airCard = document.getElementById('air-card'), bikeCard = document.getElementById('bike-card');
     const FAIL = '暫時無法取得';
+    const skel = (...h) => h.map(px => { const e = document.createElement('div'); e.className = 'sk sk-line'; e.style.height = px + 'px'; return e; });
     const fill = (card, nodes) => card.replaceChildren(card.querySelector('h3'), ...nodes);
     const p = (text, cls) => { const e = document.createElement('p'); e.textContent = text; if (cls) e.className = cls; return e; };
     const note = text => { const e = document.createElement('small'); e.textContent = text; return e; };
@@ -329,19 +572,22 @@
     let airToken = 0, bikeToken = 0, stations;
     async function loadAir(place) {
         const token = ++airToken;
-        fill(airCard, [p('載入中…')]);
+        fill(airCard, skel(34, 14));
         try {
             const q = new URLSearchParams({ latitude: place.latitude, longitude: place.longitude, current: 'us_aqi,pm2_5,pm10' });
             const air = parseAir(await timed('https://air-quality-api.open-meteo.com/v1/air-quality?' + q));
             if (token !== airToken) return;
             if (!air) throw new Error('bad air data');
-            fill(airCard, [p('US AQI ' + air.aqi, 'big ' + air.level.tone), p(air.level.label),
+            const big = p('', 'big'); big.append(String(air.aqi), Object.assign(document.createElement('small'), { textContent: 'US AQI' }));
+            const meter = document.createElement('div'); meter.className = 'aqi-meter'; meter.setAttribute('aria-hidden', 'true');
+            const dot = document.createElement('i'); dot.style.left = Math.min(Math.max(air.aqi / 300 * 100, 0), 100) + '%'; meter.append(dot);
+            fill(airCard, [big, meter, p(air.level.label, 'lvl ' + air.level.tone),
                 note('PM2.5 ' + (air.pm25 ?? '—') + ' · PM10 ' + (air.pm10 ?? '—') + ' µg/m³ · 來源 Open-Meteo')]);
         } catch { if (token === airToken) fill(airCard, [p(FAIL), note('來源 Open-Meteo Air Quality')]); }
     }
     async function loadBikes(place) {
         const token = ++bikeToken;
-        fill(bikeCard, [p('載入中…')]);
+        fill(bikeCard, skel(30, 30, 30));
         try {
             stations ??= parseStations(await timed('https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json', 15000));
             if (!stations.length) throw new Error('empty list');
@@ -354,8 +600,12 @@
             const list = document.createElement('ul');
             for (const s of near) {
                 const li = document.createElement('li');
-                li.textContent = s.sna.replace(/^YouBike2\.0_/, '') + '（' + s.distanceM + ' m）可借 '
-                    + s.available_rent_bikes + ' · 可還 ' + s.available_return_bikes;
+                const nm = document.createElement('span'); nm.className = 'nm';
+                nm.append(s.sna.replace(/^YouBike2\.0_/, ''), Object.assign(document.createElement('em'), { textContent: s.distanceM + ' m' }));
+                const pl = document.createElement('span'); pl.className = 'pl';
+                pl.append(Object.assign(document.createElement('b'), { textContent: '可借 ' + s.available_rent_bikes }),
+                    Object.assign(document.createElement('b'), { textContent: '可還 ' + s.available_return_bikes }));
+                li.append(nm, pl);
                 list.append(li);
             }
             fill(bikeCard, [list, note('來源 臺北市資料大平台，約每分鐘更新')]);
