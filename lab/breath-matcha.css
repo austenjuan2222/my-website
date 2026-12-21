@@ -1,8 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Rammetto+One&family=Outfit:wght@500&family=DM+Sans:wght@400;500;700&display=swap");
-/* 呼吸練習：依 MotionSites「Stone Mill Matcha」（LEAF / STILL）prompt 的配方
-   米白舞台 #FAF6F3、淺米 #EFE6D6、抹茶綠 #98A648、深綠 #3C4732、墨綠 #1A2817、灰 #5E625A、淡抹茶 #CCD5A3／#B4C08A（multiply 疊色）；
-   Rammetto One 壓窄（scaleX .86、行高 .86）的大字放在主角後面，Outfit 500 logo、DM Sans 介面字；
-   墨綠膠囊按鈕＋細框圓鈕；載入時元素由下往上 26px、0.9s、每個間隔 0.08s。只換外觀，腳本不動。 */
+/* 呼吸練習：參考 MotionSites Stone Mill Matcha 風格 */
 body.mt{color-scheme:light;--bg:#FAF6F3;--ink:#1A2817;--muted:#5E625A;--line:rgba(26,40,23,.12);
   --mt-green:#98A648;--mt-deep:#3C4732;--mt-ground:#CCD5A3;--mt-word:#B4C08A;--mt-soft:#EFE6D6;--mt-pill:#F3F1EA;
   font-family:"DM Sans",system-ui,"PingFang TC","Noto Sans TC",sans-serif;

@@ -1,8 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Noto+Serif+JP:wght@300;500&display=swap");
-/* 五十音練習：依 MotionSites「Chaverse」（日本茶屋）prompt 的配方
-   漆紅舞台 #7a1c1a、金 #e0b860、奶油白字 #f7f2e9、和紙底 #f3e3d6、墨 #2a1210、朱 #c7483b、淡墨 #6e5a52；
-   Cormorant Garamond 寬字距標題（.42em）＋ Jost 介面字＋ Noto Serif JP 假名；
-   金色細直條紋邊、直書漢字浮水印、細框按鈕滑過時填滿；抹茶綠代表答對。只換外觀，腳本不動。 */
+/* 五十音練習：參考 MotionSites Chaverse 風格 */
 body.cv{--paper:#f3e3d6;--paper2:#faf3ea;--ink:#2a1210;--muted:#6e5a52;--line:rgba(42,18,16,.14);--red:#c7483b;--indigo:#7a1c1a;--ok:#5b7a3a;
   --cv-red:#7a1c1a;--cv-gold:#e0b860;--cv-gold2:#b8924a;--cv-cream:#f7f2e9;
   --mincho:"Noto Serif JP","Noto Serif TC","Hiragino Mincho ProN","Yu Mincho",serif;

@@ -1,6 +1,4 @@
-/* 猜拳對決：新聞紙對戰海報風
-   參考 GetLayers「Fight Card」區塊（公開的預覽與說明：兩邊在新聞紙對戰海報上正面對決，每一列數據都替贏家出拳）。
-   黑底兩側、米白新聞紙中間、正紅 #ff2a12、窄體大字（Anton）、直角黑框；只換外觀，腳本不動。 */
+/* 猜拳對決：新聞紙對戰海報風，參考 GetLayers Fight Card 公開預覽 */
 body.fight{--paper:#f1ebdf;--paper-2:#e7dfcf;--ink-k:#111;--red:#ff2a12;--k-muted:#6e6455;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background:#0b0b0b var(--grain) !important;color:#f4efe6}

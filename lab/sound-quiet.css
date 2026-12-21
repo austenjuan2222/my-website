@@ -1,7 +1,4 @@
-/* 聲景混音台：依 MotionSites「Quietpress」（安靜的黑膠廠牌）prompt 的配方
-   整片晴朗藍天當背景、Helvetica、白字；liquid-glass（rgba 白 .01＋blur＋上下亮的漸層細框，用 mask 挖空）；
-   白色 rounded-xl 主按鈕、blue-700 #1d4ed8 小方塊圖示（像 Now Playing 卡片）；
-   fade-up 0.7s cubic-bezier(.22,1,.36,1)，fill-mode 用 backwards，結束後不留 transform，毛玻璃才不會失效。只換外觀，腳本不動。 */
+/* 聲景混音台：參考 MotionSites Quietpress 風格 */
 body.qp{color-scheme:dark;--bg:#2a6bd8;--ink:#fff;--muted:rgba(255,255,255,.86);--line:rgba(255,255,255,.22);--card:rgba(12,34,92,.16);--qp-blue:#1d4ed8;
   --qp-font:"Helvetica Neue",Helvetica,Arial,"PingFang TC","Noto Sans TC",sans-serif;font-family:var(--qp-font);background:#2a6bd8}
 html:has(body.qp){background:#2a6bd8}

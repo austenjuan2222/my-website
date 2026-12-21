@@ -1,7 +1,4 @@
-/* 排行榜：依 MotionSites「Gridpulse」賽車數據 app 的 prompt 改造
-   配方：#0a0e1c 深底、F1 紅漸層（#1a0000 → #8B0000 → #E10600）、金色 #EDB40B 強調、Albert Sans、
-   超大數字（字距 -0.06em、行高 .72–.8）、白到透明的漸層數字、深色玻璃卡 rgba(20,20,30,.8)＋blur 16px、
-   名字用 speed reveal（斜切＋模糊滑入）、分數從 0 數上去（三次 ease-out、2.2 秒）。 */
+/* 排行榜：參考 MotionSites Gridpulse 風格 */
 body.lbx{--f1-red:#E10600;--f1-dark:#8B0000;--gold:#EDB40B;--lbx-muted:rgba(255,255,255,.6);
   font-family:"Albert Sans","Noto Sans TC",system-ui,sans-serif;background:#0a0e1c}
 body.lbx::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;

@@ -1,8 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Kaushan+Script&display=swap");
-/* 截圖工作台：依 MotionSites「Reelcut」（Glaze 影片剪輯器）prompt 的配方
-   淡藍灰天空漸層（#dbe3ee → #eef2f8 → #f4f7fb）、墨色 #111418、毛玻璃膠囊導覽（rgba(234,239,246,.82)＋blur 14px）、
-   Kaushan Script 斜體 logo、Inter Tight 500 超大標題（行高 .94、字距 -0.03em）從遮罩裡升起、
-   深色剪輯面板 #12151b＋橘色播放頭 #ff5512、按鈕滑過時彈一下放大到 1.05。只換外觀，腳本不動。 */
+/* 截圖工作台：參考 MotionSites Reelcut 風格 */
 body[data-tool=shot]{--accent:#ff5512;--glaze-ink:#111418;--glaze-muted:#4f5868;--glaze-line:rgba(17,20,24,.12);
   background:linear-gradient(180deg,#dbe3ee 0,#eef2f8 36rem,#f4f7fb 100%) fixed;font-family:"Inter Tight","Noto Sans TC",system-ui,sans-serif}
 body[data-tool=shot]::before{display:none}

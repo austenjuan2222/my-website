@@ -1,9 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;560;600&display=swap");
-/* 專注時鐘：依 MotionSites「Tidewell — Tides in Motion」prompt 的配方
-   貝殼粉米白底 #F1ECEA、墨色 #1F2430、黎明天空 #C0C9D9 → #EFCEBE、港灣藍 #7DA3BB／石板 #4C6165、
-   蜜桃 #DDAD95、薰衣草 #B0AEC6；Inter 560 字重、字距 -0.035em；深墨色膠囊按鈕（hover #2E3546）；
-   卡片柔和陰影＋1px 白色內框；載入時文字由下往上、從 6px 模糊變清楚（0.55s，間隔 0.11s）。
-   只換外觀：水的顏色仍由 --a/--b/--c 交給 canvas 畫。 */
+/* 專注時鐘：參考 MotionSites Tidewell 風格 */
 body.tw{color-scheme:light;--bg:#F1ECEA;--ink:#1F2430;--muted:#6f686c;--line:rgba(31,36,48,.1);--card:rgba(255,255,255,.58);
   --tw-sky1:#C0C9D9;--tw-sky2:#EFCEBE;--tw-hover:#2E3546;
   font-family:Inter,system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:500}
