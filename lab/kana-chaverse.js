@@ -152,6 +152,7 @@ hero.addEventListener('pointerup', (e) => { if (sy0 != null && e.pointerType ===
 /* ---------- 題目區標頭：標題逐字打出 ---------- */
 const title = document.querySelector('.cv-title');
 const lede = document.querySelector('.intro .lede');
+title.setAttribute('aria-label', title.textContent.trim());
 title.innerHTML = title.textContent.split(/(\s+)/).map((w) => (/^\s+$/.test(w) ? w : `<b class="w">${[...w].map((c) => `<span>${c}</span>`).join('')}</b>`)).join('');
 const titleLetters = [...title.querySelectorAll('.w>span')];
 const enterHead = () => {
