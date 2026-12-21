@@ -120,3 +120,19 @@ test('simulateCvd keeps grays and shifts reds for protanopia', () => {
   const [r, g] = hexToRgb(simulateCvd('#ff0000', 'protan'));
   assert.ok(r < 200 && g > 0, 'protan 看紅色變暗變黃');
 });
+
+import { trackGradient, fromLch } from '../lab/palette-core.js';
+
+test('trackGradient builds a CSS gradient across the channel range', () => {
+  const lch = { l: 0.6, c: 0.15, h: 260 };
+  for (const ch of ['l', 'c', 'h']) {
+    const g = trackGradient(lch, ch);
+    assert.match(g, /^linear-gradient\(90deg, (#[0-9a-f]{6} [\d.]+%, ){12}#[0-9a-f]{6} 100%\)$/, ch);
+  }
+  assert.ok(trackGradient(lch, 'l').startsWith('linear-gradient(90deg, #0000'));
+});
+
+test('fromLch clamps to displayable hex', () => {
+  assert.match(fromLch({ l: 0.7, c: 0.5, h: 140 }), /^#[0-9a-f]{6}$/);
+  assert.equal(fromLch({ l: 1, c: 0, h: 0 }), '#ffffff');
+});

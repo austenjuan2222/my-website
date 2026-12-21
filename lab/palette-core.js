@@ -224,3 +224,16 @@ export function simulateCvd(hex, type) {
   const lin = hexToRgb(hex).map(toLin);
   return rgbToHex(m.map((row) => fromLin(Math.max(0, Math.min(1, row[0] * lin[0] + row[1] * lin[1] + row[2] * lin[2])))));
 }
+
+// ── 微調滑桿 ──
+export const fromLch = (lch) => lchHex(lch);
+export const RANGES = { l: [0, 1], c: [0, 0.37], h: [0, 360] };
+export function trackGradient(lch, ch, stops = 13) {
+  const [a, b] = RANGES[ch];
+  const parts = Array.from({ length: stops }, (_, i) => {
+    const t = i / (stops - 1);
+    const hex = lchHex({ ...lch, [ch]: a + (b - a) * t });
+    return `${hex} ${+(t * 100).toFixed(2)}%`;
+  });
+  return `linear-gradient(90deg, ${parts.join(', ')})`;
+}
