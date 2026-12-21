@@ -82,3 +82,17 @@ footer{padding:32px 0 calc(32px + env(safe-area-inset-bottom));margin-top:40px;b
 }
 @media (max-width:380px){.dock button:not(.mood) b{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+
+/* 輸出選單（從按鈕上方長出來） */
+.out-wrap{position:relative;display:flex}
+.out-menu{position:absolute;right:0;bottom:calc(100% + 12px);min-width:250px;padding:6px;border-radius:18px;background:rgba(12,16,30,.82);border:1px solid var(--line);box-shadow:0 20px 50px #000a;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);transform-origin:100% 100%;transition:opacity .16s ease,transform .18s var(--ease-out)}
+.out-menu[hidden]{display:block!important;opacity:0;transform:scale(.96) translateY(4px);pointer-events:none;visibility:hidden}
+.dock .out-menu button{width:100%;justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:12px;text-align:left;min-height:52px}
+.out-menu button>span:last-child{display:flex;flex-direction:column;line-height:1.35}
+.out-menu small{font-size:12px;color:var(--muted)}
+.out-menu #video>span:first-child{color:#ff5d7a}
+.recpill{position:absolute;z-index:4;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin:0;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:#120a12e6;border:1px solid #ff5d7a55;font:13px var(--mono);letter-spacing:.06em;color:#ffd0d9}
+.recpill i{width:8px;height:8px;border-radius:50%;background:#ff5d7a;box-shadow:0 0 12px #ff5d7a;animation:blink 1s steps(2) infinite}
+.recpill button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#ff5d7a;color:#1a0408;font-weight:600}
+@media (max-width:760px){.out-wrap{flex:1}.out-wrap>button{flex:1}.out-menu{right:-6px}}
+.recpill[hidden]{display:none}

@@ -79,14 +79,16 @@ function burst(x, y, idx, vel = 1) {
 }
 
 // ---------- 聲音 ----------
-let ac = null, master, wet, delay, fb, padGain, padOsc = [];
+let ac = null, master, wet, delay, fb, padGain, padOsc = [], comp;
 let soundOn = true;
 function audio() {
   if (ac) { if (ac.state === 'suspended') ac.resume(); return ac; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
+  // iOS 17+：讓網頁聲音走「播放」通道，靜音開關打開也會出聲
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   ac = new AC();
-  const comp = ac.createDynamicsCompressor();
+  comp = ac.createDynamicsCompressor();
   comp.threshold.value = -14; comp.ratio.value = 4;
   master = ac.createGain(); master.gain.value = soundOn ? 0.8 : 0;
   master.connect(comp).connect(ac.destination);
@@ -181,6 +183,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const idx = idxAt(e.offsetY);
   pointers.set(e.pointerId, { idx, x: e.offsetX, y: e.offsetY });
   play(idx, e.offsetX, 1);
+  if (e.pointerType === 'touch') navigator.vibrate?.(6);
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = pointers.get(e.pointerId);
@@ -284,7 +287,15 @@ soundBtn.addEventListener('click', () => {
   if (c) master.gain.setTargetAtTime(soundOn ? 0.8 : 0, c.currentTime, 0.05);
   say(soundOn ? '聲音開啟' : '已靜音');
 });
+// 輸出選單
+const outBtn = $('out'), outMenu = $('out-menu');
+function menu(open) { outMenu.hidden = !open; outBtn.setAttribute('aria-expanded', open); if (open) outMenu.querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); }
+outBtn.addEventListener('click', (e) => { e.stopPropagation(); menu(outMenu.hidden); });
+document.addEventListener('pointerdown', (e) => { if (!outMenu.hidden && !e.target.closest('.out-wrap')) menu(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !outMenu.hidden) { menu(false); outBtn.focus(); } });
+
 $('save').addEventListener('click', () => {
+  menu(false);
   const out = document.createElement('canvas');
   out.width = canvas.width; out.height = canvas.height;
   const o = out.getContext('2d');
@@ -293,14 +304,57 @@ $('save').addEventListener('click', () => {
   o.fillText(`AURORA LOOM · ${mood.name} · MJ`, out.width - 20 * DPR, out.height - 20 * DPR);
   out.toBlob((blob) => {
     if (!blob) return say('存圖失敗，請再試一次');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `aurora-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '')}.png`;
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    download(blob, 'png');
     say('已存成圖片');
   }, 'image/png');
 });
+// 錄影：畫布＋合成聲音
+const videoBtn = $('video'), recpill = $('recpill'), rectime = $('rectime');
+const canRecord = typeof MediaRecorder !== 'undefined' && !!canvas.captureStream;
+const mime = canRecord ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported?.(m)) || '' : '';
+if (!canRecord) { videoBtn.disabled = true; videoBtn.querySelector('small').textContent = '這個瀏覽器不支援錄影'; }
+let recorder = null, recTimer = 0;
+function download(blob, ext) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `aurora-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}.${ext}`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+}
+function stopVideo() { if (recorder && recorder.state !== 'inactive') recorder.stop(); }
+videoBtn.addEventListener('click', () => {
+  menu(false);
+  if (recorder) return;
+  wake();
+  const stream = canvas.captureStream(30);
+  if (ac && comp) {
+    const dest = ac.createMediaStreamDestination();
+    comp.connect(dest);
+    dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+    stream._dest = dest;
+  }
+  const chunks = [];
+  try { recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8e6 } : undefined); }
+  catch { recorder = null; return say('這個瀏覽器無法錄影'); }
+  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => {
+    clearInterval(recTimer); recpill.hidden = true;
+    stream.getTracks().forEach((t) => t.stop());
+    if (stream._dest) try { comp.disconnect(stream._dest); } catch {}
+    const type = recorder.mimeType || mime || 'video/webm';
+    recorder = null;
+    if (!chunks.length) return say('錄影失敗，請再試一次');
+    download(new Blob(chunks, { type }), type.includes('mp4') ? 'mp4' : 'webm');
+    say('影片已存好');
+  };
+  recorder.start(500);
+  let left = 10;
+  rectime.textContent = `錄影中 ${left}s`; recpill.hidden = false;
+  if (!auto && !loopEvents.length) say('邊錄邊彈吧');
+  recTimer = setInterval(() => { left--; rectime.textContent = `錄影中 ${left}s`; if (left <= 0) stopVideo(); }, 1000);
+});
+$('recstop').addEventListener('click', stopVideo);
+
 let toastTimer;
 function say(msg) {
   toast.textContent = msg; toast.classList.add('show');
