@@ -31,7 +31,7 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => els.toast.classList.remove('on'), 2200);
 }
 
-const ARC = { x0: 20, y0: 112, cx: 150, cy: -36, x1: 280 };
+const ARC = { x0: 20, y0: 118, cx: 150, cy: -6, x1: 280 };
 function arcPoint(t) {
   const u = 1 - t;
   return [u * u * ARC.x0 + 2 * u * t * ARC.cx + t * t * ARC.x1, u * u * ARC.y0 + 2 * u * t * ARC.cy + t * t * ARC.y0];
@@ -110,7 +110,7 @@ function paint(full = false) {
   if (shift === 0) els.label.textContent = `現在・${base.name} ${pad2(bp.h)}:${pad2(bp.mi)}`;
   else {
     const a = Math.abs(shift), h = Math.floor(a / 60), m = a % 60;
-    els.label.textContent = `${h ? `${h} 小時` : ''}${m ? `${m} 分` : ''}${shift > 0 ? '後' : '前'}・${base.name} ${pad2(bp.h)}:${pad2(bp.mi)}`;
+    els.label.textContent = `${h ? `${h} 小時 ` : ''}${m ? `${m} 分` : ''}${shift > 0 ? '後' : '前'}・${base.name} ${pad2(bp.h)}:${pad2(bp.mi)}`;
   }
   els.now.hidden = shift === 0;
   if (full) paintOverlap();
