@@ -49,12 +49,12 @@
         <button type="button" id="song" disabled>跟音檔開始</button>
         <audio id="player" preload="metadata" hidden></audio>
         <a href="https://www.youtube.com/watch?v=5sOgJQ3N03Q" target="_blank" rel="noopener">在 YouTube 聽官方音源 ↗</a>
-        <p id="audio-status">練習譜約 34 秒。選取的音檔只在這台裝置播放。</p>
-        <label for="offset">原曲時序調整 <output id="offset-value">0.00 秒</output></label>
+        <p id="audio-status" role="status">純節拍練習約 34 秒。匯入原曲可跟著整首打拍，音檔只在這台裝置播放。</p>
+        <label for="offset">微調對拍 <output id="offset-value">0.00 秒</output></label>
         <input type="range" id="offset" min="-0.5" max="0.5" step="0.025" value="0" aria-describedby="offset-help">
         <small id="offset-help">正值讓音符更晚抵達判定線。</small>
         <details>
-          <summary>查看節奏譜</summary>
+          <summary>查看第一段節奏譜</summary>
           <p>一列四拍。括號是插在拍子中間的半拍，␣ 代表空白鍵。</p>
           <ol id="score-preview"></ol>
         </details>

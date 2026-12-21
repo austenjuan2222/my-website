@@ -1,4 +1,4 @@
-import { BARS, BEAT, HIT_WINDOW, createChart, nearestNote } from './aurora-rhythm-core.js';
+import { BARS, BEAT, HIT_WINDOW, LEAD_IN, createChart, detectBeatPhase, nearestNote } from './aurora-rhythm-core.js';
 import { midiToHz } from './aurora-core.js';
 
 const $ = id => document.getElementById(id);
@@ -17,11 +17,11 @@ const noteLayer = $('notes');
 const keys = [...$('keys').querySelectorAll('button')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const lookahead = 1.65;
-const end = createChart().at(-1).time + BEAT;
+const practiceLength = LEAD_IN + BARS.length * 4 * BEAT;
 
 let run;
 let frame = 0;
-let trackUrl;
+let track;
 let audio;
 let noteOffset = 0;
 const flashes = [];
@@ -56,7 +56,7 @@ function tone(midi, level, duration = 0.13) {
 function updateHud(time) {
   $('score').textContent = run.score;
   $('combo').textContent = run.combo;
-  $('progress').textContent = `${Math.min(100, Math.floor(time / end * 100))}%`;
+  $('progress').textContent = `${Math.min(100, Math.floor(time / run.duration * 100))}%`;
 }
 
 function showVerdict(text) {
@@ -102,6 +102,14 @@ function finish(message) {
   gameStatus.textContent = `${message} · ${score} 分 · 完美 ${perfect} · 命中 ${good} · 漏拍 ${misses}`;
 }
 
+function complete() {
+  const remaining = run.notes.filter(note => !note.result).length;
+  run.misses += remaining;
+  if (remaining) run.combo = 0;
+  updateHud(run.duration);
+  finish('練習完成');
+}
+
 const clock = () => run.mode === 'song'
   ? Math.max(0, player.currentTime - noteOffset)
   : run.elapsed + (performance.now() - run.started) / 1000;
@@ -125,9 +133,8 @@ function tick(now) {
     run.misses++;
     showVerdict('漏拍');
   }
-  if (time >= end) {
-    updateHud(end);
-    finish('練習完成');
+  if (run.mode === 'practice' && time >= run.duration) {
+    complete();
     return;
   }
   updateHud(time);
@@ -140,8 +147,10 @@ function start(mode) {
   rendered.clear();
   noteLayer.replaceChildren();
   verdict.textContent = '';
+  const duration = mode === 'song' ? player.duration : practiceLength;
+  const phase = mode === 'song' ? track.phase : 0;
   run = {
-    mode, notes: createChart(), score: 0, combo: 0, perfect: 0, good: 0, misses: 0,
+    mode, duration, notes: createChart({ phase, duration }), score: 0, combo: 0, perfect: 0, good: 0, misses: 0,
     elapsed: 0, started: performance.now(), paused: false, lastBeat: -1, verdictUntil: 0,
   };
   updateHud(0);
@@ -250,15 +259,35 @@ fileInput.addEventListener('change', () => {
   const file = fileInput.files[0];
   if (!file) return;
   if (run?.mode === 'song') finish('音檔已更換');
-  if (trackUrl) URL.revokeObjectURL(trackUrl);
-  trackUrl = URL.createObjectURL(file);
+  if (track) URL.revokeObjectURL(track.url);
+  track = { file, url: URL.createObjectURL(file), phase: 0 };
   songButton.disabled = true;
   audioStatus.textContent = '正在讀取音檔…';
-  player.src = trackUrl;
+  player.src = track.url;
 });
-player.addEventListener('loadedmetadata', () => {
+player.addEventListener('loadedmetadata', async () => {
+  if (!track || player.currentSrc !== track.url) return;
+  if (!Number.isFinite(player.duration) || player.duration < 4) {
+    audioStatus.textContent = '音檔太短，請選擇至少 4 秒的錄音。';
+    return;
+  }
+  const selected = track;
+  audioStatus.textContent = '正在分析節拍位置…';
+  let phase = null;
+  const Decoder = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (Decoder && player.duration <= 240 && selected.file.size <= 32 * 1024 * 1024) {
+    try {
+      const decoder = new Decoder(1, 1, 22050);
+      const decoded = await decoder.decodeAudioData(await selected.file.arrayBuffer());
+      phase = detectBeatPhase(decoded.getChannelData(0), decoded.sampleRate);
+    } catch { /* Keep manual alignment available if decoding fails. */ }
+  }
+  if (selected !== track || player.error) return;
+  selected.phase = phase ?? 0;
   songButton.disabled = false;
-  audioStatus.textContent = '音檔已就緒。';
+  audioStatus.textContent = phase == null
+    ? '音檔已就緒。未找到明確拍點，可用下方滑桿微調。'
+    : '音檔已就緒，已對齊偵測到的拍點。也可手動微調。';
 });
 player.addEventListener('error', () => {
   songButton.disabled = true;
@@ -266,6 +295,6 @@ player.addEventListener('error', () => {
   if (run?.mode === 'song') finish('音檔無法播放');
 });
 player.addEventListener('ended', () => {
-  if (run?.mode === 'song') finish('音檔播放結束');
+  if (run?.mode === 'song') complete();
 });
 songButton.addEventListener('click', () => start('song'));
