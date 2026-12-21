@@ -31,6 +31,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"></noscript>
     <link rel="stylesheet" href="games.css?v=20261214u">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="lab/leaderboard-grid.css?v=20261221a">
     <style>
     body{display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px 48px;overflow-x:hidden}
     .shell{position:relative;z-index:1;width:100%;max-width:680px;display:flex;flex-direction:column;gap:20px;min-width:0}
@@ -109,7 +111,7 @@
     @media (prefers-reduced-motion:reduce){.sk{animation:none}}
     </style>
 </head>
-<body>
+<body class="lbx">
     <main class="shell">
         <nav class="gbar" aria-label="頁面導覽">
             <a class="gbar-home" href="index.html"><b aria-hidden="true">←</b> 首頁</a>
@@ -133,7 +135,9 @@
         function podiumSlot(r, i) {
             const d = el('div', 'pd pd-' + r.rank + ' enter'); d.style.setProperty('--i', i);
             const name = el('div', 'pd-name', r.name); name.title = r.name;
-            d.append(el('div', 'pd-medal', MEDALS[r.rank - 1]), name, el('div', 'pd-score', fmt(r.score)), el('div', 'pd-block', r.rank));
+            const sc = el('div', 'pd-score', fmt(r.score)); sc.dataset.n = r.score;
+            const blk = el('div', 'pd-block', r.rank); blk.dataset.rank = r.rank;
+            d.append(el('div', 'pd-medal', MEDALS[r.rank - 1]), name, sc, blk);
             return d;
         }
         function podium(rows) {
@@ -151,7 +155,9 @@
             rows.forEach((r, i) => {
                 const li = el('li', 'row enter'); li.style.setProperty('--i', i + 3);
                 const name = el('span', 'row-name', r.name); name.title = r.name;
-                li.append(el('span', 'row-rank', r.rank), name, el('span', 'row-score', fmt(r.score)));
+                name.style.setProperty('--i', i + 3);
+                const sc = el('span', 'row-score', fmt(r.score)); sc.dataset.n = r.score;
+                li.append(el('span', 'row-rank', r.rank), name, sc);
                 ul.append(li);
             });
             return ul;
@@ -180,8 +186,23 @@
             const act = el('div', 'actions'); act.append(retryBtn, cta()); s.append(act);
             card.replaceChildren(panel(s));
         }
+        // 分數從 0 數上去（三次 ease-out、2.2 秒）；減少動態時直接顯示
+        function countUp(node, i) {
+            const n = Number(node.dataset.n);
+            if (!Number.isFinite(n) || n <= 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const delay = 300 + i * 120, dur = 2200; let t0 = 0;
+            node.textContent = '0';
+            const step = (t) => {
+                if (!t0) t0 = t + delay;
+                const k = Math.min(1, Math.max(0, (t - t0) / dur));
+                node.textContent = fmt(Math.round(n * (1 - (1 - k) ** 3)));
+                if (k < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
         function render(rows) {
             card.replaceChildren(panel(podium(rows.slice(0, 3)), ...(rows.length > 3 ? [rowList(rows.slice(3))] : [])));
+            card.querySelectorAll('[data-n]').forEach(countUp);
         }
         async function load() {
             card.setAttribute('aria-busy', 'true'); skeleton();
