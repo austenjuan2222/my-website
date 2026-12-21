@@ -196,6 +196,8 @@ body.mt .stage{overflow-x:clip}
   body.mt .bar{padding:14px 16px 14px 18px}
   body.mt .bar nav a:first-child{display:inline-flex}
   body.mt .how{padding-top:48px}
+  body.mt .mt-word .w1{-webkit-mask-image:linear-gradient(90deg,#000 0 42%,transparent 43% 57%,#000 58%);mask-image:linear-gradient(90deg,#000 0 42%,transparent 43% 57%,#000 58%)}
+  body.mt .mt-word .w2{top:60%;-webkit-mask-image:linear-gradient(90deg,#000 0 40%,transparent 41% 59%,#000 60%);mask-image:linear-gradient(90deg,#000 0 40%,transparent 41% 59%,#000 60%)}
   body.mt .mt-swoosh{width:300px;margin-top:-4px}
   body.mt .how ul{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 16px;scrollbar-width:none}
   body.mt .how ul::-webkit-scrollbar{display:none}
