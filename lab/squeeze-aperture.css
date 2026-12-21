@@ -79,7 +79,7 @@ body.ap .iris-core{fill:url(#iris-glow)}
 body.ap .iris-rim{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1.5}
 body.ap .bl rect{fill:#1a1c22;stroke:rgba(255,255,255,.14);stroke-width:.8}
 body.ap .bl:nth-child(odd) rect{fill:#22252c}
-body.ap .bl{transform:rotate(calc(var(--k) * 40deg + 34deg)) translateX(9px) rotate(-54deg);transition:transform .7s var(--ease-out)}
+body.ap .bl{transform:rotate(calc(var(--k) * 40deg + 22deg)) translateX(18px) rotate(-35deg);transition:transform .7s var(--ease-out)}
 body.ap .drop:hover .bl,body.ap .drop:focus-visible .bl,body.ap .drop.over .bl{transform:rotate(calc(var(--k) * 40deg)) translateX(34px) rotate(0deg)}
 body.ap .drop.over .drop-ico.iris{transform:none}
 @media (prefers-reduced-motion:reduce){body.ap .bl{transition:none}}
