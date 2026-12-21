@@ -1,73 +1,267 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&display=swap");
-/* 天氣頁：液態玻璃風格，參考 MotionSites Stormcast 與 daisyUI 毛玻璃原則 */
-body.wx{--sky1:#2b3548;--sky2:#46546d;--sky3:#76839a;--glow:rgba(255,255,255,.10);--muted:#c6cfdf;
-  --glass:linear-gradient(180deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.19) 24%,rgba(255,255,255,.18) 78%,rgba(255,255,255,.16) 100%);
-  --glass-line:rgba(255,255,255,.20);--glass-hi:rgba(255,255,255,.22);--e-out:cubic-bezier(.16,1,.3,1);--e-soft:cubic-bezier(.22,.61,.36,1)}
-body.wx[data-sky=clear]{--sky1:#0f3f86;--sky2:#2a78cf;--sky3:#f0a36b;--glow:rgba(255,214,140,.38)}
-body.wx[data-sky=cloud]{--sky1:#26303f;--sky2:#435066;--sky3:#7b879b;--glow:rgba(225,232,245,.16)}
-body.wx[data-sky=rain]{--sky1:#0b1729;--sky2:#17324f;--sky3:#2d5a82;--glow:rgba(124,196,255,.22)}
-body.wx[data-sky=storm]{--sky1:#0d0a22;--sky2:#241a52;--sky3:#3e2f7c;--glow:rgba(170,140,255,.26)}
-body.wx[data-sky=fog]{--sky1:#262b33;--sky2:#434a55;--sky3:#6e7580;--glow:rgba(230,234,240,.18)}
-body.wx[data-sky=snow]{--sky1:#2a3c54;--sky2:#527090;--sky3:#9fbbd6;--glow:rgba(235,245,255,.30)}
-body.wx[data-sky=night]{--sky1:#04060f;--sky2:#0e1636;--sky3:#28306a;--glow:rgba(150,160,255,.22)}
+/* 天氣頁：參考 MotionSites Stormcast 風格（暴風雨照片＋液態玻璃儀表板） */
+body.wx{--u:min(100vw / 1357,1.08px);--ink:#fff;--muted:rgba(255,255,255,.72);
+  --e-out:cubic-bezier(.16,1,.3,1);--e-soft:cubic-bezier(.22,.61,.36,1);--e-pen:cubic-bezier(.37,.01,.2,1);
+  --glass-side:linear-gradient(180deg,rgba(255,255,255,.125) 0%,rgba(255,255,255,.135) 13%,rgba(255,255,255,.098) 34%,rgba(255,255,255,.092) 100%);
+  --glass-card:linear-gradient(180deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.258) 24%,rgba(255,255,255,.252) 78%,rgba(255,255,255,.232) 100%);
+  --glass-line:rgba(255,255,255,.20);--tint:rgba(4,16,24,.10);
+  --photo:url("https://images.pexels.com/photos/38299283/pexels-photo-38299283.jpeg?auto=compress&cs=tinysrgb&w=1920");
+  --pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E");
+  background:#04121b;color:#fff;font-family:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"kern" 1}
+body.wx[data-sky=clear]{--tint:linear-gradient(180deg,rgba(20,70,150,.10),rgba(255,170,90,.16))}
+body.wx[data-sky=cloud]{--tint:rgba(4,16,24,.12)}
+body.wx[data-sky=rain]{--tint:rgba(4,22,40,.26)}
+body.wx[data-sky=storm]{--tint:rgba(10,8,34,.30)}
+body.wx[data-sky=fog]{--tint:rgba(190,198,210,.22)}
+body.wx[data-sky=snow]{--tint:rgba(214,230,255,.20)}
+body.wx[data-sky=night]{--tint:rgba(2,4,16,.56)}
 
-.wx-sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-  background:radial-gradient(70vmax 50vmax at 82% -8%,var(--glow),transparent 62%),linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 55%,var(--sky3) 100%);
-  transition:opacity .6s ease}
-.wx-sky>i{position:absolute;inset:0;background:linear-gradient(105deg,rgba(4,16,24,.34) 0%,rgba(4,16,24,.20) 40%,rgba(4,16,24,.06) 78%,transparent 100%),linear-gradient(180deg,rgba(4,16,24,.12) 0%,transparent 22%),linear-gradient(0deg,rgba(4,16,24,.07),rgba(4,16,24,.07))}
-.wx-sky::before{content:"";position:absolute;width:60vmax;height:60vmax;left:-18vmax;bottom:-30vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.10),transparent);filter:blur(20px)}
-.wx-sky::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .6s ease;
-  background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 8%,#fffc,transparent),radial-gradient(1.5px 1.5px at 46% 22%,#fff,transparent),radial-gradient(1px 1px at 64% 12%,#fff9,transparent),radial-gradient(1px 1px at 78% 30%,#fffb,transparent),radial-gradient(1px 1px at 90% 6%,#fff,transparent),radial-gradient(1px 1px at 8% 40%,#fff8,transparent),radial-gradient(1px 1px at 56% 38%,#fff7,transparent)}
-body.wx[data-sky=night] .wx-sky::after{opacity:1}
-body.wx main{position:relative;z-index:1}
+/* ── 背景：滿版暴風雨照片，緩慢推近；雨天、雷雨時偶爾閃電 ── */
+.wx-sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#04121b}
+.wx-sky::before{content:"";position:absolute;inset:-3%;background:var(--photo) center 25%/cover no-repeat;
+  filter:saturate(.82) contrast(1.06) brightness(.8) hue-rotate(-8deg);transform-origin:60% 40%;
+  animation:wx-drift 38s ease-in-out infinite alternate}
+.wx-sky>i{position:absolute;inset:0;
+  background:linear-gradient(105deg,rgba(4,16,24,.34) 0%,rgba(4,16,24,.20) 40%,rgba(4,16,24,.06) 78%,transparent 100%),
+    linear-gradient(180deg,rgba(4,16,24,.12) 0%,transparent 22%),linear-gradient(0deg,rgba(4,16,24,.07),rgba(4,16,24,.07)),var(--tint)}
+.wx-sky::after{content:"";position:absolute;inset:0;opacity:0;
+  background:radial-gradient(60vmax 40vmax at 64% 22%,rgba(220,230,255,.55),transparent 65%)}
+body.wx[data-sky=rain] .wx-sky::after,body.wx[data-sky=storm] .wx-sky::after{animation:wx-flash 9s linear 3s infinite}
+@keyframes wx-drift{from{transform:scale(1.06) translate3d(0,0,0)}to{transform:scale(1) translate3d(-1.2%,.8%,0)}}
+@keyframes wx-flash{0%,88%,100%{opacity:0}89%{opacity:.9}90%{opacity:.1}91.5%{opacity:.65}93%{opacity:0}}
 
-/* 液態玻璃面板 */
-body.wx .hero,body.wx .forecast,body.wx .tip,body.wx .hr,body.wx .wx-err{position:relative;overflow:hidden;
-  background:var(--glass);border:1px solid var(--glass-line);
-  -webkit-backdrop-filter:blur(26px) saturate(118%);backdrop-filter:blur(26px) saturate(118%);
-  box-shadow:inset 0 1px 0 var(--glass-hi)}
-/* 進場一次的斜向反光 */
-body.wx .hero::after,body.wx .forecast::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;pointer-events:none;
+/* ── 左側玻璃側欄（手機變成底部 dock） ── */
+.wx-side{position:fixed;z-index:30;left:calc(16*var(--u));top:calc(14*var(--u));bottom:calc(7*var(--u));width:calc(72*var(--u));
+  display:flex;flex-direction:column;align-items:center;padding:calc(22*var(--u)) 0 calc(28*var(--u));
+  background:var(--glass-side);border:1px solid rgba(255,255,255,.12);border-radius:calc(26*var(--u));
+  -webkit-backdrop-filter:blur(calc(18*var(--u))) saturate(115%);backdrop-filter:blur(calc(18*var(--u))) saturate(115%);
+  animation:wx-slideL .92s var(--e-out) .05s both}
+.wx-side::before{content:"";position:absolute;left:calc(-2*var(--u));top:calc(131*var(--u));width:calc(5*var(--u));height:calc(29*var(--u));
+  border-radius:calc(3*var(--u));background:#fff;box-shadow:0 0 calc(10*var(--u)) rgba(255,255,255,.55);transform-origin:50% 0;
+  animation:wx-growY .5s var(--e-out) .68s both}
+.wx-side a{display:grid;place-items:center;color:#fff;opacity:.82;text-decoration:none;border-radius:12px;
+  transition:opacity .25s ease,transform .35s var(--e-out),background .25s ease}
+.wx-side a:hover{opacity:1;transform:translateY(calc(-1*var(--u)))}
+.wx-side a:focus-visible,body.wx #wx-main a:focus-visible,body.wx #wx-main button:focus-visible{outline:calc(2*var(--u)) solid #fff;outline-offset:calc(2*var(--u))}
+.wx-side svg{width:calc(23*var(--u));height:calc(23*var(--u))}
+.wx-side .wx-logo{width:calc(40*var(--u));height:calc(40*var(--u));border-radius:calc(12*var(--u));opacity:1;
+  border:1.5px solid rgba(255,255,255,.9);font:700 calc(14*var(--u))/1 'Inter Tight','Inter',sans-serif;letter-spacing:-.02em;
+  animation:wx-pop .7s var(--e-out) .26s both}
+.wx-side nav{display:flex;flex-direction:column;align-items:center;gap:calc(43*var(--u));margin-top:calc(57.5*var(--u))}
+.wx-side nav a{width:calc(40*var(--u));height:calc(40*var(--u));animation:wx-rise .6s var(--e-out) both}
+.wx-side nav a:nth-child(1){animation-delay:.36s}.wx-side nav a:nth-child(2){animation-delay:.41s}
+.wx-side nav a:nth-child(3){animation-delay:.46s}.wx-side nav a:nth-child(4){animation-delay:.51s}
+.wx-side nav a:nth-child(5){animation-delay:.56s}
+.wx-side .wx-out{margin-top:auto;width:calc(40*var(--u));height:calc(40*var(--u));animation:wx-rise .6s var(--e-out) .7s both}
+
+/* ── 版面：桌機比例格線，右側玻璃欄 ── */
+body.wx #wx-main{--wave-h:calc(170*var(--u));position:relative;z-index:1;max-width:none;margin:0;
+  padding:calc(22*var(--u)) calc(38*var(--u)) calc(64*var(--u)) calc(126*var(--u));
+  display:grid;grid-template-columns:minmax(0,1fr) calc(310*var(--u));column-gap:calc(56*var(--u));align-items:start;
+  grid-template-areas:"code code" "head head" "err err" "chip card" "h1 card" "blrb card" "hrly fcst" "tips fcst" "live live" "foot foot"}
+body.wx #wx-main.is-failed{grid-template-areas:"code code" "head head" "chip chip" "err err" "live live" "foot foot"}
+body.wx #wx-main .wx-back{display:none}
+body.wx #wx-main .lab-code{grid-area:code;margin:0 !important;font:400 calc(16*var(--u))/1.3 'Inter',sans-serif !important;
+  color:rgba(255,255,255,.93) !important;letter-spacing:0;animation:wx-rise .7s var(--e-out) .14s both}
+body.wx #wx-main>header{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:0;min-height:0}
+body.wx #wx-main>header h1{margin:calc(10*var(--u)) 0 0;font:700 calc(19.5*var(--u))/1.3 'Inter','Noto Sans TC',sans-serif;letter-spacing:calc(-.35*var(--u));
+  color:#fff;background:none;-webkit-text-fill-color:#fff;animation:wx-rise .8s var(--e-out) .22s both}
+body.wx #wx-main #locate{margin-top:calc(-26*var(--u));display:inline-flex;align-items:center;gap:8px;height:calc(52*var(--u));min-height:44px;
+  padding:0 calc(20*var(--u));border-radius:999px;border:1px solid rgba(255,255,255,.16);color:#fff;font:500 calc(14*var(--u))/1 'Inter','Noto Sans TC',sans-serif;
+  background:rgba(255,255,255,.15);-webkit-backdrop-filter:blur(calc(16*var(--u))) saturate(115%);backdrop-filter:blur(calc(16*var(--u))) saturate(115%);
+  box-shadow:none;transition:background .25s ease,transform .35s var(--e-out);animation:wx-pop .58s var(--e-out) .3s both}
+body.wx #wx-main #locate::before{content:"";width:calc(17*var(--u));height:calc(17*var(--u));min-width:14px;min-height:14px;background:currentColor;
+  -webkit-mask:var(--pin) center/contain no-repeat;mask:var(--pin) center/contain no-repeat}
+body.wx #wx-main #locate:hover{background:rgba(255,255,255,.24)}
+
+/* 更新時間＝原版的「Weather Forecast」玻璃膠囊 */
+body.wx #wx-main #status{grid-area:chip;justify-self:start;margin:calc(56*var(--u)) 0 calc(18*var(--u));padding:0 calc(15*var(--u));min-height:calc(36*var(--u));
+  display:inline-flex;align-items:center;border-radius:calc(18*var(--u));font:500 calc(13.5*var(--u))/1.3 'Inter','Noto Sans TC',sans-serif;color:#fff;
+  background:rgba(255,255,255,.175);border:1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(calc(16*var(--u))) saturate(115%);backdrop-filter:blur(calc(16*var(--u))) saturate(115%);
+  animation:wx-wipeR .8s var(--e-out) .44s both}
+body.wx #wx-main #wx-error{grid-area:err;margin:calc(24*var(--u)) 0}
+
+/* 主視覺：天況＝大標，體感與時間＝說明文 */
+body.wx #wx-main:not(.is-failed) .hero,body.wx #wx-main:not(.is-failed) .hero-top,body.wx #wx-main:not(.is-failed) .hero-top>div{display:contents}
+body.wx #wx-main #condition{grid-area:h1;margin:0;color:#fff;font:500 calc(84*var(--u))/1.06 'Inter Tight','Inter','Noto Sans TC',sans-serif;letter-spacing:calc(.25*var(--u));
+  text-wrap:balance}
+body.wx #wx-main #details{grid-area:blrb;max-width:calc(480*var(--u));margin:calc(16*var(--u)) 0 0;
+  font:500 calc(15.2*var(--u))/calc(24*var(--u)) 'Inter','Noto Sans TC',sans-serif;letter-spacing:calc(-.3*var(--u));color:rgba(255,255,255,.95)}
+body.wx #wx-main:not(.is-loading) #condition{animation:wx-lineUp 1.05s var(--e-out) .12s both}
+body.wx #wx-main:not(.is-loading) #details{animation:wx-wipeD .9s var(--e-soft) .46s both}
+
+/* 右欄大卡：地點＋大溫度＋四個指標 */
+body.wx #wx-main #temperature,body.wx #wx-main #place,body.wx #wx-main #wx-icon,body.wx #wx-main #wx-hilo{grid-area:card}
+body.wx #wx-main #temperature{position:relative;align-self:stretch;width:auto;height:auto;min-height:calc(250*var(--u));margin:calc(56*var(--u)) 0 0;
+  padding:calc(64*var(--u)) calc(22*var(--u)) calc(84*var(--u));border-radius:calc(26*var(--u));overflow:hidden;
+  background:var(--glass-card);border:1px solid var(--glass-line);
+  -webkit-backdrop-filter:blur(calc(26*var(--u))) saturate(118%);backdrop-filter:blur(calc(26*var(--u))) saturate(118%);
+  font:500 calc(92*var(--u))/1 'Inter','Inter Tight',sans-serif;letter-spacing:calc(-4.4*var(--u));color:#fff}
+body.wx #wx-main #place{position:relative;z-index:2;align-self:start;margin:calc(76*var(--u)) calc(22*var(--u)) 0;display:flex;align-items:center;gap:8px;
+  font:500 calc(15*var(--u))/1.3 'Inter','Noto Sans TC',sans-serif;color:#fff;letter-spacing:0;text-transform:none}
+body.wx #wx-main #place::before{content:"";flex:none;width:calc(17*var(--u));height:calc(17*var(--u));min-width:13px;min-height:13px;background:#fff;
+  -webkit-mask:var(--pin) center/contain no-repeat;mask:var(--pin) center/contain no-repeat}
+body.wx #wx-main #place::after{display:none}
+body.wx #wx-main #wx-icon{position:relative;z-index:2;align-self:start;justify-self:end;width:calc(64*var(--u));margin:calc(70*var(--u)) calc(18*var(--u)) 0 0;filter:drop-shadow(0 6px 16px rgba(0,0,0,.3))}
+body.wx #wx-main #wx-hilo{position:relative;z-index:2;align-self:end;margin:0 calc(22*var(--u)) calc(20*var(--u));display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px}
+body.wx #wx-main #wx-hilo li{display:flex;flex-direction:column;gap:3px;padding:0;background:none;border:0;border-radius:0;
+  font:600 calc(13.5*var(--u))/1.2 'Inter','Noto Sans TC',sans-serif;color:#fff;white-space:nowrap}
+body.wx #wx-main #wx-hilo li span{margin:0;font-weight:500;font-size:calc(11*var(--u));color:rgba(255,255,255,.78)}
+body.wx #wx-main:not(.is-loading) #temperature{animation:wx-slideR .95s var(--e-out) .24s both}
+body.wx #wx-main:not(.is-loading) #place{animation:wx-rise .7s var(--e-out) .5s both}
+body.wx #wx-main:not(.is-loading) #wx-icon{animation:wx-pop .7s var(--e-out) .62s both}
+body.wx #wx-main:not(.is-loading) #wx-hilo li{animation:wx-rise .6s var(--e-out) both}
+body.wx #wx-main #wx-hilo li:nth-child(1){animation-delay:.7s}body.wx #wx-main #wx-hilo li:nth-child(2){animation-delay:.77s}
+body.wx #wx-main #wx-hilo li:nth-child(3){animation-delay:.84s}body.wx #wx-main #wx-hilo li:nth-child(4){animation-delay:.91s}
+body.wx #wx-main.is-loading #temperature{color:transparent}
+
+/* 玻璃卡共用：鏡面反光尾聲 */
+body.wx #wx-main #temperature::after,body.wx #wx-main .frow::after,body.wx #wx-main .tip::after,body.wx #wx-main #wx-error::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;pointer-events:none;
   background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,.17) 50%,transparent 100%);transform:translate3d(-150%,0,0) skewX(-18deg);
-  animation:wx-sheen 1.15s var(--e-soft) 1.4s 1 both}
-@keyframes wx-sheen{from{transform:translate3d(-150%,0,0) skewX(-18deg)}to{transform:translate3d(320%,0,0) skewX(-18deg)}}
-body.wx .hero{border-radius:26px}
-body.wx .hero #temperature{font-family:'Inter Tight','Inter',system-ui,sans-serif;font-weight:500;letter-spacing:-.05em}
-body.wx .forecast,body.wx .wx-err{border-radius:24px}
-body.wx .tip{border-radius:22px}
-body.wx .hr{border-radius:18px}
-body.wx .hr.now{background:rgba(255,255,255,.30);border-color:rgba(255,255,255,.5)}
-body.wx .hr.now .t{color:#fff}
-body.wx .frow.today{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-body.wx .frow.today .dn b{color:#fff}
-body.wx .frow+.frow{border-top-color:rgba(255,255,255,.10)}
-body.wx .tip .ic{background:rgba(255,255,255,.12);color:#fff}
-body.wx #wx-hilo li{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.16)}
-body.wx .sk,body.wx .is-loading [data-sk]{background:rgba(255,255,255,.10)}
-body.wx h2::after{background:rgba(255,255,255,.14)}
-body.wx .lab-code{color:rgba(255,255,255,.7) !important}
-body.wx #status,body.wx footer,body.wx .muted{color:var(--muted)}
-body.wx footer{border-top-color:rgba(255,255,255,.14)}
-body.wx .wx-back{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);border-radius:999px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-body.wx #locate{border-radius:999px;background:rgba(255,255,255,.92);border-color:transparent;color:#0b1220;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
-body.wx .wx-err button{border-radius:999px}
+  animation:wx-sheen 1.15s var(--e-soft) 2.2s 1 both}
+body.wx #wx-main.is-loading #temperature::after{animation:wx-shim 1.4s ease-in-out infinite;width:100%;transform:none}
 
-/* 依序浮現（只用 opacity/transform） */
+/* 小節標題 */
+body.wx #wx-main section>h2{display:flex;align-items:center;gap:10px;margin:0 0 calc(14*var(--u));font:600 calc(12*var(--u))/1.3 'Inter','Noto Sans TC',sans-serif;
+  letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+body.wx #wx-main section>h2::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.16)}
+
+/* ── 逐時預報：溫度列＋會自己畫出來的波浪圖＋時間列 ── */
+body.wx #wx-main section[aria-labelledby=hourly-title]{grid-area:hrly;min-width:0;margin-top:calc(70*var(--u))}
+body.wx #wx-main .hourly{position:relative;display:flex;gap:0;margin:0;padding:0 0 calc(6*var(--u));overflow-x:auto;scrollbar-width:none;
+  -webkit-mask:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent);mask:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent)}
+body.wx #wx-main .hourly::-webkit-scrollbar{display:none}
+body.wx #wx-main .hr{position:relative;z-index:1;flex:0 0 calc(104*var(--u));min-width:68px;width:auto;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;
+  column-gap:calc(6*var(--u));row-gap:calc(4*var(--u));grid-template-rows:auto calc(16*var(--u)) calc(var(--wave-h) + 12px) auto;
+  padding:0 0 calc(8*var(--u));background:none;border:0;border-radius:14px;transition:background .3s ease}
+body.wx #wx-main .hr:hover{background:rgba(255,255,255,.07)}
+body.wx #wx-main .hr .d{grid-row:1;grid-column:1;font:400 calc(34*var(--u))/1 'Inter',sans-serif;letter-spacing:calc(-.7*var(--u));color:#fff}
+body.wx #wx-main .hr svg{grid-row:1;grid-column:2;width:calc(22*var(--u));height:calc(22*var(--u));min-width:18px;min-height:18px}
+body.wx #wx-main .hr .p{grid-row:2;grid-column:1/-1;justify-self:center;font:500 calc(11.5*var(--u))/1 'Inter',sans-serif;color:#bfe3ff}
+body.wx #wx-main .hr .p.low{color:rgba(255,255,255,.35)}
+body.wx #wx-main .hr .t{grid-row:4;grid-column:1/-1;justify-self:center;font:500 calc(16*var(--u))/1.2 'Inter','Noto Sans TC',sans-serif;color:rgba(255,255,255,.88)}
+body.wx #wx-main .hr.now .t{color:#fff;font-weight:700}
+body.wx #wx-main .hr.go{animation:wx-rise .6s var(--e-out) calc(.5s + var(--i,0) * .07s) both}
+body.wx #wx-main .hr.go .t{animation:wx-rise .55s var(--e-out) calc(1.5s + var(--i,0) * .055s) both}
+body.wx #wx-main .hr.sk{height:auto;min-height:calc(var(--wave-h) + 90px);background:rgba(255,255,255,.08);border-radius:16px;margin-right:8px}
+body.wx #wx-main .wx-wave{position:absolute;z-index:0;left:0;top:calc(60*var(--u));height:var(--wave-h);pointer-events:none;list-style:none;margin:0;padding:0}
+body.wx #wx-main .wx-wave svg{display:block;width:100%;height:100%;overflow:visible}
+.wx-wave .wline{stroke-dasharray:1;stroke-dashoffset:1;animation:wx-draw 1.6s var(--e-pen) .9s forwards}
+.wx-wave .wclip{transform:scaleX(0);transform-box:fill-box;transform-origin:0 50%;animation:wx-wipeX 1.42s var(--e-pen) 1.12s forwards}
+.wx-wave .wdot{opacity:0;animation:wx-dot .6s var(--e-out) 2.3s forwards}
+.wx-wave .wring{transform-box:fill-box;transform-origin:center;animation:wx-ring 2.4s ease-out 2.6s infinite}
+.wx-wave.still .wline{animation:none;stroke-dashoffset:0}.wx-wave.still .wclip{animation:none;transform:none}.wx-wave.still .wdot{animation:none;opacity:1}
+
+/* ── 一週預報：右側一張張玻璃卡 ── */
+body.wx #wx-main section[aria-labelledby=forecast-title]{grid-area:fcst;margin-top:calc(22*var(--u))}
+body.wx #wx-main .forecast{display:flex;flex-direction:column;gap:calc(12*var(--u));margin:0;padding:0;background:none;border:0;border-radius:0;
+  -webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+body.wx #wx-main .frow{position:relative;overflow:hidden;margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto calc(30*var(--u));
+  grid-template-areas:"dn rg ic" "cd rp ic";align-items:center;column-gap:calc(10*var(--u));row-gap:calc(3*var(--u));
+  padding:calc(14*var(--u)) calc(18*var(--u));border-radius:calc(22*var(--u));border:1px solid var(--glass-line);background:var(--glass-card);
+  -webkit-backdrop-filter:blur(calc(26*var(--u))) saturate(118%);backdrop-filter:blur(calc(26*var(--u))) saturate(118%);
+  box-shadow:none;transition:transform .45s var(--e-out),background .3s ease}
+body.wx #wx-main .frow+.frow{border-top:1px solid var(--glass-line)}
+body.wx #wx-main .frow:hover{transform:translateX(calc(-6*var(--u)));background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.32))}
+body.wx #wx-main .frow.today{margin:0;padding:calc(14*var(--u)) calc(18*var(--u));box-shadow:inset 0 0 0 1px rgba(255,255,255,.42)}
+body.wx #wx-main .frow .dn{grid-area:dn;display:flex;flex-direction:column-reverse;line-height:1.25}
+body.wx #wx-main .frow .dn b{font:600 calc(15.5*var(--u))/1.3 'Inter','Noto Sans TC',sans-serif;color:#fff}
+body.wx #wx-main .frow .dn small{font:500 calc(12*var(--u))/1.3 'Inter',sans-serif;color:rgba(255,255,255,.75)}
+body.wx #wx-main .frow .cd{grid-area:cd;display:block;font:500 calc(12.5*var(--u))/1.3 'Inter','Noto Sans TC',sans-serif;color:rgba(255,255,255,.82);white-space:nowrap}
+body.wx #wx-main .frow svg{grid-area:ic;width:calc(30*var(--u));height:calc(30*var(--u));min-width:24px;min-height:24px}
+body.wx #wx-main .frow .rg{grid-area:rg;display:flex;align-items:baseline;justify-content:flex-end;gap:calc(5*var(--u))}
+body.wx #wx-main .frow .bar{display:none}
+body.wx #wx-main .frow .lo{width:auto;font:500 calc(14*var(--u))/1 'Inter',sans-serif;color:rgba(255,255,255,.7)}
+body.wx #wx-main .frow .lo::after{content:" /"}
+body.wx #wx-main .frow .hi{width:auto;font:500 calc(30*var(--u))/1 'Inter',sans-serif;letter-spacing:calc(-1*var(--u));color:#fff}
+body.wx #wx-main .frow .rp{grid-area:rp;justify-self:end;font:500 calc(11.5*var(--u))/1 'Inter',sans-serif;color:#cfe9ff}
+body.wx #wx-main .frow .rp.low{color:rgba(255,255,255,.4)}
+body.wx #wx-main .frow.go{animation:wx-slideR .95s var(--e-out) calc(.36s + var(--i,0) * .11s) both}
+body.wx #wx-main .frow::after{animation-delay:calc(2.3s + var(--i,0) * .08s)}
+body.wx #wx-main li.sk-row{height:calc(70*var(--u));margin:0;border-radius:calc(22*var(--u))}
+
+/* ── 生活建議、空品、YouBike：同一套液態玻璃 ── */
+body.wx #wx-main section[aria-labelledby=tips-title]{grid-area:tips;margin-top:calc(40*var(--u))}
+body.wx #wx-main section[aria-labelledby=live-title]{grid-area:live;margin-top:calc(44*var(--u))}
+body.wx #wx-main .tips{gap:calc(12*var(--u))}
+body.wx #wx-main .tip,body.wx #wx-main #wx-error{position:relative;overflow:hidden;border-radius:calc(22*var(--u));border:1px solid var(--glass-line);background:var(--glass-card);
+  -webkit-backdrop-filter:blur(calc(26*var(--u))) saturate(118%);backdrop-filter:blur(calc(26*var(--u))) saturate(118%);
+  transition:transform .45s var(--e-out),background .3s ease}
+body.wx #wx-main .tip:hover{transform:translateY(calc(-4*var(--u)))}
+body.wx #wx-main .tip h3{color:#fff}
+body.wx #wx-main .tip p,body.wx #wx-main .live small,body.wx #wx-main .live ul,body.wx #wx-main .live li .nm em{color:rgba(255,255,255,.82)}
+body.wx #wx-main .tip .ic{background:rgba(255,255,255,.18);color:#fff}
+body.wx #wx-main .tip.go{animation:wx-rise .7s var(--e-out) calc(.3s + var(--i,0) * .08s) both}
+body.wx #wx-main .live li+li{border-top-color:rgba(255,255,255,.16)}
+body.wx #wx-main .aqi-meter i{border-color:#2b3a44}
+body.wx #wx-main .sk,body.wx #wx-main.is-loading [data-sk]:not(#temperature){background:rgba(255,255,255,.12)}
+body.wx #wx-main #wx-error h2{color:#fff}
+body.wx #wx-main #wx-error p{color:rgba(255,255,255,.85)}
+body.wx #wx-main #wx-error button{border-radius:999px;background:#fff;color:#0b1a22;border:0}
+body.wx #wx-main>footer{grid-area:foot;margin-top:calc(40*var(--u));color:rgba(255,255,255,.7);border-top-color:rgba(255,255,255,.16)}
+body.wx #wx-main>footer a{color:#fff}
+
+/* ── 關鍵影格 ── */
 @keyframes wx-rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes wx-slide{from{opacity:0;transform:translateX(30px) scale(.985)}}
-body.wx header{animation:wx-rise .7s var(--e-out) .1s both}
-body.wx main>section{animation:wx-slide .9s var(--e-out) both}
-body.wx main>section:nth-of-type(1){animation-delay:.2s}
-body.wx main>section:nth-of-type(2){animation-delay:.3s}
-body.wx main>section:nth-of-type(3){animation-delay:.4s}
-body.wx main>section:nth-of-type(4){animation-delay:.5s}
-body.wx main>section:nth-of-type(5){animation-delay:.6s}
+@keyframes wx-slideL{from{opacity:0;transform:translateX(-26px)}}
+@keyframes wx-slideR{from{opacity:0;transform:translateX(30px) scale(.985)}}
+@keyframes wx-pop{from{opacity:0;transform:scale(.7)}}
+@keyframes wx-dot{from{opacity:0}to{opacity:1}}
+@keyframes wx-growY{from{transform:scaleY(0)}}
+@keyframes wx-lineUp{from{transform:translateY(100%);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0 0 0 0)}}
+@keyframes wx-wipeD{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wx-wipeR{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wx-draw{to{stroke-dashoffset:0}}
+@keyframes wx-wipeX{to{transform:scaleX(1)}}
+@keyframes wx-ring{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+@keyframes wx-sheen{from{transform:translate3d(-150%,0,0) skewX(-18deg)}to{transform:translate3d(320%,0,0) skewX(-18deg)}}
 
-/* 不支援 backdrop-filter 時改用較實的底，文字對比不打折 */
+/* ── 手機：單欄捲動，側欄變底部 dock ── */
+@media (max-width:860px){
+  body.wx{--u:min(100vw / 430,1.22px);--photo:url("https://images.pexels.com/photos/38299283/pexels-photo-38299283.jpeg?auto=compress&cs=tinysrgb&w=1000")}
+  .wx-side{top:auto;left:calc(12*var(--u));right:calc(12*var(--u));bottom:calc(12*var(--u));width:auto;height:calc(64*var(--u));min-height:56px;
+    flex-direction:row;justify-content:space-around;padding:0 calc(10*var(--u));border-radius:calc(24*var(--u));animation:wx-rise .7s var(--e-out) .05s both}
+  .wx-side::before{display:none}
+  .wx-side nav{flex-direction:row;gap:0;margin:0;flex:1;justify-content:space-around}
+  .wx-side .wx-out{margin:0}
+  .wx-side a,.wx-side nav a,.wx-side .wx-out,.wx-side .wx-logo{min-width:40px;min-height:40px}
+  body.wx .hub-launcher{bottom:calc(64*var(--u) + 30px)}
+  body.wx #wx-main{--wave-h:calc(140*var(--u));grid-template-columns:minmax(0,1fr);padding:calc(18*var(--u)) calc(16*var(--u)) calc(64*var(--u) + 48px);
+    grid-template-areas:"code" "head" "err" "chip" "h1" "blrb" "card" "hrly" "fcst" "tips" "live" "foot"}
+  body.wx #wx-main.is-failed{grid-template-areas:"code" "head" "chip" "err" "live" "foot"}
+  body.wx #wx-main #locate{margin-top:0;height:44px}
+  body.wx #wx-main #status{margin-top:calc(30*var(--u))}
+  body.wx #wx-main #condition{font-size:calc(58*var(--u))}
+  body.wx #wx-main #temperature{margin-top:calc(24*var(--u));min-height:calc(230*var(--u))}
+  body.wx #wx-main #place{margin-top:calc(44*var(--u))}
+  body.wx #wx-main #wx-icon{margin-top:calc(38*var(--u))}
+  body.wx #wx-main:not(.is-loading) #temperature,body.wx #wx-main .frow.go{animation-name:wx-rise}
+  body.wx #wx-main section[aria-labelledby=hourly-title]{margin-top:calc(40*var(--u))}
+  body.wx #wx-main section[aria-labelledby=forecast-title]{margin-top:calc(36*var(--u))}
+  body.wx #wx-main .hr{flex-basis:calc(78*var(--u))}
+  body.wx #wx-main .hr .d{font-size:calc(28*var(--u))}
+  body.wx #wx-main .wx-wave{top:calc(54*var(--u))}
+  body.wx #wx-main .tips{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  body.wx #wx-main .tips{grid-template-columns:1fr}
+  body.wx #wx-main .tip{display:grid;grid-template-columns:34px 1fr;column-gap:12px;padding:14px}
+  body.wx #wx-main .live .tip{display:block;padding:16px}
+}
+
+/* 不支援毛玻璃或要求降低透明度：改實底，文字對比不打折 */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  body.wx .hero,body.wx .forecast,body.wx .tip,body.wx .hr,body.wx .wx-err{background:rgba(20,28,40,.86)}
+  body.wx #wx-main #temperature,body.wx #wx-main .frow,body.wx #wx-main .tip,body.wx #wx-main #wx-error,.wx-side,body.wx #wx-main #status,body.wx #wx-main #locate{background:rgba(18,32,42,.88)}
 }
 @media (prefers-reduced-transparency:reduce){
-  body.wx .hero,body.wx .forecast,body.wx .tip,body.wx .hr,body.wx .wx-err{background:rgba(14,18,30,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.wx #wx-main #temperature,body.wx #wx-main .frow,body.wx #wx-main .tip,body.wx #wx-main #wx-error,.wx-side,body.wx #wx-main #status,body.wx #wx-main #locate{background:rgba(12,24,32,.92);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
-@media (prefers-reduced-motion:reduce){.wx-sky,.wx-sky::after{transition:none}body.wx header,body.wx main>section{animation:none}body.wx .hero::after,body.wx .forecast::after{display:none}}
+/* 減少動態：停掉所有動畫，圖表直接畫好 */
+@media (prefers-reduced-motion:reduce){
+  body.wx *,body.wx *::before,body.wx *::after,.wx-sky::before,.wx-sky::after{animation:none !important;transition:none !important}
+  .wx-sky::after{opacity:0}
+  .wx-wave .wline{stroke-dashoffset:0}.wx-wave .wclip{transform:none}.wx-wave .wdot{opacity:1}
+  body.wx #wx-main #temperature::after,body.wx #wx-main .frow::after,body.wx #wx-main .tip::after,body.wx #wx-main #wx-error::after{display:none}
+}
