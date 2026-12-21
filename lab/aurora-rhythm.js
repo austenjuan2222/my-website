@@ -4,6 +4,7 @@ import { midiToHz } from './aurora-core.js';
 const KEYS = ['a', 'd', 'g', 'j', 'l'];
 const PRACTICE_LENGTH = LEAD_IN + BARS.length * 4 * BEAT;
 const LOOKAHEAD = 1.65;
+const CHORUS = { start: 39.5, end: 55.7, bars: 8 };
 
 export function createRhythmMode({ stringY, notes, hit, pitch, setActive, reduced }) {
   const $ = name => document.getElementById('rhythm-' + name);
@@ -22,6 +23,7 @@ export function createRhythmMode({ stringY, notes, hit, pitch, setActive, reduce
   let run;
   let track;
   let audio;
+  let trackGain;
   let lastRun = { mode: 'practice', automatic: false };
   const markers = new Map();
 
@@ -54,10 +56,33 @@ export function createRhythmMode({ stringY, notes, hit, pitch, setActive, reduce
     oscillator.stop(at + duration);
   }
 
+  function softVoice(midi) {
+    if (audio?.state !== 'running') return;
+    const at = audio.currentTime;
+    const voice = audio.createOscillator();
+    const envelope = audio.createGain();
+    voice.type = 'sawtooth';
+    voice.frequency.value = midiToHz(midi - 12);
+    envelope.gain.setValueAtTime(0.001, at);
+    envelope.gain.linearRampToValueAtTime(0.014, at + 0.08);
+    envelope.gain.exponentialRampToValueAtTime(0.001, at + 0.56);
+    voice.connect(envelope);
+    for (const frequency of [660, 1080, 2450]) {
+      const formant = audio.createBiquadFilter();
+      formant.type = 'bandpass';
+      formant.frequency.value = frequency;
+      formant.Q.value = 4;
+      envelope.connect(formant).connect(audio.destination);
+    }
+    voice.start(at);
+    voice.stop(at + 0.57);
+  }
+
   function playNote(lane, x) {
     const index = stringIndex(lane);
     hit(index, x);
-    if (run.mode === 'practice') tone(pitch(index), 0.08, 0.25);
+    if (run.mode === 'practice' || run.automatic) tone(pitch(index), 0.08, 0.25);
+    if (run.automatic && run.mode === 'practice' && run.played % 3 === 1) softVoice(pitch(index));
   }
 
   function updateScore() {
@@ -90,22 +115,31 @@ export function createRhythmMode({ stringY, notes, hit, pitch, setActive, reduce
 
   function start(mode, automatic = false) {
     if (mode === 'song' && song.disabled) return;
+    if (mode === 'song' && automatic && player.duration < CHORUS.end) mode = 'practice';
     player.pause();
-    if (mode === 'practice') {
+    if (mode === 'practice' || automatic || trackGain) {
       try {
         const Context = window.AudioContext || window.webkitAudioContext;
         if (Context) {
           audio ??= new Context();
           audio.resume().catch(() => {});
+          if (mode === 'song' && automatic && !trackGain) {
+            const gain = audio.createGain();
+            audio.createMediaElementSource(player).connect(gain).connect(audio.destination);
+            trackGain = gain;
+          }
         }
       } catch { /* Cues still work without audio. */ }
     }
     markers.clear();
     layer.replaceChildren();
-    const duration = mode === 'song' ? player.duration : PRACTICE_LENGTH;
+    const startTime = automatic && mode === 'song' ? CHORUS.start : 0;
+    const duration = mode === 'song'
+      ? (automatic ? CHORUS.end : player.duration)
+      : (automatic ? LEAD_IN + CHORUS.bars * 4 * BEAT : PRACTICE_LENGTH);
     const phase = mode === 'song' ? track.phase : 0;
     run = {
-      mode, duration, notes: createChart({ phase, duration }), score: 0, combo: 0,
+      mode, duration, notes: createChart({ phase, duration }).filter(note => note.time >= startTime), score: 0, combo: 0,
       perfect: 0, good: 0, automatic, played: 0, next: 0,
       started: performance.now(), elapsed: 0, paused: false, lastBeat: -1,
     };
@@ -114,13 +148,16 @@ export function createRhythmMode({ stringY, notes, hit, pitch, setActive, reduce
     hud.hidden = status.hidden = overlay.hidden = false;
     setActive(true);
     status.textContent = automatic
-      ? (mode === 'song' ? '使用選取的音檔自動示範。' : '用合成琴音自動示範節奏譜。')
+      ? (mode === 'song' ? '副歌示範 · 原曲小聲伴奏。' : '副歌示範 · 合成琴音與輕聲和聲。')
       : '音符到線上時，點光弦或按 A D G J L。';
     pause.textContent = '暫停';
     updateScore();
     pause.focus({ preventScroll: true });
     if (mode === 'song') {
-      player.currentTime = 0;
+      const volume = automatic ? 0.28 : 1;
+      if (trackGain) trackGain.gain.value = volume;
+      player.volume = trackGain ? 1 : volume;
+      player.currentTime = startTime;
       playAudio();
     }
   }
@@ -249,7 +286,7 @@ export function createRhythmMode({ stringY, notes, hit, pitch, setActive, reduce
         }
         updateScore();
       }
-      if (run.mode === 'practice' && time >= run.duration) {
+      if ((run.mode === 'practice' || run.automatic) && time >= run.duration) {
         finish(run.automatic ? '示範完成' : '練習完成', true);
         return;
       }

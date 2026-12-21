@@ -1,6 +1,6 @@
 // 極光琴：Canvas 2D 光弦＋粒子流場，Web Audio 即時合成
 import { SCALES, pitchAt, midiToHz, hueFor, loopDue, curl, capParticles, encodeLoop, decodeLoop } from './aurora-core.js';
-import { createRhythmMode } from './aurora-rhythm.js?v=20261222-demo';
+import { createRhythmMode } from './aurora-rhythm.js?v=20261222-chorus';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('sky'), ctx = canvas.getContext('2d');
