@@ -348,12 +348,17 @@
   }
 
   var AI_URL = window.PET_AI_ENDPOINT || '';
+  var lastTurn = null; // 上一輪問答，讓「那…」「剛剛那題」這類追問接得上
+  // AI 偶爾回 Markdown，面板是純文字，先把符號清掉
+  function plain(s) {
+    return s.replace(/```[a-z]*\n?/gi, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,6}\s+/gm, '').replace(/`([^`]+)`/g, '$1').trim();
+  }
   function askAI(q) {
     if (!AI_URL || !window.fetch) return Promise.reject();
     var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { ctl && ctl.abort(); }, 8000);
-    return fetch(AI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q }), signal: ctl && ctl.signal })
+    return fetch(AI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lastTurn ? { q: q, history: [lastTurn] } : { q: q }), signal: ctl && ctl.signal })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (j) { clearTimeout(timer); if (!j || typeof j.answer !== 'string' || !j.answer.trim()) throw 0; return j.answer.trim().slice(0, 800); })
+      .then(function (j) { clearTimeout(timer); if (!j || typeof j.answer !== 'string' || !j.answer.trim()) throw 0; return plain(j.answer).slice(0, 800); })
       .catch(function (e) { clearTimeout(timer); throw e; });
   }
 
@@ -364,7 +369,10 @@
     busy = true; addMsg('me', q); input.value = '';
     var typing = addMsg('bot typing', '小鞭想一下…');
     var local = window.PetBrain ? window.PetBrain.answer(q) : { id: 'fallback', text: '問答資料沒載入，晚點再試試。' };
-    function done(text, links, tag) { typing.remove(); addMsg('bot', text, links, tag); busy = false; startCrack(true); }
+    function done(text, links, tag) {
+      typing.remove(); addMsg('bot', text, links, tag); busy = false; startCrack(true);
+      lastTurn = { q: q, a: String(text).slice(0, 200) };
+    }
     if (local.id !== 'fallback' || !AI_URL) { setTimeout(function () { done(local.text, local.links); }, 320); return; }
     askAI(q).then(function (a) { done(a, null, 'AI'); }, function () { done(local.text, local.links); });
   }
