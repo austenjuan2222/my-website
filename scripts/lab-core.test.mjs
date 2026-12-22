@@ -96,3 +96,13 @@ for (const [W,H] of [[1280,720],[390,844]]) {
     const a=rects[i],b=rects[j];assert.ok(a.x+a.w<=b.x+.001||b.x+b.w<=a.x+.001||a.y+a.h<=b.y+.001||b.y+b.h<=a.y+.001);
   }
 }
+
+// 學習歷程頁：作品數跟首頁一致，每件作品都有入口；遊戲／天氣頁不再出現舊的「x/08」編號
+{
+  const journey = readFileSync(new URL('../journey.html', import.meta.url), 'utf8');
+  assert.equal(Number(journey.match(/data-works="(\d+)"/)?.[1]), works.length);
+  for (const w of works.filter(w => w.id !== 'journey')) assert.ok(journey.includes(`href="${w.href}"`), `journey 缺少 ${w.href}`);
+  for (const page of ['game.html', 'rps.html', 'weather.html']) {
+    assert.ok(!/\d{2}\/08/.test(readFileSync(new URL('../' + page, import.meta.url), 'utf8')), `${page} 還有 x/08 舊編號`);
+  }
+}

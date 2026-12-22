@@ -154,3 +154,5 @@ body[data-tool=shot] .board:has(canvas:not([hidden]))::before,body[data-tool=sho
 body[data-tool=shot] button.primary:disabled{background:#232833;border-color:#232833;color:#7d8594;opacity:1}
 /* 按下去的回饋 */
 body[data-tool=shot] .pick:active,body[data-tool=shot] button.primary:active:not(:disabled){transform:scale(.97)}
+/* 桌機頁首在最上方時導覽已展開，三點鈕沒有作用，先隱藏（原本只有兩點，看起來像多一個「:」） */
+@media (min-width:821px){html:not(.gz-compact):not(.gz-force) body[data-tool=shot] .gz-more{visibility:hidden}}
