@@ -1,5 +1,5 @@
-<!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>極光琴 | Meng-Chieh</title><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。可以錄循環、換情緒、存成桌布。" name="description"/><meta content="極光琴 | Meng-Chieh" property="og:title"/><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-aurora.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/aurora.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/aurora.css?v=20261221c" rel="stylesheet"/><link href="lab/aurora-serene.css?v=20261222a" rel="stylesheet"/>
+﻿<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>極光琴 | Meng-Chieh</title><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。可以錄循環、換情緒、存成桌布。" name="description"/><meta content="極光琴 | Meng-Chieh" property="og:title"/><meta content="點一下或拖過畫面就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光會沿著流場漂成極光。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-aurora.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/aurora.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/aurora.css?v=20261222-rhythm" rel="stylesheet"/><link href="lab/aurora-serene.css?v=20261222a" rel="stylesheet"/>
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -21,55 +21,96 @@
   "operatingSystem": "Any (Web browser)",
   "inLanguage": "zh-Hant",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
-  "author": { "@type": "Person", "name": "阮孟杰", "url": "https://austenjuan2222.github.io/my-website/" }
+  "author": { "@type": "Person", "name": "孟婕", "url": "https://austenjuan2222.github.io/my-website/" }
 }
 </script>
 </head>
 <body class="sr"><a class="skip" href="#how">跳至說明</a>
 <main class="stage" id="stage" aria-label="極光琴演奏區">
   <canvas id="sky" aria-hidden="true"></canvas>
-  <header class="bar">
-    <a class="brand" href="./">MC <small>/ EXPERIMENTS HUB</small></a>
-    <nav aria-label="頁面導覽"><a href="#how">怎麼玩</a><a href="index.html#works">所有作品</a></nav>
-  </header>
-  <div class="hero" id="hero">
-    <p class="kicker">AURORA LOOM / PLAY WITH LIGHT</p>
-    <h1>極光琴</h1>
-    <p class="lede">點一下或拖過畫面，每條光弦都是一個音。<br>怎麼彈都和諧，彈出的光會漂成極光。</p>
-    <p class="tap" aria-hidden="true"><span></span>點畫面開始（請開聲音）</p>
-    <button type="button" class="sr-begin">開始演奏</button>
+  <div class="fade" aria-hidden="true"></div>
+  <a class="brand" href="index.html" aria-label="回首頁">Meng-Chieh</a>
+  <button type="button" class="sr-pill" id="sr-learn" aria-label="玩法說明"><i aria-hidden="true"></i><span>Learn more</span></button>
+  <div class="hero">
+    <p class="eyebrow">生成音樂 · 不用會樂理</p>
+    <h1>極光<em>琴</em></h1>
+    <p class="hint" id="hint">點一下、或拖過畫面，彈一條自己的光。</p>
   </div>
-  <div class="dock" role="toolbar" aria-label="演奏控制">
-    <div class="moods" id="moods" role="radiogroup" aria-label="情緒"></div>
-    <span class="sep" aria-hidden="true"></span>
-    <button type="button" class="rec" id="rec" aria-pressed="false" title="錄製循環（空白鍵）">
-      <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="track" cx="18" cy="18" r="15"/><circle class="prog" id="prog" cx="18" cy="18" r="15"/><circle class="dot" cx="18" cy="18" r="6"/></svg>
-      <b id="rec-label">錄循環</b>
-    </button>
-    <button type="button" id="clear" title="清除循環" disabled><b>清除</b></button>
-    <button type="button" id="auto" aria-pressed="true" title="自動演奏"><span aria-hidden="true">✦</span><b>自動</b></button>
-    <button type="button" id="sound" aria-pressed="true" title="聲音開關"><span aria-hidden="true" id="sound-ico">♪</span><b>聲音</b></button>
-    <div class="out-wrap">
-      <button type="button" id="out" aria-expanded="false" aria-controls="out-menu" aria-haspopup="menu" title="存圖或錄影片"><span aria-hidden="true">↓</span><b>輸出</b></button>
+  <div class="controls" aria-label="控制">
+    <button type="button" id="listen"><i aria-hidden="true">▶</i><span id="listen-label">聽它自己演奏</span></button>
+    <div class="sub">
+      <button type="button" id="mood" aria-label="換氛圍">氛圍 <b id="mood-name">極光</b></button>
+      <button type="button" id="clear" aria-label="清空畫面">清空</button>
+      <button type="button" id="rhythm-open" aria-label="進入節奏模式">節奏模式</button>
+      <button type="button" id="mute" class="icon" aria-label="靜音" aria-pressed="false">♪</button>
+    </div>
+  </div>
+  <div class="dock" aria-label="工具">
+    <label>音色 <select id="voice"></select></label>
+    <label>迴響 <span class="range"><input type="range" id="space" min="0" max="100" value="58"></span></label>
+    <label>音量 <span class="range"><input type="range" id="vol" min="0" max="100" value="76"></span></label>
+    <label>音階 <select id="scale"></select></label>
+    <label>琴弦 <span class="range"><input type="range" id="strings" min="5" max="12" value="7"><output id="strings-out">7</output></span></label>
+    <label>節奏 <span class="range"><input type="range" id="tempo" min="60" max="140" value="84"><output id="tempo-out">84</output></span></label>
+    <div class="dock-sep" aria-hidden="true"></div>
+    <label class="check"><input type="checkbox" id="loop"> <span>錄一段循環</span></label>
+    <span class="loop-state" id="loop-state"></span>
+    <div class="out">
+      <button type="button" class="out-toggle" id="out-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="out-menu">輸出 <span aria-hidden="true">▾</span></button>
       <div class="out-menu" id="out-menu" role="menu" hidden>
-        <button type="button" role="menuitem" id="save"><span aria-hidden="true">▣</span><span><b>存成圖片</b><small>當下畫面 PNG，當桌布</small></span></button>
-        <button type="button" role="menuitem" id="share" disabled><span aria-hidden="true">↗</span><span><b>分享這段旋律</b><small id="share-note">先錄一段循環再分享</small></span></button>
-        <button type="button" role="menuitem" id="video"><span aria-hidden="true">●</span><span><b>錄 10 秒影片</b><small>畫面＋聲音，可直接分享</small></span></button>
+        <button type="button" role="menuitem" id="save"><span aria-hidden="true">🖼</span><span><b>存成桌布</b><small>把這一刻存成 PNG，當桌布</small></span></button>
+        <button type="button" role="menuitem" id="share" disabled><span aria-hidden="true">🔗</span><span><b>分享這段旋律</b><small id="share-note">錄一段循環後可分享</small></span></button>
+        <button type="button" role="menuitem" id="video"><span aria-hidden="true">⏺</span><span><b>錄 10 秒影片</b><small>畫面＋聲音，直接可分享</small></span></button>
       </div>
     </div>
   </div>
+  <div id="rhythm-overlay" class="rhythm-overlay" aria-hidden="true" hidden>
+    <div id="rhythm-rail" class="rhythm-rail"></div>
+    <div id="rhythm-notes"></div>
+  </div>
+  <div id="rhythm-hud" class="rhythm-hud" hidden>
+    <p id="rhythm-score">0 分</p>
+    <button type="button" id="rhythm-pause">暫停</button>
+    <button type="button" id="rhythm-exit">返回自由演奏</button>
+  </div>
+  <p id="rhythm-status" class="rhythm-status" role="status" hidden></p>
   <div class="sr-earth" aria-hidden="true"><div class="sr-globe"></div></div>
-  <button type="button" class="sr-listen" aria-label="聲音開關"><i aria-hidden="true"></i><span>Experience<br>with sound</span></button>
+  <button type="button" class="sr-listen" aria-label="開啟音樂"><i aria-hidden="true"></i><span>Experience<br>with sound</span></button>
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
   <p class="recpill" id="recpill" hidden><i aria-hidden="true"></i><span id="rectime">錄影中</span><button type="button" id="recstop">停止</button></p>
 </main>
+
+<dialog id="rhythm-setup" class="rhythm-setup" aria-labelledby="rhythm-title">
+  <form method="dialog"><button type="submit" aria-label="關閉節奏設定">✕</button></form>
+  <h2 id="rhythm-title">REDRED</h2>
+  <p>CORTIS · 121 BPM</p>
+  <p>音符滑到線上就點那條弦，或按 <kbd>A</kbd> <kbd>D</kbd> <kbd>G</kbd> <kbd>J</kbd> <kbd>L</kbd>。</p>
+  <p class="rhythm-note" style="margin-top:8px;opacity:.9">可直接按「看它自動唱」看示範；若要跟著 REDRED 原唱，請自行匯入你有權使用的音檔。本站不內附 CORTIS 商業錄音。</p>
+  <label for="rhythm-file">匯入自己的歌曲檔（可選）</label>
+  <input type="file" id="rhythm-file" accept="audio/*,.m4a,.mp3,.wav">
+  <p id="rhythm-audio-status" role="status">未匯入音檔也可先看自動示範；匯入你有權使用的音檔後可跟著歌曲玩。</p>
+  <div class="rhythm-actions">
+    <button type="button" id="rhythm-song" disabled>跟著歌曲玩</button>
+    <button type="button" id="rhythm-practice">純練習模式</button>
+    <button type="button" id="rhythm-auto">看它自動唱</button>
+  </div>
+  <details>
+    <summary>微調這首奏法</summary>
+    <p><a href="https://www.youtube.com/watch?v=5sOgJQ3N03Q" target="_blank" rel="noopener">打開官方影片</a></p>
+    <label for="rhythm-offset">節奏偏移 <output id="rhythm-offset-value">0.00 秒</output></label>
+    <input type="range" id="rhythm-offset" min="-0.5" max="0.5" step="0.025" value="0">
+    <p>每一格兩拍，括號內是附點。</p>
+    <ol id="rhythm-sheet"></ol>
+  </details>
+  <audio id="rhythm-player" preload="metadata" hidden></audio>
+</dialog>
 
 <section class="sr-sky" aria-label="作者的話">
   <div class="sr-rainbow" aria-hidden="true"></div>
   <div class="sr-clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <blockquote class="sr-quote">
-    <p>「每個人都能彈出好聽的聲音。不用懂樂理，也不用練習；手指碰到光，和聲就會自己找到你。」</p>
-    <footer>MENG-CHIEH — 極光琴作者</footer>
+    <p>「每個人都能彈出好聽的聲音。這不是樂器，不用練習；你一碰它，它就會自己找到好聽。」</p>
+    <footer>MENG-CHIEH — 極光琴的作者</footer>
   </blockquote>
 </section>
 
@@ -77,14 +118,13 @@
   <p class="kicker">HOW TO PLAY</p>
   <h2 id="how-title">怎麼玩</h2>
   <ol>
-    <li><b>彈奏</b>：點一下彈一個音，往上越高、往下越低；手指拖過好幾條光弦就是一串琶音。可以多指一起彈。</li>
-    <li><b>情緒</b>：極光、深海、夕燒、霧，各自換一組音階、音色和顏色。按 1 到 4 也能切換。</li>
-    <li><b>錄循環</b>：按「錄循環」後彈的音會在 8 拍裡一直重播，可以繼續疊上去；再按一次停止錄音，按「清除」重來。空白鍵也能切換錄音。</li>
-    <li><b>自動演奏</b>：開著時畫面會自己慢慢彈；你一出手它就會讓位。</li>
-    <li><b>輸出</b>：存成 PNG 當桌布、錄 10 秒有聲影片，或把錄好的循環變成一條連結，朋友打開就聽得到你彈的旋律。</li>
+    <li><b>彈它</b>：按一下是一個音，越上面越高、越下面越低。拖著畫好幾條光弦就像一串琶音。可以一直按住。</li>
+    <li><b>換氣氛</b>：極光、深海、暮色、霧，每種是一組音階、音色和顏色。按 1 到 4 也能切。</li>
+    <li><b>放它演奏</b>：讓它自己慢慢飄；再按一次它就會停。</li>
+    <li><b>輸出</b>：存成 PNG 桌布、錄 10 秒帶聲音的影片，或把剛才的循環分享出去（分享鍵會幫你複製一條連結，貼上就能重播那段）。</li>
   </ol>
-  <p class="note">鍵盤：A S D F G H J K L 由低到高彈音。全部在你的瀏覽器裡即時合成，不用下載任何音檔。iPhone 開著靜音開關也會出聲（iOS 17 以上）；較舊的系統請先關掉靜音開關。</p>
+  <p class="note">鍵盤：A S D F G H J K L 也可以彈音。全部在你的瀏覽器裡跑完，不上傳、也不下載任何音檔。iPhone 旁邊的靜音鍵也不會讓它沒聲（iOS 17 以上）。較舊的系統可能聽不到聲音。</p>
 </section>
-<footer><span>MENG-CHIEH / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
-<script src="lab/aurora.js?v=20261221mc" type="module"></script><script src="lab/aurora-serene.js?v=20261222a" type="module"></script>
+<footer><span>MENG-CHIEH / MADE TO EXPLORE</span><a href="about.html#contact">告訴我哪裡壞了</a></footer>
+<script src="lab/aurora.js?v=20261222-vocals" type="module"></script><script src="lab/aurora-serene.js?v=20261222a" type="module"></script>
 </body></html>
