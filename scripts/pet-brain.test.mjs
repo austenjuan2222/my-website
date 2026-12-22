@@ -18,6 +18,7 @@ const cases = [
   ['幫我用 C 寫一個泡泡排序作業', 'homework'], ['我肚子好餓', 'meal'], ['他會寫拍森嗎', 'skills'], ['他的 GitHub 帳號是什麼', 'contact'],
   ['專注時鐘怎麼用', 'focus'], ['有倒數日嗎', 'countdown'], ['五十音', 'kana'], ['圖片壓縮會上傳嗎', 'squeeze'], ['世界時鐘', 'clock'],
   ['呼吸練習', 'breath'], ['聲景混音台', 'sound'], ['排行榜在哪', 'leaderboard'], ['學習歷程', 'journey'],
+  ['那他最強的是哪一個？', 'best'], ['他最擅長什麼', 'best'],
   // 面板按鈕題不能變
   ['網站有哪些工具', 'tools'], ['有什麼遊戲', 'games'], ['他會什麼技能', 'skills'], ['台北今天會下雨嗎', 'weather'],
 ];
