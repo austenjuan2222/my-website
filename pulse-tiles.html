@@ -3,28 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>踏拍｜しわあわせ</title>
-  <meta name="description" content="跟著《しわあわせ》的鼓點踩過四軌音符。支援鍵盤與手機觸控。">
+  <title>踏拍｜本機音檔</title>
+  <meta name="description" content="選擇曲庫或本機音檔，離線分析節拍與瞬態產生四軌譜面。支援鍵盤與手機觸控。">
   <link rel="icon" href="favicon.png">
-  <link rel="stylesheet" href="lab/pulse-tiles.css?v=holds">
-  <script type="module" src="lab/pulse-tiles.js?v=holds"></script>
+  <link rel="stylesheet" href="lab/pulse-tiles.css?v=balance-4-library">
+  <script type="module" src="lab/pulse-tiles.js?v=balance-4-library"></script>
 </head>
 <body>
   <header class="top"><a href="index.html#works">← 作品集</a><span>踏拍</span></header>
   <main class="layout">
     <section class="intro">
-      <h1>しわあわせ</h1>
-      <p class="description">格子到線時踩下去。短格點一下，長格按到尾端過線。</p>
+      <h1>踏拍</h1>
+      <p class="description">選一個本機音檔，格子到線時踩下去。短格點一下，長格按到尾端過線。</p>
       <div class="controls">
         <button type="button" id="trial" disabled>試玩 30 秒</button>
         <button type="button" id="full" disabled>全曲</button>
       </div>
+      <details id="track-library" open>
+        <summary>授權曲庫（CC BY 4.0，本機分析）</summary>
+        <div class="controls">
+          <button type="button" data-track="horizons" aria-pressed="false">Horizons — Scott Buckley</button>
+          <button type="button" data-track="journeys" aria-pressed="false">Journeys — Scott Buckley</button>
+        </div>
+        <p class="help">點選後只在本機解碼與播放；音檔不會上傳。請保留下列署名。</p>
+      </details>
       <details id="audio-options">
         <summary>音檔設定</summary>
-        <label for="audio-file">選擇《しわあわせ》音檔</label>
+        <label for="audio-file">選擇本機音檔（不上傳）</label>
         <input type="file" id="audio-file" accept="audio/*,.m4a,.mp3,.wav">
       </details>
-      <p id="audio-status" role="status">載入中…</p>
+      <p id="audio-status" role="status">先選擇曲庫或本機音檔。檔案只在這台裝置解碼與播放。</p>
+      <p class="help" id="track-credit">曲目署名：'Horizons' / 'Journeys' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au</p>
     </section>
     <section class="play" aria-label="四軌踏拍遊戲">
       <div class="stats">

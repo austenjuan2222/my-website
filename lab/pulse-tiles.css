@@ -53,6 +53,7 @@ kbd{font:700 13px ui-monospace,monospace}
 .tiles,.target,.board-message,.feedback{pointer-events:none}
 .tile{position:absolute;width:calc(25% - 8px);height:27px;z-index:1;transform:translate(-50%,-50%);border-radius:5px;background:repeating-linear-gradient(90deg,#ffffff29 0 1px,transparent 1px 7px),var(--tile);border-bottom:4px solid #8fbd74}
 .tile.cue{opacity:.42}
+.tile:not(.long){height:38px}
 .tile.long{transform:translate(-50%,calc(-100% + 13px));background:linear-gradient(to bottom,#7da98e,#b8df9a)}
 .tile.long::after{content:"";position:absolute;inset:auto 0 0;height:11px;background:#e4f2be;border-radius:0 0 4px 4px}
 .tile.held{box-shadow:0 0 18px #c8ed90aa}

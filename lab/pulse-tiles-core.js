@@ -1,13 +1,15 @@
-import { CHART, TRACK } from './pulse-tiles-chart.js?v=holds';
-
 export const HIT_WINDOW = 0.19;
 const PERFECT_WINDOW = 0.085;
 const RELEASE_GRACE = 0.07;
+const TRIAL_SECONDS = 30;
+const LEAD_IN = 1.5;
 
-export function makeRound(kind, audioDuration = TRACK.duration) {
-  const start = kind === 'trial' ? TRACK.previewStart : 0;
-  const end = Math.min(audioDuration, kind === 'trial' ? TRACK.previewEnd : TRACK.duration);
-  const notes = CHART.filter(([time, , duration = 0]) => time >= start + 1 && time + duration + HIT_WINDOW < end)
+export function makeRound(kind, chart, audioDuration) {
+  const start = 0;
+  const end = kind === 'trial' ? Math.min(audioDuration, TRIAL_SECONDS) : audioDuration;
+  const notes = chart
+    .filter(([time, , duration = 0]) =>
+      time >= start + LEAD_IN && time + duration + HIT_WINDOW < end - 0.02)
     .map(([time, lane, duration = 0]) => ({ time, lane, duration, result: null }));
   return { start, end, notes, holds: new Map(), cursor: 0, perfect: 0, good: 0, mistakes: 0, missed: 0, combo: 0, best: 0 };
 }

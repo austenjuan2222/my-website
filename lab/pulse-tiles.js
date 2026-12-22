@@ -1,24 +1,46 @@
-import { TRACK } from './pulse-tiles-chart.js?v=holds';
-import { HIT_WINDOW, advance, makeRound, release, strike } from './pulse-tiles-core.js?v=holds';
+import { chartFingerprint, decodeAudioFile } from './pulse-tiles-analyzer.js?v=balance-4-library';
+import { HIT_WINDOW, advance, makeRound, release, strike } from './pulse-tiles-core.js?v=balance-4-library';
 
 const $ = id => document.getElementById(id);
 const music = $('music'), board = $('board'), file = $('audio-file'), tileBox = $('tiles');
+music.volume = .42;
 const trial = $('trial'), full = $('full'), pause = $('pause');
 const message = $('message'), feedback = $('feedback'), audioStatus = $('audio-status');
 const lanes = [...$('lanes').children];
 const shortcuts = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
+const libraryButtons = [...document.querySelectorAll('[data-track]')];
+const TRACKS = {
+  horizons: {
+    title: 'Horizons',
+    url: 'assets/pulse-tiles/music/horizons.mp3',
+    file: 'horizons.mp3',
+    type: 'audio/mpeg',
+  },
+  journeys: {
+    title: 'Journeys',
+    url: 'assets/pulse-tiles/music/journeys.mp3',
+    file: 'journeys.mp3',
+    type: 'audio/mpeg',
+  },
+};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const travel = 1.5;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const drawn = new Map();
 const flashTimers = [];
 const inputs = new Map();
 const voices = new Map();
 let audio;
 let round;
+let track;
+let chart = [];
+let sourceLabel = '';
 let blobUrl;
 let verdictTimer;
 let suspended = false;
 let animation;
+let analyzing = false;
+let loadToken = 0;
 
 function clearTiles() {
   drawn.clear();
@@ -42,11 +64,11 @@ function soundTile(lane, long) {
   oscillator.type = 'triangle';
   oscillator.frequency.value = [392, 440, 523.25, 587.33][lane];
   envelope.gain.setValueAtTime(.001, now);
-  envelope.gain.exponentialRampToValueAtTime(long ? .09 : .12, now + .012);
+  envelope.gain.exponentialRampToValueAtTime(long ? .12 : .16, now + .012);
   oscillator.connect(envelope).connect(audio.destination);
   oscillator.start();
   if (long) {
-    envelope.gain.exponentialRampToValueAtTime(.062, now + .16);
+    envelope.gain.exponentialRampToValueAtTime(.085, now + .16);
     voices.set(lane, { oscillator, envelope });
   } else {
     envelope.gain.exponentialRampToValueAtTime(.001, now + .16);
@@ -65,6 +87,19 @@ function stopFinishedVoices() {
   }
 }
 
+function stopAllVoices() {
+  if (!audio) return voices.clear();
+  const now = audio.currentTime;
+  for (const { oscillator, envelope } of voices.values()) {
+    try {
+      envelope.gain.cancelScheduledValues(now);
+      envelope.gain.setTargetAtTime(.001, now, .01);
+      oscillator.stop(now + .06);
+    } catch { /* An already stopped oscillator needs no cleanup. */ }
+  }
+  voices.clear();
+}
+
 function clearInputs() {
   for (const lane of inputs.values()) {
     if (round) release(round, lane, music.currentTime);
@@ -80,8 +115,9 @@ function points() {
 function refreshHud() {
   $('score').textContent = points();
   $('combo').textContent = round.combo;
-  const completion = Math.round((music.currentTime - round.start) / (round.end - round.start) * 100);
-  $('progress').value = Math.max(0, Math.min(completion, 100));
+  const span = Math.max(0.001, round.end - round.start);
+  const completion = Math.round((music.currentTime - round.start) / span * 100);
+  $('progress').value = clamp(completion, 0, 100);
 }
 
 function finish(notice = '') {
@@ -164,6 +200,7 @@ function resumeAudio() {
 }
 
 function start(kind) {
+  if (!track || analyzing) return;
   cancelAnimationFrame(animation);
   clearTimeout(verdictTimer);
   clearInputs();
@@ -171,8 +208,8 @@ function start(kind) {
   music.pause();
   clearTiles();
   feedback.textContent = '';
-  round = makeRound(kind, music.duration);
-  if (!round.notes.length) { finish('這個音檔長度與譜面不符。'); return; }
+  round = makeRound(kind, chart, track.duration);
+  if (!round.notes.length) { finish('這段音檔沒有可玩的音符。'); return; }
   suspended = false;
   music.currentTime = round.start;
   refreshHud();
@@ -236,7 +273,7 @@ lanes.forEach((button, lane) => {
   });
 });
 addEventListener('keydown', event => {
-  if (!round || event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.target.closest('input')) return;
+  if (!round || analyzing || event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.target.closest('input')) return;
   const lane = event.code === 'Enter' || event.code === 'Space'
     ? lanes.indexOf(event.target) : shortcuts.indexOf(event.code);
   if (lane < 0) return;
@@ -265,36 +302,192 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && round && !suspended) pause.click();
 });
 
-function prepare(src) {
+function formatTime(seconds) {
+  const total = Math.max(0, Math.round(seconds));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+function clearAudioSource() {
+  music.pause();
+  music.removeAttribute('src');
+  music.load();
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = null;
+}
+
+function releaseSource() {
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = null;
+  music.pause();
+  music.removeAttribute('src');
+  music.load();
+}
+
+async function prepare(selected) {
+  const token = ++loadToken;
+  sourceLabel = selected.name || '本機音檔';
+  analyzing = true;
   if (round) finish('音檔已更換');
-  full.disabled = trial.disabled = true;
-  music.src = src;
+  stopAllVoices();
+  inputs.clear();
+  clearTiles();
+  feedback.textContent = '';
+  trial.disabled = full.disabled = pause.disabled = true;
+  $('audio-options').open = true;
+  board.dataset.state = 'analyzing';
+  message.textContent = '正在分析音檔…';
   audioStatus.textContent = '正在讀取音檔…';
+  releaseSource();
+  blobUrl = URL.createObjectURL(selected);
+  music.src = blobUrl;
+  music.load();
+  chart = [];
+  track = null;
+
+  try {
+    const result = await decodeAudioFile(selected, status => {
+      if (token === loadToken) audioStatus.textContent = status;
+    });
+    if (token !== loadToken) return;
+    if (result.silent) throw new Error('音檔近乎靜音，無法產譜。');
+    if (result.duration < 4) throw new Error('音檔過短（至少 4 秒），無法產譜。');
+    if (!result.chart.length) throw new Error('找不到可用的節拍與瞬態，請換一個音檔。');
+    chart = result.chart;
+    track = result;
+    full.disabled = false;
+    trial.disabled = makeRound('trial', chart, result.duration).notes.length === 0;
+    pause.disabled = true;
+    board.dataset.state = 'ready';
+    message.textContent = '按下試玩或全曲開始';
+    audioStatus.textContent = `${formatTime(result.duration)} · ${Math.round(result.bpm)} BPM · ${chart.length} 格 · ${result.confidence >= 0.35 ? '節拍清晰' : '節拍粗略'} · 本機解碼`;
+  } catch (error) {
+    if (token !== loadToken) return;
+    clearAudioSource();
+    chart = [];
+    track = null;
+    sourceLabel = '';
+    full.disabled = trial.disabled = true;
+    board.dataset.state = 'ready';
+    message.textContent = '請重新選擇音檔';
+    audioStatus.textContent = `無法分析：${error.message || '請重新選取音檔。'}`;
+  } finally {
+    if (token === loadToken) analyzing = false;
+  }
 }
 
 file.addEventListener('change', () => {
   const selected = file.files[0];
   if (!selected) return;
-  if (blobUrl) URL.revokeObjectURL(blobUrl);
-  blobUrl = URL.createObjectURL(selected);
-  prepare(blobUrl);
+  for (const button of libraryButtons) button.setAttribute('aria-pressed', 'false');
+  $('track-credit').textContent = "曲目署名：'Horizons' / 'Journeys' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au";
+  prepare(selected);
 });
-music.addEventListener('loadedmetadata', () => {
-  const matches = Math.abs(music.duration - TRACK.duration) < 3;
-  full.disabled = trial.disabled = !matches;
-  audioStatus.textContent = matches ? '4:29 · 30 秒試玩從 0:45 開始' : '請選擇約 4 分 29 秒的《しわあわせ》版本。';
-});
+
+async function chooseTrack(id) {
+  const item = TRACKS[id];
+  if (!item) return;
+  const requested = ++loadToken;
+  analyzing = true;
+  if (round) finish('音檔已更換');
+  stopAllVoices();
+  inputs.clear();
+  clearTiles();
+  feedback.textContent = '';
+  trial.disabled = full.disabled = pause.disabled = true;
+  board.dataset.state = 'analyzing';
+  message.textContent = '正在讀取曲庫音檔…';
+  audioStatus.textContent = `正在讀取 ${item.title}…`;
+  try {
+    const response = await fetch(item.url, { cache: 'force-cache' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const buffer = await response.arrayBuffer();
+    if (requested !== loadToken) return;
+    const selected = new File([buffer], item.file, { type: item.type });
+    await prepare(selected);
+    if (track) {
+      for (const button of libraryButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.track === id));
+      }
+      $('track-credit').textContent = `'${item.title}' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au`;
+    }
+  } catch (error) {
+    if (requested !== loadToken) return;
+    clearAudioSource();
+    chart = [];
+    track = null;
+    sourceLabel = '';
+    full.disabled = trial.disabled = true;
+    board.dataset.state = 'ready';
+    message.textContent = '請重新選擇音檔';
+    audioStatus.textContent = `曲庫讀取失敗：${error.message || '請稍後再試。'}`;
+    analyzing = false;
+  }
+}
+
+for (const button of libraryButtons) {
+  button.addEventListener('click', () => chooseTrack(button.dataset.track));
+}
 music.addEventListener('error', () => {
+  if (analyzing || !track) return;
   if (round) finish('音檔無法播放');
   full.disabled = trial.disabled = true;
   $('audio-options').open = true;
-  audioStatus.textContent = '無法載入音檔，請在音檔設定重新選取。';
+  audioStatus.textContent = '音檔無法播放，請在音檔設定重新選取。';
 });
 music.addEventListener('ended', () => { if (round) finish(); });
 
-if (location.hostname === '127.0.0.1' && new URLSearchParams(location.search).has('local')) {
-  prepare('/__pulse_preview__/shiwa.m4a');
-} else {
-  $('audio-options').open = true;
-  audioStatus.textContent = '先選擇音檔。檔案只在這台裝置播放。';
+$('audio-options').open = true;
+audioStatus.textContent = '先選擇本機音檔。檔案只在這台裝置解碼與播放。';
+
+if (new URLSearchParams(location.search).has('test')) {
+  window.__pulseTiles = {
+    status: () => ({
+      analyzing,
+      hasTrack: !!track,
+      duration: track?.duration ?? music.duration,
+      bpm: track?.bpm ?? 0,
+      confidence: track?.confidence ?? 0,
+      chartLength: chart.length,
+      fingerprint: chartFingerprint(chart),
+      sourceName: sourceLabel,
+      sourceSize: track?.size ?? 0,
+      statusText: audioStatus.textContent,
+      boardState: board.dataset.state,
+      buttons: { trial: trial.disabled, full: full.disabled, pause: pause.disabled },
+    }),
+    chart: () => chart.map(([time, lane, long = 0]) => ({ time, lane, long })),
+    round: () => round ? {
+      start: round.start,
+      end: round.end,
+      perfect: round.perfect,
+      good: round.good,
+      missed: round.missed,
+      mistakes: round.mistakes,
+      combo: round.combo,
+      best: round.best,
+      holds: [...round.holds.keys()],
+      notes: round.notes.map(note => ({ ...note })),
+    } : null,
+    audio: () => ({
+      currentTime: music.currentTime,
+      duration: music.duration,
+      paused: music.paused,
+      seeking: music.seeking,
+      volume: music.volume,
+      hasSource: !!music.getAttribute('src'),
+      src: music.getAttribute('src') || '',
+    }),
+    hud: () => ({
+      score: $('score').textContent,
+      combo: $('combo').textContent,
+      progress: Number($('progress').value),
+      tiles: tileBox.children.length,
+      message: message.textContent,
+      feedback: feedback.textContent,
+    }),
+    seek: time => {
+      const limit = music.duration || track?.duration || time;
+      music.currentTime = clamp(time, 0, limit);
+    },
+  };
 }
