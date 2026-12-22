@@ -1,7 +1,7 @@
 // 依三視圖的像素比例建模。腳底 y = 0，頭頂 y = 594，正面朝 +z。
 // 環狀截面連成完整輪廓，手肘和膝蓋沿空間曲線彎曲，不需貼圖或外部模型。
 import { steps, BUDDY_SECONDS } from './yellow-steps.js?v=20261222y1';
-import { streetSteps, STREET_SECONDS } from './yellow-street.js?v=20261222y2';
+import { streetSteps, STREET_SECONDS } from './yellow-street.js?v=20261222y3';
 export { BUDDY_SECONDS, STREET_SECONDS };
 
 const profile = [ // y、半寬、前後半徑、中心 z
@@ -239,11 +239,13 @@ export function createBuddy(T) {
     trunk.add(hand);
     // 手掌的局部 +x 朝指尖，+y 朝拇指。
     ball(hand, knuckle, [0,0,0], [23.4,26,13.5]);
+    const fingers = [];
     for (let i = -1; i <= 1; i++) {
       const finger = ball(hand, fingertip, [25 - (i===-1?5:0), 13.3 * i-4,0], [19 - (i===-1?3:0),7.7,8.6]);
-      finger.rotation.z = i * .07;
+      fingers.push(finger);
     }
-    ball(hand, fingertip, [13,22,0], [18,8,8.4]).rotation.z = .43;
+    const thumb = ball(hand, fingertip, [13,22,0], [18,8,8.4]);
+    const wristRotation = new T.Quaternion(), angles = new T.Euler();
     const elbow = contacts.elbows[index], palm = contacts.palms[index];
     const pt = (x,y,z) => vec(side*x,y,z);
     const row = (p,r) => [p.x,p.y,p.z,r];
@@ -253,7 +255,7 @@ export function createBuddy(T) {
         const [x,y,z,px,py,pz] = p.arms[index];
         elbow.set(side*x,y,z);
         palm.set(side*px,py,pz);
-        return drawArm(shoulder, 1);
+        return drawArm(shoulder, 1, p.arms[index]);
       }
       // 每隻手從肚皮向外繞過臉側，再收到腦後。張臂時手肘微屈。
       const h = p.hold, o = p.open, reach = h+o;
@@ -272,7 +274,7 @@ export function createBuddy(T) {
       palm.z += 72 * sweep - 64 * arc;
       drawArm(shoulder, reach);
     };
-    function drawArm(shoulder, reach) {
+    function drawArm(shoulder, reach, target) {
       // 轉為貼合肚皮的角度，舞動中手腕方向配合前臂。
       const dir = palm.clone().sub(elbow).normalize();
       const forward = pt(-.89, -.19, .43).lerp(dir, reach).normalize();
@@ -282,6 +284,19 @@ export function createBuddy(T) {
       const up = vec().crossVectors(normal, forward);
       hand.position.copy(palm);
       hand.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(forward,up,normal));
+      // 翻腕時掌心可以朝向觀眾。手指張開幅度與手臂伸出的距離各自控制。
+      const weight = target?.[9] ?? 0;
+      const spread = weight ? target[8] * weight : 0;
+      if (weight) {
+        const angle = T.MathUtils.degToRad(target[6]);
+        const roll = side * T.MathUtils.degToRad(target[7]);
+        angles.set(roll, 0, side === 1 ? angle : Math.PI-angle, 'ZXY');
+        hand.quaternion.slerp(wristRotation.setFromEuler(angles), weight);
+      }
+      for (let j=0;j<fingers.length;j++) fingers[j].rotation.z = (j-1) * (.07 + .28*spread);
+      thumb.rotation.z = .43 + .34*spread;
+      // 正交相機下保留近大遠小的提示，回到待機時還原手掌比例。
+      hand.scale.setScalar(1 + .17*spread*blend(120,220,palm.z));
       const wrist = palm.clone().addScaledVector(dir, -17);
       const before = elbow.clone().lerp(shoulder,.31);
       const after = elbow.clone().lerp(wrist,.32);

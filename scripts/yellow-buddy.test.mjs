@@ -57,6 +57,25 @@ test('街舞從音軌時間決定姿勢，副歌重複交叉手，間奏左右�
   }
 });
 
+test('每組雙掌前擺都從耳旁向鏡頭伸出，落下後能再抬起來', () => {
+  const at = beat => streetSteps(.136 + beat * 60 / 121);
+  const swings = [[21.4,21.91], [22.32,22.84]];
+  for (const start of [0,4,48,52]) {
+    swings.push([start+1.96,start+2.48], [start+2.9,start+3.41]);
+  }
+  for (const [lift, push] of swings) {
+    const ready = at(lift), press = at(push), recover = at(push + .2);
+    for (const side of [0,1]) {
+      const a = ready.arms[side], b = press.arms[side], c = recover.arms[side];
+      assert.ok(a[4] > 540 && a[4]-b[4] > 80, '正面能看見手掌抬高再下擺');
+      assert.ok(b[5]-a[5] > 170 && b[5] > b[2], '側面能看見前臂向前伸');
+      assert.ok(b[8] > .9 && b[9] > .9, '伸手時張開手指');
+      assert.ok(c[5] < b[5]-25 && c[4] > b[4]+20, '回彈');
+    }
+    assert.ok(press.pitch > ready.pitch);
+  }
+});
+
 for (const [routine, duration] of [['classic', BUDDY_SECONDS], ['street', STREET_SECONDS]]) {
 test(`整段 3D 舞步的角色頂點都有有限座標，且完整落在相機內（${routine}）`, () => {
   const { scene, camera, pose } = createBuddy(THREE);

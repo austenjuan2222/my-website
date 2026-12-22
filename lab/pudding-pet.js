@@ -1,6 +1,6 @@
 // 首頁桌寵共用一個畫布、一套問答和音樂，只更新當前角色。
 import { isDanceRequest, dancePose, DANCE_SECONDS } from './pudding-core.js?v=20261222pd';
-import { createBuddy, BUDDY_SECONDS, STREET_SECONDS } from './yellow-buddy.js?v=20261222y2';
+import { createBuddy, BUDDY_SECONDS, STREET_SECONDS } from './yellow-buddy.js?v=20261222y3';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const store = {
@@ -277,7 +277,7 @@ function startSprites(img) {
   function sheet(i) {
     if (!sheets.has(i)) {
       const page = new Image();
-      page.src = `lab/img/street-${i}.webp?v=20261222y2`;
+      page.src = `lab/img/street-${i}.webp?v=20261222y3`;
       sheets.set(i, page);
     }
     return sheets.get(i);
