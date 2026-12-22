@@ -20,6 +20,7 @@ uniform float uLite;          // 1 = 手機：略過最細的程序細節
 uniform float uCinematic;     // 手動飛行的暖光與遠景層次
 uniform float uCliffPreview;  // 清水斷崖航線
 uniform float uCliffPhotoLight; // 清水斷崖實拍照的晴朗上午色調
+uniform float uNight;         // 0 白天 → 1 天文夜（太陽低於 -12°）
 
 const float PI = 3.141592653589793;
 
@@ -57,7 +58,10 @@ vec3 skyRadiance(vec3 dir) {
              clamp(pow(1.0 - dot(up, uSunDir), 5.0), 0.0, 1.0));
   vec3 L0 = vec3(0.1) * Fex;
   vec3 c = (Lin + L0) * 0.04 + vec3(0.0, 0.0003, 0.00075);
-  return pow(c, vec3(1.0 / (1.2 + 1.2 * uSunfade)));
+  c = pow(c, vec3(1.0 / (1.2 + 1.2 * uSunfade)));
+  // Preetham 在太陽沒入後會剩偏褐的底色；夜裡換成深藍夜空，地平線略亮
+  vec3 night = mix(vec3(0.030, 0.050, 0.095), vec3(0.006, 0.011, 0.030), smoothstep(0.0, 0.45, dir.y));
+  return mix(c, night, uNight);
 }
 
 float lowSun() {
@@ -589,3 +593,42 @@ void main() {
   float ao = 1.0 - occ / 8.0;
   gl_FragColor = vec4(ao, 0.0, 0.0, 1.0);
 }`;
+
+// ---- 星空：真實星表（d3-celestial，≤5 等）依時間換算方位，太陽沒入地平線 6° 後漸亮 ----
+export const starVert = /* glsl */`
+${common}
+attribute vec3 aColor;
+attribute float aMag;
+attribute float aSeed;
+uniform float uStarFade;
+uniform float uPixel;
+varying vec3 vCol;
+varying float vAlpha;
+void main() {
+  vec3 dir = normalize(position);
+  float a = uStarFade * smoothstep(0.0, 0.10, dir.y);
+  // 高空雲擋星：用天空同一層雲的覆蓋度
+  if (uCloud > 0.01 && dir.y > 0.0) {
+    float t = (CLOUD_Y - cameraPosition.y) / dir.y;
+    if (t > 0.0) a *= 1.0 - cloudDensity(cameraPosition.xz + dir.xz * t, 3);
+  }
+  a *= 1.0 - 0.35 * uMist;
+  float flux = pow(10.0, -0.4 * (aMag - 3.0));
+  a *= clamp(0.5 + 0.7 * flux, 0.0, 2.6) * (0.86 + 0.14 * sin(uTime * (1.7 + aSeed * 2.3) + aSeed * 40.0));
+  vCol = aColor;
+  vAlpha = a;
+  gl_PointSize = clamp(5.0 - 0.6 * aMag, 2.0, 5.6) * uPixel;
+  gl_Position = projectionMatrix * viewMatrix * vec4(cameraPosition + dir * 120000.0, 1.0);
+  gl_Position.z = gl_Position.w;
+}`;
+
+export const starFrag = /* glsl */`
+varying vec3 vCol;
+varying float vAlpha;
+void main() {
+  if (vAlpha < 0.004) discard;
+  vec2 c = gl_PointCoord - 0.5;
+  float d = smoothstep(0.5, 0.0, length(c));
+  gl_FragColor = vec4(vCol * vAlpha * d * d, 1.0);
+}`;
+
