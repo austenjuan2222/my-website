@@ -81,3 +81,15 @@ test('short taps, holds and early release score once against the supplied media 
 function points(round) {
   return round.perfect * 100 + round.good * 65;
 }
+
+test('piano tone starts bright, decays like a struck string, and stays finite', async () => {
+  const { renderPiano, noteFrequency } = await import('../lab/pulse-tiles-piano.js');
+  assert.equal(Math.round(noteFrequency(69)), 440);
+  const rate = 22050;
+  const data = renderPiano(440, rate);
+  const rms = (from, to) => Math.sqrt(data.slice(from * rate, to * rate).reduce((sum, value) => sum + value * value, 0) / ((to - from) * rate));
+  assert.ok(data.every(Number.isFinite));
+  assert.ok(Math.max(...data.map(Math.abs)) <= 0.9001);
+  assert.ok(rms(0.05, 0.15) > rms(1.0, 1.1) * 3, 'note decays');
+  assert.ok(rms(2.0, 2.1) > 0.005, 'note rings out instead of clicking off');
+});
