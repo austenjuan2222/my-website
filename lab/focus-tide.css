@@ -185,7 +185,11 @@ body.tw .how{position:relative}
 .tw-spacer{width:30vw;flex:none}
 html.tw-js .tw-track .wd span,html.tw-js .tw-track .pop{opacity:0}
 body.tw.zen .tw-hero,body.tw.zen .tw-process,body.tw.zen .tw-mani,body.tw.zen .tw-cam{display:none}
+/* 外部卡片圖載入失敗時，至少留下接近原圖的天色 */
+.tw-card:nth-child(6n+1){background-color:#c9c3e6}.tw-card:nth-child(6n+2){background-color:#d9c6e4}.tw-card:nth-child(6n+3){background-color:#a9cbe6}
+.tw-card:nth-child(6n+4){background-color:#b9dbe4}.tw-card:nth-child(6n+5){background-color:#efc7c4}.tw-card:nth-child(6n){background-color:#9fc0d8}
 @media (prefers-reduced-motion:reduce){
+  .bg .b1,.bg .b2,.bg .b3{animation:none}
   .tw-mani{height:auto;padding:80px 0}.tw-mstage{position:relative;height:auto;overflow-x:auto}.tw-track{position:relative;top:auto;transform:none;padding:0 6vw}
   .tw-sky{clip-path:none}
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>配色工作室 | Meng-Chieh</title><meta content="按空白鍵產生和諧配色：類似、互補、三角、單色，鎖住喜歡的顏色再換其他格；即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。" name="description"/><meta content="配色工作室 | Meng-Chieh" property="og:title"/><meta content="按空白鍵產生和諧配色，即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。全部在瀏覽器裡完成。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-palette.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/palette.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/palette.css?v=20261221c" rel="stylesheet"/>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>配色工作室 | Meng-Chieh</title><meta content="按空白鍵產生和諧配色：類似、互補、三角、單色，鎖住喜歡的顏色再換其他格；即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。" name="description"/><meta content="配色工作室 | Meng-Chieh" property="og:title"/><meta content="按空白鍵產生和諧配色，即時套用到網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。全部在瀏覽器裡完成。" property="og:description"/><meta content="https://austenjuan2222.github.io/my-website/og-palette.jpg" property="og:image"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta property="og:type" content="website"><meta content="summary_large_image" name="twitter:card"/><link href="https://austenjuan2222.github.io/my-website/palette.html" rel="canonical"/><link href="favicon.png" rel="icon"/><link href="lab/palette.css?v=20261221c" rel="stylesheet"/><link href="lab/palette-kicklab.css?v=20261222a" rel="stylesheet"/>
     <!-- Google Analytics (GA4) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZSVL2PNT60"></script>
     <script>
@@ -25,23 +25,42 @@
 }
 </script>
 </head>
-<body>
+<body class="kl">
 <a class="skip" href="#stage">跳至配色</a>
+<section class="kl-hero" aria-labelledby="kl-title">
 <header class="top">
   <a class="brand" href="./">MC <small>/ EXPERIMENTS HUB</small></a>
   <nav aria-label="頁內導覽"><a href="#preview">預覽</a><a href="#export">匯出</a><a href="#saved">收藏</a><a href="index.html#works">所有作品</a></nav>
 </header>
+  <div class="kl-grid">
+    <h1 class="kl-h1" id="kl-title"><span class="kl-hexmark" aria-hidden="true">MC</span><span>配色工作室<small>HUE STUDIO · OKLCH</small></span></h1>
+    <aside class="kl-spec" aria-label="目前這組配色">
+      <p class="kl-spec-title">PALETTE</p>
+      <div class="kl-spec-head"><span class="kl-hex kl-hex-n" aria-hidden="true"><b class="kl-count">05</b></span><span><b class="kl-name">—</b><small class="kl-mode">配色</small></span></div>
+      <ul class="kl-list"></ul>
+    </aside>
+    <div class="kl-center" aria-hidden="true">
+      <div class="kl-word"><span class="kl-w kl-w-top"></span><span class="kl-w kl-w-bot"></span></div>
+      <div class="kl-chips"></div>
+    </div>
+    <div class="kl-row">
+      <button type="button" class="kl-arrow kl-prev" aria-label="上一個顏色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
+      <div class="kl-dots" role="radiogroup" aria-label="選一個顏色"></div>
+      <button type="button" class="kl-arrow kl-next" aria-label="下一個顏色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button>
+    </div>
+    <p class="kl-lede"><span class="k-desk">按 <kbd>空白鍵</kbd> </span><span class="k-touch">點「換一組」，</span>換一組和諧配色。喜歡的顏色鎖起來，其他格繼續換；下方即時套用成網頁，順便檢查文字看不看得清楚。</p>
+    <div class="kl-bar">
+      <button type="button" class="kl-key kl-shuffle"><i aria-hidden="true">␣</i>換一組</button>
+      <div class="kl-meter"><span class="kl-meter-ico" aria-hidden="true">Aa</span><div class="kl-track"><b class="kl-fill"></b><span class="kl-ratio">—</span></div><small class="kl-grade"></small></div>
+      <a class="kl-key" href="#stage"><i aria-hidden="true">↓</i>開始調色</a>
+    </div>
+  </div>
+</section>
 
 <main id="main">
-  <div class="intro">
-    <div>
-      <p class="kicker"><span class="dot-row" id="kicker-dots" aria-hidden="true"></span>HUE STUDIO / OKLCH</p>
-      <h1>配色工作室</h1>
-    </div>
-    <p class="lede"><span class="k-desk">按 <kbd>空白鍵</kbd> </span><span class="k-touch">點下方黑色按鈕，</span>換一組和諧配色。喜歡的顏色鎖起來，其他格繼續換；下方即時套用成網頁，順便檢查文字看不看得清楚。</p>
-  </div>
+  <div class="intro" hidden><p class="kicker"><span class="dot-row" id="kicker-dots" aria-hidden="true"></span>HUE STUDIO / OKLCH</p></div>
 
-  <section class="stage-wrap" aria-label="配色">
+<section class="stage-wrap" aria-label="配色">
     <div class="stage" id="stage" tabindex="-1"></div>
     <div class="drop-hint" id="drop-hint" aria-hidden="true"><span>放開來，從這張照片取色</span></div>
     <div class="dock" role="toolbar" aria-label="配色工具">
@@ -152,5 +171,5 @@
 
 <footer><span>MENG-CHIEH / MADE TO EXPLORE</span><a href="about.html#contact">告訴我你的新點子</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="lab/palette.js?v=20261221mc" type="module"></script>
+<script src="lab/palette.js?v=20261221mc" type="module"></script><script src="lab/palette-kicklab.js?v=20261222a" type="module"></script>
 </body></html>
