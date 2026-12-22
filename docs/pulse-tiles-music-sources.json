@@ -1,0 +1,62 @@
+{
+  "verifiedAt": "2026-12-22T02:02:55.1158181+08:00",
+  "verifiedBy": "OpenCode；webfetch 親自讀官方曲目頁與 Using This Music 頁，curl 由官方曲目頁 HTML 取出 MP3 直鏈並以 HTTP HEAD 核對",
+  "licenseUrl": "https://www.scottbuckley.com.au/library/using-this-music/",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "licenseTermsRecorded": {
+    "attributionRequired": true,
+    "adaptAndCommercialUseAllowed": true,
+    "mustBeSyncedWithOtherMedia": true,
+    "noStandaloneResaleOrStreamingReupload": true,
+    "noContentIdRegistration": true,
+    "orchestralRemixesExceptionNotCovered": true
+  },
+  "tracks": [
+    {
+      "title": "Horizons",
+      "author": "Scott Buckley",
+      "officialPage": "https://www.scottbuckley.com.au/library/horizons/",
+      "officialMp3Href": "https://www.scottbuckley.com.au/library/wp-content/uploads/2020/02/sb_horizons.mp3",
+      "downloadUrlHttps": "https://www.scottbuckley.com.au/library/wp-content/uploads/2020/02/sb_horizons.mp3",
+      "licenseUrl": "https://www.scottbuckley.com.au/library/using-this-music/",
+      "attribution": "'Horizons' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+      "localFile": "assets/pulse-tiles/music/horizons.mp3",
+      "bytes": 11738571,
+      "sha256": "e61b3588333d284fab24411f3f7dcc495890235c49e465e33ceb072012df45c6",
+      "downloadedAtUtc": "2026-12-21T17:57:02.5099455Z",
+      "durationSeconds": 293.369705,
+      "changeNote": "官方 MP3 原檔原樣存入專案；遊戲在本機解碼 mono 副本做分析，播放仍使用原檔 blob；未剪輯、未去人聲、未上傳、未發布。"
+    },
+    {
+      "title": "Journeys",
+      "author": "Scott Buckley",
+      "officialPage": "https://www.scottbuckley.com.au/library/journeys/",
+      "officialMp3Href": "http://www.scottbuckley.com.au/library/wp-content/uploads/2016/09/sb_journeys.mp3",
+      "downloadUrlHttps": "https://www.scottbuckley.com.au/library/wp-content/uploads/2016/09/sb_journeys.mp3",
+      "licenseUrl": "https://www.scottbuckley.com.au/library/using-this-music/",
+      "attribution": "'Journeys' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+      "officialDescriptionNote": "官方曲目頁描述含 backing vocals；本輪未實聽，只用原檔位元組與雙聲道解碼資料驗證原軌未被去人聲。",
+      "localFile": "assets/pulse-tiles/music/journeys.mp3",
+      "bytes": 4622657,
+      "sha256": "86c70eeb02654b46771da58a8adced30fe8d512b6e09c529d27fe615cbe07529",
+      "downloadedAtUtc": "2026-12-21T17:57:04.4364268Z",
+      "durationSeconds": 115.477823,
+      "changeNote": "官方 MP3 原檔原樣存入專案；遊戲在本機解碼 mono 副本做分析，播放仍使用原檔 blob；未剪輯、未去人聲、未上傳、未發布。"
+    }
+  ],
+  "derivedFiles": [
+    {
+      "title": "Journeys (AAC/M4A derived test file)",
+      "author": "Scott Buckley",
+      "sourceFile": "assets/pulse-tiles/music/journeys.mp3",
+      "localFile": "assets/pulse-tiles/music/journeys-derived-from-mp3.m4a",
+      "derivedAtUtc": "2026-12-21T17:57:42.2959139Z",
+      "command": "ffmpeg -hide_banner -loglevel error -y -i assets/pulse-tiles/music/journeys.mp3 -map 0:a:0 -c:a aac -b:a 192k -movflags +faststart assets/pulse-tiles/music/journeys-derived-from-mp3.m4a",
+      "tool": "既存 WinGet ffmpeg 9.0.2 full_build-shared；未安裝任何套件",
+      "bytes": 2836680,
+      "sha256": "3415065b6db8f531bf234461f54d4195da23c74b060b9abbd2cd5b484e6946ba",
+      "durationSeconds": 115.477823,
+      "changeNote": "只做整段音軌 AAC 轉碼，沒有聲部分離或人聲移除；僅供 M4A 匯入驗收，未加入曲庫按鈕，未發布。"
+    }
+  ]
+}
