@@ -111,6 +111,7 @@
     <button type="button" data-time="dawn" aria-pressed="false">清晨</button>
     <button type="button" data-time="morning" aria-pressed="false">上午</button>
     <button type="button" data-time="dusk" aria-pressed="false">黃昏</button>
+    <button type="button" data-time="night" aria-pressed="false">夜晚</button>
   </div>
   <div class="group" role="group" aria-label="天氣">
     <button type="button" data-weather="clear" aria-pressed="false">晴朗</button>
@@ -133,7 +134,7 @@
 <div id="status" role="status">載入真實地形與影像…</div>
 
 <script type="module">
-  import { start } from './lab/flyover/app.js?v=20261221mc';
+  import { start } from './lab/flyover/app.js?v=20261222-stars';
   start().catch((e) => {
     const s = document.getElementById('status');
     s.textContent = '載入失敗：' + e.message;

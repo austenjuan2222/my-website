@@ -1,7 +1,9 @@
 // 飛越真實台灣。地形與影像由站內載入，啟用國道路況時才請求即時路況。
 import * as THREE from 'three';
 import { sunPosition } from '../freeway/sky-core.js';
-import * as S from './shaders.js?v=20261217-cliff-photo';
+import { equatorialToHorizontal, precessJ2000, starColor } from '../freeway/astronomy.js';
+import { STAR_CATALOG } from '../freeway/star-catalog.js';
+import * as S from './shaders.js?v=20261222-stars';
 import { beginFlight, FLIGHT_KEYS, flightConfig, stepFlight } from './manual-flight.js?v=20261215a';
 
 import { readPilot, streamTerrain } from './stream.js?v=20261216-realism';
@@ -63,7 +65,7 @@ const WORLD_ROUTES = {
   islands: {name:'綠島・蘭嶼',points:[[121.50,22.72],[121.49,22.66],[121.58,22.4],[121.57,22.04],[121.5,21.99],[121.45,22.15],[121.4,22.45]]},
 };
 
-const TIMES = { dawn: [6, 35], morning: [9, 30], dusk: [16, 35] };
+const TIMES = { dawn: [6, 35], morning: [9, 30], dusk: [16, 35], night: [21, 30] };
 const CLIFF_START = { lon: 121.6904, lat: 24.2145, altitude: 112, heading: 57, fov: 28, pitch: 2, viewLeft: 9 };
 const CLIFF_PHOTO_TIME = '2021-08-14T09:45:29+08:00';
 const WEATHER = {
@@ -92,7 +94,9 @@ function atmosphere(sunDir, w) {
   const alt = Math.max(sunDir.y, -0.2);
   const dayK = THREE.MathUtils.smoothstep(alt, -0.12, 0.35);
   const ambient = new THREE.Vector3(0.30, 0.40, 0.58).multiplyScalar(0.06 + 0.94 * dayK)
-    .add(new THREE.Vector3(0.10, 0.06, 0.03).multiplyScalar(THREE.MathUtils.smoothstep(alt, -0.05, 0.05) * (1 - dayK)));
+    .add(new THREE.Vector3(0.10, 0.06, 0.03).multiplyScalar(THREE.MathUtils.smoothstep(alt, -0.05, 0.05) * (1 - dayK)))
+    // 夜空微光：太陽沒入地平線後保留一點偏藍的天光，山形才看得出來
+    .add(new THREE.Vector3(0.022, 0.030, 0.055).multiplyScalar(1 - THREE.MathUtils.smoothstep(sunDir.y, -0.2, -0.02)));
   return { sunE, sunfade, betaR, betaM, sunColor, ambient };
 }
 
@@ -380,6 +384,7 @@ export async function start() {
     uCinematic: { value: 0 },
     uCliffPreview: { value: 0 },
     uCliffPhotoLight: { value: 0 },
+    uNight: { value: 0 },
   };
 
   // 天空
@@ -389,6 +394,31 @@ export async function start() {
   sky.frustumCulled = false;
   sky.renderOrder = -1;
   scene.add(sky);
+
+  // 星空：真實星表依當下時間換算到天球，太陽低於地平線約 6° 後才看得到
+  const starGeo = new THREE.BufferGeometry();
+  const starPos = new Float32Array(STAR_CATALOG.length * 3);
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array(STAR_CATALOG.flatMap(st => starColor(st[4]))), 3));
+  starGeo.setAttribute('aMag', new THREE.BufferAttribute(new Float32Array(STAR_CATALOG.map(st => st[3])), 1));
+  starGeo.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(STAR_CATALOG.map((st, i) => (i * 0.618034) % 1)), 1));
+  const starFade = shared.uNight;
+  const stars = new THREE.Points(starGeo, new THREE.ShaderMaterial({
+    uniforms: { ...shared, uStarFade: shared.uNight, uPixel: { value: renderer.getPixelRatio() } },
+    vertexShader: S.starVert, fragmentShader: S.starFrag,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  }));
+  stars.frustumCulled = false;
+  stars.renderOrder = -0.5;
+  scene.add(stars);
+  function placeStars(date) {
+    STAR_CATALOG.forEach(([, ra, dec], i) => {
+      const p = precessJ2000(ra, dec, date);
+      const [e, n, u] = equatorialToHorizontal(p.raDeg, p.decDeg, date, LAT0, LON0).direction;
+      starPos[i * 3] = e; starPos[i * 3 + 1] = u; starPos[i * 3 + 2] = -n;
+    });
+    starGeo.attributes.position.needsUpdate = true;
+  }
 
   // 一次性：內圈的陰影與環境遮蔽
   const hTex = heightTexture(inner);
@@ -473,10 +503,8 @@ export async function start() {
   function resolveTime() {
     if (cliff && state.timeKey === 'morning') return new Date(CLIFF_PHOTO_TIME);
     if (state.timeKey === 'now') return new Date();
-    if (state.timeKey === 'auto') {
-      const now = new Date();
-      return sunPosition(now, LAT0, LON0).altitudeDeg > 4 ? now : twDate(...TIMES.morning);
-    }
+    // 自動＝台灣當下時間；晚上就是真的夜空與星星
+    if (state.timeKey === 'auto') return new Date();
     return twDate(...TIMES[state.timeKey]);
   }
   function applySky() {
@@ -493,6 +521,8 @@ export async function start() {
     shared.uSunE.value = a.sunE; shared.uSunfade.value = a.sunfade;
     shared.uSunColor.value.copy(a.sunColor); shared.uAmbient.value.copy(a.ambient);
     shared.uFogDensity.value = w.fog; shared.uMist.value = w.mist; shared.uCloud.value = w.cloud;
+    starFade.value = 1 - THREE.MathUtils.smoothstep(dir.y, -0.21, -0.1);
+    if (starFade.value > 0) placeStars(date);
     // 光照正規化：以太陽高度 55° 的晴天中午為基準，讓正射影像在白天接近原色
     const ref = atmosphere(new THREE.Vector3(0, Math.sin(0.96), -Math.cos(0.96)), WEATHER.clear);
     lightNorm.value = 1.3 / EXPOSURE / (ref.sunColor.y * Math.sin(0.96) + ref.ambient.y);
