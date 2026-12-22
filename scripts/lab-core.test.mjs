@@ -106,3 +106,9 @@ for (const [W,H] of [[1280,720],[390,844]]) {
     assert.ok(!/\d{2}\/08/.test(readFileSync(new URL('../' + page, import.meta.url), 'utf8')), `${page} 還有 x/08 舊編號`);
   }
 }
+
+// 首頁手機版不放踏拍／REDRED 的臨時入口（2026-12-22 Austen 決定，踏拍頁本身保留）
+{
+  const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(!index.includes('fb-quick') && !index.includes('work-pulse-tiles') && !index.includes('work-aurora-redred'), '首頁還有踏拍／REDRED 入口');
+}
