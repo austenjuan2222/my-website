@@ -2,13 +2,13 @@
 
 2026-12-11：依使用者要求，撤下舊五套範本，換成兩個從 MotionSites 官方取得 prompt 的作品集版本；About 使用另一份個人展示風格。
 
-| 使用位置 | 官方設計 | 來源 | 原始 prompt |
-|---|---|---|---|
-| `designs/shelf.html` | Shelf Hero | https://motionsites.ai/?prompt=vasari-vhs-hero | `design-shelf-hero-prompt.txt` |
-| `designs/director.html` | Digital Director | https://motionsites.ai/?prompt=digital-director | `design-digital-director-prompt.txt` |
-| `about.html` | Personal Showcase | https://motionsites.ai/?prompt=personal-showcase | `design-personal-showcase-prompt.txt` |
+| 使用位置 | 官方設計 | 來源 |
+|---|---|---|
+| `designs/shelf.html` | Shelf Hero | https://motionsites.ai/?prompt=vasari-vhs-hero |
+| `designs/director.html` | Digital Director | https://motionsites.ai/?prompt=digital-director |
+| `about.html` | Personal Showcase | https://motionsites.ai/?prompt=personal-showcase |
 
-三份皆在官方設計視窗點選 Copy Prompt，保存剪貼簿完整原文（分別 28,975、9,163、7,101 字元）。沒有購買方案，也沒有以付費預覽冒充已取得的 prompt。亦查看 GetLayers Kai Nomura，因該次頁面沒有可用複製操作，未將其列作實作來源。
+三份皆在官方設計視窗點選 Copy Prompt，取得完整原文（分別 28,975、9,163、7,101 字元）；原文檔已於 2026-12-22 依 Austen 決定從公開 repo 移除。沒有購買方案，也沒有以付費預覽冒充已取得的 prompt。亦查看 GetLayers Kai Nomura，因該次頁面沒有可用複製操作，未將其列作實作來源。
 
 ## 配合本人網站的調整
 

@@ -105,6 +105,8 @@ body.wx #wx-main #place::before{content:"";flex:none;width:calc(17*var(--u));hei
   -webkit-mask:var(--pin) center/contain no-repeat;mask:var(--pin) center/contain no-repeat}
 body.wx #wx-main #place::after{display:none}
 body.wx #wx-main #wx-icon{position:relative;z-index:2;align-self:start;justify-self:end;width:calc(64*var(--u));margin:calc(70*var(--u)) calc(18*var(--u)) 0 0;filter:drop-shadow(0 6px 16px rgba(0,0,0,.3))}
+body.wx #wx-main:not(.is-failed) #wx-icon{display:block}
+body.wx #wx-main #wx-icon svg{display:block;width:100%;height:auto}
 body.wx #wx-main #wx-hilo{position:relative;z-index:2;align-self:end;margin:0 calc(22*var(--u)) calc(20*var(--u));display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px}
 body.wx #wx-main #wx-hilo li{display:flex;flex-direction:column;gap:3px;padding:0;background:none;border:0;border-radius:0;
   font:600 calc(13.5*var(--u))/1.2 'Inter','Noto Sans TC',sans-serif;color:#fff;white-space:nowrap}
