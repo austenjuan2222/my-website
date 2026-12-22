@@ -191,6 +191,11 @@ html[data-scene=night] .ct-ticket{background:#f4ece0;color:#1d1a16}
 .result p{margin:0;font-size:14px;color:var(--muted)}
 .result p+p{margin-top:8px;color:var(--ink-2)}
 .result.out p+p{color:var(--tomato)}
+.result.check::before{background:var(--saffron)}
+.result.check .badge{background:var(--saffron-soft);color:var(--ink)}
+.result p.why-out{color:var(--tomato)}
+.result p.why-check{color:inherit;padding-left:10px;border-left:3px solid var(--saffron)}
+.chip.check{border-style:dashed;border-color:var(--saffron)}
 .result .buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:16px}
 .result .buttons button,.result .buttons a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:transparent;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;transition:transform 140ms var(--ease)}
 .result .buttons button:first-child{background:var(--ink);border-color:var(--ink);color:var(--paper)}
