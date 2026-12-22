@@ -438,6 +438,8 @@ const rhythm = createRhythmMode({
     resize();
   },
 });
+// 首頁的 REDRED 入口帶 ?mode=redred，直接打開節奏設定
+if (new URLSearchParams(location.search).get('mode') === 'redred') $('rhythm-open').click();
 
 // ---------- 主迴圈 ----------
 let last = now(), visible = true;
