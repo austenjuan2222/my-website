@@ -8,17 +8,31 @@ const smooth = v => unit(v) ** 2 * (3 - 2 * unit(v));
 const mix = (a,b,t) => a + (b-a)*t;
 
 // 手肘和掌心在軀幹座標中的位置。左右手各自往外為正 x，朝鏡頭為正 z。
-// 交叉手分前後兩層，避免兩隻手掌穿在一起。
+// 部分姿勢另指定指尖相對外側的角度、翻腕角度（度）、張指比例。
 const arms = {
   rest: [139,352,56, 68,320,131],
   down: [148,342,10, 164,254,28],
   back: [152,352,-48, 160,286,-100],
   pull: [169,394,19, 105,400,113],
   front: [113,365,94, 36,401,161],
-  cross: [91,389,124, -39,489,168],
+  cross: [89,357,121, -47,493,182, 132,13,.47],
+  lowCross: [84,356,81, -51,490,135, 137,13,.5],
+  slide: [109,343,91, -43,414,146, 171,64,.55],
+  roll: [121,373,110, -17,468,191, 155,54,.55],
+  backX: [94,348,92, -57,466,144, 141,12,.55],
+  highX: [84,365,140, -47,511,205, 132,20,.62],
+  release: [115,352,86, -14,434,133, 149,20,.6],
+  leadHand: [115,386,126, 12,516,206, 119,39,.84],
+  peel: [121,377,106, 15,500,171, 118,45,.8],
+  flick: [156,417,69, 79,519,123, 124,44,.87],
+  fan: [187,444,43, 117,539,82, 124,3,1],
+  level: [185,423,35, 122,509,89, 157,49,1],
+  windup: [194,455,16, 154,567,34, 109,18,.88],
+  press: [144,442,109, 106,506,218, 81,4,1],
+  through: [124,406,114, 93,467,230, 72,11,1],
+  recoil: [174,416,72, 149,523,149, 102,34,.88],
   under: [89,373,92, -41,475,128],
   chin: [142,398,81, 80,476,121],
-  frame: [183,437,34, 118,524,62],
   pop: [193,427,31, 136,501,107],
   lift: [156,486,37, 166,572,83],
   wing: [180,419,23, 253,397,42],
@@ -29,6 +43,14 @@ const arms = {
   tuck: [110,333,82, 14,314,166],
   pump: [146,396,78, 76,438,149],
   drive: [151,375,94, 113,456,168],
+  line: [188,439,18, 279,455,18, 4,64,.35],
+  diagonal: [184,448,22, 278,477,27, 8,62,.32],
+  mask: [135,408,87, 28,482,148, 177,9,.79],
+  bent: [175,379,-15, 146,314,71, -83,32,.49],
+  pushBack: [165,447,-14, 202,449,-51, 18,43,.48],
+  spread: [188,437,-23, 256,404,0, -35,68,.56],
+  bowLeft: [191,448,-27, 279,442,-40, -5,72,.55],
+  bowRight: [190,431,-10, 268,404,5, -14,70,.52],
 };
 
 // 腳踝相對站姿的側移、抬高、前後距離與腳尖角度。
@@ -38,21 +60,26 @@ const heel = [34,75,-93,25], knee = [-8,81,79,-25], kick = [16,68,142,-34];
 const hop = [18,23,24,-12], sideKick = [104,36,37,-18], tap = [-14,23,12,10];
 
 // 關鍵姿勢依序為拍數、畫面左手／右手、左腳／右腳、重心、下蹲、側傾、轉向、前傾和離地高度。
-// 開頭和最後一段重複交叉手、手掌打開框臉。用半拍停頓留出每次重擊。
+// 先交叉換手，再把手肘往兩側拉開蓄力，雙掌沿弧線前擺兩次。
 const hook = [
-  [0, 'front','pull', stand,wide, 8,12,0,5,3],
-  [.27, 'cross','under', wide,wide, 30,40,6,8,3],
-  [.63, 'cross','under', wide,wide, 37,32,5,7,1],
-  [.94, 'front','front', hop,stand, 12,5,1,0,4],
-  [1.32, 'under','cross', low,wide, -33,43,-6,-9,4],
-  [1.65, 'under','cross', low,wide, -34,32,-4,-8,2],
-  [1.93, 'chin','chin', wide,tap, -4,8,1,0,-3],
-  [2.23, 'frame','frame', wide,wide, 32,40,5,9,0],
-  [2.62, 'pop','frame', wide,wide, 35,27,6,12,2],
-  [2.96, 'pop','pop', hop,stand, 2,4,0,0,3,10],
-  [3.28, 'frame','pop', low,wide, -36,37,-6,-11,0],
-  [3.66, 'frame','frame', low,wide, -30,22,-4,-8,2],
-  [3.82, 'pull','pull', wide,tap, 1,6,0,0,5],
+  [0, 'release','front', stand,wide, 17,19,2,2,1],
+  [.16, 'cross','lowCross', low,wide, 46,52,5,2,2],
+  [.38, 'cross','lowCross', low,wide, 39,47,4,0,0],
+  [.65, 'slide','roll', wide,wide, -1,9,1,0,0],
+  [.95, 'backX','highX', wide,low, -43,49,-5,-2,2],
+  [1.37, 'backX','highX', wide,low, -37,39,-5,-3,0],
+  [1.5, 'release','leadHand', wide,wide, -18,25,-2,-1,-1],
+  [1.64, 'peel','flick', wide,wide, 0,16,1,0,0],
+  [1.78, 'fan','level', wide,wide, 21,37,4,2,-1],
+  [1.96, 'windup','windup', low,wide, 36,44,6,3,-5],
+  [2.36, 'press','press', low,wide, 43,54,5,6,6],
+  [2.48, 'through','through', low,wide, 39,48,4,6,9],
+  [2.69, 'recoil','recoil', wide,wide, 13,26,2,2,1],
+  [2.9, 'windup','windup', wide,wide, -12,16,-2,-2,-5],
+  [3.28, 'press','press', wide,low, -42,54,-5,-6,6],
+  [3.41, 'through','through', wide,low, -40,48,-4,-6,9],
+  [3.62, 'recoil','recoil', wide,low, -29,32,-4,-4,1],
+  [3.8, 'pull','pull', wide,tap, 1,9,0,0,2],
 ];
 // 向前跑，腳跟向後勾，接斜伸手、遮臉、開合跳，最後俯身張臂。
 const run = [
@@ -68,16 +95,20 @@ const run = [
   [3, 'tuck','down', stand,stand, 8,28,1,0,8],
   [3.38, 'sweep','drive', inStep,heel, -30,5,-5,-15,11,17],
   [3.73, 'down','front', hop,knee, -16,9,0,-4,10,13],
-  [4, 'tuck','tuck', wide,wide, 0,39,0,6,16],
-  [4.33, 'reach','cover', sideKick,wide, 33,17,9,16,15],
-  [4.66, 'reach','cover', low,wide, 29,29,8,15,18],
-  [5, 'down','tuck', stand,hop, -7,25,-2,2,10],
-  [5.37, 'cover','reach', wide,sideKick, -33,15,-10,-16,14],
-  [5.7, 'cover','wing', wide,low, -29,24,-8,-13,19],
-  [6, 'down','down', stand,stand, 0,19,0,0,12],
-  [6.33, 'wing','wing', wide,wide, 0,14,0,0,32,16],
-  [6.57, 'wing','wing', low,low, 0,50,0,0,44],
-  [6.87, 'sweep','sweep', wide,wide, 0,37,0,0,28],
+  [3.95, 'down','down', wide,wide, 12,46,1,2,20],
+  [4.09, 'sweep','pull', wide,wide, 23,33,-1,3,21],
+  [4.22, 'line','mask', wide,low, 42,30,-6,6,22],
+  [4.41, 'diagonal','mask', wide,low, 47,34,-6,6,26],
+  [4.68, 'line','mask', wide,low, 39,34,-5,3,26],
+  [4.95, 'down','down', wide,wide, -3,41,1,-1,22],
+  [5.22, 'pushBack','bent', low,wide, -37,31,5,-4,43],
+  [5.46, 'pushBack','spread', low,wide, -39,33,6,-4,48],
+  [5.85, 'down','bent', low,wide, -12,40,2,-4,43],
+  [6.1, 'spread','spread', wide,wide, 6,38,-2,1,50],
+  [6.26, 'bowLeft','bowRight', low,low, 5,43,-3,2,62],
+  [6.54, 'bowLeft','bowRight', low,low, 4,47,-3,2,65],
+  [6.67, 'bowRight','spread', low,low, 2,50,-1,1,63],
+  [6.84, 'sweep','sweep', wide,wide, 4,35,0,0,36],
   [7.1, 'back','back', wide,wide, 0,6,-2,-6,-5],
   [7.52, 'pull','front', tap,stand, 18,13,5,7,4],
 ];
@@ -97,12 +128,15 @@ const sweep = [
   [4.39, 'back','back', hop,hop, 0,4,0,0,-6,27],
   [4.75, 'down','down', inStep,inStep, 0,28,0,0,6],
   [5.06, 'pull','pull', wide,wide, 0,38,0,0,3],
-  [5.44, 'pop','frame', wide,wide, 27,20,5,10,0,9],
-  [5.83, 'frame','frame', wide,wide, 32,37,5,11,2],
-  [6.22, 'pop','pop', stand,hop, -8,7,0,0,4,10],
-  [6.55, 'frame','pop', wide,wide, -31,35,-6,-9,1],
-  [6.96, 'frame','frame', wide,wide, -27,26,-3,-8,3],
-  [7.36, 'pop','pop', hop,hop, 0,7,0,0,6,19],
+  [5.4, 'windup','windup', wide,wide, 27,20,5,6,-5,9],
+  [5.78, 'press','press', wide,wide, 32,37,5,7,6],
+  [5.91, 'through','through', wide,wide, 27,43,4,7,9],
+  [6.11, 'recoil','recoil', wide,wide, 11,17,1,2,1],
+  [6.32, 'windup','windup', stand,hop, -8,10,-1,0,-5,10],
+  [6.72, 'press','press', wide,wide, -31,35,-6,-7,6],
+  [6.84, 'through','through', wide,wide, -29,41,-4,-7,9],
+  [7.12, 'recoil','recoil', wide,wide, -27,26,-3,-5,1],
+  [7.36, 'fan','fan', hop,hop, 0,7,0,0,6,19],
   [7.7, 'down','tuck', stand,stand, -9,24,-2,-4,10],
 ];
 // 側身跑跳，支撐腳交替，另一腳先後勾再踢出。
@@ -183,7 +217,15 @@ export function streetSteps(t) {
   const pulse = Math.sin(beat * 2 * Math.PI) * weight;
   const pitch = value(9)*rad;
   return {
-    arms: [1,2].map(j => vector(arms[a[j]],arms[b[j]],swing)),
+    arms: [1,2].map(j => {
+      const from = arms[a[j]], to = arms[b[j]];
+      // 進出指定的手勢時逐漸交由前臂帶動，避免手腕突然翻面。
+      if (from.length === 6 && to.length === 6) return vector(from,to,swing);
+      const pos = vector(from.slice(0,6),to,swing);
+      const start = from.length > 6, end = to.length > 6;
+      const wrist = vector((start ? from : to).slice(6), (end ? to : from).slice(6), swing);
+      return [...pos, ...wrist, mix(Number(start),Number(end),swing)];
+    }),
     feet: [3,4].map(j => {
       const [out,up,forward,angle] = vector(a[j],b[j],k);
       return {out,up,forward,angle:angle*rad,lift:unit(up/76)};
