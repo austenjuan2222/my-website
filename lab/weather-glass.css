@@ -267,3 +267,7 @@ body.wx #wx-main>footer a{color:#fff}
   .wx-wave .wline{stroke-dashoffset:0}.wx-wave .wclip{transform:none}.wx-wave .wdot{opacity:1}
   body.wx #wx-main #temperature::after,body.wx #wx-main .frow::after,body.wx #wx-main .tip::after,body.wx #wx-main #wx-error::after{display:none}
 }
+/* 狀態列沒有文字時不要顯示空的玻璃框（保留位置，避免版面跳動） */
+body.wx #wx-main #status:empty{visibility:hidden}
+/* 手機：頁尾的「MC / 探索」留出底部選單列的高度，不被擋住 */
+@media(max-width:759px){html body.wx>.hub-launcher{margin-bottom:calc(64*var(--u) + 56px)}}

@@ -1,9 +1,11 @@
 // 極光琴：Canvas 2D 光弦＋粒子流場，Web Audio 即時合成
 import { SCALES, pitchAt, midiToHz, hueFor, loopDue, curl, capParticles, encodeLoop, decodeLoop } from './aurora-core.js';
+import { createRhythmMode } from './aurora-rhythm.js?v=20261222-vocals';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('sky'), ctx = canvas.getContext('2d');
 const hero = $('hero'), toast = $('toast');
+const stage = $('stage'), dock = stage.querySelector('.dock');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
 const OCT = 3;
@@ -21,9 +23,11 @@ function resize() {
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = mood.palette.bg; ctx.fillRect(0, 0, W, H);
-  const dock = document.querySelector('.dock').getBoundingClientRect(), box = canvas.getBoundingClientRect();
-  botPad = Math.max(40, box.bottom - dock.top + 18);
-  topPad = W < 760 ? 64 : 76;
+  const box = canvas.getBoundingClientRect();
+  botPad = Math.max(40, box.bottom - dock.getBoundingClientRect().top + 18);
+  topPad = stage.classList.contains('rhythm-active') ? 106 : W < 760 ? 64 : 76;
+  stage.style.setProperty('--rhythm-rail-bottom', botPad + 'px');
+  stage.style.setProperty('--rhythm-status-bottom', (botPad - 12) + 'px');
   makeStars();
 }
 
@@ -165,10 +169,13 @@ function play(idx, x, vel = 1, fromLoop = false) {
   const y01 = 1 - (idx + 0.5) / NOTES;
   const { midi } = pitchAt(y01, mood, OCT);
   pluck(midi, (x / W) * 1.6 - 0.8, vel);
+  lightString(idx, x, vel, fromLoop ? 0.7 : vel);
+  if (recording && !fromLoop) recordEvent(idx, x / W);
+}
+function lightString(idx, x, vel = 1, burstStrength = vel) {
   const s = strings[idx];
   if (s) { s.amp = Math.min(26, s.amp + 18 * vel); s.x = x / W; s.glow = 1; }
-  burst(x, stringY(idx), idx, fromLoop ? 0.7 : vel);
-  if (recording && !fromLoop) recordEvent(idx, x / W);
+  burst(x, stringY(idx), idx, burstStrength);
 }
 function wake() {
   audio();
@@ -178,6 +185,7 @@ function wake() {
 const pointers = new Map();
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
+  if (rhythm.active) { rhythm.pressAt(e.offsetY, e.offsetX); return; }
   wake();
   canvas.setPointerCapture?.(e.pointerId);
   const idx = idxAt(e.offsetY);
@@ -404,6 +412,8 @@ addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (e.target.closest && e.target.closest('input,textarea')) return;
   const k = e.key.toLowerCase();
+  if (rhythm.setupOpen) return;
+  if (rhythm.active) { rhythm.pressKey(k, W); return; }
   const n = KEYS.indexOf(k);
   if (n >= 0) {
     wake();
@@ -411,6 +421,22 @@ addEventListener('keydown', (e) => {
     play(idx, W * (0.2 + 0.6 * n / (KEYS.length - 1)), 1);
   } else if (k >= '1' && k <= '4') { wake(); setMood(+k - 1); }
   else if (e.code === 'Space' && document.activeElement === document.body) { e.preventDefault(); setRecording(!recording); }
+});
+
+const rhythm = createRhythmMode({
+  stringY, notes: () => NOTES, reduced, instrumentAudio: audio,
+  hit: (index, x, velocity) => play(index, x, velocity, true),
+  setActive(active) {
+    pointers.clear();
+    stage.classList.toggle('rhythm-active', active);
+    dock.inert = active;
+    if (padGain) {
+      padGain.gain.cancelScheduledValues(ac.currentTime);
+      padGain.gain.setTargetAtTime(active ? 0 : 0.05, ac.currentTime, 0.08);
+    }
+    prevPhase = phaseNow();
+    resize();
+  },
 });
 
 // ---------- 主迴圈 ----------
@@ -427,7 +453,7 @@ function frame() {
   if (dt > 0.25) { dt = 0.016; prevPhase = phaseNow(); }
 
   // 循環重播
-  if (loopEvents.length) {
+  if (!rhythm.active && loopEvents.length) {
     const ph = phaseNow();
     for (const ev of loopDue(loopEvents, prevPhase, ph, 1)) {
       if (t - ev.born < LOOP_LEN * 0.5) continue; // 剛錄的這一圈不要重複響
@@ -436,7 +462,8 @@ function frame() {
     prevPhase = ph;
     prog.style.strokeDashoffset = 94.25 * (1 - ph);
   }
-  autoTick(t);
+  if (rhythm.active) rhythm.frame(W);
+  else autoTick(t);
 
   // 背景：殘影淡出
   ctx.globalCompositeOperation = 'source-over';
