@@ -1,7 +1,8 @@
 // 依三視圖的像素比例建模。腳底 y = 0，頭頂 y = 594，正面朝 +z。
 // 環狀截面連成完整輪廓，手肘和膝蓋沿空間曲線彎曲，不需貼圖或外部模型。
 import { steps, BUDDY_SECONDS } from './yellow-steps.js?v=20261222y1';
-export { BUDDY_SECONDS };
+import { streetSteps, STREET_SECONDS } from './yellow-street.js?v=20261222y2';
+export { BUDDY_SECONDS, STREET_SECONDS };
 
 const profile = [ // y、半寬、前後半徑、中心 z
   [154, .1, .1, 3], [156, 32, 40, 3], [164, 66, 76, 2],
@@ -63,7 +64,7 @@ const fragment = `
       float belly = 1. - smoothstep(.976, 1.012, length(oval));
       base = mix(base, vec3(.99, .878, .69), belly * .94);
       shade += .09 * (1. - smoothstep(4., 46., abs(coord.y - 513.))) * smoothstep(0., 80., pos.z);
-      shade += .16 * (1. - smoothstep(12., 23., length(vec3(abs(pos.x)-35., pos.y-557., pos.z-65.))));
+      shade += .16 * (1. - smoothstep(12., 23., length(vec2((coord.x-.65)*60.,coord.y-557.))));
       shade += .05 * (1. - smoothstep(160., 305., coord.y));
       for (int i = 0; i < 2; i++) {
         shade += .275 * (1. - smoothstep(9., 54., distance(pos, palms[i])));
@@ -247,6 +248,13 @@ export function createBuddy(T) {
     const pt = (x,y,z) => vec(side*x,y,z);
     const row = (p,r) => [p.x,p.y,p.z,r];
     return p => {
+      const shoulder = pt(75, 422, 5);
+      if (p.arms) {
+        const [x,y,z,px,py,pz] = p.arms[index];
+        elbow.set(side*x,y,z);
+        palm.set(side*px,py,pz);
+        return drawArm(shoulder, 1);
+      }
       // 每隻手從肚皮向外繞過臉側，再收到腦後。張臂時手肘微屈。
       const h = p.hold, o = p.open, reach = h+o;
       const sweep = Math.sin(Math.PI * reach);
@@ -254,7 +262,6 @@ export function createBuddy(T) {
       function target(out, rest, hold, open) {
         return out.copy(rest).multiplyScalar(1-reach).addScaledVector(hold,h).addScaledVector(open,o);
       }
-      const shoulder = pt(75, 422, 5);
       target(elbow, pt(139,352,56), pt(118,543+side*p.groove*9,3), pt(182,404+side*p.groove*14,14));
       elbow.x += side * (45 * sweep + 15 * arc);
       elbow.z += 24 * sweep + 8 * arc;
@@ -263,10 +270,15 @@ export function createBuddy(T) {
       palm.x += side * (73 * sweep + 9 * arc);
       palm.y += 57 * arc;
       palm.z += 72 * sweep - 64 * arc;
+      drawArm(shoulder, reach);
+    };
+    function drawArm(shoulder, reach) {
       // 轉為貼合肚皮的角度，舞動中手腕方向配合前臂。
       const dir = palm.clone().sub(elbow).normalize();
       const forward = pt(-.89, -.19, .43).lerp(dir, reach).normalize();
-      const normal = vec().crossVectors(forward, vec(0,1,0)).normalize();
+      // 向上揮手時逐漸轉出掌心，避免前臂與垂直軸平行時手掌翻面。
+      const axis = vec(-side * blend(.65,.93,forward.y),1,0);
+      const normal = vec().crossVectors(forward, axis).normalize();
       const up = vec().crossVectors(normal, forward);
       hand.position.copy(palm);
       hand.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(forward,up,normal));
@@ -277,7 +289,7 @@ export function createBuddy(T) {
       updateArm([row(shoulder,.1),row(shoulder.clone().lerp(elbow,.18),31),
         row(shoulder.clone().lerp(elbow,.4),34), row(before,31),row(round,31),
         row(after,31),row(wrist,21),row(palm,12)]);
-    };
+    }
   }
   const ankleColor = finish(vec(.585,.402,.18),.02);
   const toeColor = finish(tips,.027);
@@ -304,7 +316,7 @@ export function createBuddy(T) {
       knee.z += 9 + 46*f.lift + 1.2*Math.max(0,-p.height);
       contacts.knees[index].copy(hip).lerp(knee,.42).applyMatrix4(toBody);
       foot.position.copy(ankle);
-      foot.rotation.set(-.49*f.lift, side*(.7 - f.lift*.18), .05*side*f.lift, 'YXZ');
+      foot.rotation.set(f.angle ?? -.49*f.lift, side*(.7 - f.lift*.18), .05*side*f.lift, 'YXZ');
       const row = (a,b,k,r) => [...a.clone().lerp(b,k).toArray(),r];
       updateLeg([row(hip,knee,-.12,29),row(hip,knee,.13,51),row(hip,knee,.51,47),
         row(hip,knee,.81,42),row(hip,knee,1,37),row(knee,ankle,.48,25),
@@ -327,10 +339,13 @@ export function createBuddy(T) {
   const limbs = [-1,1].map((s,i) => ({arm:arm(s,i), leg:leg(s,i), shadow:floorShadow(194,175,.49)}));
   const tmp = vec();
   function pose(options = {}) {
-    const p = steps(options);
+    const street = options.routine === 'street' && options.danceTime >= 0;
+    const p = street && !options.reduce ? streetSteps(options.danceTime) : steps(
+      street ? {...options, danceTime: options.danceTime * BUDDY_SECONDS / STREET_SECONDS} : options
+    );
     root.rotation.y = p.turn;
     root.position.y = p.rise;
-    trunk.rotation.z = p.lean;
+    trunk.rotation.set(p.pitch || 0, 0, p.lean, 'ZXY');
     trunk.scale.set(1/Math.sqrt(p.stretch), p.stretch, 1/Math.sqrt(p.stretch));
     trunk.position.copy(pivot).sub(tmp.copy(pivot).multiply(trunk.scale).applyQuaternion(trunk.quaternion));
     trunk.position.x += p.hip;

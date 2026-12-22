@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../lab/lib/three/three.module.min.js';
 import { BUDDY_SECONDS, createBuddy } from '../lab/yellow-buddy.js';
 import { steps } from '../lab/yellow-steps.js';
+import { streetSteps, STREET_SECONDS } from '../lab/yellow-street.js';
 
 test('小黃從待機起舞，轉一圈後回到原位', () => {
   assert.equal(BUDDY_SECONDS, 8);
@@ -37,7 +38,27 @@ test('減少動態時雙腳落地，無轉圈、跳躍或大幅擺動', () => {
   }
 });
 
-test('整段 3D 舞步的角色頂點都有有限座標，且完整落在相機內', () => {
+test('街舞從音軌時間決定姿勢，副歌重複交叉手，間奏左右勾腳與側踢', () => {
+  assert.equal(STREET_SECONDS, 31.7);
+  const at = beat => streetSteps(.136 + beat * 60 / 121);
+  for (const beat of [.36, 4.36, 48.36, 52.36]) {
+    const pose = at(beat);
+    assert.ok(pose.arms.every(a => a[3] < 0 && a[4] > 460));
+    assert.ok(at(beat + 2).arms.every(a => a[3] > 100 && a[4] > 500));
+  }
+  assert.ok(at(8.35).feet[0].forward < -80 && at(9.34).feet[1].forward < -80);
+  assert.ok(at(32).turn < -.8 && at(32).feet[0].forward > 120);
+  assert.ok(at(63).pitch > .7);
+  for (const time of [-.1, 0, STREET_SECONDS, 32]) {
+    const p = streetSteps(time);
+    assert.ok(p.feet.every(f => f.up === 0 && f.out === 0));
+    assert.ok(p.arms.every(a => a[3] === 68 && a[4] === 320));
+    assert.ok(Math.abs(p.height) + Math.abs(p.lean) + Math.abs(p.turn) + Math.abs(p.rise) < .001);
+  }
+});
+
+for (const [routine, duration] of [['classic', BUDDY_SECONDS], ['street', STREET_SECONDS]]) {
+test(`整段 3D 舞步的角色頂點都有有限座標，且完整落在相機內（${routine}）`, () => {
   const { scene, camera, pose } = createBuddy(THREE);
   assert.ok(camera.isOrthographicCamera);
   camera.updateMatrixWorld();
@@ -49,9 +70,9 @@ test('整段 3D 舞步的角色頂點都有有限座標，且完整落在相機�
     if (obj.isMesh && !obj.material.transparent) meshes.push(obj);
   });
   assert.ok(meshes.length > 0);
-  for (let i = 0; i <= BUDDY_SECONDS * 30; i++) {
+  for (let i = 0; i <= duration * 30; i++) {
     const t = i / 30;
-    pose({ danceTime: t, time: t });
+    pose({ danceTime: t, time: t, routine });
     scene.updateMatrixWorld();
     for (const mesh of meshes) {
       transform.multiplyMatrices(view, mesh.matrixWorld);
@@ -66,3 +87,4 @@ test('整段 3D 舞步的角色頂點都有有限座標，且完整落在相機�
     }
   }
 });
+}
