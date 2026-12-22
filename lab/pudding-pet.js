@@ -1,22 +1,27 @@
 // 首頁桌寵共用一個畫布、一套問答和音樂，只更新當前角色。
 import { isDanceRequest, dancePose, DANCE_SECONDS } from './pudding-core.js?v=20261222pd';
-import { createBuddy, BUDDY_SECONDS } from './yellow-buddy.js?v=20261222y1';
+import { createBuddy, BUDDY_SECONDS, STREET_SECONDS } from './yellow-buddy.js?v=20261222y2';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
 };
-let soundOn = store.get('pudding-sound') === '1';
+let soundChoice = store.get('pudding-sound');
 let yellow = store.get('pd-character') !== 'pudding';
 const petName = () => yellow ? '小黃' : '布丁龍';
+let routine = 'classic', danceStart = -1, danceTimer = 0, track = null;
+// 第一次點播街舞時播放原曲。其他舞曲沿用原本的靜音預設，手動設定對所有舞曲生效。
+const soundEnabled = () => soundChoice === null ? yellow && (danceStart < 0 || routine === 'street') : soundChoice === '1';
 
 /* ---------- DOM ---------- */
 const root = document.createElement('div');
 root.className = 'pd';
 root.innerHTML = `
   <button class="pd-stage" type="button" aria-expanded="false" aria-controls="pd-chat" aria-haspopup="dialog"></button>
-  <button class="pd-play" type="button" data-act="dance"><span></span></button>
+  <div class="pd-controls">
+    <button class="pd-play" type="button" data-act="dance"><span></span></button>
+  </div>
   <section class="pd-chat" id="pd-chat" role="dialog" aria-labelledby="pd-name" hidden>
     <header class="pd-head">
       <b id="pd-name"></b>
@@ -33,7 +38,10 @@ root.innerHTML = `
       </button>
     </header>
     <div class="pd-log" role="log" aria-live="polite"></div>
-    <div class="pd-chips"><button type="button" data-act="dance"><span></span></button></div>
+    <div class="pd-chips">
+      <button type="button" data-act="dance"><span></span></button>
+      <button type="button" data-act="classic"><span></span></button>
+    </div>
     <form class="pd-form"><input type="text" maxlength="200" placeholder="問我問題，或叫我跳舞…" aria-label="輸入問題" enterkeyhint="send"><button type="submit">送出</button></form>
   </section>`;
 document.body.appendChild(root);
@@ -46,14 +54,23 @@ const form = root.querySelector('form');
 const input = form.querySelector('input');
 const switchBtn = root.querySelector('[data-act="switch"]');
 const soundBtn = root.querySelector('[data-act="sound"]');
-const playButtons = root.querySelectorAll('[data-act="dance"]');
+const quickSound = soundBtn.cloneNode(true);
+quickSound.dataset.act = 'sound-quick';
+root.querySelector('.pd-controls').appendChild(quickSound);
+const playBtn = root.querySelector('.pd-play');
+const mainDance = chips.querySelector('[data-act="dance"]');
+const classicDance = chips.querySelector('[data-act="classic"]');
 
 function syncSound() {
-  soundBtn.title = soundOn ? '關閉跳舞音樂' : '開啟跳舞音樂';
-  soundBtn.setAttribute('aria-label', soundBtn.title);
-  soundBtn.setAttribute('aria-pressed', String(soundOn));
+  const unavailable = danceStart >= 0 && routine === 'street' && !track;
+  const on = soundEnabled() && !unavailable;
+  for (const button of [soundBtn, quickSound]) {
+    button.title = unavailable ? '音樂載入失敗，請重新播放舞蹈' : on ? '關閉跳舞音樂' : '開啟跳舞音樂';
+    button.disabled = unavailable;
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-pressed', String(on));
+  }
 }
-syncSound();
 
 function syncCharacter() {
   root.dataset.character = yellow ? 'yellow' : 'pudding';
@@ -61,6 +78,7 @@ function syncCharacter() {
   switchBtn.textContent = yellow ? '換成布丁龍' : '換成小黃';
   stage.title = `找${petName()}聊天`;
   stage.setAttribute('aria-label', stage.title);
+  syncDance();
 }
 
 function addMsg(who, text, links) {
@@ -86,7 +104,7 @@ function addMsg(who, text, links) {
 }
 
 /* ---------- 3D：原創布丁龍 ---------- */
-let THREE = null, renderer = null, scene, camera, pet, parts = {}, danceStart = -1, running = false, last = 0, clockT = 0;
+let THREE = null, renderer = null, scene, camera, pet, parts = {}, running = false, last = 0, clockT = 0;
 let lookX = 0, lookY = 0, blinkAt = 2;
 
 function mat(color, extra = {}) { return new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0, ...extra }); }
@@ -237,11 +255,68 @@ function fallback() {
   syncImage();
 }
 
+function playhead(now) {
+  if (danceStart < 0) return -1;
+  return track ? track.currentTime : Math.max(0, (now - danceStart) / 1000);
+}
+
+// 沒有 WebGL 時依同一個音樂時間取出對應畫格，慢速網路或緩衝後也能追上。
+// 每張圖有 8 × 6 格（4 秒），只保留本段和下一段。
+let stopSprites;
+function startSprites(img) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  canvas.className = 'pd-canvas';
+  canvas.hidden = true;
+  canvas.setAttribute('aria-hidden','true');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  stage.appendChild(canvas);
+  let raf, lastFrame = -1;
+  const sheets = new Map();
+  function sheet(i) {
+    if (!sheets.has(i)) {
+      const page = new Image();
+      page.src = `lab/img/street-${i}.webp?v=20261222y2`;
+      sheets.set(i, page);
+    }
+    return sheets.get(i);
+  }
+  function draw(now) {
+    raf = requestAnimationFrame(draw);
+    const n = Math.min(380, Math.floor(playhead(now) * 12));
+    if (lastFrame === n) return;
+    const i = Math.floor(n / 48);
+    for (const key of sheets.keys()) if (key !== i && key !== i+1) sheets.delete(key);
+    const page = sheet(i);
+    if (n % 48 >= 18 && i < 7) sheet(i+1);
+    if (!page.complete || !page.naturalWidth) return;
+    ctx.clearRect(0,0,256,256);
+    ctx.drawImage(page, (n % 8)*256, Math.floor(n%48/8)*256, 256,256, 0,0,256,256);
+    lastFrame = n;
+    img.hidden = true;
+    canvas.hidden = false;
+  }
+  draw(performance.now());
+  return () => {
+    cancelAnimationFrame(raf);
+    canvas.remove();
+    img.hidden = false;
+  };
+}
+
 function syncImage() {
   const img = stage.querySelector('img');
   if (!img) return;
   const animated = danceStart >= 0 && !motion.matches;
-  img.src = animated ? 'lab/img/yellow-dance.webp?v=20261222y1' : 'lab/img/yellow-buddy.webp?v=20261222y1';
+  if (animated && routine === 'street') {
+    stopSprites ??= startSprites(img);
+    return;
+  }
+  stopSprites?.();
+  stopSprites = null;
+  const src = `lab/img/yellow-${animated ? 'dance' : 'buddy'}.webp?v=20261222y2`;
+  if (img.getAttribute('src') !== src) img.src = src;
 }
 
 let buddy;
@@ -272,18 +347,18 @@ async function init3D() {
 }
 
 function frame(now) {
-  // 渲染頻率依狀態調整。音樂和舞步均從開始時刻計算，不依賴幀數。
+  // 街舞直接讀原曲的播放位置。緩衝或畫面掉幀都不會讓舞步跑到音樂前面。
   const dt = (now - last) / 1000;
   if (danceStart < 0 && last && (motion.matches || dt < 1 / 24)) return;
   last = now;
   clockT += Math.min(dt, 0.1);
   const reduce = motion.matches;
-  const danceTime = danceStart < 0 ? -1 : Math.max(0, (now - danceStart) / 1000);
+  const danceTime = playhead(now);
   if (clockT > blinkAt + 0.18) blinkAt = clockT + 2.5 + Math.random() * 3;
   const blink = reduce ? 0 : Math.max(0, 1 - Math.abs(clockT - blinkAt - 0.09) / 0.09);
   if (yellow) {
     renderer.toneMapping = THREE.NoToneMapping;
-    buddy.pose({ time: clockT, danceTime, reduce, lookX, lookY, blink });
+    buddy.pose({ time: clockT, danceTime, routine, reduce, lookX, lookY, blink });
     renderer.render(buddy.scene, buddy.camera);
     return;
   }
@@ -311,10 +386,66 @@ function frame(now) {
   renderer.render(scene, camera);
 }
 
-/* ---------- 跳舞音樂（Web Audio 合成，預設關） ---------- */
+/* ---------- 街舞原曲（按下播放時才載入） ---------- */
+function releaseTrack() {
+  if (!track) return;
+  const el = track;
+  track = null;
+  el.onended = el.onpause = el.onerror = el.onplaying = el.ontimeupdate = null;
+  el.pause();
+  el.replaceChildren();
+  el.load();
+  el.remove();
+}
+
+function playStreet() {
+  const el = new Audio();
+  track = el;
+  el.hidden = true;
+  el.muted = !soundEnabled();
+  for (const [extension, type] of [['m4a', 'audio/mp4; codecs="mp4a.40.2"'], ['mp3', 'audio/mpeg']]) {
+    const source = document.createElement('source');
+    source.type = type;
+    source.src = `lab/audio/yellow-street.${extension}?v=20261222y2`;
+    el.appendChild(source);
+  }
+  root.appendChild(el);
+
+  // 沒有可用的解碼器、瀏覽器拒播或長時間斷線時，從原本的秒數繼續無聲表演。
+  function silent() {
+    if (el !== track) return;
+    const elapsed = Math.min(STREET_SECONDS, el.currentTime);
+    releaseTrack();
+    danceStart = performance.now() - elapsed * 1000;
+    clearTimeout(danceTimer);
+    danceTimer = setTimeout(stopDance, (STREET_SECONDS - elapsed) * 1000);
+    syncSound();
+    syncImage();
+  }
+  function watchProgress() {
+    clearTimeout(danceTimer);
+    const checkedTime = el.currentTime;
+    danceTimer = setTimeout(() => {
+      if (track !== el) return;
+      if (el.currentTime > checkedTime) watchProgress();
+      else silent();
+    }, 4500);
+  }
+  el.onended = stopDance;
+  // 多個 source 都失敗時，部分瀏覽器只對最後一個 source 發出錯誤。
+  el.onerror = el.lastElementChild.onerror = silent;
+  el.onplaying = () => {
+    el.onpause = () => { if (!el.error) stopDance(); };
+  };
+  el.ontimeupdate = watchProgress;
+  watchProgress();
+  el.play().catch(silent);
+}
+
+/* ---------- 扭腰舞、布丁龍的合成節拍 ---------- */
 let audio = null, beatBus = null;
 function playBeat() {
-  if (!soundOn) return;
+  if (!soundEnabled()) return;
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === 'suspended') audio.resume();
@@ -344,13 +475,22 @@ function stopBeat() {
 }
 
 const danceLength = () => yellow ? BUDDY_SECONDS : DANCE_SECONDS;
-let danceTimer = 0;
 function syncDance() {
   last = 0;
   const playing = danceStart >= 0;
   const oldSize = stage.clientHeight;
   root.classList.toggle('pd-dancing', playing);
-  for (const button of playButtons) button.firstElementChild.textContent = playing ? '停止' : '跳舞';
+  if (playing) root.dataset.routine = routine;
+  else delete root.dataset.routine;
+  classicDance.hidden = !yellow;
+  function label(button, text, active) {
+    button.classList.toggle('pd-stop', active);
+    button.firstElementChild.textContent = active ? '停止' : text;
+  }
+  label(playBtn, '跳舞', playing);
+  label(mainDance, yellow ? '街舞' : '跳舞', playing && (!yellow || routine === 'street'));
+  label(classicDance, '扭腰舞', playing && routine === 'classic');
+  syncSound();
   syncImage();
   // 僅改變一次畫布解析度，再以合成器完成出場，避免逐幀重設 WebGL。
   const newSize = stage.clientHeight;
@@ -360,22 +500,30 @@ function syncDance() {
   }
 }
 
+function clearPlayback() {
+  clearTimeout(danceTimer);
+  releaseTrack();
+  stopBeat();
+}
+
 function stopDance() {
   if (danceStart < 0) return;
-  clearTimeout(danceTimer);
+  clearPlayback();
   danceStart = -1;
-  stopBeat();
+  routine = 'classic';
   syncDance();
 }
 
-function dance() {
-  clearTimeout(danceTimer);
-  stopBeat();
+function dance(name = 'street') {
+  clearPlayback();
+  routine = yellow ? name : 'classic';
   danceStart = performance.now();
+  if (routine === 'street') playStreet();
+  else {
+    playBeat();
+    danceTimer = setTimeout(stopDance, danceLength() * 1000);
+  }
   syncDance();
-  playBeat();
-  // WebGL 和圖片備援共用結束條件。
-  danceTimer = setTimeout(stopDance, danceLength() * 1000);
 }
 
 /* ---------- 問答 ---------- */
@@ -397,15 +545,16 @@ async function ask(raw) {
   const q = String(raw || '').trim().slice(0, 200);
   if (!q) return;
   const stop = /停(?:止)?(?:跳|下|舞)|別跳|不要跳|^(?:停(?:止)?|stop)[！!。]?$/i.test(q);
-  if (stop || isDanceRequest(q)) {
+  const classic = /扭腰|扭一扭|搖擺一下/.test(q);
+  if (stop || isDanceRequest(q) || classic || /街舞/.test(q)) {
     input.value = '';
     addMsg('me', q);
     if (stop) {
       stopDance();
       addMsg('bot', '好，休息一下。');
     } else {
-      dance();
-      addMsg('bot', yellow ? '手放頭後面，跟我一起搖！' : '看我的布丁搖擺！');
+      dance(classic ? 'classic' : 'street');
+      addMsg('bot', !yellow ? '看我的布丁搖擺！' : classic ? '手放頭後面，跟我一起搖！' : '跟著節拍，來跳街舞！');
     }
     return;
   }
@@ -461,16 +610,19 @@ switchBtn.addEventListener('click', () => {
   store.set('pd-character', root.dataset.character);
   addMsg('bot', `換我了！我是${petName()}。`);
 });
-for (const button of playButtons) {
-  button.addEventListener('click', () => danceStart < 0 ? dance() : stopDance());
-}
-soundBtn.addEventListener('click', () => {
-  soundOn = !soundOn;
-  store.set('pudding-sound', soundOn ? '1' : '0');
+playBtn.addEventListener('click', () => danceStart < 0 ? dance() : stopDance());
+mainDance.addEventListener('click', () => danceStart >= 0 && (!yellow || routine === 'street') ? stopDance() : dance());
+classicDance.addEventListener('click', () => danceStart >= 0 && routine === 'classic' ? stopDance() : dance('classic'));
+function toggleSound() {
+  soundChoice = soundEnabled() ? '0' : '1';
+  store.set('pudding-sound', soundChoice);
   syncSound();
-  if (!soundOn) stopBeat();
-  else if (danceStart >= 0) playBeat();
-});
+  if (track) track.muted = !soundEnabled();
+  else if (!soundEnabled()) stopBeat();
+  else if (danceStart >= 0 && routine === 'classic') playBeat();
+}
+soundBtn.addEventListener('click', toggleSound);
+quickSound.addEventListener('click', toggleSound);
 form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
 
 // 對話裡捲動與移動游標不應切換後方的作品。
@@ -485,11 +637,10 @@ document.addEventListener('pointerdown', e => {
   if (!chat.hidden && !root.contains(e.target)) setOpen(false);
 });
 document.addEventListener('visibilitychange', sizeStage);
-window.addEventListener('blur', stopBeat);
+window.addEventListener('blur', stopDance);
 window.addEventListener('pagehide', stopDance);
 motion.addEventListener('change', () => { last = 0; syncImage(); });
 new ResizeObserver(sizeStage).observe(stage);
 
 syncCharacter();
-syncDance();
 init3D();
