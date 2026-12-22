@@ -1,4 +1,4 @@
-﻿const CACHE = 'mj-v20261222-pudding2';
+﻿const CACHE = 'mj-v20261222-pudding3';
 const SHELL = ['./', 'index.html', 'favicon.png', 'lab/lab.css?v=20261220-ux', 'lab/works.js?v=20261222-pulse-redred', 'pulse-tiles.html', 'aurora.html', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
