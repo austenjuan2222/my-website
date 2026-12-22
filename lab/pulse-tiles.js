@@ -1,5 +1,6 @@
-import { chartFingerprint, decodeAudioFile } from './pulse-tiles-analyzer.js?v=balance-4-library';
-import { HIT_WINDOW, advance, makeRound, release, strike } from './pulse-tiles-core.js?v=balance-4-library';
+import { chartFingerprint, decodeAudioFile } from './pulse-tiles-analyzer.js?v=piano-1';
+import { createPiano } from './pulse-tiles-piano.js?v=piano-1';
+import { HIT_WINDOW, advance, makeRound, release, strike } from './pulse-tiles-core.js?v=piano-1';
 
 const $ = id => document.getElementById(id);
 const music = $('music'), board = $('board'), file = $('audio-file'), tileBox = $('tiles');
@@ -9,7 +10,15 @@ const message = $('message'), feedback = $('feedback'), audioStatus = $('audio-s
 const lanes = [...$('lanes').children];
 const shortcuts = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
 const libraryButtons = [...document.querySelectorAll('[data-track]')];
+const DEFAULT_TRACK = 'shiwaawase';
 const TRACKS = {
+  shiwaawase: {
+    title: 'しわあわせ',
+    url: 'assets/pulse-tiles/music/shiwaawase.m4a',
+    file: 'shiwaawase.m4a',
+    type: 'audio/mp4',
+    credit: '曲目：しわあわせ（預設曲）',
+  },
   horizons: {
     title: 'Horizons',
     url: 'assets/pulse-tiles/music/horizons.mp3',
@@ -31,6 +40,10 @@ const flashTimers = [];
 const inputs = new Map();
 const voices = new Map();
 let audio;
+let piano;
+// A 小調三和弦＋八度（A4 C5 E5 A5），配合預設曲的調性；其他曲目也和諧。
+const DEFAULT_NOTES = [69, 72, 76, 81];
+let laneNotes = DEFAULT_NOTES;
 let round;
 let track;
 let chart = [];
@@ -53,50 +66,28 @@ function enableEffects() {
     if (!Context) return;
     audio ??= new Context();
     audio.resume().catch(() => {});
+    piano ??= createPiano(audio, laneNotes);
+    piano.warm();
   } catch { /* Timing and score work if audio effects are unavailable. */ }
 }
 
 function soundTile(lane, long) {
   if (audio?.state !== 'running') return;
-  const now = audio.currentTime;
-  const oscillator = audio.createOscillator();
-  const envelope = audio.createGain();
-  oscillator.type = 'triangle';
-  oscillator.frequency.value = [392, 440, 523.25, 587.33][lane];
-  envelope.gain.setValueAtTime(.001, now);
-  envelope.gain.exponentialRampToValueAtTime(long ? .12 : .16, now + .012);
-  oscillator.connect(envelope).connect(audio.destination);
-  oscillator.start();
-  if (long) {
-    envelope.gain.exponentialRampToValueAtTime(.085, now + .16);
-    voices.set(lane, { oscillator, envelope });
-  } else {
-    envelope.gain.exponentialRampToValueAtTime(.001, now + .16);
-    oscillator.stop(now + .17);
-  }
+  piano ??= createPiano(audio, laneNotes);
+  const voice = piano.play(lane, long);
+  if (long) voices.set(lane, voice);
 }
 
 function stopFinishedVoices() {
-  for (const [lane, { oscillator, envelope }] of voices) {
+  for (const [lane, voice] of voices) {
     if (round?.holds.has(lane)) continue;
-    const now = audio.currentTime;
-    envelope.gain.cancelScheduledValues(now);
-    envelope.gain.setTargetAtTime(.001, now, .015);
-    oscillator.stop(now + .08);
+    voice.stop(0.35);
     voices.delete(lane);
   }
 }
 
 function stopAllVoices() {
-  if (!audio) return voices.clear();
-  const now = audio.currentTime;
-  for (const { oscillator, envelope } of voices.values()) {
-    try {
-      envelope.gain.cancelScheduledValues(now);
-      envelope.gain.setTargetAtTime(.001, now, .01);
-      oscillator.stop(now + .06);
-    } catch { /* An already stopped oscillator needs no cleanup. */ }
-  }
+  for (const voice of voices.values()) voice.stop(0.08);
   voices.clear();
 }
 
@@ -333,7 +324,6 @@ async function prepare(selected) {
   clearTiles();
   feedback.textContent = '';
   trial.disabled = full.disabled = pause.disabled = true;
-  $('audio-options').open = true;
   board.dataset.state = 'analyzing';
   message.textContent = '正在分析音檔…';
   audioStatus.textContent = '正在讀取音檔…';
@@ -408,7 +398,8 @@ async function chooseTrack(id) {
       for (const button of libraryButtons) {
         button.setAttribute('aria-pressed', String(button.dataset.track === id));
       }
-      $('track-credit').textContent = `'${item.title}' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au`;
+      $('track-credit').textContent = item.credit
+        || `'${item.title}' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au`;
     }
   } catch (error) {
     if (requested !== loadToken) return;
@@ -436,8 +427,8 @@ music.addEventListener('error', () => {
 });
 music.addEventListener('ended', () => { if (round) finish(); });
 
-$('audio-options').open = true;
-audioStatus.textContent = '先選擇本機音檔。檔案只在這台裝置解碼與播放。';
+audioStatus.textContent = '正在載入預設曲…';
+chooseTrack(DEFAULT_TRACK);
 
 if (new URLSearchParams(location.search).has('test')) {
   window.__pulseTiles = {
