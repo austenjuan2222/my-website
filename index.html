@@ -510,14 +510,14 @@
         </nav>
     </main>
 
-    <link rel="stylesheet" href="lab/pudding-pet.css?v=20261222pd" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="lab/pudding-pet.css?v=20261222y1" media="print" onload="this.media='all'">
     <script>
-        // 3D 桌寵「布丁龍」：頁面載完、瀏覽器閒下來才載入，不影響首屏
+        // 3D 桌寵「小黃」與「布丁龍」在頁面載完、瀏覽器閒下來後才載入。
         window.PET_AI_ENDPOINT = 'https://pet-ai.austenjuan4.workers.dev';
         addEventListener('load', function () {
             (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(function () {
                 var s = document.createElement('script'); s.src = 'pet-brain.js?v=20261221mc'; s.defer = true; document.head.appendChild(s);
-                import('./lab/pudding-pet.js?v=20261222pd').catch(function (e) { console.warn('布丁龍載入失敗', e); });
+                import('./lab/pudding-pet.js?v=20261222y1').catch(function (e) { console.warn('桌寵載入失敗', e); });
             }, { timeout: 2500 });
         });
     </script>
