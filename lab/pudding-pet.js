@@ -1,6 +1,6 @@
 // 首頁桌寵共用一個畫布、一套問答和音樂，只更新當前角色。
 import { isDanceRequest, dancePose, DANCE_SECONDS } from './pudding-core.js?v=20261222pd';
-import { createBuddy, BUDDY_SECONDS, STREET_SECONDS } from './yellow-buddy.js?v=20261222y3';
+import { createBuddy, BUDDY_SECONDS, STREET_SECONDS } from './yellow-buddy.js?v=20261222y4';
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const store = {
@@ -277,7 +277,7 @@ function startSprites(img) {
   function sheet(i) {
     if (!sheets.has(i)) {
       const page = new Image();
-      page.src = `lab/img/street-${i}.webp?v=20261222y3`;
+      page.src = `lab/img/street-${i}.webp?v=20261222y4`;
       sheets.set(i, page);
     }
     return sheets.get(i);
@@ -478,7 +478,7 @@ const danceLength = () => yellow ? BUDDY_SECONDS : DANCE_SECONDS;
 function syncDance() {
   last = 0;
   const playing = danceStart >= 0;
-  const oldSize = stage.clientHeight;
+  const before = stage.getBoundingClientRect();
   root.classList.toggle('pd-dancing', playing);
   if (playing) root.dataset.routine = routine;
   else delete root.dataset.routine;
@@ -493,9 +493,10 @@ function syncDance() {
   syncSound();
   syncImage();
   // 僅改變一次畫布解析度，再以合成器完成出場，避免逐幀重設 WebGL。
-  const newSize = stage.clientHeight;
-  if (!motion.matches && oldSize && newSize && oldSize !== newSize) {
-    stage.animate?.([{ transform: `scale(${oldSize / newSize})` }, { transform: 'scale(1)' }],
+  const after = stage.getBoundingClientRect();
+  if (!motion.matches && before.height && after.height && before.height !== after.height) {
+    const move = `translate(${before.right - after.right}px, ${before.bottom - after.bottom}px)`;
+    stage.animate?.([{ transform: `${move} scale(${before.height / after.height})` }, { transform: 'none' }],
       { duration: 240, easing: 'cubic-bezier(.2,.85,.3,1)' });
   }
 }

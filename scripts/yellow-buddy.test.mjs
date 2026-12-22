@@ -57,22 +57,24 @@ test('街舞從音軌時間決定姿勢，副歌重複交叉手，間奏左右�
   }
 });
 
-test('每組雙掌前擺都從耳旁向鏡頭伸出，落下後能再抬起來', () => {
+test('五組前擺都先伸畫面左手，再換右手，另一手屈肘後收', () => {
   const at = beat => streetSteps(.136 + beat * 60 / 121);
-  const swings = [[21.4,21.91], [22.32,22.84]];
+  const pairs = [[21.4,21.91,22.32,22.84]];
   for (const start of [0,4,48,52]) {
-    swings.push([start+1.96,start+2.48], [start+2.9,start+3.41]);
+    pairs.push([start+1.96,start+2.48,start+2.9,start+3.41]);
   }
-  for (const [lift, push] of swings) {
-    const ready = at(lift), press = at(push), recover = at(push + .2);
-    for (const side of [0,1]) {
-      const a = ready.arms[side], b = press.arms[side], c = recover.arms[side];
-      assert.ok(a[4] > 540 && a[4]-b[4] > 80, '正面能看見手掌抬高再下擺');
-      assert.ok(b[5]-a[5] > 170 && b[5] > b[2], '側面能看見前臂向前伸');
-      assert.ok(b[8] > .9 && b[9] > .9, '伸手時張開手指');
-      assert.ok(c[5] < b[5]-25 && c[4] > b[4]+20, '回彈');
+  for (const [first,left,second,right] of pairs) {
+    for (const [lift,push,side] of [[first,left,0],[second,right,1]]) {
+      const ready = at(lift).arms[side], front = at(push).arms[side], back = at(push).arms[1-side];
+      assert.ok(ready[4] > 540 && ready[4]-front[4] >= 74, '正面看得出抬高與下擺');
+      assert.ok(front[5] >= 225 && front[5] > front[2] && front[8] > .9, '保留大幅前擺與張掌');
+      assert.ok(back[5] < -60 && back[2] < 0 && back[4] > front[4]+60, '另一手在肩後並保持抬高');
+      assert.ok(at(push+.2).arms[side][5] < front[5]-25, '出手後收回');
     }
-    assert.ok(press.pitch > ready.pitch);
+    for (let t=first; t<=right+.2; t+=.01) {
+      const [l,r] = at(t).arms;
+      assert.ok(Math.min(l[5],r[5]) < 95, '換手時沒有雙掌一起往前推');
+    }
   }
 });
 

@@ -28,6 +28,9 @@ const arms = {
   fan: [187,444,43, 117,539,82, 124,3,1],
   level: [185,423,35, 122,509,89, 157,49,1],
   windup: [194,455,16, 154,567,34, 109,18,.88],
+  draw: [176,433,-68, 153,547,-94, 105,29,.84],
+  guard: [184,452,-53, 165,558,-59, 108,24,.86],
+  exchange: [184,437,24, 151,542,76, 105,21,.93],
   press: [144,442,109, 106,506,218, 81,4,1],
   through: [124,406,114, 93,467,230, 72,11,1],
   recoil: [174,416,72, 149,523,149, 102,34,.88],
@@ -60,7 +63,7 @@ const heel = [34,75,-93,25], knee = [-8,81,79,-25], kick = [16,68,142,-34];
 const hop = [18,23,24,-12], sideKick = [104,36,37,-18], tap = [-14,23,12,10];
 
 // 關鍵姿勢依序為拍數、畫面左手／右手、左腳／右腳、重心、下蹲、側傾、轉向、前傾和離地高度。
-// 先交叉換手，再把手肘往兩側拉開蓄力，雙掌沿弧線前擺兩次。
+// 畫面左手先前擺，右手屈肘後收。換拍時兩手沿相反方向交換前後位置。
 const hook = [
   [0, 'release','front', stand,wide, 17,19,2,2,1],
   [.16, 'cross','lowCross', low,wide, 46,52,5,2,2],
@@ -71,14 +74,14 @@ const hook = [
   [1.5, 'release','leadHand', wide,wide, -18,25,-2,-1,-1],
   [1.64, 'peel','flick', wide,wide, 0,16,1,0,0],
   [1.78, 'fan','level', wide,wide, 21,37,4,2,-1],
-  [1.96, 'windup','windup', low,wide, 36,44,6,3,-5],
-  [2.36, 'press','press', low,wide, 43,54,5,6,6],
-  [2.48, 'through','through', low,wide, 39,48,4,6,9],
-  [2.69, 'recoil','recoil', wide,wide, 13,26,2,2,1],
-  [2.9, 'windup','windup', wide,wide, -12,16,-2,-2,-5],
-  [3.28, 'press','press', wide,low, -42,54,-5,-6,6],
-  [3.41, 'through','through', wide,low, -40,48,-4,-6,9],
-  [3.62, 'recoil','recoil', wide,low, -29,32,-4,-4,1],
+  [1.96, 'windup','guard', low,wide, 36,44,6,3,-5],
+  [2.36, 'press','draw', low,wide, 43,54,5,8,6],
+  [2.48, 'through','draw', low,wide, 39,48,4,9,9],
+  [2.69, 'recoil','windup', wide,wide, 13,26,2,4,1],
+  [2.9, 'guard','exchange', wide,wide, -12,16,-2,-2,-5],
+  [3.28, 'draw','press', wide,low, -42,54,-5,-8,6],
+  [3.41, 'draw','through', wide,low, -40,48,-4,-9,9],
+  [3.62, 'windup','recoil', wide,low, -29,32,-4,-4,1],
   [3.8, 'pull','pull', wide,tap, 1,9,0,0,2],
 ];
 // 向前跑，腳跟向後勾，接斜伸手、遮臉、開合跳，最後俯身張臂。
@@ -128,14 +131,14 @@ const sweep = [
   [4.39, 'back','back', hop,hop, 0,4,0,0,-6,27],
   [4.75, 'down','down', inStep,inStep, 0,28,0,0,6],
   [5.06, 'pull','pull', wide,wide, 0,38,0,0,3],
-  [5.4, 'windup','windup', wide,wide, 27,20,5,6,-5,9],
-  [5.78, 'press','press', wide,wide, 32,37,5,7,6],
-  [5.91, 'through','through', wide,wide, 27,43,4,7,9],
-  [6.11, 'recoil','recoil', wide,wide, 11,17,1,2,1],
-  [6.32, 'windup','windup', stand,hop, -8,10,-1,0,-5,10],
-  [6.72, 'press','press', wide,wide, -31,35,-6,-7,6],
-  [6.84, 'through','through', wide,wide, -29,41,-4,-7,9],
-  [7.12, 'recoil','recoil', wide,wide, -27,26,-3,-5,1],
+  [5.4, 'windup','guard', wide,wide, 27,20,5,6,-5,9],
+  [5.78, 'press','draw', wide,wide, 32,37,5,8,6],
+  [5.91, 'through','draw', wide,wide, 27,43,4,9,9],
+  [6.11, 'recoil','windup', wide,wide, 11,17,1,4,1],
+  [6.32, 'guard','exchange', stand,hop, -8,10,-1,-2,-5,10],
+  [6.72, 'draw','press', wide,wide, -31,35,-6,-8,6],
+  [6.84, 'draw','through', wide,wide, -29,41,-4,-9,9],
+  [7.12, 'windup','recoil', wide,wide, -27,26,-3,-5,1],
   [7.36, 'fan','fan', hop,hop, 0,7,0,0,6,19],
   [7.7, 'down','tuck', stand,stand, -9,24,-2,-4,10],
 ];

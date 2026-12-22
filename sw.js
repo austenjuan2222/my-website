@@ -1,4 +1,4 @@
-﻿const CACHE = 'mj-v20261222-yellow3';
+﻿const CACHE = 'mj-v20261222-yellow4';
 const SHELL = ['./', 'index.html', 'favicon.png', 'lab/lab.css?v=20261220-ux', 'lab/works.js?v=20261222g', 'pulse-tiles.html', 'aurora.html', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
