@@ -11,16 +11,22 @@ export function escapePlan(place, { minutes, stay, buffer, budget, maxWalk, now 
     leaveAt: now + (minutes - buffer - walk) * 60000, slack: minutes - total };
 }
 
+// 依每個人的預算、步行上限、不吃的料理比對一家店。
+// reasons＝確定被排除的原因；unknown＝店家資料不足、無法判斷的條件（不猜，照實列出）。
 export function groupMatch(place, members) {
-  const reasons = [];
+  const reasons = [], unknown = [];
+  const text = `${place.type || ''} ${place.kind || ''} ${place.name || ''}`.toLowerCase();
+  const typeKnown = place.typeKnown !== false;
   for (const member of members) {
-    if (place.cost === null) { if (!reasons.includes('待確認價格')) reasons.push('待確認價格'); }
+    if (place.cost === null || place.cost === undefined) { if (!unknown.includes('沒有價格資料，無法判斷預算')) unknown.push('沒有價格資料，無法判斷預算'); }
     else if (place.cost > member.budget) reasons.push(`${member.name} 的預算不足`);
     if (place.walk > member.walk) reasons.push(`${member.name} 不想走那麼遠`);
     const banned = member.avoid.split(/[,，、]/).map(s => s.trim().toLowerCase()).filter(Boolean);
-    if (banned.some(tag => place.type.toLowerCase().includes(tag))) reasons.push(`${member.name} 不吃這類料理`);
+    if (banned.some(tag => text.includes(tag))) reasons.push(`${member.name} 不吃這類料理`);
+    else if (banned.length && !typeKnown) unknown.push(`沒有料理標示，無法確認是不是 ${member.name} 不吃的「${banned.join('、')}」`);
   }
-  return { ...place, reasons, feasible: reasons.length === 0 };
+  const status = reasons.length ? 'out' : unknown.length ? 'check' : 'ok';
+  return { ...place, reasons, unknown, status, feasible: status === 'ok' };
 }
 
 export function seededRandom(seed) {

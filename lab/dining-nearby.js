@@ -99,9 +99,19 @@ function renderList() {
     });
     const n = pool().length;
     $('draw').disabled = n === 0;
+    publish(inRange);
     if (!inRange.length && state.loadingMore) setStatus('正在搜尋更多店家…');
     else if (!inRange.length) setStatus('這個範圍內沒找到符合的店，試試把距離拉大或改成「都可以」。', true);
     else setStatus('找到 ' + inRange.length + ' 家，按「幫我選」或直接點清單裡的一家！' + (state.loadingMore ? '（正在補更遠的店…）' : ''));
+}
+
+/** 把定位找到、目前範圍內（且沒被「不要這家」排除）的店交給第 02 步比對。OSM 沒有價格，料理標示也常缺，照實交出去不補猜。 */
+function publish(inRange) {
+    const list = inRange.filter(p => !state.excluded.has(p.name)).map(p => ({
+        name: p.name.slice(0, 60), type: (p.cuisine || []).join('、').slice(0, 60), typeKnown: (p.cuisine || []).length > 0,
+        kind: KIND_LABEL[p.amenity] || '餐飲', cost: null, walk: Math.min(120, walk(p.dist)), dist: Math.round(p.dist), lat: p.lat, lon: p.lon, source: 'nearby'
+    }));
+    window.dispatchEvent(new CustomEvent('dining-nearby-places', { detail: { places: list, radius: state.radius, loading: !!state.loadingMore } }));
 }
 
 function showPick(p) {
