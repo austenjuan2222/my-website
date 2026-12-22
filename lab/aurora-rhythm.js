@@ -85,10 +85,16 @@ export function createRhythmMode({ stringY, notes, hit, instrumentAudio, setActi
   function playAudio() {
     const session = run;
     player.play().catch(error => {
-      if (run === session && error.name !== 'AbortError') finish('音檔無法播放');
+      if (run === session && error.name !== 'AbortError') {
+        if (run.automatic && run.mode === 'song') {
+          // Keep auto-demo running on visual/metronome path when audio playback is blocked.
+          status.textContent = '自動示範中（音檔未播放，可直接看節奏）';
+        } else {
+          finish('歌曲無法播放');
+        }
+      }
     });
   }
-
   function start(mode, automatic = false) {
     if (mode === 'song' && song.disabled) return;
     player.pause();
@@ -162,14 +168,24 @@ export function createRhythmMode({ stringY, notes, hit, instrumentAudio, setActi
     updateScore();
   }
 
-  opener.addEventListener('click', () => {
+  function openSetup() {
     setPaused(true);
-    dialog.showModal();
-  });
+    if (!dialog.open) {
+      try { dialog.showModal(); } catch {}
+    }
+    if (!dialog.open) {
+      try { dialog.show(); } catch {}
+    }
+    if (!dialog.open) {
+      dialog.setAttribute('open', '');
+      try { dialog.open = true; } catch {}
+    }
+  }
+  opener.addEventListener('click', openSetup);
   $('practice').addEventListener('click', () => start('practice'));
   song.addEventListener('click', () => start('song'));
   demo.addEventListener('click', () => {
-    if (song.disabled) fileInput.click();
+    if (song.disabled) start('practice', true);
     else start('song', true);
   });
   pause.addEventListener('click', () => {
@@ -229,7 +245,7 @@ export function createRhythmMode({ stringY, notes, hit, instrumentAudio, setActi
     if (run?.mode === 'song') finish(run.automatic ? '示範完成' : '練習完成', true);
   });
 
-  if (new URLSearchParams(location.search).get('mode') === 'redred') dialog.showModal();
+  if (new URLSearchParams(location.search).get('mode') === 'redred') openSetup();
 
   return {
     get active() { return !hud.hidden; },
@@ -297,3 +313,7 @@ export function createRhythmMode({ stringY, notes, hit, instrumentAudio, setActi
     },
   };
 }
+
+
+
+
