@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { wrap, cardBounds, centerIndex, ease, randomCode, progressToPos, wheelDelta, gridRect, crossJump, gridEase, pickNews } from '../lab/lab-core.js';
 import { works } from '../lab/works.js';
 
@@ -32,8 +32,8 @@ assert.equal(progressToPos(1, 10), 9);
 assert.equal(progressToPos(-1, 10), 0);
 assert.equal(progressToPos(2, 10), 9);
 
-assert.equal(works.length, 20);
-assert.deepEqual(works.map(w => w.id), ['aiot','fitting','fighter','rps','weather','pet','table','leaderboard','journey','freeway','shot','palette','aurora','focus','countdown','breath','kana','sound','squeeze','clock']);
+assert.equal(works.length, 22);
+assert.deepEqual(works.map(w => w.id), ['aiot','fitting','fighter','rps','weather','pet','table','leaderboard','journey','freeway','shot','palette','aurora','pulse-tiles','redred','focus','countdown','breath','kana','sound','squeeze','clock']);
 assert.ok(!works.some(w => w.id === 'designs'), '設計版本不再是作品項目');
 for (const [file, cardClasses] of [
   ['ribbon', ['mp-work-card']],
@@ -107,8 +107,13 @@ for (const [W,H] of [[1280,720],[390,844]]) {
   }
 }
 
-// 首頁手機版不放踏拍／REDRED 的臨時入口（2026-12-22 Austen 決定，踏拍頁本身保留）
+// 首頁有踏拍／REDRED 入口，且各用自己的海報（12-22 早上曾因共用極光琴海報看起來重複而拿掉）
 {
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(!index.includes('fb-quick') && !index.includes('work-pulse-tiles') && !index.includes('work-aurora-redred'), '首頁還有踏拍／REDRED 入口');
+  assert.ok(!index.includes('fb-quick'), '首頁不放臨時膠囊按鈕');
+  for (const [id, href] of [['pulse-tiles', 'pulse-tiles.html'], ['redred', 'aurora.html?mode=redred']]) {
+    assert.ok(index.includes(`id="work-${id}" href="${href}"><img src="lab/img/poster-${id}.jpg"`), `首頁缺 ${id} 入口`);
+    assert.ok(existsSync(new URL(`../lab/img/poster-${id}.jpg`, import.meta.url)), `缺 poster-${id}.jpg`);
+  }
+  assert.equal(new Set(works.map(w => w.img)).size, works.length, '每件作品海報不重複');
 }
