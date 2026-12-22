@@ -13,6 +13,8 @@ export const works = [
   { id: 'shot', code: 'SHOT STUDIO', title: '截圖工作台', desc: '貼上截圖加背景、外框、箭頭與馬賽克，桌機＋手機一鍵放進同一張圖；全部在瀏覽器處理，不上傳。', href: 'shot.html', img: 'lab/img/poster-shot.jpg' },
   { id: 'palette', code: 'HUE STUDIO', title: '配色工作室', desc: '按空白鍵產生和諧配色，鎖住喜歡的顏色再換；即時套用成網頁預覽、檢查文字對比，一鍵匯出 CSS 或 Tailwind。', href: 'palette.html', img: 'lab/img/poster-palette.jpg' },
   { id: 'aurora', code: 'AURORA LOOM', title: '極光琴', desc: '觸控就能演奏的生成音樂畫布：每條光弦是一個五聲音階的音，彈出的光沿流場漂成極光；可錄循環、換情緒、存成桌布。', href: 'aurora.html', img: 'lab/img/poster-aurora.jpg' },
+  { id: 'pulse-tiles', code: 'PULSE TILES', title: '踏拍', desc: '四軌踩格子節奏遊戲：匯入自己的音檔，在本機分析節拍自動產生譜面；短格點一下、長格按住，也內附兩首授權曲。', href: 'pulse-tiles.html', img: 'lab/img/poster-pulse-tiles.jpg' },
+  { id: 'redred', code: 'REDRED RHYTHM', title: '極光琴 REDRED', desc: '極光琴 REDRED的節奏模式：跟著 REDRED 的拍子彈光弦，可以看自動示範，也能匯入你有權使用的原唱音檔來玩。', href: 'aurora.html?mode=redred', img: 'lab/img/poster-redred.jpg' },
   { id: 'focus', code: 'FOCUS TIDE', title: '專注時鐘', desc: '番茄鐘做成一杯慢慢漲潮的水：專注與休息自動輪替，雨聲、海浪白噪音只在專注時播放，記下今天與一週的專注時間。', href: 'focus.html', img: 'lab/img/poster-focus.jpg' },
   { id: 'countdown', code: 'DAYS UNTIL', title: '倒數日', desc: '把期待的日子做成會跳動的漸層倒數卡：天、時、分、秒即時翻動，生日紀念日每年重複，一鍵分享連結或存成手機桌布。', href: 'countdown.html', img: 'lab/img/poster-countdown.jpg' },
   { id: 'breath', code: 'BREATH LOOP', title: '呼吸練習', desc: '跟著一朵會開合的光花呼吸：平穩呼吸、方塊呼吸、4-7-8 三種節奏，1 到 5 分鐘，附隨呼吸升降的柔和音調。', href: 'breath.html', img: 'lab/img/poster-breath.jpg' },
