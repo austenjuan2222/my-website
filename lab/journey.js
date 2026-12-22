@@ -67,14 +67,14 @@
   }
   const prog = document.getElementById('prog');
   if (prog) {
-    const weeks = steps.filter((s) => !s.classList.contains('final'));
+    const weeks = steps.filter((s) => !s.classList.contains('final') && !s.classList.contains('extra'));
     const hrefs = new Set();
     weeks.forEach((s) => s.querySelectorAll('.actions a').forEach((a) => hrefs.add(a.getAttribute('href').split('#')[0])));
     prog.textContent = '';
     const segs = document.createElement('span'); segs.className = 'segs'; segs.setAttribute('aria-hidden', 'true');
     weeks.forEach(() => segs.appendChild(document.createElement('i')));
     const txt = document.createElement('span');
-    txt.textContent = weeks.length + ' 週 · 已完成 ' + hrefs.size + ' 項作品';
+    txt.textContent = prog.dataset.works ? weeks.length + ' 週課程 · 共 ' + prog.dataset.works + ' 件作品' : weeks.length + ' 週 · 已完成 ' + hrefs.size + ' 項作品';
     prog.append(segs, txt);
     requestAnimationFrame(() => [...segs.children].forEach((el, k) => setTimeout(() => el.classList.add('on'), matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : k * 50)));
   }

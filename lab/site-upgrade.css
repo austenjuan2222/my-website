@@ -13,3 +13,5 @@ html[data-scene=day] .launch{background:#d5e4cc}html[data-scene=day] .launch img
 
 /* About：探索入口疊在右側版型切換鈕上方，不再蓋住首屏底部文字 */
 body:not(.lab-page):has(.style-switcher--about)>.hub-launcher{left:auto;right:max(18px,env(safe-area-inset-right));top:auto;bottom:414px}
+/* 手機：作品頁的「MC / 探索」不再浮在內容上，改放在頁面最底（2026-12-22，避免蓋住猜拳「建立房間」、天氣預報等） */
+@media(max-width:759px){body:not(.lab-page)>.hub-launcher{position:static;display:block;width:max-content;margin:32px auto calc(24px + env(safe-area-inset-bottom))}}
