@@ -1,49 +1,194 @@
-/* 首頁 3D 桌寵「布丁龍」 */
-.pd{--pd-accent:#ffc861;--pd-ink:#fff8ea;--pd-muted:#c9b9a0;--pd-bg:rgba(28,20,14,.93);--pd-line:rgba(255,214,150,.2);--pd-ease:cubic-bezier(.23,1,.32,1);
-  position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:70;
-  font-family:'Noto Sans TC',system-ui,sans-serif;pointer-events:none}
-.pd-stage{display:block;width:132px;height:150px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:40%;
-  -webkit-tap-highlight-color:transparent;transition:transform .16s ease-out}
-.pd-stage:active{transform:scale(.95)}
-.pd-stage:focus-visible{outline:2px solid var(--pd-accent);outline-offset:-6px}
-.pd-canvas{width:100%;height:100%;display:block}
-.pd-flat .pd-stage{width:auto;height:auto;padding:10px 16px;border-radius:999px;background:var(--pd-accent);color:#3a2408;font:700 14px/1 inherit}
-.pd-flat .pd-stage::after{content:'🍮 問布丁龍'}
-.pd:not(.pd-3d):not(.pd-flat) .pd-stage{visibility:hidden}
-.pd-bubble{position:absolute;right:96px;bottom:118px;max-width:200px;font-size:13px;line-height:1.4;color:var(--pd-ink);background:var(--pd-bg);
-  border:1px solid var(--pd-line);padding:7px 11px;border-radius:14px 14px 4px 14px;opacity:0;transform:translateY(4px) scale(.96);transform-origin:100% 100%;
-  transition:opacity .18s ease,transform .22s var(--pd-ease);white-space:nowrap}
-.pd.pd-say .pd-bubble{opacity:1;transform:none}
-.pd.pd-open .pd-bubble{opacity:0}
-.pd-chat{position:absolute;right:4px;bottom:158px;width:min(340px,calc(100vw - 24px));max-height:min(440px,calc(100dvh - 190px));display:flex;flex-direction:column;
-  background:var(--pd-bg);color:var(--pd-ink);border:1px solid var(--pd-line);border-radius:18px;box-shadow:0 24px 60px -20px rgba(0,0,0,.8);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:auto;transform-origin:88% 100%;opacity:0;transform:translateY(6px) scale(.96);
-  visibility:hidden;transition:opacity .18s ease,transform .22s var(--pd-ease),visibility 0s linear .22s}
-.pd.pd-open .pd-chat{opacity:1;transform:none;visibility:visible;transition:opacity .18s ease,transform .22s var(--pd-ease),visibility 0s}
-.pd-head{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 14px;border-bottom:1px solid var(--pd-line)}
-.pd-head b{font-size:14px}.pd-head small{color:var(--pd-muted);font-size:11px}.pd-sp{flex:1}
-.pd-icon{width:30px;height:30px;border-radius:10px;border:1px solid var(--pd-line);background:transparent;color:var(--pd-muted);cursor:pointer;font-size:14px}
-.pd-icon[aria-pressed="true"]{color:var(--pd-accent)}
-.pd-log{flex:1;overflow-y:auto;padding:12px 12px 4px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.55;overscroll-behavior:contain}
-.pd-msg{max-width:88%;padding:8px 11px;border-radius:14px;word-break:break-word;white-space:pre-line}
-.pd-msg.bot{align-self:flex-start;background:rgba(255,200,97,.1);border:1px solid rgba(255,200,97,.24);border-bottom-left-radius:4px}
-.pd-msg.me{align-self:flex-end;background:var(--pd-accent);color:#3a2408;border-bottom-right-radius:4px}
-.pd-msg.typing{opacity:.7}
-.pd-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.pd-links a{font-size:12px;color:var(--pd-accent);border:1px solid var(--pd-line);border-radius:999px;padding:3px 9px;text-decoration:none}
-.pd-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px}
-.pd-chips button{font:inherit;font-size:12px;color:var(--pd-ink);background:transparent;border:1px solid var(--pd-line);border-radius:999px;padding:5px 10px;cursor:pointer;
-  transition:transform .14s ease-out,border-color .15s ease}
-.pd-chips button:first-child{border-color:var(--pd-accent);color:var(--pd-accent)}
-.pd-chips button:active{transform:scale(.96)}
-.pd-form{display:flex;gap:8px;padding:8px 12px 12px}
-.pd-form input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--pd-ink);background:rgba(255,255,255,.06);border:1px solid var(--pd-line);border-radius:12px;padding:8px 10px}
-.pd-form button{font:inherit;font-size:14px;font-weight:700;color:#3a2408;background:var(--pd-accent);border:0;border-radius:12px;padding:0 14px;cursor:pointer}
-@media (max-width:600px){
-  .pd-stage{width:92px;height:104px}
-  .pd-bubble{right:70px;bottom:84px}
-  .pd-chat{bottom:112px;max-height:min(420px,calc(100dvh - 140px))}
+/* 舞台透明的部分讓出點擊，只留角色與播放鍵。 */
+.pd {
+  --pd-accent:#ffd16d;
+  --pd-ink:#fff9eb;
+  --pd-muted:#d8cdbc;
+  --pd-bg:rgba(31,25,19,.96);
+  --pd-line:rgba(255,225,174,.23);
+  --pd-ease:cubic-bezier(.2,.85,.3,1);
+  --edge:max(64px,5.2vw,env(safe-area-inset-right));
+  --bottom:max(8px,env(safe-area-inset-bottom));
+  --idle:min(150px,40dvh);
+  --dance:min(272px,68dvh);
+  --size:var(--idle);
+  position:fixed;
+  right:var(--edge);
+  bottom:var(--bottom);
+  z-index:6;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  font-family:'Noto Sans TC',system-ui,sans-serif;
+  pointer-events:none;
 }
-@media (prefers-reduced-motion:reduce){.pd-chat,.pd-bubble,.pd-stage{transition:none}}
-/* 桌機：讓開右下角「原版／影像帶／球形」風格連結 */
-@media (min-width:601px){.pd{right:max(84px,env(safe-area-inset-right))}}
+.pd [hidden],body.is-grid .pd,.lab-detail:not([hidden]) ~ .pd,.hub-dialog[open] ~ .pd { display:none }
+body:has(.pd-open) { touch-action:pan-y }
+.pd:not(.pd-3d):not(.pd-flat) { visibility:hidden }
+.pd button { box-sizing:border-box; text-align:center; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+.pd :focus-visible { outline:2px solid var(--pd-accent); outline-offset:2px }
+.pd-dancing { --size:var(--dance) }
+.pd-stage {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:calc(var(--size) * .68);
+  height:var(--size);
+  pointer-events:auto;
+  border-radius:48%;
+  transform-origin:right bottom;
+}
+.pd-stage:focus-visible { outline-offset:-5px; box-shadow:inset 0 0 0 6px #23190790 }
+.pd-canvas {
+  display:block;
+  flex:none;
+  width:var(--size);
+  height:var(--size);
+  pointer-events:none;
+  user-select:none;
+}
+.pd-play {
+  display:grid;
+  place-items:center;
+  pointer-events:auto;
+  min-height:44px;
+  min-width:max(76px,calc(var(--size) * .4));
+  margin-top:-6px;
+  border-radius:40px;
+  position:relative;
+}
+.pd-open .pd-play { display:none }
+.pd [data-act="dance"] span { display:flex; align-items:center; justify-content:center; gap:7px }
+.pd [data-act="dance"] span::before {
+  content:"";
+  width:10px;
+  height:11px;
+  background:currentColor;
+  clip-path:polygon(10% 0,100% 50%,10% 100%);
+}
+.pd-dancing [data-act="dance"] span::before { height:10px; clip-path:none; border-radius:2px }
+.pd-play span {
+  min-height:32px;
+  min-width:76px;
+  padding:0 14px;
+  color:#2b200c;
+  background:var(--pd-accent);
+  border:1px solid #fff0c19c;
+  box-shadow:0 2px 5px #19150d30,0 8px 24px #19150d26;
+  border-radius:50px;
+  font-size:13px;
+  font-weight:700;
+  transition:transform .16s var(--pd-ease);
+}
+.pd-play:focus-visible { outline-color:var(--pd-ink); box-shadow:0 0 0 5px #231907ab }
+.pd-play:active span { transform:scale(.94) }
+
+/* 問答視窗 */
+.pd-chat {
+  position:absolute;
+  right:0;
+  bottom:calc(100% + 6px);
+  width:min(344px,calc(100vw - var(--edge) - 12px));
+  max-height:min(432px,calc(100dvh - var(--size) - var(--bottom) - 20px));
+  display:flex;
+  flex-direction:column;
+  background:var(--pd-bg);
+  color:var(--pd-ink);
+  border:1px solid var(--pd-line);
+  border-radius:20px;
+  box-shadow:0 20px 54px -16px #0b09066b;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  pointer-events:auto;
+  transform-origin:88% 100%;
+  animation:pd-in .18s var(--pd-ease);
+  touch-action:pan-y;
+}
+@keyframes pd-in { from { opacity:0; transform:translateY(6px) scale(.96) } }
+.pd-head { display:flex; align-items:center; gap:3px; padding:5px 6px 5px 16px; border-bottom:1px solid var(--pd-line) }
+.pd-head b { font-size:16px; margin-right:auto }
+.pd-icon,.pd-switch { display:grid; place-items:center; min-width:44px; height:44px; color:var(--pd-muted); border-radius:14px }
+.pd-switch { font-size:13px; color:var(--pd-accent); padding:0 8px }
+.pd-icon svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none }
+.pd-icon[aria-pressed="true"] { color:var(--pd-accent) }
+.pd-icon[aria-pressed="true"] .pd-off,.pd-icon[aria-pressed="false"] .pd-on { display:none }
+.pd-log {
+  min-height:0;
+  overflow-y:auto;
+  padding:14px 12px 4px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  font-size:14px;
+  line-height:1.55;
+  overscroll-behavior:contain;
+  scroll-padding:10px;
+}
+.pd-msg { max-width:90%; padding:8px 11px; border-radius:14px; overflow-wrap:anywhere; white-space:pre-line }
+.pd-msg.bot { align-self:flex-start; background:#ffc8611a; border:1px solid var(--pd-line); border-bottom-left-radius:4px }
+.pd-msg.me { align-self:flex-end; background:var(--pd-accent); color:#3a2408; border-bottom-right-radius:4px }
+.pd-msg.typing { opacity:.7 }
+.pd-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px }
+.pd-links a { font-size:13px; color:var(--pd-accent); border:1px solid var(--pd-line); border-radius:999px; padding:5px 9px; text-decoration:none }
+.pd-chips { display:flex; flex-wrap:wrap; gap:4px; padding:6px 10px }
+.pd-chips button {
+  font-size:12px;
+  min-height:44px;
+  padding:0 8px;
+  border-radius:14px;
+  color:var(--pd-ink);
+  background:#fff1d70d;
+}
+.pd-chips [data-act="dance"] { color:var(--pd-accent); background:#ffc8611f; font-weight:700 }
+.pd-form { display:flex; gap:8px; padding:4px 12px 12px }
+.pd-form input {
+  flex:1;
+  min-width:0;
+  font:inherit;
+  font-size:16px;
+  color:var(--pd-ink);
+  background:#ffffff0f;
+  border:1px solid var(--pd-line);
+  border-radius:12px;
+  padding:8px 10px;
+}
+.pd-form input::placeholder { color:var(--pd-muted); font-size:14px }
+.pd-form button { font-size:14px; font-weight:700; color:#3a2408; background:var(--pd-accent); border-radius:12px; min-height:44px; padding:0 14px }
+
+@media (hover:hover) {
+  .pd-play:hover span { transform:translateY(-2px) }
+  .pd-chips button:hover,.pd-icon:hover,.pd-switch:hover { background:#fff1d725 }
+}
+@media (max-width:759px) {
+  .pd { --idle:min(108px,36dvh); --dance:min(204px,65dvh); --edge:max(48px,env(safe-area-inset-right)) }
+  .pd:not(.pd-open) { --bottom:max(4px,env(safe-area-inset-bottom)) }
+  .pd-play span { min-width:68px; min-height:30px; font-size:12px }
+  .pd-open { --dance:min(204px,calc(100dvh - 286px)) }
+}
+/* 卡牆保留最下方連結的捲動空間，海報牆則讓出右側風格選單。 */
+@media (max-width:759px) {
+  html:not(.lab-gallery) .pd { --edge:max(14px,env(safe-area-inset-right)) }
+}
+.lab-off body:has(.pd) .lab-fallback { padding-bottom:calc(130px + env(safe-area-inset-bottom)) }
+@media (min-width:550px) and (max-height:640px) {
+  .pd-open { --dance:min(210px,65dvh) }
+  .pd-chat {
+    right:calc(var(--size) * .78 + 12px);
+    bottom:0;
+    width:min(344px,calc(100vw - var(--edge) - var(--size) * .78 - 24px));
+    max-height:calc(100dvh - var(--bottom) - 14px);
+  }
+}
+@media (max-width:549px) and (max-height:420px) {
+  .pd-open { --idle:clamp(48px,calc(100dvh - 266px),100px); --dance:var(--idle) }
+  .pd-chips button { min-height:34px }
+}
+@media (max-width:359px) {
+  .pd-chips button { padding:0 5px }
+  .pd-head { padding-left:10px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pd-chat { animation:none }
+  .pd-play span { transition:none }
+  .pd-dancing { --size:var(--idle) }
+}

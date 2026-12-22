@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../lab/lib/three/three.module.min.js';
+import { BUDDY_SECONDS, createBuddy } from '../lab/yellow-buddy.js';
+import { steps } from '../lab/yellow-steps.js';
+
+test('小黃從待機起舞，轉一圈後回到原位', () => {
+  assert.equal(BUDDY_SECONDS, 8);
+  const start = steps({ danceTime: 0 });
+  const end = steps({ danceTime: BUDDY_SECONDS });
+  for (const pose of [start, end]) {
+    for (const key of ['hip', 'lean', 'height', 'rise', 'hold', 'open', 'smile']) {
+      assert.ok(Math.abs(pose[key]) < 1e-6, key);
+    }
+    assert.ok(pose.feet.every(foot => foot.up === 0));
+  }
+  assert.ok(Math.abs(start.turn) < 1e-6);
+  assert.ok(Math.abs(end.turn - 2 * Math.PI) < 1e-6);
+});
+
+test('抱頭與張臂段都左右交替換腳，重心移往支撐腳', () => {
+  for (const [left, right, gesture] of [[1.25, 1.75, 'hold'], [4.25, 4.75, 'open'], [7.25, 6.75, 'hold']]) {
+    const a = steps({ danceTime: left });
+    const b = steps({ danceTime: right });
+    assert.ok(a[gesture] > .9 && b[gesture] > .9);
+    assert.ok(a.feet[0].up > 0 && a.feet[1].up === 0 && a.hip > 0);
+    assert.ok(b.feet[1].up > 0 && b.feet[0].up === 0 && b.hip < 0);
+  }
+});
+
+test('減少動態時雙腳落地，無轉圈、跳躍或大幅擺動', () => {
+  for (let i = 0; i <= BUDDY_SECONDS * 30; i++) {
+    const p = steps({ danceTime: i / 30, time: i / 30, reduce: true, lookX: 1, lookY: -1 });
+    assert.ok(p.feet.every(foot => foot.up === 0));
+    assert.equal(p.rise, 0);
+    assert.ok(Math.abs(p.turn) < .05 && Math.abs(p.lean) < .05 && Math.abs(p.hip) < 6);
+  }
+});
+
+test('整段 3D 舞步的角色頂點都有有限座標，且完整落在相機內', () => {
+  const { scene, camera, pose } = createBuddy(THREE);
+  assert.ok(camera.isOrthographicCamera);
+  camera.updateMatrixWorld();
+  const view = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  const transform = new THREE.Matrix4();
+  const point = new THREE.Vector3();
+  const meshes = [];
+  scene.traverse(obj => {
+    if (obj.isMesh && !obj.material.transparent) meshes.push(obj);
+  });
+  assert.ok(meshes.length > 0);
+  for (let i = 0; i <= BUDDY_SECONDS * 30; i++) {
+    const t = i / 30;
+    pose({ danceTime: t, time: t });
+    scene.updateMatrixWorld();
+    for (const mesh of meshes) {
+      transform.multiplyMatrices(view, mesh.matrixWorld);
+      const positions = mesh.geometry.attributes.position;
+      for (let j = 0; j < positions.count; j++) {
+        point.fromBufferAttribute(positions, j).applyMatrix4(transform);
+        // 正規化裝置座標須在 [-1, 1]，也可攔下 NaN 與無限值。
+        if (!(Math.max(Math.abs(point.x), Math.abs(point.y), Math.abs(point.z)) <= 1)) {
+          assert.fail(`第 ${t} 秒 mesh ${mesh.id} 頂點 ${j} 超出相機範圍：${point.toArray()}`);
+        }
+      }
+    }
+  }
+});
