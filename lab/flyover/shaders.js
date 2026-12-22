@@ -606,18 +606,18 @@ varying vec3 vCol;
 varying float vAlpha;
 void main() {
   vec3 dir = normalize(position);
-  float a = uStarFade * smoothstep(0.0, 0.10, dir.y);
+  float a = uStarFade * smoothstep(0.0, 0.06, dir.y);
   // 高空雲擋星：用天空同一層雲的覆蓋度
   if (uCloud > 0.01 && dir.y > 0.0) {
     float t = (CLOUD_Y - cameraPosition.y) / dir.y;
-    if (t > 0.0) a *= 1.0 - cloudDensity(cameraPosition.xz + dir.xz * t, 3);
+    if (t > 0.0) a *= 1.0 - 0.75 * cloudDensity(cameraPosition.xz + dir.xz * t, 3);
   }
-  a *= 1.0 - 0.35 * uMist;
+  a *= 1.0 - 0.2 * uMist;
   float flux = pow(10.0, -0.4 * (aMag - 3.0));
-  a *= clamp(0.5 + 0.7 * flux, 0.0, 2.6) * (0.86 + 0.14 * sin(uTime * (1.7 + aSeed * 2.3) + aSeed * 40.0));
-  vCol = aColor;
+  a *= clamp(0.9 + 0.9 * flux, 0.0, 3.2) * (0.86 + 0.14 * sin(uTime * (1.7 + aSeed * 2.3) + aSeed * 40.0));
+  vCol = mix(aColor, vec3(1.0), 0.35);
   vAlpha = a;
-  gl_PointSize = clamp(5.0 - 0.6 * aMag, 2.0, 5.6) * uPixel;
+  gl_PointSize = clamp(17.0 - 2.0 * aMag, 6.0, 20.0) * uPixel;
   gl_Position = projectionMatrix * viewMatrix * vec4(cameraPosition + dir * 120000.0, 1.0);
   gl_Position.z = gl_Position.w;
 }`;
@@ -628,7 +628,10 @@ varying float vAlpha;
 void main() {
   if (vAlpha < 0.004) discard;
   vec2 c = gl_PointCoord - 0.5;
-  float d = smoothstep(0.5, 0.0, length(c));
-  gl_FragColor = vec4(vCol * vAlpha * d * d, 1.0);
+  float r = length(c) * 2.0;
+  // 亮核＋柔和光暈，小螢幕上也看得出來
+  float core = smoothstep(0.30, 0.0, r) * 1.4;
+  float halo = exp(-r * r * 5.0) * 0.7 * (1.0 - smoothstep(0.75, 1.0, r));
+  gl_FragColor = vec4(vCol * vAlpha * (core + halo), 1.0);
 }`;
 

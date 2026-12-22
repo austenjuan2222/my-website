@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { sunPosition } from '../freeway/sky-core.js';
 import { equatorialToHorizontal, precessJ2000, starColor } from '../freeway/astronomy.js';
 import { STAR_CATALOG } from '../freeway/star-catalog.js';
-import * as S from './shaders.js?v=20261222-stars';
+import * as S from './shaders.js?v=20261222-stars2';
 import { beginFlight, FLIGHT_KEYS, flightConfig, stepFlight } from './manual-flight.js?v=20261215a';
 
 import { readPilot, streamTerrain } from './stream.js?v=20261216-realism';
