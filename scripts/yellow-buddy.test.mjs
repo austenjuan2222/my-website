@@ -57,23 +57,40 @@ test('街舞從音軌時間決定姿勢，副歌重複交叉手，間奏左右�
   }
 });
 
-test('五組前擺都先伸畫面左手，再換右手，另一手屈肘後收', () => {
-  const at = beat => streetSteps(.136 + beat * 60 / 121);
-  const pairs = [[21.4,21.91,22.32,22.84]];
-  for (const start of [0,4,48,52]) {
-    pairs.push([start+1.96,start+2.48,start+2.9,start+3.41]);
-  }
-  for (const [first,left,second,right] of pairs) {
-    for (const [lift,push,side] of [[first,left,0],[second,right,1]]) {
-      const ready = at(lift).arms[side], front = at(push).arms[side], back = at(push).arms[1-side];
+const firstHits = [2.1,6.1,21.55,50.1,54.1];
+const seconds = beat => .136 + beat * 60 / 121;
+
+test('五段各在兩拍內前擺四下，左、右、左、右輪流出手', () => {
+  const at = beat => streetSteps(seconds(beat));
+  for (const first of firstHits) {
+    for (let i=0; i<4; i++) {
+      const push = first + i*.5, side = i%2;
+      const ready = at(push-(i ? .5 : .24)).arms[side];
+      const [front,back] = [at(push).arms[side],at(push).arms[1-side]];
       assert.ok(ready[4] > 540 && ready[4]-front[4] >= 74, '正面看得出抬高與下擺');
       assert.ok(front[5] >= 225 && front[5] > front[2] && front[8] > .9, '保留大幅前擺與張掌');
       assert.ok(back[5] < -60 && back[2] < 0 && back[4] > front[4]+60, '另一手在肩後並保持抬高');
       assert.ok(at(push+.2).arms[side][5] < front[5]-25, '出手後收回');
     }
-    for (let t=first; t<=right+.2; t+=.01) {
+    for (let t=first-.24; t<first+1.65; t+=.01) {
       const [l,r] = at(t).arms;
       assert.ok(Math.min(l[5],r[5]) < 95, '換手時沒有雙掌一起往前推');
+    }
+  }
+});
+
+test('原速及每秒 12 幀的備援圖集都看得出四次交替', () => {
+  for (const start of firstHits) {
+    for (const fps of [12,30,60]) {
+      const hits = [];
+      for (let n=Math.ceil(seconds(start-.2)*fps); n/fps<seconds(start+1.7); n++) {
+        // 圖集在 30 fps 的原始畫格中選取最接近的時間，半格時取偶數。
+        const frame = fps === 12 ? Math.floor(n*2.5) + (n%4 === 3 ? 1 : 0) : n;
+        const [l,r] = streetSteps(frame/(fps === 12 ? 30 : fps)).arms;
+        const side = l[5]-r[5] > 185 ? '左' : r[5]-l[5] > 185 ? '右' : null;
+        if (side && hits.at(-1) !== side) hits.push(side);
+      }
+      assert.deepEqual(hits,['左','右','左','右'], `第 ${start} 拍，${fps} fps`);
     }
   }
 });
