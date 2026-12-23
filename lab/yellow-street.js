@@ -30,10 +30,7 @@ const arms = {
   windup: [194,455,16, 154,567,34, 109,18,.88],
   draw: [176,433,-68, 153,547,-94, 105,29,.84],
   guard: [184,452,-53, 165,558,-59, 108,24,.86],
-  exchange: [184,437,24, 151,542,76, 105,21,.93],
-  press: [144,442,109, 106,506,218, 81,4,1],
   through: [124,406,114, 93,467,230, 72,11,1],
-  recoil: [174,416,72, 149,523,149, 102,34,.88],
   under: [89,373,92, -41,475,128],
   chin: [142,398,81, 80,476,121],
   pop: [193,427,31, 136,501,107],
@@ -63,7 +60,7 @@ const heel = [34,75,-93,25], knee = [-8,81,79,-25], kick = [16,68,142,-34];
 const hop = [18,23,24,-12], sideKick = [104,36,37,-18], tap = [-14,23,12,10];
 
 // 關鍵姿勢依序為拍數、畫面左手／右手、左腳／右腳、重心、下蹲、側傾、轉向、前傾和離地高度。
-// 畫面左手先前擺，右手屈肘後收。換拍時兩手沿相反方向交換前後位置。
+// 兩手為 null 的段落只記錄軀幹與腳步，手臂由下方的半拍節奏獨立控制。
 const hook = [
   [0, 'release','front', stand,wide, 17,19,2,2,1],
   [.16, 'cross','lowCross', low,wide, 46,52,5,2,2],
@@ -74,14 +71,14 @@ const hook = [
   [1.5, 'release','leadHand', wide,wide, -18,25,-2,-1,-1],
   [1.64, 'peel','flick', wide,wide, 0,16,1,0,0],
   [1.78, 'fan','level', wide,wide, 21,37,4,2,-1],
-  [1.96, 'windup','guard', low,wide, 36,44,6,3,-5],
-  [2.36, 'press','draw', low,wide, 43,54,5,8,6],
-  [2.48, 'through','draw', low,wide, 39,48,4,9,9],
-  [2.69, 'recoil','windup', wide,wide, 13,26,2,4,1],
-  [2.9, 'guard','exchange', wide,wide, -12,16,-2,-2,-5],
-  [3.28, 'draw','press', wide,low, -42,54,-5,-8,6],
-  [3.41, 'draw','through', wide,low, -40,48,-4,-9,9],
-  [3.62, 'windup','recoil', wide,low, -29,32,-4,-4,1],
+  [1.96, null,null, low,wide, 36,44,6,3,-5],
+  [2.36, null,null, low,wide, 43,54,5,8,6],
+  [2.48, null,null, low,wide, 39,48,4,9,9],
+  [2.69, null,null, wide,wide, 13,26,2,4,1],
+  [2.9, null,null, wide,wide, -12,16,-2,-2,-5],
+  [3.28, null,null, wide,low, -42,54,-5,-8,6],
+  [3.41, null,null, wide,low, -40,48,-4,-9,9],
+  [3.62, null,null, wide,low, -29,32,-4,-4,1],
   [3.8, 'pull','pull', wide,tap, 1,9,0,0,2],
 ];
 // 向前跑，腳跟向後勾，接斜伸手、遮臉、開合跳，最後俯身張臂。
@@ -131,14 +128,14 @@ const sweep = [
   [4.39, 'back','back', hop,hop, 0,4,0,0,-6,27],
   [4.75, 'down','down', inStep,inStep, 0,28,0,0,6],
   [5.06, 'pull','pull', wide,wide, 0,38,0,0,3],
-  [5.4, 'windup','guard', wide,wide, 27,20,5,6,-5,9],
-  [5.78, 'press','draw', wide,wide, 32,37,5,8,6],
-  [5.91, 'through','draw', wide,wide, 27,43,4,9,9],
-  [6.11, 'recoil','windup', wide,wide, 11,17,1,4,1],
-  [6.32, 'guard','exchange', stand,hop, -8,10,-1,-2,-5,10],
-  [6.72, 'draw','press', wide,wide, -31,35,-6,-8,6],
-  [6.84, 'draw','through', wide,wide, -29,41,-4,-9,9],
-  [7.12, 'windup','recoil', wide,wide, -27,26,-3,-5,1],
+  [5.4, null,null, wide,wide, 27,20,5,6,-5,9],
+  [5.78, null,null, wide,wide, 32,37,5,8,6],
+  [5.91, null,null, wide,wide, 27,43,4,9,9],
+  [6.11, null,null, wide,wide, 11,17,1,4,1],
+  [6.32, null,null, stand,hop, -8,10,-1,-2,-5,10],
+  [6.72, null,null, wide,wide, -31,35,-6,-8,6],
+  [6.84, null,null, wide,wide, -29,41,-4,-9,9],
+  [7.12, null,null, wide,wide, -27,26,-3,-5,1],
   [7.36, 'fan','fan', hop,hop, 0,7,0,0,6,19],
   [7.7, 'down','tuck', stand,stand, -9,24,-2,-4,10],
 ];
@@ -205,26 +202,49 @@ phrase(63, [
 const last = (STREET_SECONDS - first) * BPM/60;
 phrase(last, [[0,'rest','rest',stand,stand,0,0,0,0,0]]);
 
+// 每半拍換手，四下約一秒。共用同一條音軌時間軸，保留原來的步伐和重心。
+const armKeys = keys.filter(key => key[1] !== null);
+for (const start of [2.1, 6.1, 21.55, 50.1, 54.1]) {
+  armKeys.push([start-.24, 'windup','guard']);
+  for (let i=0; i<4; i++) {
+    const beat = start + i*.5;
+    armKeys.push(i%2 ? [beat,'draw','through'] : [beat,'through','draw']);
+  }
+}
+armKeys.sort((a,b) => a[0]-b[0]);
+
+function segment(track, beat) {
+  const next = track.findIndex(k => k[0] > beat);
+  const i = next === -1 ? track.length-1 : Math.max(1,next);
+  const a = track[i-1], b = track[i];
+  return [a,b,(beat-a[0])/(b[0]-a[0])];
+}
+
 export function streetSteps(t) {
   const beat = (Math.max(0, Math.min(t, STREET_SECONDS)) - first) * BPM/60;
-  const next = keys.findIndex(k => k[0] > beat);
-  const i = next === -1 ? keys.length-1 : Math.max(1,next);
-  const a = keys[i-1], b = keys[i];
-  const phase = (beat - a[0]) / (b[0] - a[0]);
+  const [a,b,phase] = segment(keys,beat);
+  const [armA,armB,armPhase] = segment(armKeys,beat);
   const k = smooth(phase);
   const value = j => mix(a[j] || 0,b[j] || 0,k);
   const vector = (from,to,w) => from.map((x,j) => mix(x,to[j],w));
   // 手掌略慢於肩膀，落地壓低，重拍後回彈。
-  const swing = smooth(phase - .06 * Math.sin(Math.PI * phase));
+  const swing = smooth(armPhase - .06 * Math.sin(Math.PI * armPhase));
   const weight = smooth(t / .3) * smooth((STREET_SECONDS - t) / .25);
   const pulse = Math.sin(beat * 2 * Math.PI) * weight;
   const pitch = value(9)*rad;
   return {
     arms: [1,2].map(j => {
-      const from = arms[a[j]], to = arms[b[j]];
+      const from = arms[armA[j]], to = arms[armB[j]];
       // 進出指定的手勢時逐漸交由前臂帶動，避免手腕突然翻面。
       if (from.length === 6 && to.length === 6) return vector(from,to,swing);
       const pos = vector(from.slice(0,6),to,swing);
+      // 換手時手肘向外、手掌沿弧線經過耳旁，前後手保持相反方向。
+      if ((from === arms.draw && to === arms.through) || (from === arms.through && to === arms.draw)) {
+        const arc = 4*swing*(1-swing);
+        pos[0] += 38*arc;
+        pos[3] += 22*arc;
+        pos[4] += 42*arc;
+      }
       const start = from.length > 6, end = to.length > 6;
       const wrist = vector((start ? from : to).slice(6), (end ? to : from).slice(6), swing);
       return [...pos, ...wrist, mix(Number(start),Number(end),swing)];

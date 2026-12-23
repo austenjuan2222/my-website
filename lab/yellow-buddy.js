@@ -1,7 +1,7 @@
 // 依三視圖的像素比例建模。腳底 y = 0，頭頂 y = 594，正面朝 +z。
 // 環狀截面連成完整輪廓，手肘和膝蓋沿空間曲線彎曲，不需貼圖或外部模型。
 import { steps, BUDDY_SECONDS } from './yellow-steps.js?v=20261222y1';
-import { streetSteps, STREET_SECONDS } from './yellow-street.js?v=20261222y4';
+import { streetSteps, STREET_SECONDS } from './yellow-street.js?v=20261223y5';
 export { BUDDY_SECONDS, STREET_SECONDS };
 
 const profile = [ // y、半寬、前後半徑、中心 z
